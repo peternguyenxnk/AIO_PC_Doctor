@@ -78,6 +78,7 @@ namespace AIO_PC_Doctor.CoreTests {
                 Run("UI compact banner description not red", TestUiBanner);
                 Run("Startup MoonTabs resize no feedback loop", TestMoonTabsResizeStable);
                 Run("Feature inventory code/UI parity totals", TestFeatureInventoryParity);
+                Run("Provenance, license and third-party gate", TestProvenanceAndLicenseGate);
             }
             finally
             {
@@ -162,10 +163,15 @@ namespace AIO_PC_Doctor.CoreTests {
                     "inventory entry sequence " + (i + 1));
 
             int groupTotal = 0;
+            int groupCount = 0;
             foreach (Match group in Regex.Matches(inventory,
                          @"(?m)^## [^\r\n]* · (\d+)\r?$"))
+            {
                 groupTotal += int.Parse(group.Groups[1].Value);
+                groupCount++;
+            }
             Equal(expected, groupTotal, "inventory group totals");
+            Equal(12, groupCount, "inventory group count");
 
             MatchCollection ids = Regex.Matches(sourceData,
                 @"""id"": ""(\d{3})""");
@@ -233,6 +239,185 @@ namespace AIO_PC_Doctor.CoreTests {
             Contains(systemTuning,
                 "\"DisableOfficeTelemetryTasks.reg\", Properties.Resources.DisableOfficeTelemetry",
                 "Office telemetry disable fallback");
+        }
+
+
+        // ------------------------------------------------------ provenance
+
+        // Paths whose blob was still byte-identical to the upstream
+        // project at cleanroom head ad26023 (2026-12-21). This allowlist
+        // may only shrink: removing a path is progress, adding one means
+        // upstream material came back and must fail the build. LICENSE
+        // stays until the final clean-room audit (Phase 6).
+        static readonly string[] ExactUpstreamAllowlist =
+        {
+            "AIO_PC_Doctor/App.config",
+            "AIO_PC_Doctor/Controls/AppCard.resx",
+            "AIO_PC_Doctor/Controls/ToggleCard.resx",
+            "AIO_PC_Doctor/Forms/AboutForm.resx",
+            "AIO_PC_Doctor/Forms/FileUnlockForm.resx",
+            "AIO_PC_Doctor/Forms/HelperForm.resx",
+            "AIO_PC_Doctor/Forms/HostsEditorForm.resx",
+            "AIO_PC_Doctor/Forms/InfoForm.resx",
+            "AIO_PC_Doctor/Forms/StartupPreviewForm.resx",
+            "AIO_PC_Doctor/Forms/StartupRestoreForm.resx",
+            "AIO_PC_Doctor/Forms/SubForm.resx",
+            "AIO_PC_Doctor/Forms/UpdateForm.resx",
+            "AIO_PC_Doctor/Newtonsoft.Json.dll",
+            "AIO_PC_Doctor/Properties/Settings.settings",
+            "LICENSE",
+        };
+
+        static string GitBlobSha(string path)
+        {
+            byte[] data = File.ReadAllBytes(path);
+            byte[] header = Encoding.ASCII.GetBytes(
+                "blob " + data.Length + "\0");
+            using (SHA1 sha1 = SHA1.Create())
+            {
+                sha1.TransformBlock(header, 0, header.Length, null, 0);
+                sha1.TransformFinalBlock(data, 0, data.Length);
+                StringBuilder hex = new StringBuilder(40);
+                foreach (byte b in sha1.Hash)
+                    hex.Append(b.ToString("x2"));
+                return hex.ToString();
+            }
+        }
+
+        static void CollectRepoFiles(string repo, string dir,
+                                     List<string> into)
+        {
+            foreach (string file in Directory.GetFiles(dir))
+                into.Add(file.Substring(repo.Length + 1)
+                             .Replace('\\', '/'));
+            foreach (string sub in Directory.GetDirectories(dir))
+            {
+                string name = Path.GetFileName(sub);
+                if (name == ".git" || name == "bin" || name == "obj" ||
+                    name == "packages" || name == ".vs" ||
+                    name == "TestResults")
+                    continue;
+                CollectRepoFiles(repo, sub, into);
+            }
+        }
+
+        static void TestProvenanceAndLicenseGate()
+        {
+            string repo = FindRepoRoot();
+
+            // GPL-3.0 stays while any GPL-derived part remains; the
+            // proprietary target license must not be applied early.
+            string license = File.ReadAllText(
+                Path.Combine(repo, "LICENSE"), Encoding.UTF8);
+            Contains(license, "GNU GENERAL PUBLIC LICENSE",
+                     "GPL license text present");
+            Contains(license, "Version 3", "GPL version 3");
+            string attribution = File.ReadAllText(Path.Combine(repo,
+                "docs", "LICENSE_AND_ATTRIBUTION.md"), Encoding.UTF8);
+            Contains(attribution, "GPL-3.0", "attribution states GPL-3.0");
+            Contains(attribution, "does **not** apply",
+                     "proprietary target not applied to mixed tree");
+            Contains(attribution, "hellzerg",
+                     "upstream author attribution");
+
+            // Every NuGet package needs a license entry in the notices.
+            string packages = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "packages.config"), Encoding.UTF8);
+            string notices = File.ReadAllText(Path.Combine(repo,
+                "docs", "THIRD_PARTY_NOTICES.md"), Encoding.UTF8);
+            MatchCollection packageIds = Regex.Matches(packages,
+                @"<package id=""([^""]+)""");
+            True(packageIds.Count > 0, "packages.config lists packages");
+            foreach (Match packageId in packageIds)
+                Contains(notices, packageId.Groups[1].Value,
+                         "third-party notice for " +
+                         packageId.Groups[1].Value);
+            foreach (string notice in new[]
+                     {
+                         "7ZIP-LGPL-NOTICE.txt", "POPPINS-NOTICE.txt",
+                         "UNIKEY-NOTICE.txt", "YARA-COPYING.txt",
+                     })
+                True(File.Exists(Path.Combine(repo, "LICENSES", notice)),
+                     "bundled-component notice " + notice);
+
+            // Newtonsoft.Json comes from NuGet, not the in-tree DLL.
+            string csproj = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "AIO_PC_Doctor.csproj"), Encoding.UTF8);
+            Contains(csproj,
+                     @"packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll",
+                     "Newtonsoft.Json NuGet reference");
+
+            // Only EN/VI/zh-Hans translations carry text; the 25
+            // derivative language files stay empty stubs.
+            string i18nDir = Path.Combine(repo, "AIO_PC_Doctor",
+                                          "Resources", "i18n");
+            foreach (string file in Directory.GetFiles(i18nDir, "*.json"))
+            {
+                string name = Path.GetFileNameWithoutExtension(file);
+                long size = new FileInfo(file).Length;
+                if (name == "EN" || name == "VN" || name == "CN")
+                    True(size > 1000, "kept translation " + name);
+                else
+                    True(size <= 10,
+                         "derivative translation stays stub " + name);
+            }
+
+            // The removed Poppins binary must not silently return; a
+            // placeholder of the recorded size is the only file allowed
+            // at that path until it is deleted.
+            string poppins = Path.Combine(repo, "AIO_PC_Doctor",
+                "Resources", "Fonts", "Poppins-Regular.ttf");
+            if (File.Exists(poppins))
+                Equal(389L, new FileInfo(poppins).Length,
+                      "Poppins placeholder only, no font binary");
+
+            // Exact-upstream ratchet + manifest completeness.
+            var exactShas = new HashSet<string>();
+            foreach (string line in File.ReadAllLines(Path.Combine(repo,
+                         "docs", "provenance",
+                         "exact-upstream-blob-shas.txt"), Encoding.UTF8))
+            {
+                string trimmed = line.Trim();
+                if (trimmed.Length >= 40 && trimmed[0] != '#')
+                    exactShas.Add(trimmed.Substring(0, 40));
+            }
+            Equal(166, exactShas.Count, "baseline exact-upstream blobs");
+            var allowlist = new HashSet<string>(ExactUpstreamAllowlist);
+
+            var manifestPaths = new HashSet<string>();
+            foreach (string line in File.ReadAllLines(Path.Combine(repo,
+                         "docs", "provenance", "PROVENANCE_MANIFEST.csv"),
+                         Encoding.UTF8))
+            {
+                if (line.StartsWith("path,", StringComparison.Ordinal))
+                    continue;
+                int comma = line.IndexOf(',');
+                if (comma > 0)
+                    manifestPaths.Add(line.Substring(0, comma));
+            }
+
+            var files = new List<string>();
+            CollectRepoFiles(repo, repo, files);
+            int exactMatches = 0;
+            foreach (string rel in files)
+            {
+                True(manifestPaths.Contains(rel),
+                     "provenance manifest covers " + rel +
+                     " (regenerate with scripts/" +
+                     "generate_provenance_manifest.py)");
+                string sha = GitBlobSha(Path.Combine(repo,
+                    rel.Replace('/', Path.DirectorySeparatorChar)));
+                if (exactShas.Contains(sha))
+                {
+                    exactMatches++;
+                    True(allowlist.Contains(rel),
+                         "no new exact-upstream file: " + rel);
+                }
+            }
+            Equal(files.Count, manifestPaths.Count,
+                  "provenance manifest has no stale rows");
+            True(exactMatches <= ExactUpstreamAllowlist.Length,
+                 "exact-upstream count only shrinks");
         }
 
         // ------------------------------------------------------ assertions

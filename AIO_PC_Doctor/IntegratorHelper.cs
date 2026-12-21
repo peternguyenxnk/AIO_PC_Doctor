@@ -1,4 +1,10 @@
-using Microsoft.Win32;
+// Clean-room rewrite from documented Windows shell registration:
+//  - Desktop background verbs: HKCR\DesktopBackground\Shell\<name>\command
+//  - Run-dialog keywords: HKLM\...\App Paths\<keyword>.exe
+//  - Take Ownership / Open CMD here: standard shell\runas and Directory verbs
+// Writing the verbs directly (instead of importing .reg files) keeps every
+// change previewable and removable. Signatures preserved for the UI.
+// Product remains GPL-3.0 until overall provenance is proven clean.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -6,377 +12,254 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Net;
 using System.Runtime.InteropServices;
-using System.Windows.Forms;
+using Microsoft.Win32;
 
 namespace AIO_PC_Doctor {
     public static class IntegratorHelper {
         internal static string FolderDefaultIcon = @"%systemroot%\system32\imageres.dll,-112";
+        const string DesktopShell = @"DesktopBackground\Shell";
+        const string AppPaths = @"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths";
+        static readonly string[] BuiltInDesktopItems = { "Gadgets", "Display", "Personalize" };
 
-        internal static void CreateCustomCommand(string file, string keyword)
-        {
-            if (!keyword.EndsWith(".exe"))
-            {
-                keyword = keyword + ".exe";
-            }
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        static extern IntPtr SendNotifyMessage(IntPtr hWnd, uint msg, UIntPtr wParam, string lParam);
+        static readonly IntPtr HwndBroadcast = new IntPtr(0xffff);
+        const uint WmSettingChange = 0x001A;
 
-            string key = @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\" + keyword;
-
-            Registry.LocalMachine.CreateSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\" + keyword);
-            Registry.SetValue(key, "", "\"" + file.Trim('"') + "\""); // quote: paths with spaces must not split
-            Registry.SetValue(key, "Path", file.Substring(0, file.LastIndexOf("\\")));
+        static string Quote(string path) {
+            if (string.IsNullOrEmpty(path)) return path;
+            path = path.Trim().Trim('"');
+            return "\"" + path + "\"";
         }
-
-        internal static List<string> GetCustomCommands()
-        {
-            List<string> items = new List<string>();
-
-            using (RegistryKey key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\"))
-            {
-                foreach (string command in key.GetSubKeyNames())
-                {
-                    items.Add(command);
-                }
-            }
-
-            return items;
+        static void SetVerb(string keyPath, string label, string command, string icon,
+                string position, bool extended) {
+            UndoJournal.Capture("HKCR", keyPath, "");
+            TweakEngine.WriteValue("HKCR", keyPath, "", label, "String");
+            if (!string.IsNullOrEmpty(icon))
+                TweakEngine.WriteValue("HKCR", keyPath, "Icon", icon, "ExpandString");
+            if (!string.IsNullOrEmpty(position))
+                TweakEngine.WriteValue("HKCR", keyPath, "Position", position, "String");
+            if (extended)
+                TweakEngine.WriteValue("HKCR", keyPath, "Extended", "", "String");
+            TweakEngine.WriteValue("HKCR", keyPath + @"\command", "", command, "ExpandString");
         }
-
-        internal static void DeleteCustomCommand(string command)
-        {
-            Registry.LocalMachine.DeleteSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\" + command, false);
+        static void DeleteVerb(string keyPath) {
+            try {
+                using (RegistryKey root = TweakEngine.OpenHive("HKCR", true))
+                    if (root != null) root.DeleteSubKeyTree(keyPath, false);
+            } catch (Exception ex) { Logger.LogError("IntegratorHelper.DeleteVerb", ex.Message, ex.StackTrace); }
         }
-
-        private static void CreateDefaultCommand(string itemName)
-        {
-            using (RegistryKey key = Registry.ClassesRoot.OpenSubKey(@"DesktopBackground\Shell\" + itemName, true))
-            {
-                key.CreateSubKey("command", RegistryKeyPermissionCheck.Default);
-            }
-        }
-
-        internal static List<string> GetDesktopItems()
-        {
-            List<string> items = new List<string>();
-
-            using (RegistryKey key = Registry.ClassesRoot.OpenSubKey(@"DesktopBackground\Shell", false))
-            {
-                foreach (string item in key.GetSubKeyNames())
-                {
-                    // filter the list, so the default items will not be visible
-                    if (item.Contains("Gadgets")) continue;
-                    if (item.Contains("Display")) continue;
-                    if (item.Contains("Personalize")) continue;
-
-                    items.Add(item);
-                }
-            }
-
-            return items;
-        }
-
-        internal static void RemoveItem(string name)
-        {
-            try
-            {
-                using (RegistryKey key = Registry.ClassesRoot.OpenSubKey(@"DesktopBackground\Shell", true))
-                {
-                    try
-                    {
-                        key.DeleteSubKeyTree(name, false);
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.LogError("Integrator.RemoveItem", ex.Message, ex.StackTrace);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Integrator.RemoveItem", ex.Message, ex.StackTrace);
-            }
-        }
-
-        internal static bool DesktopItemExists(string name)
-        {
-            try
-            {
-                using (RegistryKey key = Registry.ClassesRoot.OpenSubKey(@"DesktopBackground\Shell\" + name, false))
-                {
+        static bool VerbExists(string keyPath) {
+            try {
+                using (RegistryKey root = TweakEngine.OpenHive("HKCR", false))
+                using (RegistryKey key = root.OpenSubKey(keyPath, false))
                     return key != null;
+            } catch { return false; }
+        }
+
+        // ---------- Run-dialog custom commands (App Paths) ----------
+        internal static void CreateCustomCommand(string file, string keyword) {
+            try {
+                string name = keyword.Trim();
+                if (!name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) name += ".exe";
+                string path = AppPaths + "\\" + name;
+                UndoJournal.Capture("HKLM", path, "");
+                TweakEngine.WriteValue("HKLM", path, "", file, "String");
+                string folder = Path.GetDirectoryName(file);
+                if (!string.IsNullOrEmpty(folder))
+                    TweakEngine.WriteValue("HKLM", path, "Path", folder + "\\", "String");
+            } catch (Exception ex) { Logger.LogError("IntegratorHelper.CreateCustomCommand", ex.Message, ex.StackTrace); }
+        }
+        internal static List<string> GetCustomCommands() {
+            List<string> commands = new List<string>();
+            try {
+                using (RegistryKey root = TweakEngine.OpenHive("HKLM", false))
+                using (RegistryKey key = root.OpenSubKey(AppPaths, false)) {
+                    if (key == null) return commands;
+                    foreach (string name in key.GetSubKeyNames()) {
+                        // Only entries pointing at an existing file are ours to list;
+                        // Windows ships many App Paths entries of its own.
+                        object target = TweakEngine.ReadValue("HKLM", AppPaths + "\\" + name, "");
+                        if (target != null && File.Exists(target.ToString().Trim('"')))
+                            commands.Add(name);
+                    }
                 }
+            } catch (Exception ex) { Logger.LogError("IntegratorHelper.GetCustomCommands", ex.Message, ex.StackTrace); }
+            return commands;
+        }
+        internal static void DeleteCustomCommand(string command) {
+            try {
+                string name = command.Trim();
+                if (!name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) name += ".exe";
+                using (RegistryKey root = TweakEngine.OpenHive("HKLM", true))
+                    if (root != null) root.DeleteSubKeyTree(AppPaths + "\\" + name, false);
+            } catch (Exception ex) { Logger.LogError("IntegratorHelper.DeleteCustomCommand", ex.Message, ex.StackTrace); }
+        }
+
+        // ---------- Desktop context-menu items ----------
+        static void CreateDefaultCommand(string itemName) {
+            // A placeholder verb the UI fills in via AddItem.
+            TweakEngine.WriteValue("HKCR", DesktopShell + "\\" + itemName, "", itemName, "String");
+            TweakEngine.WriteValue("HKCR", DesktopShell + "\\" + itemName + @"\command", "", "", "String");
+        }
+        internal static List<string> GetDesktopItems() {
+            List<string> items = new List<string>();
+            try {
+                using (RegistryKey root = TweakEngine.OpenHive("HKCR", false))
+                using (RegistryKey key = root.OpenSubKey(DesktopShell, false)) {
+                    if (key == null) return items;
+                    foreach (string name in key.GetSubKeyNames()) {
+                        bool builtIn = false;
+                        foreach (string b in BuiltInDesktopItems)
+                            if (string.Equals(b, name, StringComparison.OrdinalIgnoreCase)) builtIn = true;
+                        if (!builtIn) items.Add(name);
+                    }
+                }
+            } catch (Exception ex) { Logger.LogError("IntegratorHelper.GetDesktopItems", ex.Message, ex.StackTrace); }
+            return items;
+        }
+        internal static bool DesktopItemExists(string name) { return VerbExists(DesktopShell + "\\" + name); }
+        internal static void RemoveItem(string name) {
+            try { DeleteVerb(DesktopShell + "\\" + name); }
+            catch (Exception ex) { Logger.LogError("Integrator.RemoveItem", ex.Message, ex.StackTrace); }
+        }
+        internal static void RemoveAllItems(List<string> items) {
+            try { foreach (string item in items) RemoveItem(item); }
+            catch (Exception ex) { Logger.LogError("Integrator.RemoveAllItems", ex.Message, ex.StackTrace); }
+        }
+        internal static void AddItem(string name, string item, string icon,
+                DesktopTypePosition position, bool shift, DesktopItemType type) {
+            try {
+                if (!DesktopItemExists(name)) CreateDefaultCommand(name);
+                string command;
+                switch (type) {
+                    case DesktopItemType.Folder:
+                        command = "explorer.exe " + Quote(item);
+                        if (string.IsNullOrEmpty(icon)) icon = FolderDefaultIcon;
+                        break;
+                    case DesktopItemType.Link:
+                        command = "explorer.exe " + Quote(item);
+                        break;
+                    case DesktopItemType.Command:
+                        command = item;
+                        break;
+                    default: // Program / File
+                        command = Quote(item);
+                        break;
+                }
+                SetVerb(DesktopShell + "\\" + name, name, command, icon,
+                    position.ToString(), shift);
+            } catch (Exception ex) { Logger.LogError("IntegratorHelper.AddItem", ex.Message, ex.StackTrace); }
+        }
+
+        // ---------- icons ----------
+        internal static string ExtractIconFromExecutable(string itemName, string fileName) {
+            try {
+                Directory.CreateDirectory(CoreHelper.ExtractedIconsFolder);
+                string target = Path.Combine(CoreHelper.ExtractedIconsFolder,
+                    Utilities.SanitizeFileFolderName(itemName) + ".ico");
+                using (Icon icon = Icon.ExtractAssociatedIcon(fileName))
+                using (FileStream stream = new FileStream(target, FileMode.Create))
+                    icon.Save(stream);
+                return target;
+            } catch (Exception ex) {
+                Logger.LogError("IntegratorHelper.ExtractIconFromExecutable", ex.Message, ex.StackTrace);
+                return string.Empty;
             }
-            catch (Exception ex)
-            {
-                Logger.LogError("Integrator.ItemExists", ex.Message, ex.StackTrace);
-                return false;
+        }
+        internal static string DownloadFavicon(string link, string name) {
+            try {
+                string url = link.Trim();
+                if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                    && !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                    url = "http://" + url;
+                Uri uri = new Uri(url);
+                string favicon = uri.Scheme + "://" + uri.Host + "/favicon.ico";
+                Directory.CreateDirectory(CoreHelper.FavIconsFolder);
+                string target = Path.Combine(CoreHelper.FavIconsFolder,
+                    Utilities.SanitizeFileFolderName(name) + ".ico");
+                using (WebClient client = new WebClient())
+                    client.DownloadFile(favicon, target);
+                return target;
+            } catch (Exception ex) {
+                Logger.LogError("Integrator.DownloadFavicon", ex.Message, ex.StackTrace);
+                return string.Empty;
             }
         }
 
-        internal static bool TakeOwnershipExists()
-        {
-            try
-            {
-                using (RegistryKey key = Registry.ClassesRoot.OpenSubKey(@"*\shell\runas", false))
-                {
-                    return key != null && key.GetValue("").ToString() == "Take Ownership";
-                }
-            }
-            catch (Exception ex)
-            {
+        // ---------- Open CMD here / Take Ownership ----------
+        static readonly string[] CmdHereKeys = {
+            @"Directory\shell\OpenWithCMD",
+            @"Directory\Background\shell\OpenWithCMD",
+            @"Drive\shell\OpenWithCMD",
+        };
+        internal static bool OpenWithCMDExists() { return VerbExists(CmdHereKeys[0]); }
+        internal static void InstallOpenWithCMD() {
+            foreach (string key in CmdHereKeys)
+                SetVerb(key, "Open Command Prompt here",
+                    @"cmd.exe /s /k pushd ""%V""", @"%SystemRoot%\System32\cmd.exe", null, false);
+        }
+        internal static void DeleteOpenWithCMD() {
+            foreach (string key in CmdHereKeys) DeleteVerb(key);
+        }
+
+        // takeown + icacls are the documented ownership tools; the verb is
+        // registered for files (*), folders and drives, elevated via runas.
+        static readonly string[] OwnershipKeys = {
+            @"*\shell\runas", @"Directory\shell\runas", @"Drive\shell\runas",
+        };
+        internal static bool TakeOwnershipExists() {
+            try {
+                object label = TweakEngine.ReadValue("HKCR", OwnershipKeys[0], "");
+                return label != null && label.ToString().IndexOf("Take Ownership",
+                    StringComparison.OrdinalIgnoreCase) >= 0;
+            } catch (Exception ex) {
                 Logger.LogError("Integrator.TakeOwnershipExists", ex.Message, ex.StackTrace);
                 return false;
             }
         }
-
-        internal static bool OpenWithCMDExists()
-        {
-            try
-            {
-                using (RegistryKey key = Registry.ClassesRoot.OpenSubKey(@"Directory\shell\OpenWithCMD", false))
-                {
-                    return key != null;
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Integrator.OpenWithCMDExists", ex.Message, ex.StackTrace);
-                return false;
-            }
-        }
-
-        internal static void RemoveAllItems(List<string> items)
-        {
-            using (RegistryKey key = Registry.ClassesRoot.OpenSubKey(@"DesktopBackground\Shell", true))
-            {
-                foreach (string item in items)
-                {
-                    try
-                    {
-                        key.DeleteSubKeyTree(item, false);
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.LogError("Integrator.RemoveAllItems", ex.Message, ex.StackTrace);
+        internal static void InstallTakeOwnership(bool remove) {
+            try {
+                if (remove) {
+                    foreach (string key in OwnershipKeys) DeleteVerb(key);
+                } else {
+                    foreach (string key in OwnershipKeys) {
+                        string target = key.StartsWith("*") ? "\"%1\"" : "\"%1\"";
+                        string command = "cmd.exe /c takeown /f " + target
+                            + " && icacls " + target + " /grant administrators:F";
+                        SetVerb(key, "Take Ownership", command,
+                            @"%SystemRoot%\System32\imageres.dll,-5325", null, false);
+                        TweakEngine.WriteValue("HKCR", key, "HasLUAShield", "", "String");
+                        TweakEngine.WriteValue("HKCR", key, "NoWorkingDirectory", "", "String");
                     }
                 }
-            }
+                SendNotifyMessage(HwndBroadcast, WmSettingChange, UIntPtr.Zero, "ShellState");
+            } catch (Exception ex) { Logger.LogError("Integrator.TakeOwnership", ex.Message, ex.StackTrace); }
         }
 
-        internal static string ExtractIconFromExecutable(string itemName, string fileName)
-        {
-            if (!File.Exists(fileName)) return string.Empty;
-
-            using (Icon icon = Icon.ExtractAssociatedIcon(fileName))
-            {
-                if (icon == null) return string.Empty;
-
-                string iconPath = Path.Combine(CoreHelper.ExtractedIconsFolder, itemName + ".ico");
-                using (Bitmap bitmap = icon.ToBitmap())
-                {
-                    bitmap.Save(iconPath, ImageFormat.Bmp);
-                }
-
-                return iconPath;
-            }
-        }
-
-        internal static string DownloadFavicon(string link, string name)
-        {
-            string favicon = string.Empty;
-
-            try
-            {
-                Uri url = new Uri(link);
-                if (url.HostNameType == UriHostNameType.Dns)
-                {
-                    HttpWebRequest request = (HttpWebRequest)WebRequest.Create("http://" + url.Host + "/favicon.ico");
-                    request.Timeout = 10000;
-                    request.ReadWriteTimeout = 10000;
-
-                    using (HttpWebResponse response = (HttpWebResponse)request.GetResponse())
-                    using (Stream stream = response.GetResponseStream())
-                    using (Image image = Image.FromStream(stream))
-                    {
-                        string iconPath = Path.Combine(CoreHelper.FavIconsFolder, name + ".ico");
-                        image.Save(iconPath, ImageFormat.Bmp);
-                        favicon = iconPath;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Integrator.DownloadFavicon", ex.Message, ex.StackTrace);
-            }
-
-            return favicon;
-        }
-
-        internal static void AddItem(string name, string item, string icon, DesktopTypePosition position, bool shift, DesktopItemType type)
-        {
-            using (RegistryKey key = Registry.ClassesRoot.OpenSubKey(@"DesktopBackground\Shell", true))
-            {
-                key.CreateSubKey(name, RegistryKeyPermissionCheck.Default);
-            }
-
-            CreateDefaultCommand(name);
-
-            if (shift)
-            {
-                Registry.SetValue(@"HKEY_CLASSES_ROOT\DesktopBackground\Shell\" + name, "Extended", "");
-            }
-            else
-            {
-                using (RegistryKey key = Registry.ClassesRoot.OpenSubKey(@"DesktopBackground\Shell\" + name, true))
-                {
-                    key.CreateSubKey(name, RegistryKeyPermissionCheck.Default);
-                }
-            }
-
-            Registry.SetValue(@"HKEY_CLASSES_ROOT\DesktopBackground\Shell\" + name, "Icon", icon);
-            Registry.SetValue(@"HKEY_CLASSES_ROOT\DesktopBackground\Shell\" + name, "Position", position.ToString());
-
-            switch (type)
-            {
-                case DesktopItemType.Program:
-                    Registry.SetValue(@"HKEY_CLASSES_ROOT\DesktopBackground\Shell\" + name + "\\command", "", QuoteCommandPath(item));
-                    break;
-                case DesktopItemType.Folder:
-                    Registry.SetValue(@"HKEY_CLASSES_ROOT\DesktopBackground\Shell\" + name + "\\command", "", "explorer.exe \"" + item.Trim('"') + "\"");
-                    break;
-                case DesktopItemType.Link:
-                    Registry.SetValue(@"HKEY_CLASSES_ROOT\DesktopBackground\Shell\" + name + "\\command", "", "explorer.exe \"" + item.Trim('"') + "\"");
-                    break;
-                case DesktopItemType.File:
-                    string tmp = @"""";
-                    string tmp2 = "explorer.exe";
-
-                    Registry.SetValue(@"HKEY_CLASSES_ROOT\DesktopBackground\Shell\" + name + "\\command", "", tmp2 + " " + tmp + item + tmp);
-                    break;
-                case DesktopItemType.Command:
-                    Registry.SetValue(@"HKEY_CLASSES_ROOT\DesktopBackground\Shell\" + name + "\\command", "", item);
-                    break;
-            }
-        }
-
-        // Quote the executable part of a command line when it is a path
-        // containing spaces and is not already quoted.
-        static string QuoteCommandPath(string item)
-        {
-            if (string.IsNullOrWhiteSpace(item)) return item;
-            string trimmed = item.Trim();
-            if (trimmed.StartsWith("\"")) return trimmed;
-            string[] exts = { ".exe", ".bat", ".cmd", ".com" };
-            foreach (string ext in exts)
-            {
-                int at = trimmed.IndexOf(ext, StringComparison.OrdinalIgnoreCase);
-                if (at > 0 && trimmed.Substring(0, at).Contains(" "))
-                    return "\"" + trimmed.Substring(0, at + ext.Length) + "\"" + trimmed.Substring(at + ext.Length);
-            }
-            return trimmed;
-        }
-
-        internal static void InstallOpenWithCMD()
-        {
-            Utilities.ImportRegistryScript(CoreHelper.ScriptsFolder + "AddOpenWithCMD.reg");
-        }
-
-        internal static void DeleteOpenWithCMD()
-        {
-            Registry.ClassesRoot.DeleteSubKeyTree(@"Directory\shell\OpenWithCMD", false);
-            Registry.ClassesRoot.DeleteSubKeyTree(@"Directory\Background\shell\OpenWithCMD", false);
-            Registry.ClassesRoot.DeleteSubKeyTree(@"Drive\shell\OpenWithCMD", false);
-        }
-
-        internal static void InstallTakeOwnership(bool remove)
-        {
-            if (!File.Exists(CoreHelper.ReadyMadeMenusFolder + "InstallTakeOwnership.reg"))
-            {
-                try
-                {
-                    File.WriteAllText(CoreHelper.ReadyMadeMenusFolder + "InstallTakeOwnership.reg", Properties.Resources.InstallTakeOwnership);
-                }
-                catch (Exception ex)
-                {
-                    Logger.LogError("Integrator.TakeOwnership", ex.Message, ex.StackTrace);
-                }
-            }
-            if (!File.Exists(CoreHelper.ReadyMadeMenusFolder + "RemoveTakeOwnership.reg"))
-            {
-                try
-                {
-                    File.WriteAllText(CoreHelper.ReadyMadeMenusFolder + "RemoveTakeOwnership.reg", Properties.Resources.RemoveTakeOwnership);
-                }
-                catch (Exception ex)
-                {
-                    Logger.LogError("Integrator.TakeOwnership", ex.Message, ex.StackTrace);
-                }
-            }
-
-            if (!remove)
-            {
-                Utilities.ImportRegistryScript(CoreHelper.ReadyMadeMenusFolder + "InstallTakeOwnership.reg");
-            }
-            else
-            {
-                Utilities.ImportRegistryScript(CoreHelper.ReadyMadeMenusFolder + "RemoveTakeOwnership.reg");
-            }
-        }
-
-        /// <summary>
-        /// PATH System Variables functions
-        /// </summary>
-
-        const int HWND_BROADCAST = 0xffff;
-        const uint WM_SETTINGCHANGE = 0x001a;
-
-        [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)]
-        static extern bool SendNotifyMessage(IntPtr hWnd, uint Msg, UIntPtr wParam, string lParam);
-
-        internal static string[] GetPathSystemVariables()
-        {
-            try
-            {
-                string basePathKey = @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment";
-                using (var key = Registry.LocalMachine.OpenSubKey(basePathKey, false))
-                {
-                    string result = key.GetValue("Path", string.Empty, RegistryValueOptions.DoNotExpandEnvironmentNames).ToString(); // keep %SystemRoot% etc. unexpanded, or write-back destroys them
-                    return result.Split(';');
-                }
-            }
-            catch (Exception ex)
-            {
+        // ---------- system PATH ----------
+        const string EnvironmentKey = @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment";
+        internal static string[] GetPathSystemVariables() {
+            try {
+                object value = TweakEngine.ReadValue("HKLM", EnvironmentKey, "Path");
+                if (value == null) return new string[0];
+                return value.ToString().Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+            } catch (Exception ex) {
                 Logger.LogError("Integrator.GetPathSystemVariables", ex.Message, ex.StackTrace);
-                return new string[] { };
+                return new string[0];
             }
         }
-
-        internal static void UpdatePathSystemVariables(string[] newValues)
-        {
-            if (newValues == null || newValues.Length <= 0)
-            {
-                return;
-            }
-
-            try
-            {
-                string basePathKey = @"SYSTEM\CurrentControlSet\Control\Session Manager\Environment";
-                using (var key = Registry.LocalMachine.OpenSubKey(basePathKey, true))
-                {
-                    string updatedSystemVariables = string.Join(";", newValues);
-                    key.SetValue("Path", updatedSystemVariables, RegistryValueKind.ExpandString);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Integrator.UpdatePathSystemVariables", ex.Message, ex.StackTrace);
-            }
+        internal static void UpdatePathSystemVariables(string[] newValues) {
+            try {
+                UndoJournal.Capture("HKLM", EnvironmentKey, "Path");
+                TweakEngine.WriteValue("HKLM", EnvironmentKey, "Path",
+                    string.Join(";", newValues), "ExpandString");
+                ApplyPathSystemVariables();
+            } catch (Exception ex) { Logger.LogError("Integrator.UpdatePathSystemVariables", ex.Message, ex.StackTrace); }
         }
-
-        // Notifies the shell that System variables have been changed
-        // Otherwise, a restart is needed
-        internal static void ApplyPathSystemVariables()
-        {
-            SendNotifyMessage((IntPtr)HWND_BROADCAST, WM_SETTINGCHANGE, (UIntPtr)0, "Environment");
+        internal static void ApplyPathSystemVariables() {
+            // Tell Explorer/other processes the environment changed.
+            SendNotifyMessage(HwndBroadcast, WmSettingChange, UIntPtr.Zero, "Environment");
         }
     }
 }

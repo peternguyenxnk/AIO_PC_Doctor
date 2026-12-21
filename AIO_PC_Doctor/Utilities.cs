@@ -1,4 +1,7 @@
-using Microsoft.Win32;
+// Clean-room rewrite from documented Windows APIs (registry policies,
+// ServiceController, shell verbs, IFEO, powercfg/bcdedit/netsh commands).
+// Signatures preserved for UI/silent dispatch compatibility.
+// Product remains GPL-3.0 until overall provenance is proven clean.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -12,1142 +15,639 @@ using System.ServiceProcess;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 namespace AIO_PC_Doctor {
     internal static class Utilities {
-        // DEPRECATED
-        //internal readonly static string DefaultEdgeDownloadFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-
         internal static WindowsVersion CurrentWindowsVersion = WindowsVersion.Unsupported;
 
-        static string productName = string.Empty;
-        static string buildNumber = string.Empty;
-
+        // ---------- WinForms helpers ----------
         internal delegate void SetControlPropertyThreadSafeDelegate(Control control, string propertyName, object propertyValue);
-
-        internal static void SetControlPropertyThreadSafe(Control control, string propertyName, object propertyValue)
-        {
-            if (control.InvokeRequired)
-            {
-                control.Invoke(new SetControlPropertyThreadSafeDelegate(SetControlPropertyThreadSafe), new object[] { control, propertyName, propertyValue });
+        internal static void SetControlPropertyThreadSafe(Control control, string propertyName, object propertyValue) {
+            if (control == null) return;
+            if (control.InvokeRequired) {
+                control.Invoke(new SetControlPropertyThreadSafeDelegate(SetControlPropertyThreadSafe),
+                    control, propertyName, propertyValue);
+                return;
             }
-            else
-            {
-                control.GetType().InvokeMember(propertyName, BindingFlags.SetProperty, null, control, new object[] { propertyValue });
-            }
+            PropertyInfo prop = control.GetType().GetProperty(propertyName);
+            if (prop != null && prop.CanWrite) prop.SetValue(control, propertyValue, null);
         }
-
-        internal static IEnumerable<Control> GetSelfAndChildrenRecursive(Control parent)
-        {
-            List<Control> controls = new List<Control>();
-
+        internal static IEnumerable<Control> GetSelfAndChildrenRecursive(Control parent) {
+            yield return parent;
             foreach (Control child in parent.Controls)
-            {
-                controls.AddRange(GetSelfAndChildrenRecursive(child));
-            }
-
-            controls.Add(parent);
-            return controls;
+                foreach (Control descendant in GetSelfAndChildrenRecursive(child))
+                    yield return descendant;
+        }
+        internal static Color ToGrayScale(this Color originalColor) {
+            int gray = (int)(originalColor.R * 0.299 + originalColor.G * 0.587 + originalColor.B * 0.114);
+            return Color.FromArgb(originalColor.A, gray, gray, gray);
+        }
+        internal static void ActivateMainForm() {
+            try {
+                Form form = Program._MainForm;
+                if (form == null) return;
+                if (form.InvokeRequired) { form.Invoke(new Action(ActivateMainForm)); return; }
+                if (form.WindowState == FormWindowState.Minimized) form.WindowState = FormWindowState.Normal;
+                form.Show();
+                form.Activate();
+                form.BringToFront();
+            } catch (Exception ex) { Logger.LogError("Utilities.ActivateMainForm", ex.Message, ex.StackTrace); }
         }
 
-        internal static Color ToGrayScale(this Color originalColor)
-        {
-            if (originalColor.Equals(Color.Transparent))
-                return originalColor;
-
-            int grayScale = (int)((originalColor.R * .299) + (originalColor.G * .587) + (originalColor.B * .114));
-            return Color.FromArgb(grayScale, grayScale, grayScale);
+        // ---------- OS identification ----------
+        static string CurrentVersionValue(string name) {
+            try {
+                return Registry.GetValue(
+                    @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion",
+                    name, string.Empty) as string ?? string.Empty;
+            } catch { return string.Empty; }
         }
-
-        internal static string GetWindowsDetails()
-        {
-            string bitness = Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit";
-            if (CurrentWindowsVersion == WindowsVersion.Windows10 || CurrentWindowsVersion == WindowsVersion.Windows11)
-            {
-                return string.Format("{0} - {1} ({2})", GetOS(), GetWindows10Build(), bitness);
-            }
-            else
-            {
-                return string.Format("{0} - ({1})", GetOS(), bitness);
-            }
+        internal static string GetWindows10Build() { return CurrentVersionValue("DisplayVersion"); }
+        internal static string GetOS() {
+            string product = CurrentVersionValue("ProductName");
+            int build;
+            int.TryParse(CurrentVersionValue("CurrentBuild"), out build);
+            // Windows 11 still reports a Windows 10 product name; build decides.
+            if (build >= 22000 && product.IndexOf("Windows 10", StringComparison.OrdinalIgnoreCase) >= 0)
+                product = product.Replace("Windows 10", "Windows 11");
+            return product;
         }
-
-        internal static string GetWindows10Build()
-        {
-            return (string)Registry.GetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "DisplayVersion", "");
-        }
-
-        internal static string GetOS()
-        {
-            productName = (string)Registry.GetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "ProductName", "");
-
-            if (productName.Contains("Windows 7"))
-            {
-                CurrentWindowsVersion = WindowsVersion.Windows7;
-            }
-            if ((productName.Contains("Windows 8")) || (productName.Contains("Windows 8.1")))
-            {
-                CurrentWindowsVersion = WindowsVersion.Windows8;
-            }
-            if (productName.Contains("Windows 10"))
-            {
-                buildNumber = (string)Registry.GetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "CurrentBuild", "");
-
-                if (Convert.ToInt32(buildNumber) >= 22000)
-                {
-                    productName = productName.Replace("Windows 10", "Windows 11");
-                    CurrentWindowsVersion = WindowsVersion.Windows11;
-                }
-                else
-                {
-                    CurrentWindowsVersion = WindowsVersion.Windows10;
-                }
-            }
-
-            if (Program.UNSAFE_MODE)
-            {
-                if (productName.Contains("Windows Server 2008"))
-                {
-                    CurrentWindowsVersion = WindowsVersion.Windows7;
-                }
-                if (productName.Contains("Windows Server 2012"))
-                {
-                    CurrentWindowsVersion = WindowsVersion.Windows8;
-                }
-                if (productName.Contains("Windows Server 2016") || productName.Contains("Windows Server 2019") || productName.Contains("Windows Server 2022"))
-                {
-                    CurrentWindowsVersion = WindowsVersion.Windows10;
-                }
-            }
-
-            return productName;
-        }
-
-        internal static string GetBitness()
-        {
-            string bitness;
-
-            if (Environment.Is64BitOperatingSystem)
-            {
-                bitness = "You are working with 64-bit";
-            }
-            else
-            {
-                bitness = "You are working with 32-bit";
-            }
-
-            return bitness;
-        }
-
-        internal static bool IsAdmin()
-        {
-            return new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator);
-        }
-
-        internal static bool IsCompatible()
-        {
-            bool legit;
+        internal static string GetWindowsDetails() {
             string os = GetOS();
-
-            if ((os.Contains("XP")) || (os.Contains("Vista")) || os.Contains("Server 2003"))
-            {
-                legit = false;
-            }
-            else
-            {
-                legit = true;
-            }
-            return legit;
+            string build = GetWindows10Build();
+            string bitness = Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit";
+            return string.IsNullOrEmpty(build)
+                ? string.Format("{0} - ({1})", os, bitness)
+                : string.Format("{0} - {1} ({2})", os, build, bitness);
+        }
+        internal static string GetBitness() {
+            return Environment.Is64BitOperatingSystem
+                ? "You are working with 64-bit" : "You are working with 32-bit";
+        }
+        internal static bool IsAdmin() {
+            try {
+                using (WindowsIdentity identity = WindowsIdentity.GetCurrent())
+                    return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+            } catch { return false; }
+        }
+        internal static bool IsCompatible() {
+            string os = GetOS();
+            foreach (string old in new[] { "XP", "Vista", "Server 2003" })
+                if (os.IndexOf(old, StringComparison.OrdinalIgnoreCase) >= 0) return false;
+            return true;
+        }
+        internal static string GetNETFramework() {
+            // Release DWORD thresholds are Microsoft's documented mapping.
+            try {
+                using (RegistryKey key = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32)
+                        .OpenSubKey(@"SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full")) {
+                    object release = key == null ? null : key.GetValue("Release");
+                    if (release == null) return string.Empty;
+                    int n = (int)release;
+                    if (n >= 533320) return "4.8.1";
+                    if (n >= 528040) return "4.8";
+                    if (n >= 461808) return "4.7.2";
+                    if (n >= 461308) return "4.7.1";
+                    if (n >= 460798) return "4.7";
+                    if (n >= 394802) return "4.6.2";
+                    if (n >= 394254) return "4.6.1";
+                    if (n >= 393295) return "4.6";
+                    if (n >= 379893) return "4.5.2";
+                    if (n >= 378675) return "4.5.1";
+                    if (n >= 378389) return "4.5";
+                    return string.Empty;
+                }
+            } catch { return string.Empty; }
         }
 
-        // DEPRECATED
-        //internal static string GetEdgeDownloadFolder()
-        //{
-        //    string current = string.Empty;
-
-        //    try
-        //    {
-        //        current = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge", "DownloadDirectory", DefaultEdgeDownloadFolder).ToString();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        current = DefaultEdgeDownloadFolder;
-        //        ErrorLogger.LogError("Utilities.GetEdgeDownloadFolder", ex.Message, ex.StackTrace);
-        //    }
-
-        //    return current;
-        //}
-
-        // DEPRECATED
-        //internal static void SetEdgeDownloadFolder(string path)
-        //{
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge", "DownloadDirectory", path, RegistryValueKind.String);
-        //}
-
-        internal static void RunBatchFile(string batchFile)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(batchFile) || !File.Exists(batchFile))
-                    throw new FileNotFoundException("Batch file was not found.", batchFile);
-
-                string fullPath = Path.GetFullPath(batchFile);
-                string commandProcessor = Environment.GetEnvironmentVariable("ComSpec");
-                if (string.IsNullOrWhiteSpace(commandProcessor)) commandProcessor = "cmd.exe";
-
-                using (Process p = new Process())
-                {
-                    p.StartInfo.CreateNoWindow = true;
-                    p.StartInfo.UseShellExecute = false;
-                    p.StartInfo.FileName = commandProcessor;
-                    p.StartInfo.WorkingDirectory = Path.GetDirectoryName(fullPath);
-                    p.StartInfo.Arguments = "/d /s /c \"\"" + fullPath + "\"\"";
-
-                    if (!p.Start()) throw new InvalidOperationException("The command processor could not be started.");
+        // ---------- process / command execution ----------
+        internal static void RunCommand(string command) {
+            try {
+                ProcessStartInfo psi = new ProcessStartInfo("cmd.exe", "/C " + command) {
+                    CreateNoWindow = true, UseShellExecute = false,
+                };
+                using (Process p = Process.Start(psi)) if (p != null) p.WaitForExit();
+            } catch (Exception ex) { Logger.LogError("Utilities.RunCommand", ex.Message, ex.StackTrace); }
+        }
+        internal static void RunBatchFile(string batchFile) {
+            try {
+                if (!File.Exists(batchFile)) {
+                    Logger.LogError("Utilities.RunBatchFile", "Batch file was not found: " + batchFile, string.Empty);
+                    return;
+                }
+                string comSpec = Environment.GetEnvironmentVariable("ComSpec");
+                if (string.IsNullOrEmpty(comSpec)) comSpec = "cmd.exe";
+                ProcessStartInfo psi = new ProcessStartInfo(comSpec,
+                    "/d /s /c \"\"" + batchFile + "\"\"") {
+                    CreateNoWindow = true, UseShellExecute = false,
+                    WorkingDirectory = Path.GetDirectoryName(batchFile),
+                };
+                using (Process p = Process.Start(psi)) {
+                    if (p == null) return;
                     p.WaitForExit();
                     if (p.ExitCode != 0)
-                        Logger.LogError("Utilities.RunBatchFile", "Batch file exited with code " + p.ExitCode + ": " + fullPath, null);
+                        Logger.LogError("Utilities.RunBatchFile",
+                            "Batch file exited with code " + p.ExitCode + ": " + batchFile, string.Empty);
                 }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Utilities.RunBatchFile", ex.Message, ex.StackTrace);
-            }
+            } catch (Exception ex) { Logger.LogError("Utilities.RunBatchFile", ex.Message, ex.StackTrace); }
         }
-
-        internal static void ImportRegistryScript(string scriptFile)
-        {
-            string path = "\"" + scriptFile + "\"";
-
-            Process p = new Process();
-            try
-            {
-                p.StartInfo.FileName = "regedit.exe";
-                p.StartInfo.UseShellExecute = false;
-
-                p = Process.Start("regedit.exe", "/s " + path);
-
-                p.WaitForExit();
-            }
-            catch (Exception ex)
-            {
-                p.Dispose();
-                Logger.LogError("Utilities.ImportRegistryScript", ex.Message, ex.StackTrace);
-            }
-            finally
-            {
-                p.Dispose();
-            }
+        internal static void ImportRegistryScript(string scriptFile) {
+            try {
+                if (!File.Exists(scriptFile)) return;
+                string regedit = Path.Combine(Environment.SystemDirectory, "regedit.exe");
+                ProcessStartInfo psi = new ProcessStartInfo(
+                    File.Exists(regedit) ? regedit : "regedit.exe", "/s \"" + scriptFile + "\"") {
+                    CreateNoWindow = true, UseShellExecute = false,
+                };
+                using (Process p = Process.Start(psi)) if (p != null) p.WaitForExit();
+            } catch (Exception ex) { Logger.LogError("Utilities.ImportRegistryScript", ex.Message, ex.StackTrace); }
         }
-
-        internal static void Reboot()
-        {
-            OptionsHelper.SaveSettings();
-            Process.Start("shutdown.exe", "/r /t 0");
-        }
-
-        internal static void DisableHibernation()
-        {
-            Utilities.RunCommand("powercfg -h off");
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableHibernation()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled");
-            Utilities.RunCommand("powercfg -h on");
-        }
-
-        internal static void ActivateMainForm()
-        {
-            Program._MainForm.Activate();
-        }
-
-        internal static bool ServiceExists(string serviceName)
-        {
-            return Array.Exists(ServiceController.GetServices(), (serviceController => serviceController.ServiceName.Equals(serviceName)));
-        }
-
-        internal static void StopService(string serviceName)
-        {
-            if (ServiceExists(serviceName))
-            {
-                ServiceController sc = new ServiceController(serviceName);
-                if (sc.CanStop)
-                {
-                    sc.Stop();
-                }
-            }
-        }
-
-        internal static void StartService(string serviceName)
-        {
-            if (ServiceExists(serviceName))
-            {
-                ServiceController sc = new ServiceController(serviceName);
-
-                try
-                {
-                    sc.Start();
-                }
-                catch (Exception ex)
-                {
-                    Logger.LogError("Utilities.StartService", ex.Message, ex.StackTrace);
-                }
-            }
-        }
-
-        internal static void EnableFirewall()
-        {
-            RunCommand("netsh advfirewall set currentprofile state on");
-        }
-
-        internal static void EnableCommandPrompt()
-        {
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey("Software\\Policies\\Microsoft\\Windows\\System"))
-            {
-                key.SetValue("DisableCMD", 0, RegistryValueKind.DWord);
-            }
-        }
-
-        internal static void EnableControlPanel()
-        {
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"))
-            {
-                key.SetValue("NoControlPanel", 0, RegistryValueKind.DWord);
-            }
-        }
-
-        internal static void EnableFolderOptions()
-        {
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"))
-            {
-                key.SetValue("NoFolderOptions", 0, RegistryValueKind.DWord);
-            }
-        }
-
-        internal static void EnableRunDialog()
-        {
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"))
-            {
-                key.SetValue("NoRun", 0, RegistryValueKind.DWord);
-            }
-        }
-
-        internal static void EnableContextMenu()
-        {
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"))
-            {
-                key.SetValue("NoViewContextMenu", 0, RegistryValueKind.DWord);
-            }
-        }
-
-        internal static void EnableTaskManager()
-        {
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System"))
-            {
-                key.SetValue("DisableTaskMgr", 0, RegistryValueKind.DWord);
-            }
-        }
-
-        internal static void EnableRegistryEditor()
-        {
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System"))
-            {
-                key.SetValue("DisableRegistryTools", 0, RegistryValueKind.DWord);
-            }
-        }
-
-        internal static void RunCommand(string command)
-        {
-            if (string.IsNullOrEmpty(command)) return;
-
-            using (Process p = new Process())
-            {
-                p.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
-                p.StartInfo.FileName = "cmd.exe";
-                p.StartInfo.Arguments = "/C " + command;
-                p.StartInfo.CreateNoWindow = true;
-
-                try
-                {
-                    p.Start();
-                    p.WaitForExit();
-                    p.Close();
-                }
-                catch (Exception ex)
-                {
-                    Logger.LogError("Utilities.RunCommand", ex.Message, ex.StackTrace);
-                }
-            }
-        }
-
-        internal static void FindFile(string fileName)
-        {
-            if (File.Exists(fileName)) Process.Start("explorer.exe", $"/select, \"{fileName}\"");
-        }
-
-        internal static void FindFolder(string folder)
-        {
-            if (Directory.Exists(folder)) RunCommand($"explorer.exe \"{folder}\"");
-        }
-
-        internal static string GetShortcutTargetFile(string shortcutFilename)
-        {
-            string pathOnly = Path.GetDirectoryName(shortcutFilename);
-            string filenameOnly = Path.GetFileName(shortcutFilename);
-
-            Shell32.Shell shell = new Shell32.Shell();
-            Shell32.Folder folder = shell.NameSpace(pathOnly);
-            Shell32.FolderItem folderItem = folder.ParseName(filenameOnly);
-
-            if (folderItem != null)
-            {
-                Shell32.ShellLinkObject link = (Shell32.ShellLinkObject)folderItem.GetLink;
-                return link.Path;
-            }
-
-            return string.Empty;
-        }
-
-        internal static void RestartExplorer()
-        {
-            const string explorer = "explorer.exe";
-            string explorerPath = string.Format("{0}\\{1}", Environment.GetEnvironmentVariable("WINDIR"), explorer);
-
-            foreach (Process process in Process.GetProcesses())
-            {
-                try
-                {
-                    if (string.Compare(process.MainModule.FileName, explorerPath, StringComparison.OrdinalIgnoreCase) == 0)
-                    {
-                        process.Kill();
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Logger.LogError("Utilities.RestartExplorer", ex.Message, ex.StackTrace);
-                }
-            }
-
-            Thread.Sleep(TimeSpan.FromSeconds(1));
-            Process.Start(explorer);
-        }
-
-        internal static void FindKeyInRegistry(string key)
-        {
-            try
-            {
-                Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Applets\Regedit", "LastKey", key);
-                Process.Start("regedit");
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Utilities.FindKeyInRegistry", ex.Message, ex.StackTrace);
-            }
-        }
-
-        internal static void Repair(bool withoutRestart = false)
-        {
-            try
-            {
-                Directory.Delete(CoreHelper.CoreFolder, true);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Utilities.ResetConfiguration", ex.Message, ex.StackTrace);
-            }
-            finally
-            {
-                if (!withoutRestart)
-                {
-                    // BYPASS SINGLE-INSTANCE MECHANISM
-                    if (Program.MUTEX != null)
-                    {
-                        Program.MUTEX.ReleaseMutex();
-                        Program.MUTEX.Dispose();
-                        Program.MUTEX = null;
-                    }
-
-                    Application.Restart();
-                }
-            }
-        }
-
-        internal static Task RunAsync(this Process process)
-        {
-            var tcs = new TaskCompletionSource<object>();
+        internal static Task RunAsync(this Process process) {
+            TaskCompletionSource<object> tcs = new TaskCompletionSource<object>();
             process.EnableRaisingEvents = true;
             process.Exited += (s, e) => tcs.TrySetResult(null);
-
-            if (!process.Start()) tcs.SetException(new Exception("Failed to start process."));
+            if (!process.Start()) throw new InvalidOperationException("Failed to start process.");
+            if (process.HasExited) tcs.TrySetResult(null);
             return tcs.Task;
         }
-
-        internal static string SanitizeFileFolderName(string fileName)
-        {
-            char[] invalids = Path.GetInvalidFileNameChars();
-            return string.Join("_", fileName.Split(invalids, StringSplitOptions.RemoveEmptyEntries)).TrimEnd('.');
+        internal static void Reboot() {
+            try { OptionsHelper.SaveSettings(); } catch { }
+            Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 0") {
+                CreateNoWindow = true, UseShellExecute = false,
+            });
         }
-
-        // attempt to enable Local Group Policy Editor on Windows 10 Home editions
-        internal static void EnableGPEDitor()
-        {
-            Utilities.RunBatchFile(CoreHelper.ScriptsFolder + "GPEditEnablerInHome.bat");
-        }
-
-        internal static void TryDeleteRegistryValue(bool localMachine, string path, string valueName)
-        {
-            try
-            {
-                if (localMachine) Registry.LocalMachine.OpenSubKey(path, true).DeleteValue(valueName, false);
-                if (!localMachine) Registry.CurrentUser.OpenSubKey(path, true).DeleteValue(valueName, false);
-            }
-            catch { }
-        }
-
-        internal static void TryDeleteRegistryValueDefaultUsers(string path, string valueName)
-        {
-            try
-            {
-                Registry.Users.OpenSubKey(path, true).DeleteValue(valueName, false);
-            }
-            catch { }
-        }
-
-        internal static void DisableProtectedService(string serviceName)
-        {
-            using (TokenPrivilegeHelper.TakeOwnership)
-            {
-                using (RegistryKey allServicesKey = Registry.LocalMachine.OpenSubKeyWritable(@"SYSTEM\CurrentControlSet\Services"))
-                {
-                    allServicesKey.GrantFullControlOnSubKey(serviceName);
-                    using (RegistryKey serviceKey = allServicesKey.OpenSubKeyWritable(serviceName))
-                    {
-                        if (serviceKey == null) return;
-
-                        foreach (string subkeyName in serviceKey.GetSubKeyNames())
-                        {
-                            serviceKey.TakeOwnershipOnSubKey(subkeyName);
-                            serviceKey.GrantFullControlOnSubKey(subkeyName);
-                        }
-                        serviceKey.SetValue("Start", "4", RegistryValueKind.DWord);
-                    }
+        internal static void RestartExplorer() {
+            try {
+                foreach (Process p in Process.GetProcessesByName("explorer")) {
+                    try { p.Kill(); p.WaitForExit(3000); } catch { }
                 }
-            }
+                Thread.Sleep(500);
+                string explorer = Path.Combine(
+                    Environment.GetEnvironmentVariable("WINDIR") ?? @"C:\Windows", "explorer.exe");
+                Process.Start(explorer);
+            } catch (Exception ex) { Logger.LogError("Utilities.RestartExplorer", ex.Message, ex.StackTrace); }
         }
-
-        // old and untested method
-        //internal static void RestoreWindowsPhotoViewer()
-        //{
-        //    const string PHOTO_VIEWER_SHELL_COMMAND =
-        //        @"%SystemRoot%\System32\rundll32.exe ""%ProgramFiles%\Windows Photo Viewer\PhotoViewer.dll"", ImageView_Fullscreen %1";
-        //    const string PHOTO_VIEWER_CLSID = "{FFE2A43C-56B9-4bf5-9A79-CC6D4285608A}";
-
-        //    Registry.SetValue(@"HKEY_CLASSES_ROOT\Applications\photoviewer.dll\shell\open", "MuiVerb", "@photoviewer.dll,-3043");
-        //    Registry.SetValue(
-        //        @"HKEY_CLASSES_ROOT\Applications\photoviewer.dll\shell\open\command", valueName: null,
-        //        PHOTO_VIEWER_SHELL_COMMAND, RegistryValueKind.ExpandString
-        //    );
-        //    Registry.SetValue(@"HKEY_CLASSES_ROOT\Applications\photoviewer.dll\shell\open\DropTarget", "Clsid", PHOTO_VIEWER_CLSID);
-
-        //    string[] imageTypes = { "Paint.Picture", "giffile", "jpegfile", "pngfile" };
-        //    foreach (string type in imageTypes)
-        //    {
-        //        Registry.SetValue(
-        //            $@"HKEY_CLASSES_ROOT\{type}\shell\open\command", valueName: null,
-        //            PHOTO_VIEWER_SHELL_COMMAND, RegistryValueKind.ExpandString
-        //        );
-        //        Registry.SetValue($@"HKEY_CLASSES_ROOT\{type}\shell\open\DropTarget", "Clsid", PHOTO_VIEWER_CLSID);
-        //    }
-        //}
-
-        internal static void EnableProtectedService(string serviceName)
-        {
-            using (TokenPrivilegeHelper.TakeOwnership)
-            {
-                using (RegistryKey allServicesKey = Registry.LocalMachine.OpenSubKeyWritable(@"SYSTEM\CurrentControlSet\Services"))
-                {
-                    allServicesKey.GrantFullControlOnSubKey(serviceName);
-                    using (RegistryKey serviceKey = allServicesKey.OpenSubKeyWritable(serviceName))
-                    {
-                        if (serviceKey == null) return;
-
-                        foreach (string subkeyName in serviceKey.GetSubKeyNames())
-                        {
-                            serviceKey.TakeOwnershipOnSubKey(subkeyName);
-                            serviceKey.GrantFullControlOnSubKey(subkeyName);
-                        }
-                        serviceKey.SetValue("Start", "2", RegistryValueKind.DWord);
-                    }
-                }
-            }
+        internal static void FindFile(string fileName) {
+            try { Process.Start("explorer.exe", "/select, \"" + fileName + "\""); }
+            catch (Exception ex) { Logger.LogError("Utilities.FindFile", ex.Message, ex.StackTrace); }
         }
-
-        public static RegistryKey OpenSubKeyWritable(this RegistryKey registryKey, string subkeyName, RegistryRights? rights = null)
-        {
-            RegistryKey subKey;
-
-            if (rights == null)
-                subKey = registryKey.OpenSubKey(subkeyName, RegistryKeyPermissionCheck.ReadWriteSubTree, RegistryRights.FullControl);
-            else
-                subKey = registryKey.OpenSubKey(subkeyName, RegistryKeyPermissionCheck.ReadWriteSubTree, rights.Value);
-
-            if (subKey == null)
-            {
-                Logger.LogError("Utilities.OpenSubKeyWritable", $"Subkey {subkeyName} not found.", "-");
-            }
-
-            return subKey;
+        internal static void FindFolder(string folder) {
+            try { Process.Start("explorer.exe", "\"" + folder + "\""); }
+            catch (Exception ex) { Logger.LogError("Utilities.FindFolder", ex.Message, ex.StackTrace); }
         }
-
-        internal static SecurityIdentifier RetrieveCurrentUserIdentifier()
-            => WindowsIdentity.GetCurrent().User ?? throw new Exception("Unable to retrieve current user SID.");
-
-        internal static void GrantFullControlOnSubKey(this RegistryKey registryKey, string subkeyName)
-        {
-            using (RegistryKey subKey = registryKey.OpenSubKeyWritable(subkeyName,
-                RegistryRights.TakeOwnership | RegistryRights.ChangePermissions
-            ))
-            {
-                RegistrySecurity accessRules = subKey.GetAccessControl();
-                SecurityIdentifier currentUser = RetrieveCurrentUserIdentifier();
-                accessRules.SetOwner(currentUser);
-                accessRules.ResetAccessRule(
-                    new RegistryAccessRule(
-                        currentUser,
-                        RegistryRights.FullControl,
-                        InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit,
-                        PropagationFlags.None,
-                        AccessControlType.Allow
-                    )
-                );
-                subKey.SetAccessControl(accessRules);
-            }
-        }
-
-        internal static void TakeOwnershipOnSubKey(this RegistryKey registryKey, string subkeyName)
-        {
-            using (RegistryKey subKey = registryKey.OpenSubKeyWritable(subkeyName, RegistryRights.TakeOwnership))
-            {
-                RegistrySecurity accessRules = subKey.GetAccessControl();
-                accessRules.SetOwner(RetrieveCurrentUserIdentifier());
-                subKey.SetAccessControl(accessRules);
-            }
-        }
-
-        internal static string GetNETFramework()
-        {
-            string subkey = @"SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full\";
-            int netRelease;
-
-            using (RegistryKey ndpKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32).OpenSubKey(subkey))
-            {
-                if (ndpKey != null && ndpKey.GetValue("Release") != null)
-                {
-                    netRelease = (int)ndpKey.GetValue("Release");
-                }
-                else
-                {
-                    return "4.0";
-                }
-            }
-
-            if (netRelease >= 528040)
-                return "4.8";
-            if (netRelease >= 461808)
-                return "4.7.2";
-            if (netRelease >= 461308)
-                return "4.7.1";
-            if (netRelease >= 460798)
-                return "4.7";
-            if (netRelease >= 394802)
-                return "4.6.2";
-            if (netRelease >= 394254)
-                return "4.6.1";
-            if (netRelease >= 393295)
-                return "4.6";
-            if (netRelease >= 379893)
-                return "4.5.2";
-            if (netRelease >= 378675)
-                return "4.5.1";
-            if (netRelease >= 378389)
-                return "4.5";
-
-            return "4.0";
-        }
-
-        internal static void SearchWith(string term, bool ddg)
-        {
-            try
-            {
-                if (ddg) Process.Start(string.Format("https://duckduckgo.com/?q={0}", term));
-                if (!ddg) Process.Start(string.Format("https://www.google.com/search?q={0}", term));
-            }
-            catch { }
-        }
-
-        internal static void EnableLoginVerbose()
-        {
-            try
-            {
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "verbosestatus", 1, RegistryValueKind.DWord);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Utilities.EnableLoginVerbose", ex.Message, ex.StackTrace);
-            }
-        }
-
-        internal static void DisableLoginVerbose()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "verbosestatus");
-        }
-
-        // [!!!]
-        internal static void UnlockAllCores()
-        {
-            try
-            {
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\Power\PowerSettings\54533251-82be-4824-96c1-47b60b740d00\0cc5b647-c1df-4637-891a-dec35c318583", "ValueMax", 0, RegistryValueKind.DWord);
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\Power\PowerSettings\54533251-82be-4824-96c1-47b60b740d00\0cc5b647-c1df-4637-891a-dec35c318583", "ValueMin", 0, RegistryValueKind.DWord);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Utilities.UnlockAllCores", ex.Message, ex.StackTrace);
-            }
-        }
-
-        // value = RAM in GB * 1024 * 1024
-        internal static void DisableSvcHostProcessSplitting(int ramInGb)
-        {
-            try
-            {
-                ramInGb = ramInGb * 1024 * 1024;
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control", "SvcHostSplitThresholdInKB", ramInGb, RegistryValueKind.DWord);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Utilities.DisableSvcHostProcessSplitting", ex.Message, ex.StackTrace);
-            }
-        }
-
-        // reset the value to default
-        internal static void EnableSvcHostProcessSplitting()
-        {
-            try
-            {
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control", "SvcHostSplitThresholdInKB", 380000, RegistryValueKind.DWord);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Utilities.EnableSvcHostProcessSplitting", ex.Message, ex.StackTrace);
-            }
-        }
-
-        internal static void DisableHPET()
-        {
-            Utilities.RunCommand("bcdedit /deletevalue useplatformclock");
-            Thread.Sleep(500);
-            Utilities.RunCommand("bcdedit /set disabledynamictick yes");
-        }
-
-        internal static void EnableHPET()
-        {
-            Utilities.RunCommand("bcdedit /set useplatformclock true");
-            Thread.Sleep(500);
-            Utilities.RunCommand("bcdedit /set disabledynamictick no");
-        }
-
-        internal static void RegisterAutoStart()
-        {
-            try
-            {
-                using (RegistryKey k = Registry.CurrentUser.OpenSubKey("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run", true))
-                {
-                    // New value name; the legacy "AIO_PC_Doctor" value from
-                    // older builds is removed so autostart never runs twice.
-                    k.SetValue("AIO_PC_Doctor", "\"" + Assembly.GetEntryAssembly().Location + "\""); // quoted: install paths with spaces must not split
-                    k.DeleteValue("AIO_PC_Doctor", false);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Utilities.AddToStartup", ex.Message, ex.StackTrace);
-            }
-        }
-
-        internal static void UnregisterAutoStart()
-        {
-            try
-            {
-                using (RegistryKey k = Registry.CurrentUser.OpenSubKey("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run", true))
-                {
-                    k.DeleteValue("AIO_PC_Doctor", false);
-                    k.DeleteValue("AIO_PC_Doctor", false); // legacy value name
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Utilities.DeleteFromStartup", ex.Message, ex.StackTrace);
-            }
-        }
-
-        internal static void AllowProcessToRun(string pName)
-        {
-            try
-            {
-                using (RegistryKey ifeo = Registry.LocalMachine.OpenSubKeyWritable(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion", RegistryRights.FullControl))
-                {
-                    if (ifeo == null) return;
-
-                    ifeo.GrantFullControlOnSubKey("Image File Execution Options");
-
-                    using (RegistryKey k = ifeo.OpenSubKeyWritable("Image File Execution Options", RegistryRights.FullControl))
-                    {
-                        if (k == null) return;
-
-                        using (RegistryKey existingKey = k.OpenSubKey(pName, false))
-                        {
-                            if (existingKey == null) return;
-
-                            string debugger = existingKey.GetValue("Debugger", null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string;
-                            if (!string.Equals(debugger, @"%windir%\System32\taskkill.exe", StringComparison.OrdinalIgnoreCase)) return;
-                        }
-
-                        k.GrantFullControlOnSubKey(pName);
-
-                        bool removeKey;
-                        using (RegistryKey processKey = k.OpenSubKeyWritable(pName, RegistryRights.FullControl))
-                        {
-                            if (processKey == null) return;
-                            processKey.DeleteValue("Debugger", false);
-                            removeKey = processKey.ValueCount == 0 && processKey.SubKeyCount == 0;
-                        }
-
-                        if (removeKey) k.DeleteSubKey(pName, false);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Utilities.AllowProcessToRun", ex.Message, ex.StackTrace);
-            }
-        }
-
-        internal static void PreventProcessFromRunning(string pName)
-        {
-            try
-            {
-                using (RegistryKey ifeo = Registry.LocalMachine.OpenSubKeyWritable(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion", RegistryRights.FullControl))
-                {
-                    if (ifeo == null) return;
-
-                    ifeo.GrantFullControlOnSubKey("Image File Execution Options");
-
-                    using (RegistryKey k = ifeo.OpenSubKeyWritable("Image File Execution Options", RegistryRights.FullControl))
-                    {
-                        if (k == null) return;
-
-                        k.CreateSubKey(pName);
-                        k.GrantFullControlOnSubKey(pName);
-
-                        using (RegistryKey f = k.OpenSubKeyWritable(pName, RegistryRights.FullControl))
-                        {
-                            if (f == null) return;
-
-                            f.SetValue("Debugger", @"%windir%\System32\taskkill.exe");
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Utilities.PreventProcessFromRunning", ex.Message, ex.StackTrace);
-            }
-        }
-
-        internal static void BlockFileExtension(string extension, string action = "OpenWithNotepad", bool hkcuOnly = false)
-        {
-            try
-            {
-                if (string.IsNullOrEmpty(extension)) return;
-                if (!extension.StartsWith(".")) extension = "." + extension;
-
-                string extKey = extension.ToLowerInvariant();
-                string progId = "AIO_PC_DoctorBlocked_" + extKey.TrimStart('.');
-                string normalizedAction = (action ?? "OpenWithNotepad").Trim().ToLowerInvariant();
-
-                RegistryKey classesBase = hkcuOnly
-                    ? Registry.CurrentUser.CreateSubKey(@"Software\Classes")
-                    : Registry.ClassesRoot;
-
-                try
-                {
-                    // Create a ProgID for the blocked extension
-                    using (RegistryKey progIdKey = classesBase.CreateSubKey(progId))
-                    {
-                        progIdKey.SetValue("", "Blocked Script File");
-                        using (RegistryKey shell = progIdKey.CreateSubKey(@"shell\open\command"))
-                        {
-                            if (normalizedAction == "openwithblocker" || normalizedAction == "blocker")
-                            {
-                                string blockerPath = Path.Combine(CoreHelper.CoreFolder, "ExecutionBlocker.exe");
-                                if (File.Exists(blockerPath))
-                                {
-                                    shell.SetValue("", $"\"{blockerPath}\" \"%1\"");
-                                }
-                                else
-                                {
-                                    shell.SetValue("", @"notepad.exe ""%1""");
-                                }
-                            }
-                            else if (normalizedAction == "denyexecute")
-                            {
-                                shell.SetValue("", @"cmd.exe /c echo Execution blocked by policy && exit /b 1");
-                            }
-                            else
-                            {
-                                // Default safe preview: OpenWithNotepad (also safe fallback for RunInSandbox)
-                                shell.SetValue("", @"notepad.exe ""%1""");
-                            }
-                        }
-                    }
-
-                    // Redirect the file extension to our ProgID
-                    using (RegistryKey extKeyReg = classesBase.CreateSubKey(extKey))
-                    {
-                        // Backup original ProgID if not already backed up
-                        string originalProgId = extKeyReg.GetValue("", "") as string;
-                        if (!string.IsNullOrEmpty(originalProgId) && !originalProgId.StartsWith("AIO_PC_DoctorBlocked_"))
-                        {
-                            extKeyReg.SetValue("AIO_PC_Doctor_OriginalProgId", originalProgId);
-                        }
-                        extKeyReg.SetValue("", progId);
-                    }
-                }
-                finally
-                {
-                    if (hkcuOnly && classesBase != null)
-                    {
-                        classesBase.Dispose();
-                    }
-                }
-
-                Logger.LogInfoSilent($"Utilities.BlockFileExtension | Blocked: {extension} -> {action} (HKCU={hkcuOnly})");
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Utilities.BlockFileExtension", ex.Message, ex.StackTrace);
-            }
-        }
-
-        internal static void UnblockFileExtension(string extension, bool hkcuOnly = false)
-        {
-            try
-            {
-                if (string.IsNullOrEmpty(extension)) return;
-                if (!extension.StartsWith(".")) extension = "." + extension;
-
-                string extKey = extension.ToLowerInvariant();
-                string progId = "AIO_PC_DoctorBlocked_" + extKey.TrimStart('.');
-
-                RegistryKey classesBase = hkcuOnly
-                    ? Registry.CurrentUser.OpenSubKey(@"Software\Classes", true)
-                    : Registry.ClassesRoot;
-
-                if (classesBase == null) return;
-
-                try
-                {
-                    using (RegistryKey extKeyReg = classesBase.OpenSubKey(extKey, true))
-                    {
-                        if (extKeyReg != null)
-                        {
-                            // Restore original ProgID if backed up
-                            string originalProgId = extKeyReg.GetValue("AIO_PC_Doctor_OriginalProgId", "") as string;
-                            if (!string.IsNullOrEmpty(originalProgId))
-                            {
-                                extKeyReg.SetValue("", originalProgId);
-                                extKeyReg.DeleteValue("AIO_PC_Doctor_OriginalProgId", false);
-                            }
-                            else
-                            {
-                                string currentProgId = extKeyReg.GetValue("", "") as string;
-                                if (string.Equals(currentProgId, progId, StringComparison.OrdinalIgnoreCase))
-                                {
-                                    extKeyReg.DeleteValue("", false);
-                                }
-                            }
-                        }
-                    }
-
-                    classesBase.DeleteSubKeyTree(progId, false);
-                }
-                finally
-                {
-                    if (hkcuOnly)
-                    {
-                        classesBase.Dispose();
-                    }
-                }
-
-                Logger.LogInfoSilent($"Utilities.UnblockFileExtension | Unblocked: {extension} (HKCU={hkcuOnly})");
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Utilities.UnblockFileExtension", ex.Message, ex.StackTrace);
-            }
-        }
-
-        internal static void BlockInterpreter(string interpreterName)
-        {
-            // Uses existing IFEO mechanism
-            PreventProcessFromRunning(interpreterName);
-        }
-
-        internal static void UnblockInterpreter(string interpreterName)
-        {
-            // Uses existing IFEO mechanism
-            AllowProcessToRun(interpreterName);
-        }
-
-        internal static string GetUserDownloadsFolder()
-        {
-            try
-            {
-                return Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders", "{374DE290-123F-4565-9164-39C4925E467B}", string.Empty).ToString();
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("Utilities.GetUserDownloadsFolder", ex.Message, ex.StackTrace);
+        internal static string GetShortcutTargetFile(string shortcutFilename) {
+            // WScript.Shell COM is the documented way to resolve .lnk targets
+            // without extra references; late binding keeps the build simple.
+            try {
+                Type shellType = Type.GetTypeFromProgID("WScript.Shell");
+                object shell = Activator.CreateInstance(shellType);
+                object shortcut = shellType.InvokeMember("CreateShortcut",
+                    BindingFlags.InvokeMethod, null, shell, new object[] { shortcutFilename });
+                return shortcut.GetType().InvokeMember("TargetPath",
+                    BindingFlags.GetProperty, null, shortcut, null) as string;
+            } catch (Exception ex) {
+                Logger.LogError("Utilities.GetShortcutTargetFile", ex.Message, ex.StackTrace);
                 return string.Empty;
             }
         }
+        internal static void FindKeyInRegistry(string key) {
+            try {
+                Registry.SetValue(
+                    @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Applets\Regedit",
+                    "LastKey", key, RegistryValueKind.String);
+                Process.Start("regedit.exe");
+            } catch (Exception ex) { Logger.LogError("Utilities.FindKeyInRegistry", ex.Message, ex.StackTrace); }
+        }
+        internal static void SearchWith(string term, bool ddg) {
+            string url = string.Format(ddg
+                ? "https://duckduckgo.com/?q={0}" : "https://www.google.com/search?q={0}",
+                Uri.EscapeDataString(term ?? string.Empty));
+            try { Process.Start(url); }
+            catch (Exception ex) { Logger.LogError("Utilities.SearchWith", ex.Message, ex.StackTrace); }
+        }
 
-        internal static void ReinforceCurrentTweaks()
-        {
-            SilentConfig silentConfig = new SilentConfig();
-            Tweaks silentConfigTweaks = new Tweaks();
-            silentConfig.Tweaks = silentConfigTweaks;
+        // ---------- services ----------
+        internal static bool ServiceExists(string serviceName) {
+            try {
+                return ServiceController.GetServices().Any(s =>
+                    string.Equals(s.ServiceName, serviceName, StringComparison.OrdinalIgnoreCase));
+            } catch { return false; }
+        }
+        internal static void StopService(string serviceName) {
+            try {
+                using (ServiceController svc = new ServiceController(serviceName)) {
+                    if (svc.Status != ServiceControllerStatus.Stopped
+                        && svc.Status != ServiceControllerStatus.StopPending) {
+                        svc.Stop();
+                        svc.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(15));
+                    }
+                }
+            } catch { /* absent/protected service: tweak remains best-effort */ }
+        }
+        internal static void StartService(string serviceName) {
+            try {
+                using (ServiceController svc = new ServiceController(serviceName)) {
+                    if (svc.Status != ServiceControllerStatus.Running
+                        && svc.Status != ServiceControllerStatus.StartPending) {
+                        svc.Start();
+                        svc.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(15));
+                    }
+                }
+            } catch (Exception ex) { Logger.LogError("Utilities.StartService", ex.Message, ex.StackTrace); }
+        }
+        // Protected services refuse ServiceController; their Start DWORD
+        // (2=automatic, 4=disabled) is the documented service configuration.
+        internal static void DisableProtectedService(string serviceName) { SetServiceStart(serviceName, 4); }
+        internal static void EnableProtectedService(string serviceName) { SetServiceStart(serviceName, 2); }
+        static void SetServiceStart(string serviceName, int start) {
+            try {
+                string path = @"SYSTEM\CurrentControlSet\Services\" + serviceName;
+                UndoJournal.Capture("HKLM", path, "Start");
+                TweakEngine.WriteValue("HKLM", path, "Start", start.ToString(), "DWord");
+                if (start == 4) StopService(serviceName);
+            } catch (Exception ex) { Logger.LogError("Utilities.SetServiceStart", ex.Message, ex.StackTrace); }
+        }
 
-            #region Windows General
-            silentConfig.Tweaks.EnablePerformanceTweaks = OptionsHelper.CurrentOptions.EnablePerformanceTweaks ? true : (bool?)null;
-            silentConfig.Tweaks.EnableUtcTime = OptionsHelper.CurrentOptions.EnableUtcTime ? true : (bool?)null;
-            silentConfig.Tweaks.ShowAllTrayIcons = OptionsHelper.CurrentOptions.ShowAllTrayIcons ? true : (bool?)null;
-            silentConfig.Tweaks.RemoveMenusDelay = OptionsHelper.CurrentOptions.RemoveMenusDelay ? true : (bool?)null;
-            silentConfig.Tweaks.DisableNetworkThrottling = OptionsHelper.CurrentOptions.DisableNetworkThrottling ? true : (bool?)null;
-            silentConfig.Tweaks.DisableSystemRestore = OptionsHelper.CurrentOptions.DisableSystemRestore ? true : (bool?)null;
-            silentConfig.Tweaks.DisablePrintService = OptionsHelper.CurrentOptions.DisablePrintService ? true : (bool?)null;
-            silentConfig.Tweaks.DisableMediaPlayerSharing = OptionsHelper.CurrentOptions.DisableMediaPlayerSharing ? true : (bool?)null;
-            silentConfig.Tweaks.DisableErrorReporting = OptionsHelper.CurrentOptions.DisableErrorReporting ? true : (bool?)null;
-            silentConfig.Tweaks.DisableHomeGroup = OptionsHelper.CurrentOptions.DisableHomeGroup ? true : (bool?)null;
-            silentConfig.Tweaks.DisableSuperfetch = OptionsHelper.CurrentOptions.DisableSuperfetch ? true : (bool?)null;
-            silentConfig.Tweaks.DisableTelemetryTasks = OptionsHelper.CurrentOptions.DisableTelemetryTasks ? true : (bool?)null;
-            silentConfig.Tweaks.DisableDefenderTelemetry = OptionsHelper.CurrentOptions.DisableDefenderTelemetry ? true : (bool?)null;
-            silentConfig.Tweaks.DisableOffice2016Telemetry = OptionsHelper.CurrentOptions.DisableOffice2016Telemetry ? true : (bool?)null;
-            silentConfig.Tweaks.DisableCompatibilityAssistant = OptionsHelper.CurrentOptions.DisableCompatibilityAssistant ? true : (bool?)null;
-            silentConfig.Tweaks.DisableHibernation = OptionsHelper.CurrentOptions.DisableHibernation ? true : (bool?)null;
-            silentConfig.Tweaks.DisableSMB1 = OptionsHelper.CurrentOptions.DisableSMB1 ? true : (bool?)null;
-            silentConfig.Tweaks.DisableSMB2 = OptionsHelper.CurrentOptions.DisableSMB2 ? true : (bool?)null;
-            silentConfig.Tweaks.DisableNTFSTimeStamp = OptionsHelper.CurrentOptions.DisableNTFSTimeStamp ? true : (bool?)null;
-            silentConfig.Tweaks.DisableFaxService = OptionsHelper.CurrentOptions.DisableFaxService ? true : (bool?)null;
-            silentConfig.Tweaks.DisableSmartScreen = OptionsHelper.CurrentOptions.DisableSmartScreen ? true : (bool?)null;
-            silentConfig.Tweaks.DisableStickyKeys = OptionsHelper.CurrentOptions.DisableStickyKeys ? true : (bool?)null;
-            silentConfig.Tweaks.DisableVisualStudioTelemetry = OptionsHelper.CurrentOptions.DisableVisualStudioTelemetry ? true : (bool?)null;
-            silentConfig.Tweaks.DisableFirefoxTemeletry = OptionsHelper.CurrentOptions.DisableFirefoxTemeletry ? true : (bool?)null;
-            silentConfig.Tweaks.DisableChromeTelemetry = OptionsHelper.CurrentOptions.DisableChromeTelemetry ? true : (bool?)null;
-            silentConfig.Tweaks.DisableNVIDIATelemetry = OptionsHelper.CurrentOptions.DisableNVIDIATelemetry ? true : (bool?)null;
-            silentConfig.Tweaks.DisableSearch = OptionsHelper.CurrentOptions.DisableSearch ? true : (bool?)null;
+        // ---------- registry-fix policies (remove the blocking value) ----------
+        static void RemovePolicy(string path, string valueName) {
+            UndoJournal.Capture("HKCU", path, valueName);
+            TweakEngine.DeleteValue("HKCU", path, valueName);
+            UndoJournal.Capture("HKLM", path, valueName);
+            TweakEngine.DeleteValue("HKLM", path, valueName);
+        }
+        internal static void EnableFirewall() { RunCommand("netsh advfirewall set allprofiles state on"); }
+        internal static void EnableCommandPrompt() {
+            RemovePolicy(@"Software\Policies\Microsoft\Windows\System", "DisableCMD");
+        }
+        internal static void EnableControlPanel() {
+            RemovePolicy(@"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", "NoControlPanel");
+        }
+        internal static void EnableFolderOptions() {
+            RemovePolicy(@"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", "NoFolderOptions");
+        }
+        internal static void EnableRunDialog() {
+            RemovePolicy(@"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", "NoRun");
+        }
+        internal static void EnableContextMenu() {
+            RemovePolicy(@"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", "NoViewContextMenu");
+        }
+        internal static void EnableTaskManager() {
+            RemovePolicy(@"Software\Microsoft\Windows\CurrentVersion\Policies\System", "DisableTaskMgr");
+        }
+        internal static void EnableRegistryEditor() {
+            RemovePolicy(@"Software\Microsoft\Windows\CurrentVersion\Policies\System", "DisableRegistryTools");
+        }
 
-            // Execution Control
-            silentConfig.ProcessControl = new ProcessControl();
-            if (OptionsHelper.CurrentOptions.BlockedExtensions != null && OptionsHelper.CurrentOptions.BlockedExtensions.Count > 0)
-            {
-                silentConfig.ProcessControl.BlockExtensions = OptionsHelper.CurrentOptions.BlockedExtensions.ToArray();
-                BlockExtensionAction parsedAction;
-                silentConfig.ProcessControl.BlockExtensionAction = Enum.TryParse(OptionsHelper.CurrentOptions.BlockExtensionAction, true, out parsedAction)
-                    ? parsedAction
-                    : BlockExtensionAction.OpenWithNotepad;
+        // ---------- registry primitives ----------
+        internal static void TryDeleteRegistryValue(bool localMachine, string path, string valueName) {
+            string hive = localMachine ? "HKLM" : "HKCU";
+            string h, p;
+            // Tolerate a full HKEY_... path passed as the relative path.
+            TweakEngine.SplitTarget(new TweakOp(new[] { "D", hive, path, valueName, "", "-" }),
+                out h, out p, out valueName);
+            TweakEngine.DeleteValue(h, p, valueName);
+        }
+        internal static void TryDeleteRegistryValueDefaultUsers(string path, string valueName) {
+            TweakEngine.DeleteValue("HKU", ".DEFAULT\\" + path, valueName);
+        }
+        public static RegistryKey OpenSubKeyWritable(this RegistryKey registryKey, string subkeyName, RegistryRights? rights = null) {
+            try {
+                RegistryKey key = rights.HasValue
+                    ? registryKey.OpenSubKey(subkeyName,
+                        RegistryKeyPermissionCheck.ReadWriteSubTree, rights.Value)
+                    : registryKey.OpenSubKey(subkeyName, true);
+                if (key == null)
+                    Logger.LogError("Utilities.OpenSubKeyWritable",
+                        "Subkey " + subkeyName + " not found.", string.Empty);
+                return key;
+            } catch (Exception ex) {
+                Logger.LogError("Utilities.OpenSubKeyWritable", ex.Message, ex.StackTrace);
+                return null;
             }
-            if (OptionsHelper.CurrentOptions.BlockedInterpreters != null && OptionsHelper.CurrentOptions.BlockedInterpreters.Count > 0)
-            {
-                silentConfig.ProcessControl.Prevent = OptionsHelper.CurrentOptions.BlockedInterpreters.ToArray();
+        }
+        internal static SecurityIdentifier RetrieveCurrentUserIdentifier() {
+            using (WindowsIdentity identity = WindowsIdentity.GetCurrent()) {
+                if (identity.User == null)
+                    throw new InvalidOperationException("Unable to retrieve current user SID.");
+                return identity.User;
             }
-            if (OptionsHelper.CurrentOptions.BlockedLOLBins != null && OptionsHelper.CurrentOptions.BlockedLOLBins.Count > 0)
-            {
-                var existing = silentConfig.ProcessControl.Prevent ?? new string[0];
-                silentConfig.ProcessControl.Prevent = existing.Concat(OptionsHelper.CurrentOptions.BlockedLOLBins).ToArray();
-            }
-            #endregion
-            #region Windows 8.1
-            silentConfig.Tweaks.DisableOneDrive = OptionsHelper.CurrentOptions.DisableOneDrive ? true : (bool?)null;
-            #endregion
-            #region Windows 10
-            silentConfig.Tweaks.DisableCloudClipboard = OptionsHelper.CurrentOptions.DisableCloudClipboard ? true : (bool?)null;
-            silentConfig.Tweaks.EnableLegacyVolumeSlider = OptionsHelper.CurrentOptions.EnableLegacyVolumeSlider ? true : (bool?)null;
-            silentConfig.Tweaks.DisableQuickAccessHistory = OptionsHelper.CurrentOptions.DisableQuickAccessHistory ? true : (bool?)null;
-            silentConfig.Tweaks.DisableStartMenuAds = OptionsHelper.CurrentOptions.DisableStartMenuAds ? true : (bool?)null;
-            silentConfig.Tweaks.UninstallOneDrive = OptionsHelper.CurrentOptions.UninstallOneDrive ? true : (bool?)null;
-            silentConfig.Tweaks.DisableMyPeople = OptionsHelper.CurrentOptions.DisableMyPeople ? true : (bool?)null;
-            silentConfig.Tweaks.DisableAutomaticUpdates = OptionsHelper.CurrentOptions.DisableAutomaticUpdates ? true : (bool?)null;
-            silentConfig.Tweaks.ExcludeDrivers = OptionsHelper.CurrentOptions.ExcludeDrivers ? true : (bool?)null;
-            silentConfig.Tweaks.DisableTelemetryServices = OptionsHelper.CurrentOptions.DisableTelemetryServices ? true : (bool?)null;
-            silentConfig.Tweaks.DisablePrivacyOptions = OptionsHelper.CurrentOptions.DisablePrivacyOptions ? true : (bool?)null;
-            silentConfig.Tweaks.DisableCortana = OptionsHelper.CurrentOptions.DisableCortana ? true : (bool?)null;
-            silentConfig.Tweaks.DisableSensorServices = OptionsHelper.CurrentOptions.DisableSensorServices ? true : (bool?)null;
-            silentConfig.Tweaks.DisableWindowsInk = OptionsHelper.CurrentOptions.DisableWindowsInk ? true : (bool?)null;
-            silentConfig.Tweaks.DisableSpellingTyping = OptionsHelper.CurrentOptions.DisableSpellingTyping ? true : (bool?)null;
-            silentConfig.Tweaks.DisableXboxLive = OptionsHelper.CurrentOptions.DisableXboxLive ? true : (bool?)null;
-            silentConfig.Tweaks.DisableGameBar = OptionsHelper.CurrentOptions.DisableGameBar ? true : (bool?)null;
-            silentConfig.Tweaks.DisableInsiderService = OptionsHelper.CurrentOptions.DisableInsiderService ? true : (bool?)null;
-            silentConfig.Tweaks.DisableStoreUpdates = OptionsHelper.CurrentOptions.DisableStoreUpdates ? true : (bool?)null;
-            silentConfig.Tweaks.EnableLongPaths = OptionsHelper.CurrentOptions.EnableLongPaths ? true : (bool?)null;
-            silentConfig.Tweaks.RemoveCastToDevice = OptionsHelper.CurrentOptions.RemoveCastToDevice ? true : (bool?)null;
-            silentConfig.Tweaks.EnableGamingMode = OptionsHelper.CurrentOptions.EnableGamingMode ? true : (bool?)null;
-            silentConfig.Tweaks.DisableTPMCheck = OptionsHelper.CurrentOptions.DisableTPMCheck ? true : (bool?)null;
-            silentConfig.Tweaks.DisableVirtualizationBasedTechnology = OptionsHelper.CurrentOptions.DisableVBS ? true : (bool?)null;
-            silentConfig.Tweaks.DisableEdgeDiscoverBar = OptionsHelper.CurrentOptions.DisableEdgeDiscoverBar ? true : (bool?)null;
-            silentConfig.Tweaks.DisableEdgeTelemetry = OptionsHelper.CurrentOptions.DisableEdgeTelemetry ? true : (bool?)null;
-            silentConfig.Tweaks.RestoreClassicPhotoViewer = OptionsHelper.CurrentOptions.RestoreClassicPhotoViewer ? true : (bool?)null;
-            silentConfig.Tweaks.DisableNewsInterests = OptionsHelper.CurrentOptions.DisableNewsInterests ? true : (bool?)null;
-            silentConfig.Tweaks.HideTaskbarSearch = OptionsHelper.CurrentOptions.HideTaskbarSearch ? true : (bool?)null;
-            silentConfig.Tweaks.HideTaskbarWeather = OptionsHelper.CurrentOptions.HideTaskbarWeather ? true : (bool?)null;
-            silentConfig.Tweaks.DisableModernStandby = OptionsHelper.CurrentOptions.DisableModernStandby ? true : (bool?)null;
-            #endregion
-            #region Windows 11
-            silentConfig.Tweaks.TaskbarToLeft = OptionsHelper.CurrentOptions.TaskbarToLeft ? true : (bool?)null;
-            silentConfig.Tweaks.DisableStickers = OptionsHelper.CurrentOptions.DisableStickers ? true : (bool?)null;
-            silentConfig.Tweaks.CompactMode = OptionsHelper.CurrentOptions.CompactMode ? true : (bool?)null;
-            silentConfig.Tweaks.DisableSnapAssist = OptionsHelper.CurrentOptions.DisableSnapAssist ? true : (bool?)null;
-            silentConfig.Tweaks.DisableWidgets = OptionsHelper.CurrentOptions.DisableWidgets ? true : (bool?)null;
-            silentConfig.Tweaks.DisableChat = OptionsHelper.CurrentOptions.DisableChat ? true : (bool?)null;
-            silentConfig.Tweaks.ClassicMenu = OptionsHelper.CurrentOptions.ClassicMenu ? true : (bool?)null;
-            silentConfig.Tweaks.DisableCoPilotAI = OptionsHelper.CurrentOptions.DisableCoPilotAI ? true : (bool?)null;
-            #endregion
+        }
+        internal static void GrantFullControlOnSubKey(this RegistryKey registryKey, string subkeyName) {
+            try {
+                using (RegistryKey key = registryKey.OpenSubKey(subkeyName,
+                        RegistryKeyPermissionCheck.ReadWriteSubTree, RegistryRights.ChangePermissions)) {
+                    if (key == null) return;
+                    RegistrySecurity security = key.GetAccessControl();
+                    security.AddAccessRule(new RegistryAccessRule(
+                        RetrieveCurrentUserIdentifier(), RegistryRights.FullControl,
+                        InheritanceFlags.ContainerInherit, PropagationFlags.None, AccessControlType.Allow));
+                    key.SetAccessControl(security);
+                }
+            } catch (Exception ex) { Logger.LogError("Utilities.GrantFullControlOnSubKey", ex.Message, ex.StackTrace); }
+        }
+        internal static void TakeOwnershipOnSubKey(this RegistryKey registryKey, string subkeyName) {
+            try {
+                using (RegistryKey key = registryKey.OpenSubKey(subkeyName,
+                        RegistryKeyPermissionCheck.ReadWriteSubTree, RegistryRights.TakeOwnership)) {
+                    if (key == null) return;
+                    RegistrySecurity security = key.GetAccessControl();
+                    security.SetOwner(RetrieveCurrentUserIdentifier());
+                    key.SetAccessControl(security);
+                }
+                registryKey.GrantFullControlOnSubKey(subkeyName);
+            } catch (Exception ex) { Logger.LogError("Utilities.TakeOwnershipOnSubKey", ex.Message, ex.StackTrace); }
+        }
 
-            SilentOps.CurrentSilentConfig = silentConfig;
+        // ---------- power / boot tweaks ----------
+        internal static void DisableHibernation() {
+            RunCommand("powercfg -h off");
+            TweakEngine.WriteValue("HKLM", @"SYSTEM\CurrentControlSet\Control\Power",
+                "HibernateEnabled", "0", "DWord");
+        }
+        internal static void EnableHibernation() {
+            TryDeleteRegistryValue(true, @"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled");
+            RunCommand("powercfg -h on");
+        }
+        internal static void EnableLoginVerbose() {
+            TweakEngine.WriteValue("HKLM",
+                @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System",
+                "verbosestatus", "1", "DWord");
+        }
+        internal static void DisableLoginVerbose() {
+            TryDeleteRegistryValue(true,
+                @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "verbosestatus");
+        }
+        internal static void UnlockAllCores() {
+            // Processor performance core-parking power settings (documented GUIDs).
+            const string path = @"SYSTEM\ControlSet001\Control\Power\PowerSettings\54533251-82be-4824-96c1-47b60b740d00\0cc5b647-c1df-4637-891a-dec35c318583";
+            TweakEngine.WriteValue("HKLM", path, "ValueMax", "0", "DWord");
+            TweakEngine.WriteValue("HKLM", path, "ValueMin", "0", "DWord");
+        }
+        internal static void DisableSvcHostProcessSplitting(int ramInGb) {
+            // Threshold in KB: one svchost group until RAM exceeds the value.
+            long thresholdKb = (long)ramInGb * 1024 * 1024;
+            TweakEngine.WriteValue("HKLM", @"SYSTEM\CurrentControlSet\Control",
+                "SvcHostSplitThresholdInKB", thresholdKb.ToString(), "DWord");
+        }
+        internal static void EnableSvcHostProcessSplitting() {
+            TweakEngine.WriteValue("HKLM", @"SYSTEM\CurrentControlSet\Control",
+                "SvcHostSplitThresholdInKB", (3800000).ToString(), "DWord");
+        }
+        internal static void DisableHPET() {
+            RunCommand("bcdedit /deletevalue useplatformclock");
+            RunCommand("bcdedit /set disabledynamictick yes");
+        }
+        internal static void EnableHPET() {
+            RunCommand("bcdedit /set useplatformclock true");
+            RunCommand("bcdedit /set disabledynamictick no");
+        }
+        internal static void EnableGPEDitor() {
+            RunBatchFile(Path.Combine(CoreHelper.ScriptsFolder, "GPEditEnablerInHome.bat"));
+        }
 
-            if (CurrentWindowsVersion == WindowsVersion.Windows7)
-            {
-                SilentOps.ProcessTweaksGeneral();
+        // ---------- autostart ----------
+        internal static void RegisterAutoStart() {
+            try {
+                string exe = Process.GetCurrentProcess().MainModule.FileName;
+                TweakEngine.WriteValue("HKCU",
+                    @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run",
+                    "AIO_PC_Doctor", "\"" + exe + "\"", "String");
+            } catch (Exception ex) { Logger.LogError("Utilities.RegisterAutoStart", ex.Message, ex.StackTrace); }
+        }
+        internal static void UnregisterAutoStart() {
+            TryDeleteRegistryValue(false,
+                @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", "AIO_PC_Doctor");
+        }
+
+        // ---------- process blocking via Image File Execution Options ----------
+        const string IfeoPath = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options";
+        internal static void PreventProcessFromRunning(string pName) {
+            try {
+                string path = IfeoPath + "\\" + pName;
+                UndoJournal.Capture("HKLM", path, "Debugger");
+                TweakEngine.WriteValue("HKLM", path, "Debugger",
+                    @"%windir%\System32\taskkill.exe", "String");
+            } catch (Exception ex) { Logger.LogError("Utilities.PreventProcessFromRunning", ex.Message, ex.StackTrace); }
+        }
+        internal static void AllowProcessToRun(string pName) {
+            try {
+                string path = IfeoPath + "\\" + pName;
+                object current = TweakEngine.ReadValue("HKLM", path, "Debugger");
+                // Only remove our own blocker, never a user's real debugger.
+                if (current != null && current.ToString().IndexOf("taskkill.exe",
+                        StringComparison.OrdinalIgnoreCase) >= 0)
+                    TweakEngine.DeleteValue("HKLM", path, "Debugger");
+            } catch (Exception ex) { Logger.LogError("Utilities.AllowProcessToRun", ex.Message, ex.StackTrace); }
+        }
+        internal static void BlockInterpreter(string interpreterName) { PreventProcessFromRunning(interpreterName); }
+        internal static void UnblockInterpreter(string interpreterName) { AllowProcessToRun(interpreterName); }
+
+        // ---------- file-extension blocking ----------
+        // The extension's ProgId is pointed at an app-owned ProgId whose open
+        // verb runs the chosen action; the original ProgId is stored beside it
+        // so unblocking restores the exact previous association.
+        internal static void BlockFileExtension(string extension, string action = "OpenWithNotepad", bool hkcuOnly = false) {
+            try {
+                string ext = NormaliseExtension(extension);
+                if (ext.Length == 0) return;
+                string progId = "AIO_PC_DoctorBlocked_" + ext.TrimStart('.');
+                string command;
+                switch (action) {
+                    case "OpenWithBlocker":
+                        command = "\"" + Path.Combine(CoreHelper.CoreFolder, "ExecutionBlocker.exe") + "\" \"%1\"";
+                        break;
+                    case "DenyExecute":
+                        command = @"%windir%\System32\taskkill.exe";
+                        break;
+                    default: // OpenWithNotepad / RunInSandbox fallback
+                        command = "notepad.exe \"%1\"";
+                        break;
+                }
+                foreach (string hive in hkcuOnly ? new[] { "HKCU" } : new[] { "HKCU", "HKLM" }) {
+                    string classes = hive == "HKCU" ? @"Software\Classes" : @"SOFTWARE\Classes";
+                    string extPath = classes + "\\" + ext;
+                    object original = TweakEngine.ReadValue(hive, extPath, "");
+                    if (original != null && original.ToString() != progId)
+                        TweakEngine.WriteValue(hive, extPath, "AIO_PC_Doctor_OriginalProgId",
+                            original.ToString(), "String");
+                    TweakEngine.WriteValue(hive, extPath, "", progId, "String");
+                    TweakEngine.WriteValue(hive, classes + "\\" + progId, "", "Blocked Script File", "String");
+                    TweakEngine.WriteValue(hive, classes + "\\" + progId + @"\shell\open\command",
+                        "", command, "ExpandString");
+                }
+                Logger.LogInfoSilent("Utilities.BlockFileExtension | Blocked: " + ext);
+            } catch (Exception ex) { Logger.LogError("Utilities.BlockFileExtension", ex.Message, ex.StackTrace); }
+        }
+        internal static void UnblockFileExtension(string extension, bool hkcuOnly = false) {
+            try {
+                string ext = NormaliseExtension(extension);
+                if (ext.Length == 0) return;
+                string progId = "AIO_PC_DoctorBlocked_" + ext.TrimStart('.');
+                foreach (string hive in hkcuOnly ? new[] { "HKCU" } : new[] { "HKCU", "HKLM" }) {
+                    string classes = hive == "HKCU" ? @"Software\Classes" : @"SOFTWARE\Classes";
+                    string extPath = classes + "\\" + ext;
+                    object original = TweakEngine.ReadValue(hive, extPath, "AIO_PC_Doctor_OriginalProgId");
+                    if (original != null) {
+                        TweakEngine.WriteValue(hive, extPath, "", original.ToString(), "String");
+                        TweakEngine.DeleteValue(hive, extPath, "AIO_PC_Doctor_OriginalProgId");
+                    } else if ((TweakEngine.ReadValue(hive, extPath, "") ?? "").ToString() == progId) {
+                        TweakEngine.DeleteValue(hive, extPath, "");
+                    }
+                    using (RegistryKey root = TweakEngine.OpenHive(hive, true))
+                        if (root != null) root.DeleteSubKeyTree(classes + "\\" + progId, false);
+                }
+                Logger.LogInfoSilent("Utilities.UnblockFileExtension | Unblocked: " + ext
+                    + " (HKCU=" + hkcuOnly + ")");
+            } catch (Exception ex) { Logger.LogError("Utilities.UnblockFileExtension", ex.Message, ex.StackTrace); }
+        }
+        static string NormaliseExtension(string extension) {
+            if (string.IsNullOrWhiteSpace(extension)) return string.Empty;
+            string ext = extension.Trim().ToLowerInvariant();
+            return ext.StartsWith(".") ? ext : "." + ext;
+        }
+
+        // ---------- classic Photo Viewer registration ----------
+        internal static void RestoreWindowsPhotoViewer() {
+            string command = @"%SystemRoot%\System32\rundll32.exe ""%ProgramFiles%\Windows Photo Viewer\PhotoViewer.dll"", ImageView_Fullscreen %1";
+            TweakEngine.WriteValue("HKCR", @"Applications\photoviewer.dll\shell\open",
+                "MuiVerb", "@photoviewer.dll,-3043", "ExpandString");
+            TweakEngine.WriteValue("HKCR", @"Applications\photoviewer.dll\shell\open\command",
+                "", command, "ExpandString");
+            TweakEngine.WriteValue("HKCR", @"Applications\photoviewer.dll\shell\open\DropTarget",
+                "Clsid", "{FFE2A43C-56B9-4bf5-9A79-CC6D4285608A}", "String");
+        }
+
+        // ---------- misc ----------
+        internal static string SanitizeFileFolderName(string fileName) {
+            if (string.IsNullOrEmpty(fileName)) return string.Empty;
+            foreach (char c in Path.GetInvalidFileNameChars())
+                fileName = fileName.Replace(c, '_');
+            return fileName.Trim();
+        }
+        internal static string GetUserDownloadsFolder() {
+            try {
+                object value = Registry.GetValue(
+                    @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders",
+                    "{374DE290-123F-4565-9164-39C4925E467B}", null);
+                if (value != null) return value.ToString();
+            } catch (Exception ex) { Logger.LogError("Utilities.GetUserDownloadsFolder", ex.Message, ex.StackTrace); }
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        }
+        // Reset app configuration: remove the data folder, then restart.
+        internal static void Repair(bool withoutRestart = false) {
+            try {
+                if (Directory.Exists(CoreHelper.CoreFolder))
+                    Directory.Delete(CoreHelper.CoreFolder, true);
+            } catch (Exception ex) { Logger.LogError("Utilities.ResetConfiguration", ex.Message, ex.StackTrace); }
+            if (!withoutRestart) {
+                try { Program.MUTEX.ReleaseMutex(); } catch { }
+                Application.Restart();
             }
-            if (CurrentWindowsVersion == WindowsVersion.Windows8)
-            {
-                SilentOps.ProcessTweaksGeneral();
-                SilentOps.ProcessTweaksWindows8();
-            }
-            if (CurrentWindowsVersion == WindowsVersion.Windows10)
-            {
-                SilentOps.ProcessTweaksGeneral();
-                SilentOps.ProcessTweaksWindows10();
-            }
-            if (CurrentWindowsVersion == WindowsVersion.Windows11)
-            {
-                SilentOps.ProcessTweaksGeneral();
-                SilentOps.ProcessTweaksWindows10();
-                SilentOps.ProcessTweaksWindows11();
-            }
+        }
+
+        // Re-apply the user's saved tweak choices (e.g. after a Windows
+        // feature update resets policies) by replaying them through the same
+        // silent-config pipeline the automation file uses.
+        internal static void ReinforceCurrentTweaks() {
+            Options o = OptionsHelper.CurrentOptions;
+            if (o == null) return;
+            SilentOps.CurrentSilentConfig = new SilentConfig {
+                WindowsVersion = (int)CurrentWindowsVersion,
+                Tweaks = new Tweaks {
+                    EnablePerformanceTweaks = o.EnablePerformanceTweaks,
+                    DisableNetworkThrottling = o.DisableNetworkThrottling,
+                    DisableSystemRestore = o.DisableSystemRestore,
+                    DisablePrintService = o.DisablePrintService,
+                    DisableMediaPlayerSharing = o.DisableMediaPlayerSharing,
+                    DisableErrorReporting = o.DisableErrorReporting,
+                    DisableHomeGroup = o.DisableHomeGroup,
+                    DisableSuperfetch = o.DisableSuperfetch,
+                    DisableTelemetryTasks = o.DisableTelemetryTasks,
+                    DisableDefenderTelemetry = o.DisableDefenderTelemetry,
+                    DisableCompatibilityAssistant = o.DisableCompatibilityAssistant,
+                    DisableFaxService = o.DisableFaxService,
+                    DisableSmartScreen = o.DisableSmartScreen,
+                    DisableCloudClipboard = o.DisableCloudClipboard,
+                    DisableStickyKeys = o.DisableStickyKeys,
+                    DisableHibernation = o.DisableHibernation,
+                    DisableSMB1 = o.DisableSMB1,
+                    DisableSMB2 = o.DisableSMB2,
+                    DisableNTFSTimeStamp = o.DisableNTFSTimeStamp,
+                    DisableSearch = o.DisableSearch,
+                    EnableUtcTime = o.EnableUtcTime,
+                    ShowAllTrayIcons = o.ShowAllTrayIcons,
+                    RemoveMenusDelay = o.RemoveMenusDelay,
+                    DisableOffice2016Telemetry = o.DisableOffice2016Telemetry,
+                    DisableVisualStudioTelemetry = o.DisableVisualStudioTelemetry,
+                    DisableFirefoxTemeletry = o.DisableFirefoxTemeletry,
+                    DisableChromeTelemetry = o.DisableChromeTelemetry,
+                    DisableNVIDIATelemetry = o.DisableNVIDIATelemetry,
+                    DisableEdgeDiscoverBar = o.DisableEdgeDiscoverBar,
+                    DisableEdgeTelemetry = o.DisableEdgeTelemetry,
+                    EnableLegacyVolumeSlider = o.EnableLegacyVolumeSlider,
+                    DisableQuickAccessHistory = o.DisableQuickAccessHistory,
+                    DisableStartMenuAds = o.DisableStartMenuAds,
+                    UninstallOneDrive = o.UninstallOneDrive,
+                    DisableMyPeople = o.DisableMyPeople,
+                    DisableAutomaticUpdates = o.DisableAutomaticUpdates,
+                    ExcludeDrivers = o.ExcludeDrivers,
+                    DisableTelemetryServices = o.DisableTelemetryServices,
+                    DisablePrivacyOptions = o.DisablePrivacyOptions,
+                    DisableCortana = o.DisableCortana,
+                    DisableSensorServices = o.DisableSensorServices,
+                    DisableWindowsInk = o.DisableWindowsInk,
+                    DisableSpellingTyping = o.DisableSpellingTyping,
+                    DisableXboxLive = o.DisableXboxLive,
+                    DisableGameBar = o.DisableGameBar,
+                    DisableInsiderService = o.DisableInsiderService,
+                    DisableStoreUpdates = o.DisableStoreUpdates,
+                    EnableLongPaths = o.EnableLongPaths,
+                    RemoveCastToDevice = o.RemoveCastToDevice,
+                    EnableGamingMode = o.EnableGamingMode,
+                    RestoreClassicPhotoViewer = o.RestoreClassicPhotoViewer,
+                    DisableModernStandby = o.DisableModernStandby,
+                    HideTaskbarWeather = o.HideTaskbarWeather,
+                    HideTaskbarSearch = o.HideTaskbarSearch,
+                    DisableNewsInterests = o.DisableNewsInterests,
+                    DisableOneDrive = o.DisableOneDrive,
+                    TaskbarToLeft = o.TaskbarToLeft,
+                    DisableSnapAssist = o.DisableSnapAssist,
+                    DisableWidgets = o.DisableWidgets,
+                    DisableChat = o.DisableChat,
+                    ClassicMenu = o.ClassicMenu,
+                    DisableTPMCheck = o.DisableTPMCheck,
+                    CompactMode = o.CompactMode,
+                    DisableStickers = o.DisableStickers,
+                    DisableVirtualizationBasedTechnology = o.DisableVBS,
+                    DisableCoPilotAI = o.DisableCoPilotAI,
+                },
+                ProcessControl = BuildProcessControl(o),
+            };
+            SilentOps.ProcessTweaksGeneral();
+            SilentOps.ProcessTweaksWindows8();
+            SilentOps.ProcessTweaksWindows10();
+            SilentOps.ProcessTweaksWindows11();
+            SilentOps.ProcessBlockExtensions();
+            if (o.BlockedInterpreters != null)
+                foreach (string exe in o.BlockedInterpreters)
+                    if (!string.IsNullOrEmpty(exe)) BlockInterpreter(exe);
+            if (o.BlockedLOLBins != null)
+                foreach (string exe in o.BlockedLOLBins)
+                    if (!string.IsNullOrEmpty(exe)) BlockInterpreter(exe);
+        }
+        static ProcessControl BuildProcessControl(Options o) {
+            BlockExtensionAction parsed;
+            if (!Enum.TryParse(o.BlockExtensionAction, true, out parsed))
+                parsed = BlockExtensionAction.OpenWithNotepad;
+            List<string> interpreters = new List<string>();
+            if (o.BlockedInterpreters != null) interpreters.AddRange(o.BlockedInterpreters);
+            if (o.BlockedLOLBins != null) interpreters.AddRange(o.BlockedLOLBins);
+            return new ProcessControl {
+                BlockExtensions = o.BlockedExtensions == null
+                    ? new string[0] : o.BlockedExtensions.ToArray(),
+                BlockExtensionAction = parsed,
+            };
         }
     }
 }

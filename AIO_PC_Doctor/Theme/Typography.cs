@@ -1,26 +1,16 @@
-﻿using System;
+// AIO PC Doctor - independently written shell/theme code. GPL-3.0 until proven clean.
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Text;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
-    /// <summary>
-    /// Maps the legacy "Segoe UI / Segoe UI Semibold + Bold" designer fonts to a modern type ramp:
-    /// Segoe UI Variable on Windows 11, plain Segoe UI elsewhere. Font instances are cached and shared.
-    /// </summary>
+    /// <summary>Shared, cached fonts: Segoe UI Variable where present, Segoe UI otherwise.
+    /// Point sizes are absolute (never DPI-multiplied); Pin() re-asserts them after
+    /// WinForms AutoScale passes that would otherwise inflate explicit fonts.</summary>
     internal static class Typography {
         internal enum Weight { Regular, Semibold, Bold, Display }
-
-        // Standard type ramp (owner, 2026-12-19). Point sizes are
-        // NEVER multiplied by Draw.SI/DpiScale: a pt size already
-        // renders at the window DPI. WinForms AutoScale, however,
-        // multiplies explicit control fonts by its scale factor on
-        // every pass, and Modernize/WithStyle below preserve
-        // SizeInPoints - so an inflated font (the huge VN General
-        // labels / Options text) survived every theme/language
-        // refresh. Hosts therefore re-pin these exact sizes in
-        // ScaleControl, ApplyTheme and OnHandleCreated via Pin().
         internal const float TitlePt = 18f;
         internal const float SectionPt = 13f;
         internal const float LabelPt = 10f;
@@ -28,13 +18,22 @@ namespace AIO_PC_Doctor {
         internal const float ButtonPt = 10f;
         internal const float SwitchPt = 9f;
 
-        /// <summary>
-        /// Forces a control back to an exact standard point size,
-        /// preserving underline/italic. Idempotent; a no-op when
-        /// the font already matches, so it cannot thrash layout.
-        /// </summary>
-        internal static void Pin(Control c, float pt, Weight weight)
-        {
+        static readonly Dictionary<string, Font> Cache = new Dictionary<string, Font>(StringComparer.Ordinal);
+        static readonly HashSet<string> Installed = LoadInstalled();
+        static readonly string MonoFamily =
+            Installed.Contains("Cascadia Mono") ? "Cascadia Mono" :
+            Installed.Contains("JetBrains Mono") ? "JetBrains Mono" : "Consolas";
+
+        static HashSet<string> LoadInstalled() {
+            HashSet<string> names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            try {
+                using (InstalledFontCollection fonts = new InstalledFontCollection())
+                    foreach (FontFamily f in fonts.Families) names.Add(f.Name);
+            } catch { }
+            return names;
+        }
+
+        internal static void Pin(Control c, float pt, Weight weight) {
             if (c == null) return;
             FontStyle extra = c.Font != null
                 ? c.Font.Style & (FontStyle.Italic | FontStyle.Underline | FontStyle.Strikeout)
@@ -43,164 +42,81 @@ namespace AIO_PC_Doctor {
             if (!ReferenceEquals(c.Font, target)) c.Font = target;
         }
 
-        static readonly Dictionary<string, Font> _cache = new Dictionary<string, Font>(StringComparer.Ordinal);
-        static readonly bool _variable = IsInstalled("Segoe UI Variable Text");
-        static readonly bool _inter = IsInstalled("Inter");
-        static readonly string _monoFamily = IsInstalled("Cascadia Mono") ? "Cascadia Mono" : (IsInstalled("JetBrains Mono") ? "JetBrains Mono" : "Consolas");
+        internal static Font Get(float sizeInPoints, Weight weight, FontStyle extra = FontStyle.Regular) {
+            if (sizeInPoints <= 0) sizeInPoints = LabelPt;
+            string family; FontStyle style = extra & ~FontStyle.Bold;
+            switch (weight) {
+                case Weight.Display:
+                    if (Installed.Contains("Segoe UI Variable Display Semib")) family = "Segoe UI Variable Display Semib";
+                    else if (Installed.Contains("Segoe UI Semibold")) family = "Segoe UI Semibold";
+                    else { family = "Segoe UI"; style |= FontStyle.Bold; }
+                    break;
+                case Weight.Semibold:
+                    if (Installed.Contains("Segoe UI Variable Text Semibold")) family = "Segoe UI Variable Text Semibold";
+                    else if (Installed.Contains("Segoe UI Semibold")) family = "Segoe UI Semibold";
+                    else { family = "Segoe UI"; style |= FontStyle.Bold; }
+                    break;
+                case Weight.Bold:
+                    family = Installed.Contains("Segoe UI Variable Text") ? "Segoe UI Variable Text" : "Segoe UI";
+                    style |= FontStyle.Bold;
+                    break;
+                default:
+                    family = Installed.Contains("Segoe UI Variable Text") ? "Segoe UI Variable Text" : "Segoe UI";
+                    break;
+            }
+            return Cached(family, sizeInPoints, style);
+        }
 
-        const string VarText = "Segoe UI Variable Text";
-        const string VarTextSemibold = "Segoe UI Variable Text Semibold";
-        const string VarDisplaySemibold = "Segoe UI Variable Display Semib";
+        internal static Font GetMono(float sizeInPoints, FontStyle style = FontStyle.Regular) {
+            return Cached(MonoFamily, sizeInPoints <= 0 ? DescPt : sizeInPoints, style);
+        }
 
-        static bool IsInstalled(string family)
-        {
-            try
-            {
-                using (InstalledFontCollection fonts = new InstalledFontCollection())
-                {
-                    FontFamily[] families = fonts.Families;
-                    try
-                    {
-                        foreach (FontFamily fontFamily in families)
-                        {
-                            if (string.Equals(fontFamily.Name, family, StringComparison.OrdinalIgnoreCase)) return true;
-                        }
-                    }
-                    finally
-                    {
-                        foreach (FontFamily fontFamily in families)
-                        {
-                            if (fontFamily != null) fontFamily.Dispose();
-                        }
-                    }
+        static Font Cached(string family, float size, FontStyle style) {
+            string key = family + "|" + size.ToString("0.###") + "|" + (int)style;
+            Font font;
+            lock (Cache) {
+                if (!Cache.TryGetValue(key, out font)) {
+                    try { font = new Font(family, size, style, GraphicsUnit.Point); }
+                    catch { font = new Font("Segoe UI", size, style, GraphicsUnit.Point); }
+                    Cache[key] = font;
                 }
             }
-            catch { }
-            return false;
-        }
-
-        static string FamilyFor(Weight weight)
-        {
-            switch (weight)
-            {
-                case Weight.Display: return _variable ? VarDisplaySemibold : (_inter ? "Inter SemiBold" : "Segoe UI Semibold");
-                case Weight.Semibold: return _variable ? VarTextSemibold : (_inter ? "Inter SemiBold" : "Segoe UI Semibold");
-                // Bold: base family + FontStyle.Bold (added in Get), so it
-                // renders as a true bold of the text face, not semibold+bold.
-                case Weight.Bold: return _variable ? VarText : (_inter ? "Inter" : "Segoe UI");
-                default: return _variable ? VarText : (_inter ? "Inter" : "Segoe UI");
-            }
-        }
-
-        internal static Font GetMono(float sizeInPoints, FontStyle style = FontStyle.Regular)
-        {
-            string key = "M|" + _monoFamily + "|" + sizeInPoints.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + (int)style;
-            Font font;
-            if (!_cache.TryGetValue(key, out font))
-            {
-                font = new Font(_monoFamily, sizeInPoints, style, GraphicsUnit.Point);
-                _cache[key] = font;
-            }
             return font;
         }
 
-        internal static Font Get(float sizeInPoints, Weight weight, FontStyle extra = FontStyle.Regular)
-        {
-            string family = FamilyFor(weight);
-            extra &= FontStyle.Italic | FontStyle.Underline | FontStyle.Strikeout;
-            if (weight == Weight.Bold) extra |= FontStyle.Bold;
-            string key = family + "|" + sizeInPoints.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + (int)extra;
-
-            Font font;
-            if (!_cache.TryGetValue(key, out font))
-            {
-                font = new Font(family, sizeInPoints, extra, GraphicsUnit.Point);
-                _cache[key] = font;
-            }
-            return font;
+        static Weight WeightOf(Font font) {
+            if (font == null) return Weight.Regular;
+            string name = font.FontFamily != null ? font.FontFamily.Name : "";
+            if (name.IndexOf("Display", StringComparison.OrdinalIgnoreCase) >= 0) return Weight.Display;
+            if ((font.Style & FontStyle.Bold) != 0) return Weight.Bold;
+            if (name.IndexOf("Semibold", StringComparison.OrdinalIgnoreCase) >= 0) return Weight.Semibold;
+            return Weight.Regular;
         }
 
-        /// <summary>Semibold counterpart of a font (replaces synthesized bold).</summary>
-        internal static Font Emphasize(Font font)
-        {
-            return Get(font.SizeInPoints, Weight.Semibold, font.Style);
+        internal static Font Emphasize(Font font) {
+            if (font == null) return Get(LabelPt, Weight.Semibold);
+            Weight w = WeightOf(font);
+            if (w == Weight.Regular) w = Weight.Semibold;
+            return Get(font.SizeInPoints, w, font.Style & ~FontStyle.Bold);
         }
 
-        /// <summary>Cached equivalent of <c>new Font(font, style)</c>.</summary>
-        internal static Font WithStyle(Font font, FontStyle style)
-        {
-            if (font.Style == style) return font;
-            string key = "S|" + font.FontFamily.Name + "|" + font.SizeInPoints.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + (int)style;
-            Font result;
-            if (!_cache.TryGetValue(key, out result))
-            {
-                result = new Font(font.FontFamily, font.SizeInPoints, style, GraphicsUnit.Point);
-                _cache[key] = result;
-            }
-            return result;
+        internal static Font WithStyle(Font font, FontStyle style) {
+            if (font == null) return Get(LabelPt, Weight.Regular, style);
+            Weight w = (style & FontStyle.Bold) != 0 ? Weight.Bold : WeightOf(font);
+            if (w == Weight.Bold && (style & FontStyle.Bold) == 0) w = Weight.Regular;
+            return Get(font.SizeInPoints, w, style & ~FontStyle.Bold);
         }
 
-        static bool IsLegacy(Font f)
-        {
-            string name = f.FontFamily.Name;
-            return name == "Segoe UI" || name == "Segoe UI Semibold"
-                || name == "Microsoft Sans Serif" || name == "Tahoma"
-                || name == "Arial" || name == "Calibri" || name == "Verdana";
+        internal static void Modernize(Control c) {
+            if (c == null || c.Font == null) return;
+            Font target = Get(c.Font.SizeInPoints, WeightOf(c.Font), c.Font.Style & ~FontStyle.Bold);
+            if (!ReferenceEquals(c.Font, target)) c.Font = target;
         }
 
-        static bool IsModern(Font f)
-        {
-            string name = f.FontFamily.Name;
-            return name.StartsWith("Segoe UI Variable", StringComparison.Ordinal);
-        }
-
-        /// <summary>
-        /// Remaps a single control's font. Idempotent: modern or non-Segoe fonts (e.g. Consolas) are left alone.
-        /// </summary>
-        internal static void Modernize(Control c)
-        {
-            Font f = c.Font;
-            if (f == null || IsModern(f) || !IsLegacy(f)) return;
-
-            bool heavy = f.FontFamily.Name == "Segoe UI Semibold" || f.Bold;
-            float size = f.SizeInPoints;
-            Weight weight;
-
-            if (heavy && size >= 14f) weight = Weight.Display;
-            else if (heavy && WantsEmphasis(c)) weight = Weight.Semibold;
-            else weight = Weight.Regular;
-
-            Font target = Get(size, weight, f.Style);
-            if (!ReferenceEquals(target, f) &&
-                !(target.FontFamily.Name == f.FontFamily.Name && target.Style == f.Style && target.SizeInPoints == size))
-            {
-                c.Font = target;
-            }
-        }
-
-        internal static void Modernize(ToolStripItem item)
-        {
-            Font f = item.Font;
-            if (f == null || IsModern(f) || !IsLegacy(f)) return;
-
-            bool heavy = f.FontFamily.Name == "Segoe UI Semibold" || f.Bold;
-            Weight weight = heavy && f.SizeInPoints >= 14f
-                ? Weight.Display
-                : (heavy ? Weight.Semibold : Weight.Regular);
-            Font target = Get(f.SizeInPoints, weight, f.Style);
-            if (target.FontFamily.Name != f.FontFamily.Name || target.Style != f.Style) item.Font = target;
-        }
-
-        static bool WantsEmphasis(Control c)
-        {
-            if (c is CheckBox || c is RadioButton) return false;
-            if (c is ButtonBase || c is TabControl || c is LinkLabel) return true;
-            if (c is Label)
-            {
-                TextRole role = ThemeManager.GetRole(c);
-                return role == TextRole.Title || role == TextRole.Accent;
-            }
-            return false;
+        internal static void Modernize(ToolStripItem item) {
+            if (item == null || item.Font == null) return;
+            Font target = Get(item.Font.SizeInPoints, WeightOf(item.Font), item.Font.Style & ~FontStyle.Bold);
+            if (!ReferenceEquals(item.Font, target)) item.Font = target;
         }
     }
 }

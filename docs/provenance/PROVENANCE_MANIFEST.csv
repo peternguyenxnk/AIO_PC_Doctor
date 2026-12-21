@@ -1,0 +1,527 @@
+path,size_bytes,classification,phase,blob_sha
+.gitattributes,2825,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",f6302c622a7d8f12fee42b0c30d776c957be9b4f
+.github/pull_request_template.md,507,added-after-baseline,audit on arrival,7e3aa8d88095254c092017b72cd75431e763afe2
+.github/workflows/build.yml,7032,new173-keep,5 (dependency audit),b0592fd7781c935b775131de1903e731e6dc25e1
+.gitignore,5910,derivative-remaining,3 (core rewrite),2f70afea639cd416fdf90599fb2a83ace557eb79
+AIO_PC_Doctor.CoreTests/AIO_PC_Doctor.CoreTests.csproj,3487,new173-keep,5 (dependency audit),3684660ea4903389023360eb1a9d3483a8a9d455
+AIO_PC_Doctor.CoreTests/Program.cs,77052,unknown-remaining,2 (shell/navigation rewrite),dd1ec8a0c74cfab7d4cc9bb254e545c5a56093d9
+AIO_PC_Doctor.CoreTests/README.md,950,unknown-remaining,3 (core rewrite),04b89a7c20ca918d6e3374857130e773e0fc997d
+AIO_PC_Doctor.sln,1501,new173-keep,5 (dependency audit),4468589b15f24d9d39bdd09f9008bb30870c4a25
+AIO_PC_Doctor/AIO_PC_Doctor.csproj,32915,new173-keep-after-decoupling,5 (dependency audit),61ee73f03f99ac8f55892872b8f09be073088ce4
+AIO_PC_Doctor/AIO_PC_Doctor.ico,8056,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",7675db1f63ed09131b7992ebeed33229be967a79
+AIO_PC_Doctor/AboutContent.Hardening.cs,215194,new173-rewrite-review,5 (dependency audit),e1772e9e6de9fcf057b009468d6e27b2e4acc8de
+AIO_PC_Doctor/AboutContent.Maintenance.cs,176743,new173-rewrite-review,5 (dependency audit),92c6ae2c7374cc7d1ddd72f653a16e97404cbeaf
+AIO_PC_Doctor/AboutContent.Monitoring.cs,133765,new173-rewrite-review,5 (dependency audit),f50f1a8a7cf015d93727c48b646afa2cea226c74
+AIO_PC_Doctor/AboutContent.SuppC.cs,13976,new173-rewrite-review,5 (dependency audit),22e5686cc2eb3ea3a7ebf1399a8929b443fa9308
+AIO_PC_Doctor/AboutContent.Troubleshoot.cs,10396,new173-rewrite-review,5 (dependency audit),2c24f9150b3e53d346aab6dac54a51f3bd60fdfc
+AIO_PC_Doctor/AboutContent.cs,5536,new173-rewrite-review,5 (dependency audit),68fe54d4466e8e56cd3d1c7c6af24b3a8012c2e2
+AIO_PC_Doctor/AboutReferences.cs,6186,new173-keep,5 (dependency audit),2bb1c06e755b36ea2a2b5655b2146c661cda09ec
+AIO_PC_Doctor/AlertCenterHelper.cs,37986,new173-keep-after-decoupling,5 (dependency audit),26e66b5407e7210b449ca0fac072965e67e718fc
+AIO_PC_Doctor/App.config,365,exact-upstream-remaining,2 (shell/navigation rewrite),4a3a3a51f3832d2754795ace4fbafeb771a0aef4
+AIO_PC_Doctor/AppLog.cs,11628,new173-keep,5 (dependency audit),39d6c67302d3827614676eb4343de36826017ac5
+AIO_PC_Doctor/AssetInventoryHelper.cs,43459,new173-keep-after-decoupling,5 (dependency audit),34a156c0050f44def60054f75249a8ccfa61535c
+AIO_PC_Doctor/AuditChainHelper.cs,22740,new173-keep,5 (dependency audit),c598a488a66cc763863440c6d1c511a7fe30503d
+AIO_PC_Doctor/AuditReportGenerator.cs,34023,new173-keep-after-decoupling,5 (dependency audit),8ddaee48b5885988f948aadc99c8d4f2993a328e
+AIO_PC_Doctor/BatteryHealthHelper.cs,11625,new173-keep-after-decoupling,5 (dependency audit),a30e1138bd8b87173715eb105e800c69e206175b
+AIO_PC_Doctor/BitLockerStatusHelper.cs,14759,new173-keep-after-decoupling,5 (dependency audit),04cb09d3c88aaae6630d55c39e98236732d83ff0
+AIO_PC_Doctor/BrowserAccountPostureHelper.cs,51691,new173-keep,5 (dependency audit),eb80ce417355a9967d9d8e1184888f53dcb7eee6
+AIO_PC_Doctor/ByteSize/BinaryByteSize.cs,2628,derivative-remaining,3 (core rewrite),d3bfe2aa830e339b4ba3e5beb463f7006453cecd
+AIO_PC_Doctor/ByteSize/ByteSize.cs,13575,derivative-remaining,3 (core rewrite),d598c6bda6a69e20781ab2c759373643f2e9d6d3
+AIO_PC_Doctor/ByteSize/DecimalByteSize.cs,2260,derivative-remaining,3 (core rewrite),6b884f9560dddd829e3cb5eff895f766d33fc951
+AIO_PC_Doctor/CertificateExpiryHelper.cs,9300,new173-keep,5 (dependency audit),1ed8f9c5f0394f8832949c4859e7e6dbfa9522cc
+AIO_PC_Doctor/ChannelValidationHelper.cs,11807,new173-keep,5 (dependency audit),199b5a18966d826ed65b6de51dc0e5d0e55f7e24
+AIO_PC_Doctor/CisBenchmarkHelper.cs,117535,new173-keep-after-decoupling,5 (dependency audit),247ee88c448c088ca90e1e8a41275147b0431b7a
+AIO_PC_Doctor/CleanHelper.cs,20804,derivative-remaining,3 (core rewrite),1659f893a27bfb4c3abd56b8f3c39ad213ef75dd
+AIO_PC_Doctor/CloudReadinessHelper.cs,16042,new173-keep,5 (dependency audit),83127643e0b4e56cceded4e65b2bef5220c12b22
+AIO_PC_Doctor/CmdbExportHelper.cs,19019,new173-keep-after-decoupling,5 (dependency audit),0d25324a789aff1f39c67180998caca9f2f996df
+AIO_PC_Doctor/ColorHelper.cs,8753,derivative-remaining,3 (core rewrite),68e2d735cd21dccab01a9040f7d2ad40bfb39fec
+AIO_PC_Doctor/ComputerHealthReport.cs,21072,new173-keep-after-decoupling,5 (dependency audit),4fa8ceb76e6f2ec17ecd1b8021cd7d04672367c4
+AIO_PC_Doctor/Constants.cs,4770,derivative-remaining,3 (core rewrite),5822c6ef98df855d98ce367931d76eb98170849b
+AIO_PC_Doctor/Controls/AboutPanel.cs,18500,new173-keep-after-decoupling,5 (dependency audit),d0921bcd15e1d742f07bc252a3d67aa2728d2f88
+AIO_PC_Doctor/Controls/ActivityList.cs,19320,derivative-remaining,2 (shell/navigation rewrite),edd64acd31d9f258afe70b8b8ee8773a7b7f9825
+AIO_PC_Doctor/Controls/AppCard.Designer.cs,4144,derivative-remaining,2 (shell/navigation rewrite),4892eba74f58f0d9ac8e204a005303f99de07d01
+AIO_PC_Doctor/Controls/AppCard.cs,13711,derivative-remaining,2 (shell/navigation rewrite),bc284c3a9bab8941fefe97b39a17f35ebe71dd8c
+AIO_PC_Doctor/Controls/AppCard.resx,5698,exact-upstream-remaining,2 (shell/navigation rewrite),1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs,77878,new173-keep-after-decoupling,5 (dependency audit),bce55fb2cd28ca9d993ff7fb279b3bbc8da26266
+AIO_PC_Doctor/Controls/AssetSchedulePanel.cs,30906,new173-keep-after-decoupling,5 (dependency audit),3eee3bbb4c828923fddac15aa47fbb97683cb06c
+AIO_PC_Doctor/Controls/BrowserAccountSecurityPanel.cs,60410,new173-keep-after-decoupling,5 (dependency audit),87f3f3cce8f1920a0b8153068731c3ce21946a56
+AIO_PC_Doctor/Controls/ChoicePainter.cs,4880,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),b143a576bf47d4451737dbb9dac7074725ee07a9
+AIO_PC_Doctor/Controls/CisBenchmarkPanel.cs,62524,new173-keep-after-decoupling,5 (dependency audit),762caaeb76de0378d8a68001617f62e63b9addd5
+AIO_PC_Doctor/Controls/CloudReadinessPanel.cs,10675,new173-keep-after-decoupling,5 (dependency audit),ddc0a6ddfcf71eff7d2ec55b1b565f20363df428
+AIO_PC_Doctor/Controls/ColorOverrider.cs,6217,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),a4a6c91746dc6b3a62ecdbe73b3c975fe71d79e3
+AIO_PC_Doctor/Controls/ColorPicker.cs,19465,derivative-remaining,2 (shell/navigation rewrite),f531b08b16b5690e24a75138e2a8f882f1498af8
+AIO_PC_Doctor/Controls/CommandPalette.cs,7665,new173-keep-after-decoupling,5 (dependency audit),736f9e552a54eda642bce622e9fc3a4405d31d35
+AIO_PC_Doctor/Controls/CopyQueuePanel.cs,82780,new173-keep-after-decoupling,5 (dependency audit),2fddadb81fca48255343ff6b008f6d26409ca6d9
+AIO_PC_Doctor/Controls/DashboardPanel.cs,18981,new173-keep-after-decoupling,5 (dependency audit),abbb951e55d28102cd25e60056c8cd4cb14d42f5
+AIO_PC_Doctor/Controls/DeviceDriverPanel.cs,49447,new173-keep-after-decoupling,5 (dependency audit),4d13970ec8be343bc3962ac6f14441b10b4ddcc4
+AIO_PC_Doctor/Controls/DiagnosticSnapshotPanel.cs,24494,new173-keep-after-decoupling,5 (dependency audit),e37842800f34756098a2c9fb96bde3c63a74230f
+AIO_PC_Doctor/Controls/DiagnosticsPanel.cs,39645,new173-keep-after-decoupling,5 (dependency audit),9ad67e119e23f6f58e01262743e4f6fd2ee9d7fb
+AIO_PC_Doctor/Controls/DiskHealthPanel.cs,30307,new173-keep-after-decoupling,5 (dependency audit),4cbffe1349d209a97f902b920e93b82b6e8a4d03
+AIO_PC_Doctor/Controls/ExecutionControlPanel.cs,54695,new173-keep-after-decoupling,5 (dependency audit),511df07bc30e249d9f68002fcbc1e766f779af0d
+AIO_PC_Doctor/Controls/FileCompressorPanel.cs,25314,new173-keep-after-decoupling,5 (dependency audit),f81cf89fef292b558c54ff63cfec09402994f544
+AIO_PC_Doctor/Controls/FileHashPanel.cs,15174,new173-keep-after-decoupling,5 (dependency audit),515d1a306c9932f47151b37b6bcb7943dfad0f3f
+AIO_PC_Doctor/Controls/FluentButton.cs,4451,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),a4c56ec895550eb19f510dee2d8c9054d79f4fe1
+AIO_PC_Doctor/Controls/FluentMessageBox.cs,13935,derivative-remaining,2 (shell/navigation rewrite),317ecb9208180420f90c0f1f4783f2ecc0e08759
+AIO_PC_Doctor/Controls/HardwarePanel.cs,55844,new173-keep-after-decoupling,5 (dependency audit),eb0fb4fcac4225f7892fa2d5654b8800cb241462
+AIO_PC_Doctor/Controls/HardwareTestPanel.cs,51547,new173-keep-after-decoupling,5 (dependency audit),7f305a72006b47fe04dec90c4db0c97f0a485210
+AIO_PC_Doctor/Controls/HeroBannerBar.cs,12541,new173-keep-after-decoupling,5 (dependency audit),5edf9d6f2b1af7a7651ee90f28b4fefeea5e6790
+AIO_PC_Doctor/Controls/HexViewerPanel.cs,16567,new173-keep-after-decoupling,5 (dependency audit),31f4665de606431b982761032592492cc05f2366
+AIO_PC_Doctor/Controls/IsoToolsPanel.cs,16676,new173-keep-after-decoupling,5 (dependency audit),1766029a4cdf5c46c11f99560980cd8d42e16b96
+AIO_PC_Doctor/Controls/LayoutPanels.cs,14883,derivative-remaining,2 (shell/navigation rewrite),81dbe73d1d6cbebe3609fa76b756358615d38504
+AIO_PC_Doctor/Controls/ListViewColumnSorter.cs,1371,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),14713c60ba2a336e038c66bee22c836eb588be56
+AIO_PC_Doctor/Controls/LockerList.cs,13298,derivative-remaining,2 (shell/navigation rewrite),a4d632e34879cc05b1ec8cb4f8c0b7d1140de4cf
+AIO_PC_Doctor/Controls/ModernTabControls.cs,27442,derivative-remaining,2 (shell/navigation rewrite),36d2b07a4cf703712ae7fd63e14ed30a3dfb0000
+AIO_PC_Doctor/Controls/MoonCheck.cs,2043,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),7d0ee370140f94e523d2f15c8060fb5286113284
+AIO_PC_Doctor/Controls/MoonCheckList.cs,3509,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),bad6780c4ea35a0b33cf41131241d92e65af2128
+AIO_PC_Doctor/Controls/MoonList.cs,5589,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),2340a5a3f0604dda8b7cc33280e41884ceb3bf0f
+AIO_PC_Doctor/Controls/MoonMenuRenderer.cs,4288,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),c9ffe5808ff63b2edfb99c57f43de061988094b9
+AIO_PC_Doctor/Controls/MoonProgress.cs,3273,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),0acfdba3171e21516038dac90f2f85cb44ce6638
+AIO_PC_Doctor/Controls/MoonRadio.cs,2045,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),e19c6bd3f4b8a359d83982fdcbc82c017f733dea
+AIO_PC_Doctor/Controls/MoonSelect.cs,3404,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),aaae65b43b41635b4d558a3d34105ab900144d24
+AIO_PC_Doctor/Controls/MoonTabs.cs,21187,derivative-remaining,2 (shell/navigation rewrite),2e25b2d67de48b51866b2eceadca61771f809554
+AIO_PC_Doctor/Controls/MoonToggle.cs,7081,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),6380d0c397614e14b53502a72b9d720182fc961d
+AIO_PC_Doctor/Controls/MoonTree.cs,2098,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),916b0c28d24481aa1f3d8ac8061fc4228b57477f
+AIO_PC_Doctor/Controls/NetworkMonitorPanel.cs,38562,new173-keep-after-decoupling,5 (dependency audit),8893cf98ce00c08b53e263ec14d26342c35e7a98
+AIO_PC_Doctor/Controls/NetworkToolsPanel.cs,46172,new173-keep-after-decoupling,5 (dependency audit),a3916f8a7eb92ecad49472cb53f951ff4a4b6c2c
+AIO_PC_Doctor/Controls/NotificationAuditPanel.cs,26912,new173-keep-after-decoupling,5 (dependency audit),cf4611ea421d596f9b83d45980717fdf645ba8eb
+AIO_PC_Doctor/Controls/OverviewPanel.cs,114602,new173-keep-after-decoupling,5 (dependency audit),94fb933a8bc1bdeb9e08214b4e3e7007b60755d8
+AIO_PC_Doctor/Controls/PanelUi.cs,50768,new173-keep-after-decoupling,5 (dependency audit),6157d9b79418c5e1373bf479742072f0f4195273
+AIO_PC_Doctor/Controls/PlaybooksPanel.cs,27239,new173-keep-after-decoupling,5 (dependency audit),92bd00b27c45638eabb003d05b97c9a1da0863eb
+AIO_PC_Doctor/Controls/PortableAppsPanel.cs,30601,new173-keep-after-decoupling,5 (dependency audit),d30aeb11d1bd8bf010e5a10db2e43021c9353bfc
+AIO_PC_Doctor/Controls/RecoveryDiskPanels.cs,51474,new173-keep-after-decoupling,5 (dependency audit),b5f8eedd43153ef21ad1f0f004403b6bab7986a1
+AIO_PC_Doctor/Controls/RestoreUndoPanel.cs,45575,new173-keep-after-decoupling,5 (dependency audit),2759f2edbbbe9a7f3b437b7c54cde4e18a140a6f
+AIO_PC_Doctor/Controls/ScreenshotPanel.cs,43481,new173-keep-after-decoupling,5 (dependency audit),50189a2d30cc0a4cbd1e6f01e27e60c7ae8a1e45
+AIO_PC_Doctor/Controls/SecureErasePanel.cs,83744,new173-keep-after-decoupling,5 (dependency audit),7f495fdb0ba042e25f2d2454ab5ca497675de57b
+AIO_PC_Doctor/Controls/ShortcutsHelpForm.cs,13466,new173-keep-after-decoupling,5 (dependency audit),49f8ae6a525248cff08a7da37bcb1fa0316ddfe7
+AIO_PC_Doctor/Controls/SidebarNav.cs,54356,derivative-remaining,2 (shell/navigation rewrite),b3b518cb31deed51a3ef9674ca9b8423d64b099a
+AIO_PC_Doctor/Controls/SoftwareLicensePanel.cs,94099,new173-keep-after-decoupling,5 (dependency audit),5ef648606078123ff36aca2e8fbfddf56e9110da
+AIO_PC_Doctor/Controls/StartupCard.cs,35604,derivative-remaining,2 (shell/navigation rewrite),68a6dba5d920cbf5c1a621d272bae6864b64b74b
+AIO_PC_Doctor/Controls/SuppCPanels.cs,27770,new173-keep-after-decoupling,5 (dependency audit),8eae77019e2f8b5aeaa0c059c4f4428e680cf327
+AIO_PC_Doctor/Controls/TipBubble.cs,23650,derivative-remaining,2 (shell/navigation rewrite),2e4f61e167a9b5b4d06bc57b6ca3deaa20e86501
+AIO_PC_Doctor/Controls/ToggleCard.Designer.cs,4023,derivative-remaining,2 (shell/navigation rewrite),64c9bbeea93a7c1756d2857e6d094521f9f372d5
+AIO_PC_Doctor/Controls/ToggleCard.cs,17843,derivative-remaining,2 (shell/navigation rewrite),f9788c4227517c72fe3409290426dec5f1792968
+AIO_PC_Doctor/Controls/ToggleCard.resx,5698,exact-upstream-remaining,2 (shell/navigation rewrite),1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/Controls/ToggleCatalogPanel.cs,34371,new173-keep-after-decoupling,5 (dependency audit),552a1826a4480ba1783ea039b9342c17fe6e23d5
+AIO_PC_Doctor/Controls/TroubleshootPanel.cs,26966,new173-keep-after-decoupling,5 (dependency audit),55e0a427c812eaa6dab6eef9cfac75355fed9ae8
+AIO_PC_Doctor/Controls/TroubleshootersForm.cs,19672,new173-keep-after-decoupling,5 (dependency audit),68bad6ae8e54c45a8e6a84c8222bf9c02fbd14a3
+AIO_PC_Doctor/Controls/UsbHistoryPanel.cs,20888,new173-keep-after-decoupling,5 (dependency audit),89d4fe21e0d9a4306ab62884ebfbe7a8141e7677
+AIO_PC_Doctor/Controls/UtilitiesPanel.cs,5293,new173-keep-after-decoupling,5 (dependency audit),2f7984a92d3a926d5dfa92abdd2da9090bf537c7
+AIO_PC_Doctor/Controls/WifiOptimizerPanel.cs,45989,new173-keep-after-decoupling,5 (dependency audit),195d67351f90d5fa246fcb7dd5391612efea86ba
+AIO_PC_Doctor/Controls/WingetPanel.cs,41066,new173-keep-after-decoupling,5 (dependency audit),6a1fbc3666c55a30830a953fb698765e06534442
+AIO_PC_Doctor/Controls/YaraScannerPanel.cs,127553,new173-keep-after-decoupling,5 (dependency audit),969abeb69f02ad574901650bf70a7189a3d0d80d
+AIO_PC_Doctor/CopyQueueAboutContent.cs,14328,new173-rewrite-review,5 (dependency audit),0eda890decbf0ae7d9c1a8ebe766b905464a0081
+AIO_PC_Doctor/CopyQueueHelper.cs,51644,new173-keep,5 (dependency audit),9cfa6e0f1ed0a2b245fed103ede4de5ac5891250
+AIO_PC_Doctor/CopyQueueScheduleHelper.cs,18688,new173-keep,5 (dependency audit),75a60c7935f3806abbdb2d9c25b5324005e9c6c1
+AIO_PC_Doctor/CoreHelper.cs,4249,rewritten-pending-ci-vm-screenshot,3 (core rewrite),1ebc2cd7881d5f8ff22d8e6904c7c8206516e8cd
+AIO_PC_Doctor/DebugHelper.cs,961,derivative-remaining,3 (core rewrite),2763d9d2b594b395c8d2b93172d0568369041d65
+AIO_PC_Doctor/DeliveryLogStore.cs,16236,new173-keep,5 (dependency audit),f93f30a63400c753bb2db50b28c3c5f3118fb275
+AIO_PC_Doctor/DeviceDriverHelper.cs,20734,new173-keep,5 (dependency audit),1a965f06878932dd7228a63d6c2d658b29bb9011
+AIO_PC_Doctor/DiagnosticBundleHelper.cs,23567,new173-keep,5 (dependency audit),9dc0e996157e46f0a6e55f7d7ea883a306fa3429
+AIO_PC_Doctor/DiskActivityMonitor.cs,8607,derivative-remaining,3 (core rewrite),99973027644981b727021165ab6d3e53d8afa189
+AIO_PC_Doctor/DiskHealthHelper.cs,57323,new173-keep-after-decoupling,5 (dependency audit),c3d253cf952327b51f928abb7561c1d8391778b2
+AIO_PC_Doctor/DriverBackupHelper.cs,11273,new173-keep,5 (dependency audit),2f6267d0c99ba7b3b9899209eb491a3102e4a530
+AIO_PC_Doctor/DriverInstallHelper.cs,27010,new173-keep-after-decoupling,5 (dependency audit),f54daa1809b42c99af8f143fcf29b6c4df08076e
+AIO_PC_Doctor/EmbeddedAssembly.cs,2665,derivative-remaining,3 (core rewrite),9b5fe8a67717b68a9f2e25a300cd96b88f423a00
+AIO_PC_Doctor/ErrorLogger.cs,7767,derivative-remaining,3 (core rewrite),d3098987853de7452902d954ba563fb2fe7d4195
+AIO_PC_Doctor/FeatureDescriptions.cs,188634,rewritten-pending-ci-vm-screenshot,5 (dependency audit),0031a0cfc81ecf1064d898e46cabcecffbf8d018
+AIO_PC_Doctor/FileCompressorHelper.cs,34636,new173-keep-after-decoupling,5 (dependency audit),8a7781e480ee171163b685ed7a931cf701cddfc5
+AIO_PC_Doctor/FileHandleHelper.cs,4067,derivative-remaining,3 (core rewrite),4e691a4f5886382bb7607075e81774b0fd5f69c4
+AIO_PC_Doctor/FileHashHelper.cs,7948,new173-keep-after-decoupling,5 (dependency audit),d202be647f6f7c882d5e170155c07626b39f5d34
+AIO_PC_Doctor/FolderPicker.cs,5864,derivative-remaining,3 (core rewrite),bdd63555523508214c1de6235979e7a561126616
+AIO_PC_Doctor/FontHelper.cs,5090,derivative-remaining,3 (core rewrite),5b199469d5f72c5da3f7775832689d1ec9b7ef37
+AIO_PC_Doctor/Forms/AboutForm.Designer.cs,5225,derivative-remaining,2 (shell/navigation rewrite),ff95061e24fab8760feed676989a60a7e603eb23
+AIO_PC_Doctor/Forms/AboutForm.cs,1910,derivative-remaining,2 (shell/navigation rewrite),3362b27c14f100c988fdae51742678aedcec3983
+AIO_PC_Doctor/Forms/AboutForm.resx,6073,exact-upstream-remaining,2 (shell/navigation rewrite),40744b2b26bda6325df2ee5431fdec907bc1b76b
+AIO_PC_Doctor/Forms/DoctorDashboard.cs,10310,new173-keep-after-decoupling,5 (dependency audit),36f24067e801e1236d4b19c3db4022af1245dd0b
+AIO_PC_Doctor/Forms/FileUnlockForm.Designer.cs,8873,derivative-remaining,2 (shell/navigation rewrite),306926b482c4cc9cae99d4ff2d0357d7cfb34f45
+AIO_PC_Doctor/Forms/FileUnlockForm.cs,1888,derivative-remaining,2 (shell/navigation rewrite),f98ebd5a90db281d8f5932d48fdde1d52e36169c
+AIO_PC_Doctor/Forms/FileUnlockForm.resx,5698,exact-upstream-remaining,2 (shell/navigation rewrite),1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/Forms/FirstRunForm.Designer.cs,59093,derivative-remaining,2 (shell/navigation rewrite),d027baa8e07d13a31a16c790559973674a01f801
+AIO_PC_Doctor/Forms/FirstRunForm.cs,13566,derivative-remaining (Phase 1 edit only),2 (shell/navigation rewrite),cb534149789756fe39afb4b64564027b1e25305f
+AIO_PC_Doctor/Forms/FirstRunForm.resx,16732,derivative-remaining,2 (shell/navigation rewrite),d2c2b6a158687fd94f80155c44c1213b42bf644f
+AIO_PC_Doctor/Forms/HelpdeskQuickToolsForm.cs,34910,new173-keep-after-decoupling,5 (dependency audit),c74307f03c29fbb2bfa3794a701860cebd1efe58
+AIO_PC_Doctor/Forms/HelperForm.Designer.cs,4836,derivative-remaining,2 (shell/navigation rewrite),1d156aee0bf2ff8dc0af30ce0ebf7179807faae7
+AIO_PC_Doctor/Forms/HelperForm.cs,2605,derivative-remaining,2 (shell/navigation rewrite),060c8b49855e4c242d3376676c9af97d543c2d15
+AIO_PC_Doctor/Forms/HelperForm.resx,5695,exact-upstream-remaining,2 (shell/navigation rewrite),d58980a38d71402abe7cf7bbbdeb69d761a29c47
+AIO_PC_Doctor/Forms/HostsEditorForm.Designer.cs,6591,derivative-remaining,2 (shell/navigation rewrite),5ade01fa13fd715b103ce011cbd936e7a7e302eb
+AIO_PC_Doctor/Forms/HostsEditorForm.cs,1831,derivative-remaining,2 (shell/navigation rewrite),bb3434f6bbf528ece045f92afe3ed79180b75741
+AIO_PC_Doctor/Forms/HostsEditorForm.resx,5698,exact-upstream-remaining,2 (shell/navigation rewrite),1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/Forms/InfoForm.Designer.cs,5818,derivative-remaining,2 (shell/navigation rewrite),32fc0286c6c35a20279e71787c9c5cc29ee5bfb6
+AIO_PC_Doctor/Forms/InfoForm.cs,1446,derivative-remaining,2 (shell/navigation rewrite),8fb4bcdeb037d9a473b4b9029f7a7b80efd946de
+AIO_PC_Doctor/Forms/InfoForm.resx,5698,exact-upstream-remaining,2 (shell/navigation rewrite),1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/Forms/MainForm.AboutTabs.cs,8414,new173-keep-after-decoupling,5 (dependency audit),d0bb5175eb6b4e9f835fa177ed992cf999d6a8ad
+AIO_PC_Doctor/Forms/MainForm.Apps.cs,30297,derivative-remaining,2 (shell/navigation rewrite),7266bb28ee45ff32e336392c8bcda3e24657c3dd
+AIO_PC_Doctor/Forms/MainForm.AppsStartup.cs,9741,new173-keep-after-decoupling,5 (dependency audit),3136da91c09370d6318d050eef53cfd0534d50e4
+AIO_PC_Doctor/Forms/MainForm.Cleaner.cs,15895,derivative-remaining,2 (shell/navigation rewrite),b2b3459bc147f8a16ecdbe89e799229451235e8a
+AIO_PC_Doctor/Forms/MainForm.CleanerLogic.cs,12997,derivative-remaining,2 (shell/navigation rewrite),9182b60e85b5a30e45f694ff33d11901a447b8f4
+AIO_PC_Doctor/Forms/MainForm.Designer.cs,495720,derivative-remaining,2 (shell/navigation rewrite),9dd0d93822aa126be5e8dcddf8934e02f27c51c5
+AIO_PC_Doctor/Forms/MainForm.DiskActivity.cs,33531,derivative-remaining,2 (shell/navigation rewrite),60a3a0813665bab6b58f10cc53576ef24f8be4ee
+AIO_PC_Doctor/Forms/MainForm.Dns.cs,11906,derivative-remaining,2 (shell/navigation rewrite),c70060aa62b916fef59c9cb79b98132cb6f8c00b
+AIO_PC_Doctor/Forms/MainForm.FileHandles.cs,19954,derivative-remaining,2 (shell/navigation rewrite),00b11577b106e7afd9174cc6b45f40dfd114e7de
+AIO_PC_Doctor/Forms/MainForm.Hardware.cs,12593,new173-keep-after-decoupling,5 (dependency audit),2a159028e337fd98c16713973771da83fe4e695d
+AIO_PC_Doctor/Forms/MainForm.HistoryRecovery.cs,11455,new173-keep-after-decoupling,5 (dependency audit),1f9b8fe64ec1b1ed78979c542b7637d0d1addbfb
+AIO_PC_Doctor/Forms/MainForm.Hosts.cs,15718,derivative-remaining,2 (shell/navigation rewrite),04013ca6a358be01a2ecc4a1795bccfbacbeed71
+AIO_PC_Doctor/Forms/MainForm.Integrator.cs,7288,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),5f96423b641bcd4992fcea22fec34fd86b8e0f0d
+AIO_PC_Doctor/Forms/MainForm.ModernTabs.cs,25156,derivative-remaining,2 (shell/navigation rewrite),5446f8125f879ec5188853151b37c48ce99d89bd
+AIO_PC_Doctor/Forms/MainForm.Network.cs,16363,new173-keep-after-decoupling,5 (dependency audit),450d3586a5189db5bc11b8054c60916470068ce4
+AIO_PC_Doctor/Forms/MainForm.Options.cs,90299,derivative-remaining,2 (shell/navigation rewrite),4048eafb7da8ab9930e2e4649059595474a069c4
+AIO_PC_Doctor/Forms/MainForm.Pinger.cs,12830,derivative-remaining,2 (shell/navigation rewrite),f31f836e0d56bc439baeecf1346f7da6b84be2e4
+AIO_PC_Doctor/Forms/MainForm.Registry.cs,14995,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),11360b5ac62e5666fd355406e96658e8b8195f36
+AIO_PC_Doctor/Forms/MainForm.ReportsAlerts.cs,10131,new173-keep-after-decoupling,5 (dependency audit),d931e888a29765bd4fdc7e9453c15ec180fc37d0
+AIO_PC_Doctor/Forms/MainForm.Startup.cs,13962,derivative-remaining (Phase 1 edit only),2 (shell/navigation rewrite),5eaa016145bd3594fc8b4b0e9ff379380152e880
+AIO_PC_Doctor/Forms/MainForm.SuppC.cs,9983,new173-keep-after-decoupling,5 (dependency audit),c11bba6c57461b25aadc8cb62b6ecc6d35afed26
+AIO_PC_Doctor/Forms/MainForm.UninstallSoftware.cs,30982,new173-keep-after-decoupling,5 (dependency audit),fbf5cc3e655b6b5b514289982148f12e110d3623
+AIO_PC_Doctor/Forms/MainForm.cs,372784,derivative-remaining (Phase 1 edit only),2 (shell/navigation rewrite),c4fa3cc73e9bddd5ff906a9bb8a7cafc08dee9f0
+AIO_PC_Doctor/Forms/MainForm.resx,110887,derivative-remaining,2 (shell/navigation rewrite),256012730efbc2b8135ca4661c7b7e9676c187d9
+AIO_PC_Doctor/Forms/SplashForm.Designer.cs,4095,derivative-remaining,2 (shell/navigation rewrite),3dd96b825dd5b22596f1d0d76715d3869185471a
+AIO_PC_Doctor/Forms/SplashForm.cs,428,derivative-remaining,2 (shell/navigation rewrite),7e1ec82d9c8c8764c2828d06cb4cd6e024601288
+AIO_PC_Doctor/Forms/SplashForm.resx,16732,derivative-remaining,2 (shell/navigation rewrite),d2c2b6a158687fd94f80155c44c1213b42bf644f
+AIO_PC_Doctor/Forms/StartupPreviewForm.Designer.cs,3978,derivative-remaining,2 (shell/navigation rewrite),c484517691e194c4c769c5fde467efad1ce7819c
+AIO_PC_Doctor/Forms/StartupPreviewForm.cs,2094,derivative-remaining,2 (shell/navigation rewrite),b96a46b69ae9cdd3689862d0de649989d6dfa4e0
+AIO_PC_Doctor/Forms/StartupPreviewForm.resx,5874,exact-upstream-remaining,2 (shell/navigation rewrite),498d48bb5c2b52f79837671c5944b14e3da25f36
+AIO_PC_Doctor/Forms/StartupRestoreForm.Designer.cs,9371,derivative-remaining,2 (shell/navigation rewrite),6999c4b95742910a30cbc1bb7ce14b3ddc3b4f31
+AIO_PC_Doctor/Forms/StartupRestoreForm.cs,8751,derivative-remaining,2 (shell/navigation rewrite),3312c175813aca2fef1348f07883d199101c9b65
+AIO_PC_Doctor/Forms/StartupRestoreForm.resx,5698,exact-upstream-remaining,2 (shell/navigation rewrite),1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/Forms/SubForm.Designer.cs,6115,derivative-remaining,2 (shell/navigation rewrite),9680d7f7789b0decb078c88f9f2f916cd4a73623
+AIO_PC_Doctor/Forms/SubForm.cs,806,derivative-remaining,2 (shell/navigation rewrite),3251149a77ca62830f46693528be2220b323e758
+AIO_PC_Doctor/Forms/SubForm.resx,5698,exact-upstream-remaining,2 (shell/navigation rewrite),1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/Forms/UpdateForm.Designer.cs,8472,derivative-remaining,2 (shell/navigation rewrite),28a530f70a4b8e190922b76a6e12fedfc4a30cd7
+AIO_PC_Doctor/Forms/UpdateForm.cs,1704,derivative-remaining,2 (shell/navigation rewrite),a592e1c38b55bc3169f5e997c9825aa0a9c717c2
+AIO_PC_Doctor/Forms/UpdateForm.resx,5698,exact-upstream-remaining,2 (shell/navigation rewrite),1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/GoldenProfileHelper.cs,10409,new173-keep-after-decoupling,5 (dependency audit),3fbf3595094114ac51a3f686b4ee6809d90dacf0
+AIO_PC_Doctor/GpuPeripheralDiagnosticsHelper.cs,32837,new173-keep-after-decoupling,5 (dependency audit),c361d2f428b603c7777546570e38259ae0ef79c0
+AIO_PC_Doctor/HardwareDiagnosticsHelper.cs,33545,new173-keep,5 (dependency audit),257140a7bb6b45514efe46c78f48385fafd5b677
+AIO_PC_Doctor/HelpdeskRepairHelper.cs,8200,new173-keep,5 (dependency audit),41ff2cff9d83bb75b1861724b70c8e001641db08
+AIO_PC_Doctor/HostsHelper.cs,10371,derivative-remaining,3 (core rewrite),8575dd02f050927d9691641c0d640c06a28721d8
+AIO_PC_Doctor/I18n.cs,383859,rewritten-pending-ci-vm-screenshot,5 (dependency audit),9ca815703af82cb24e5b621ea70ed919a9f2c3d0
+AIO_PC_Doctor/ImageCompressionHelper.cs,14592,new173-keep-after-decoupling,5 (dependency audit),7a0c1663cb1f1f927c75e7f3932edc37d7837763
+AIO_PC_Doctor/IndiciumHelper.cs,29036,derivative-remaining,3 (core rewrite),803a9adb1eec43814b1c08919099d511d2fc0807
+AIO_PC_Doctor/IntegratorHelper.cs,14255,rewritten-pending-ci-vm-screenshot,3 (core rewrite),c1dab31057c19fdfec068e84497462d605fba1b8
+AIO_PC_Doctor/LicenseAdminHelper.cs,57218,new173-keep-after-decoupling,5 (dependency audit),b01f906771e7ba1b7f85796432d78063cfe62311
+AIO_PC_Doctor/Models/AppInfo.cs,510,derivative-remaining,3 (core rewrite),70e1828d357859fa6aa8b69b76978eb73f357311
+AIO_PC_Doctor/Models/Enums.cs,2025,derivative-remaining,3 (core rewrite),801219e6f6b991f49de312bf24f78f5f9e6b5ba4
+AIO_PC_Doctor/Models/Hardware.cs,5056,derivative-remaining,3 (core rewrite),6e75651571b2312cd4b4da0b28f8cf027c9335e6
+AIO_PC_Doctor/Models/InstalledSoftware.cs,2163,new173-keep-after-decoupling,5 (dependency audit),726ae1a564c7f8f8e7f920ebc5b6e22417139f7a
+AIO_PC_Doctor/Models/Options.cs,8909,derivative-remaining,3 (core rewrite),2aff6708bab8c783312dcc2316576aee03965235
+AIO_PC_Doctor/Models/ReportAppConfig.cs,23063,new173-keep-after-decoupling,5 (dependency audit),2bab45144ac50464e6f981b6cc9e0d9651396b5b
+AIO_PC_Doctor/Models/SilentConfig.cs,7428,rewritten-pending-ci-vm-screenshot,3 (core rewrite),ec517fd56cdf94d37462d60cb68af51af11ffa9a
+AIO_PC_Doctor/Models/StartupBackupItem.cs,689,derivative-remaining,3 (core rewrite),14687c7cbcd2b3e61d1d150e10faf23fe2d50471
+AIO_PC_Doctor/Models/StartupItem.cs,4232,derivative-remaining,3 (core rewrite),c4e25f4a887d65d8914932b824fb92e14933a814
+AIO_PC_Doctor/Models/TelemetryData.cs,1110,derivative-remaining,3 (core rewrite),a8880dec9445d5851f0684e7e1ceea799bfb8305
+AIO_PC_Doctor/Models/UwpApp.cs,1030,derivative-remaining,3 (core rewrite),a8dab87a575b682803d7295f1ee12e3083afcd9b
+AIO_PC_Doctor/Models/WorkEvent.cs,1577,derivative-remaining,3 (core rewrite),99293b306da4e7918d1b5a0419b05b6cc2429077
+AIO_PC_Doctor/Models/WorkEventArgs.cs,1152,derivative-remaining,3 (core rewrite),dee2ce1e5ca07e08aea1dd86f3266286d38631d3
+AIO_PC_Doctor/NetworkAdapter.cs,1987,derivative-remaining,3 (core rewrite),83fcece9f19d063def2c3d4b7f7c4953122d8d04
+AIO_PC_Doctor/NetworkExtrasHelper.cs,44330,new173-keep,5 (dependency audit),83b42889d25c70848892ad0706664c8ed570cfa1
+AIO_PC_Doctor/NetworkMonitor.cs,39309,derivative-remaining,3 (core rewrite),d3e5c7ea87fab592964a9a0f295ccb78edf9ee79
+AIO_PC_Doctor/NetworkScanner.cs,10837,new173-keep-after-decoupling,5 (dependency audit),1a8e98d6bdf5719d458bfb7212137d9d120ebd51
+AIO_PC_Doctor/NetworkToolsHelper.cs,8901,new173-keep,5 (dependency audit),6c13653206da541954998bba61600bc2cb14b1e2
+AIO_PC_Doctor/Newtonsoft.Json.dll,721320,exact-upstream-remaining,1 blocker (delete; NuGet reference already used),3f6541a5d482332c19507902beaa4a14cbb12c88
+AIO_PC_Doctor/OptionsHelper.cs,18447,derivative-remaining (Phase 1 edit only),3 (core rewrite),6894f1a278735ff194a7d6cc88a66c5fcddab2a7
+AIO_PC_Doctor/OverviewHealthHelper.cs,62640,new173-keep-after-decoupling,5 (dependency audit),2a939995e751a947282702f2c4f9d94a389b0ccb
+AIO_PC_Doctor/PdfExportHelper.cs,3959,new173-keep,5 (dependency audit),a3cf4380989bc4f631c063516c8b47d9346a4bf9
+AIO_PC_Doctor/PingerHelper.cs,10967,derivative-remaining,3 (core rewrite),2e2365f4074f8ca328e56a0da0e62afe96c039e2
+AIO_PC_Doctor/PlaybookHelper.cs,52113,new173-keep-after-decoupling,5 (dependency audit),7162b825982ecc3f7180fefd3c0f3d7c1c08f832
+AIO_PC_Doctor/PortableAppsCatalog.cs,34844,new173-keep,5 (dependency audit),00402d5debb42f949a2ecac2e9019de38fbd9586
+AIO_PC_Doctor/Program.cs,26687,derivative-remaining,2 (shell/navigation rewrite),6cb6e142a747308fb9618ef6132a7e26cef907d8
+AIO_PC_Doctor/Properties/AssemblyInfo.cs,1606,derivative-remaining,2 (shell/navigation rewrite),32d5fd8c8c909325fa5ea06e2cdddf0146f311b6
+AIO_PC_Doctor/Properties/Resources.Designer.cs,72366,derivative-remaining,2 (shell/navigation rewrite),1f4b7661fc410f7e016679eb0e2c9f79a881e373
+AIO_PC_Doctor/Properties/Resources.resx,24878,derivative-remaining,2 (shell/navigation rewrite),e1b64ee10f1979679369f3533787f0c352a268de
+AIO_PC_Doctor/Properties/Settings.Designer.cs,1070,derivative-remaining,2 (shell/navigation rewrite),6af060ff2b187b2efb56d84f4ccf6ea943e11f23
+AIO_PC_Doctor/Properties/Settings.settings,242,exact-upstream-remaining,2 (shell/navigation rewrite),39645652af62950ebf3b28ec3a5400dcec30b1c4
+AIO_PC_Doctor/PurgeHelper.cs,40095,new173-keep-after-decoupling,5 (dependency audit),c34d3dca69ad73d0fa6d53b790686b38c46a0bc0
+AIO_PC_Doctor/QuickReportHelper.cs,17916,new173-keep-after-decoupling,5 (dependency audit),686f6f66df81633b1348d1c5c4fac16120577bf0
+AIO_PC_Doctor/RecoveryDiskHelper.cs,38649,new173-keep,5 (dependency audit),cb7036fbaa2c04583896d1df88f01beaddb150f4
+AIO_PC_Doctor/ReportDeliveryService.cs,30181,new173-keep,5 (dependency audit),1d3d91d8cba1a69382c7b9c8a7792867faf114cb
+AIO_PC_Doctor/ReportRedactionHelper.cs,8275,new173-keep,5 (dependency audit),63f9c12d825226c25371c8eefcb132e6d889aa88
+AIO_PC_Doctor/Resources/Assets/logo.png,48822,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",11f6b3aa307b79ac04504df979ea18603badae84
+AIO_PC_Doctor/Resources/Flags/brazil.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",3d92a9c52a4554b8406c8de50b481b469ae1c083
+AIO_PC_Doctor/Resources/Flags/bulgaria.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",362c352a43ecf1a361da83298e2439055ce14711
+AIO_PC_Doctor/Resources/Flags/china.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",3b2629cb6b6e8b52f501d1580a1cbb531bbc73b9
+AIO_PC_Doctor/Resources/Flags/croatia.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",93b7bd9cf41f6230c11c065ece096ac36495a6e8
+AIO_PC_Doctor/Resources/Flags/czech.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",d4a0fde906f3af5085699c4480d4cc5caa342014
+AIO_PC_Doctor/Resources/Flags/dutch.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",8daf6b62a4cacacd2140122c802f03058e4c4a36
+AIO_PC_Doctor/Resources/Flags/egypt.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",555bd9507469e3128b2a31a988ff9e096a0b2558
+AIO_PC_Doctor/Resources/Flags/france.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",6ecf61856d54e11aa38a0d0bc7112e391fe6dbc3
+AIO_PC_Doctor/Resources/Flags/germany.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",6b9bb58a94755c042ded9694a51aebfeecae9ac9
+AIO_PC_Doctor/Resources/Flags/greece.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",333729028e4ab9cb13b232a767edfe1d152ec85b
+AIO_PC_Doctor/Resources/Flags/hungary.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",ac872c4259e03fd273ff96ccc8f0efcbb5bfa302
+AIO_PC_Doctor/Resources/Flags/indonesia.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",d1e73ff49832b7b5d808446be372570cb526ca0c
+AIO_PC_Doctor/Resources/Flags/iran.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",5234524acd8be8df786656127acc80e586979d0e
+AIO_PC_Doctor/Resources/Flags/italy.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",290b3839a196ade28401d326e059c1d06a04a975
+AIO_PC_Doctor/Resources/Flags/japan.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",fd8ef7520499934b97169409ce5f28483516ec9c
+AIO_PC_Doctor/Resources/Flags/korea.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",88c7bef5b6e39aac22db2c999391f91fd11d27f6
+AIO_PC_Doctor/Resources/Flags/kurdish.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",e9eda143f4aa7efcb03d02215ca839761760435b
+AIO_PC_Doctor/Resources/Flags/nepal.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",145b1f149abc64b365032954a48bf7aab69a87b6
+AIO_PC_Doctor/Resources/Flags/pakistan.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",04b7df8662c4f07a213347da99cc0fc2a662071b
+AIO_PC_Doctor/Resources/Flags/poland.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",56018328e5d3011447acc286cab46f4e4715c2a0
+AIO_PC_Doctor/Resources/Flags/romania.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",dbcec55d8653db3d3430ddf91f3d7388e90f6636
+AIO_PC_Doctor/Resources/Flags/russia.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",2736e354899d5eae44c01c8fc66982bb85ef4f6a
+AIO_PC_Doctor/Resources/Flags/spain.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",78ef024b3e8c4829d67b94a4684c1aefcc10258b
+AIO_PC_Doctor/Resources/Flags/taiwan.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",a58a1d38f4f9d2105f1fdf186e0e75e984026d4b
+AIO_PC_Doctor/Resources/Flags/turkey.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",49e6a9fbb2f265b6d24f0a5d6744130b08bcafc4
+AIO_PC_Doctor/Resources/Flags/ukraine.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",3ea1d32edd227c6f1c6cf47ad9fb35a5dc6dc9d0
+AIO_PC_Doctor/Resources/Flags/united-kingdom.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",e85980dc2abb70429bb52d3cf613d2fabee71910
+AIO_PC_Doctor/Resources/Flags/vietnam.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",1a3e604e62446a9a93c47f44a4e559994eae12ca
+AIO_PC_Doctor/Resources/Fonts/Poppins-Regular.ttf,389,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",c7b986a0e76f332734fb6a33a1827a602015e381
+AIO_PC_Doctor/Resources/Scripts/AddOpenWithCMD.reg,976,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",96829fa5cce5284fe12f06a6eaa6a7bc029e8919
+AIO_PC_Doctor/Resources/Scripts/DesktopShortcuts.reg,4635,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",b769289a0ed47d0a323510b5cf78ddc80a199eb4
+AIO_PC_Doctor/Resources/Scripts/DisableClassicPhotoViewer.reg,1097,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",87cc4545c5f7ae09eae382ac5e7571363b8af535
+AIO_PC_Doctor/Resources/Scripts/DisableOfficeTelemetry.reg,831,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",37e8b977436dbff50f3d3233535fb818fa50d435
+AIO_PC_Doctor/Resources/Scripts/DisableOfficeTelemetryTasks.bat,2956,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",58cb7ee47dd87a9328caf3fad5b2f6b47852a09d
+AIO_PC_Doctor/Resources/Scripts/DisableTelemetryTasks.bat,3648,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",aa019e3e9952d47741ccae37fa5692760d9c3b53
+AIO_PC_Doctor/Resources/Scripts/DisableXboxTasks.bat,887,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",5d939c790e187768d8f204418c64a11de6dcf8b8
+AIO_PC_Doctor/Resources/Scripts/EnableDefenderSafeMode1903Plus.bat,4124,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0daeffab704d88e51abfcb46fc48b0c4823761a0
+AIO_PC_Doctor/Resources/Scripts/EnableOfficeTelemetry.reg,658,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",4d7ffe11b1c178fafc2e59808b564069a6cfb123
+AIO_PC_Doctor/Resources/Scripts/EnableOfficeTelemetryTasks.bat,2952,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",cc96f306fa78c4c4008bf93592a4c6b4f95aae5b
+AIO_PC_Doctor/Resources/Scripts/EnableTelemetryTasks.bat,3427,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",719d088d31ab8d7d92bcb2401139dfe8d66e9fc3
+AIO_PC_Doctor/Resources/Scripts/EnableXboxTasks.bat,887,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",7f09ac79bdaaddeab234ff57e02f565d9a04684b
+AIO_PC_Doctor/Resources/Scripts/GPEditEnablerInHome.bat,1505,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",b8d5d96175089192c4d5c07f84d60e3235c868b5
+AIO_PC_Doctor/Resources/Scripts/InstallTakeOwnership.reg,944,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",dabe6fc0c301f09c855e209e261b448f46ef8645
+AIO_PC_Doctor/Resources/Scripts/OneDrive_Uninstaller.bin,1331,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",764c77bd205122ecca4c53467e8e01529286c6bc
+AIO_PC_Doctor/Resources/Scripts/PowerMenu.reg,3558,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",d18cffc4681641d437646ff893abebb6be01cd77
+AIO_PC_Doctor/Resources/Scripts/RemoveTakeOwnership.reg,320,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",5e94f665e1212da591d91e6e85d6e7b5f07dc2f3
+AIO_PC_Doctor/Resources/Scripts/RestoreClassicPhotoViewer.reg,12050,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",ba750b49dae8d834727a524365898787a14ee69e
+AIO_PC_Doctor/Resources/Scripts/SystemShortcuts.reg,3757,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0d9d673ebbcdf1ebc0f8d14fd5c441be768ef93c
+AIO_PC_Doctor/Resources/Scripts/SystemTools.reg,5647,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",df983842642a99518edf770bbaa673be952818eb
+AIO_PC_Doctor/Resources/Scripts/WindowsApps.reg,4670,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",48c3346c97e5aa805afc6e96b931b0260c6d6a2d
+AIO_PC_Doctor/Resources/Scripts/hosts,505,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",6b236c279d6a7df1cb0a4ea2af18fe0d91619ce0
+AIO_PC_Doctor/Resources/i18n/AR.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/BG.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/CN.json,34312,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",041959f1d877c0bf3b46b9ca4bb24beefd60e355
+AIO_PC_Doctor/Resources/i18n/CZ.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/DE.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/EL.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/EN.json,34913,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",e02181358c9b29b35ddb4c1e94ce63e1c481e481
+AIO_PC_Doctor/Resources/i18n/ES.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/FA.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/FR.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/HR.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/HU.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/ID.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/IT.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/JA.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/KO.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/KU.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/NE.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/NL.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/PL.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/PT.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/RO.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/RU.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/TR.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/TW.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/UA.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/UR.json,3,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0967ef424bce6791893e9a57bb952f80fd536e93
+AIO_PC_Doctor/Resources/i18n/VN.json,42464,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",96572a1a0f053f9c9902ea3819dbf8ac9db0e8b4
+AIO_PC_Doctor/RestorePointHelper.cs,39119,new173-keep-after-decoupling,5 (dependency audit),aa6f7adfb81fd5860396208bb3c24e848a60d4be
+AIO_PC_Doctor/ScanHistoryStore.cs,6453,new173-keep,5 (dependency audit),0da61998c1b774f0c6042f56db9aaba96db3d5f8
+AIO_PC_Doctor/ScheduledReportHelper.cs,18141,new173-keep,5 (dependency audit),014f80034b0a727c1464dcc38a9d16a1a02b5bc2
+AIO_PC_Doctor/ScheduledYaraScanHelper.cs,17738,new173-keep,5 (dependency audit),6b7cb08c6cafa180689ce51aae850bbe2960513e
+AIO_PC_Doctor/ScreenshotHelper.cs,11380,new173-keep-after-decoupling,5 (dependency audit),46214d3edd951535e2d8b8f31a25a137e46825cd
+AIO_PC_Doctor/SecretProtectionHelper.cs,11800,new173-keep-after-decoupling,5 (dependency audit),c8c23c6ec5289cf652ca56d9f677fc61be1ed71f
+AIO_PC_Doctor/SecureEraseHelper.cs,105362,new173-keep-after-decoupling,5 (dependency audit),c5182633b126d00867883865e173856fdaa6fe34
+AIO_PC_Doctor/SettingsTransferHelper.cs,27053,new173-keep-after-decoupling,5 (dependency audit),3379172d39d84c1960e06cb2ff47503a598c9ffd
+AIO_PC_Doctor/SilentOps.cs,29777,rewritten-pending-ci-vm-screenshot,3 (core rewrite),a57924708afaf80b5e8082b3eeee7623b314e2ba
+AIO_PC_Doctor/SnapshotDiffHelper.cs,19460,new173-keep-after-decoupling,5 (dependency audit),fd0810c3490b2630cdcb0eab849c327164b952d9
+AIO_PC_Doctor/SoftwareCatalogHelper.cs,19205,new173-keep,5 (dependency audit),7a5cab85c1f80184da6b3ff9d98bdfb4e2cef203
+AIO_PC_Doctor/SoftwareInventoryHelper.cs,16668,new173-keep-after-decoupling,5 (dependency audit),1507ca1508001b6cb61535ee4cce74175798601d
+AIO_PC_Doctor/SoftwareLicenseHelper.cs,21010,new173-keep,5 (dependency audit),7b2d9188d82dee793ef0759c2183180fcb72e73a
+AIO_PC_Doctor/StartupApproval.cs,5646,derivative-remaining,3 (core rewrite),65e9943d25298c468d087c4ddff83494f34b89e3
+AIO_PC_Doctor/StartupHelper.cs,15278,derivative-remaining,3 (core rewrite),51d20328a2001702d4df305dd523b481142d8c28
+AIO_PC_Doctor/SuppCHelpers.cs,29732,new173-keep,5 (dependency audit),d2cccb8f9aa291f783933277ed15ae6c9eade294
+AIO_PC_Doctor/SupportBundleHelper.cs,15473,new173-keep-after-decoupling,5 (dependency audit),48f96ec8ed4cb71ac54bbc60eb5fcef651351abe
+AIO_PC_Doctor/SystemDashboardHelper.cs,32321,new173-keep,5 (dependency audit),eda7a883925f422fe3ccac9542506b8bd3760eaf
+AIO_PC_Doctor/SystemReportAssessment.cs,62158,new173-keep-after-decoupling,5 (dependency audit),3a2f6a4dbe7d2061e825dd4d52bc3492d2a1b38b
+AIO_PC_Doctor/SystemReportCollectors.cs,62112,new173-keep-after-decoupling,5 (dependency audit),da48d2f6e35eea15f7fc254cd67fe928356c593d
+AIO_PC_Doctor/SystemReportHtmlRenderer.cs,148431,new173-keep-after-decoupling,5 (dependency audit),6f1f5274bae22cfa79911b79e00bf9db65ed38c3
+AIO_PC_Doctor/SystemTuningHelper.cs,119509,rewritten-pending-ci-vm-screenshot,5 (dependency audit),6ad486f962e2c16503b7956ccb2a6c04b2b064eb
+AIO_PC_Doctor/TelemetryHelper.cs,3526,derivative-remaining,3 (core rewrite),25dc048a6928f0b7c885425aebdaf3470a142ae2
+AIO_PC_Doctor/Theme/GlyphTint.cs,3780,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),bc416caac7dc8961daf2c2e73849321cad9a702d
+AIO_PC_Doctor/Theme/LogoArt.cs,2526,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),f04f09df45302b1f59786264d42dee4abb06b47c
+AIO_PC_Doctor/Theme/Palette.cs,7939,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),49c196b6f545c4ecaf8bbc464069349950568d0c
+AIO_PC_Doctor/Theme/TextBoxChrome.cs,3351,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),0a96abdfffedd5c388e7060a6abcde756d9a7768
+AIO_PC_Doctor/Theme/ThemeManager.cs,10093,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),ab2e7e85a76ad7fa2384f87877da64071e9daeda
+AIO_PC_Doctor/Theme/Typography.cs,6066,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),0320006276a214dea6564b45d200a2dc015e6e3d
+AIO_PC_Doctor/Theme/WindowChrome.cs,5402,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),b23f637701897237abf1b177274c79f4da1c8720
+AIO_PC_Doctor/TinyToolsHelper.cs,23977,new173-keep,5 (dependency audit),013c0afd6b3cbfb811db59fe8b3834f647bd6efb
+AIO_PC_Doctor/ToggleCatalog.cs,27376,new173-keep-after-decoupling,5 (dependency audit),37d2b7d1acc02bd24e85d30f41e058bb57776d29
+AIO_PC_Doctor/ToggleStateReader.cs,53622,new173-keep-after-decoupling,5 (dependency audit),8c8ad5a55472b22ff5535d8c2828c3bc32c69dc7
+AIO_PC_Doctor/TokenPrivilegeHelper.cs,4220,derivative-remaining,3 (core rewrite),45422b2cb9decaded9beebc63235861240e76103
+AIO_PC_Doctor/TroubleshootCatalog.cs,126708,new173-rewrite-review,5 (dependency audit),136daad378c9f0bc571375e5d83faf5625ad8ce8
+AIO_PC_Doctor/TroubleshooterHelper.cs,28280,new173-keep-after-decoupling,5 (dependency audit),a943ad776e6cffc68b7af88a433bb9ad5d46ddac
+AIO_PC_Doctor/TweakDescriptions.cs,61783,rewritten-pending-ci-vm-screenshot,5 (dependency audit),a0adcfb751d2272c9d74a933e6adfa6715f99bd7
+AIO_PC_Doctor/TweakEngine.cs,17651,added-cleanroom-pending-ci,2-6 integration,cabc0e89960269e06e4f2cf3e8d9b3e3cc40b1d8
+AIO_PC_Doctor/TweakUndoHelper.cs,26941,new173-keep-after-decoupling,5 (dependency audit),d10ff987e1d920a015e73c2977e149fadb071bf6
+AIO_PC_Doctor/UWPHelper.cs,20477,derivative-remaining,3 (core rewrite),bfde67c5a4e53920e7de67c9c791bbccab5d40ba
+AIO_PC_Doctor/UsbHistoryHelper.cs,18772,new173-keep,5 (dependency audit),7a27cc8dc20839ced79052cf5343bea11a2b7cb9
+AIO_PC_Doctor/Utilities.cs,37005,rewritten-pending-ci-vm-screenshot,3 (core rewrite),5a53988494970eb7829bc8635e2ba289f17a172a
+AIO_PC_Doctor/WifiEncryptedExportHelper.cs,27332,new173-keep,5 (dependency audit),873be826b15db7519209934add3c9671fd5e6ca6
+AIO_PC_Doctor/WifiOptimizerHelper.cs,45375,new173-keep,5 (dependency audit),1268e04df4eed2cfc7872b83de0a2ec1d69e4650
+AIO_PC_Doctor/WingetHelper.cs,15888,new173-keep,5 (dependency audit),6f724a321f1673942bfdf9528a057321fd1200e5
+AIO_PC_Doctor/YaraQuarantineHelper.cs,20846,new173-keep,5 (dependency audit),99724a12097e1caa624b6a45931a42664d14b3a2
+AIO_PC_Doctor/YaraRulePackHelper.cs,74366,new173-keep-after-decoupling,5 (dependency audit),dfacb112a65d5fcde3a3df9ea74f2667b98249f9
+AIO_PC_Doctor/YaraScannerHelper.cs,47377,new173-keep-after-decoupling,5 (dependency audit),fad15efd36e0cd2a38294cad3603e61636f97853
+AIO_PC_Doctor/app.manifest,820,derivative-remaining,3 (core rewrite),cacfb103a2cdf25b00406bef66535a39cbcadf73
+AIO_PC_Doctor/packages.config,1043,derivative-remaining,3 (core rewrite),13c8c522dd8cbad5b2a74a86d4e7e1a6381e7066
+CHANGELOG.md,4802,rewritten-pending-ci-vm-screenshot,4 (text rewrite),c0095f250c2067e2e219d705a158d8b2e7a3db54
+CONTRIBUTING.md,2519,new173-keep,5 (dependency audit),33f793291a9f883b988a1f160a08945510e846d3
+FAQ.md,2850,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",45704586265448287eedda2a459889ad8c081a96
+LICENSE,35141,exact-upstream-remaining,6 (keep GPL-3.0 until final audit),9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc
+LICENSES/7ZIP-LGPL-NOTICE.txt,969,new173-keep,5 (dependency audit),c6aec0b655f46210231ef932e22c5dc26a432a0b
+LICENSES/POPPINS-NOTICE.txt,874,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",487d707030d5b510c92eb9f332270f6633624e79
+LICENSES/UNIKEY-NOTICE.txt,867,new173-keep,5 (dependency audit),ecf1b197e0fd9f7de285ccdc77261f1b393cc1dd
+LICENSES/YARA-COPYING.txt,1508,new173-keep,5 (dependency audit),b025db09abcb66895e0850840cafd070df235daa
+README.md,15751,rewritten-pending-ci-vm-screenshot,4 (text rewrite),396ecba65c972b2f9e7becc7a8fb0094a5c1685d
+SECURITY.md,1272,derivative-remaining,4 (text rewrite),2449909dda96b93b62c4ac2dee20a28eb3acec80
+config.example.js,1765,new173-keep,5 (dependency audit),6881a7a6669ac0a2ffc1134dd01b2da2386ddc5e
+docs/AUTOMATION.md,1992,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",1e33e6f82882253cd91ee58bffe1df394716a29c
+docs/CLEAN_ROOM_PHASE1.md,5024,added-after-baseline,audit on arrival,06fc16c50bfd8b16481f8bcb11560ba0fc878013
+docs/CONFS.md,1216,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",3842af55870e671a51f65927f0acef78f1eae243
+docs/DASHBOARD.md,4671,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",69dc5cbe48f69d0f3dd426a86012511ec452eb43
+docs/DESIGN_SYSTEM.md,13193,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",6b45f1c31ed1ddb0ddfce29d4106e9614f5bce3f
+docs/FEED.md,1602,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",025b9c81c03c6c09451fc374d54ef64fae0c5b0a
+docs/LICENSE_AND_ATTRIBUTION.md,1291,added-after-baseline,audit on arrival,a5192a794c367b9eb6f2cd28b67118171146002d
+docs/PROVENANCE_PHASE1.csv,36809,added-after-baseline,audit on arrival,0f3cc44777d38db3537e966edda5bdab1517b495
+docs/PROVENANCE_PHASES2_6.md,9647,added-after-baseline,audit on arrival,6d9114d87753fa7f9b0d7a8d8a68f1f0e2d812f4
+docs/THIRD_PARTY_NOTICES.md,5646,added-after-baseline,audit on arrival,34e1eb9c679226ff2546b031d88d83cc67d15a5e
+docs/YARA_BEST_PRACTICE.md,7380,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",102731c3a428edd845f6d676efa46ed98e63a723
+docs/cloud/alert.schema.json,994,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",d0ce2eaa44bdb0dbe6b822716409087a87cbb7ae
+docs/cloud/audit.schema.json,1210,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",ba96005fae37eccab14a8effde66aaf5dadb662c
+docs/cloud/fleet-inventory.schema.json,1072,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",ca74dae4def2c599193e5d304b59afb7938e7808
+docs/cloud/script-package-manifest.schema.json,893,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",531b8d6e57f1c0c3059fdca442a148d177a292f4
+docs/provenance/NEW173_DEPENDENCY_AUDIT.csv,19929,added-after-baseline,audit on arrival,2bc81d922fff26c227665dd665b08f02746c9ee5
+docs/provenance/PROVENANCE_MANIFEST.csv,69638,added-after-baseline,audit on arrival,55fda7c72f135f4077d572253f96714e33b29c2c
+docs/provenance/baseline-inventory-20261221.csv,78825,added-after-baseline,audit on arrival,d6cf133778788ad3b90435a9acdab6cac5e2bb1f
+docs/provenance/exact-upstream-blob-shas.txt,12517,added-after-baseline,audit on arrival,dc89c8668090472aac65d830ee388a33cd9cf4fe
+feed.json,31941,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",226788888c287ce0f1c865c1898e1ae44e2e1a06
+images/feed.zip,4671,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",ebff7b4cc1537d2a50cfaf8ebcd1b99320dc9770
+images/feed/7zip.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",52375bab56d28bad57e0831ab48cfcd92591cd8d
+images/feed/adobereader.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0ab8d9c610dfadc91824ce8a60e40d0858a0e0f0
+images/feed/androidstudio.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",4a65be495db554f718fb10d49a3cbeebcf0c2c93
+images/feed/antiexploit.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",ad496c225820b595ab1ee3b005134ee7fbee8332
+images/feed/anydesk.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",a70dbf1330e95b1e9c564c2522bb7e9b8bd5d1da
+images/feed/atom.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",04de9c05e82f09c69f21dfd6d52cc851d94ed6d6
+images/feed/audacity.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",ad22bb32aba4ea2d1981e5a1ad978298d6923224
+images/feed/balena.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",31b8ac70a699d93fc435db8220c2b2d801a493ed
+images/feed/bittorrent.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",b9b04ab23b178456e1acda79c6db18c1228b954a
+images/feed/blender.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",7c52de18ca306e5c78e76950bbbb38a9c5b9b802
+images/feed/blizzard.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",4142f85b32256b20d84ec66a87ac9e5d36ab53b8
+images/feed/brave.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",670f6f76af1d2e05dccd298cb2b742cb2a6338a6
+images/feed/bsplayer.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",689688813a1cc33c46bca6d127d7db6d78f1d2c3
+images/feed/bulkcrapuninstaller.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",c70a9b10d76ccd8d917a06394a8512b40663afab
+images/feed/chrome.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",9188ee818c6298dd005f582a19524dd94ede5d48
+images/feed/chromium.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",215aae3f80b327c72970c69b82b31532b3f3b86c
+images/feed/ddu.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",89a08720ec6858298d8637e429f2e90881cdd3f4
+images/feed/deluge.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",979a94df327b96c17ed18b72d2d2a2452914f3fe
+images/feed/directx.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",450b4fefcaac8678d3914f6572e32b438d406aec
+images/feed/discord.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",15edafe12dc5b49bb894317962d108c3ba01ad91
+images/feed/dropbox.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",3b66a0dc187dae584ad56b64d265407ad3473b03
+images/feed/eclipse.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",a93034351bbeae6073a5e5b464f3eb3ce201520b
+images/feed/edge.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",c15814e18cea69fb5de7681aba6d58bdf9b565fd
+images/feed/epic.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",639049285a0143e192e4ea64de751c979581d288
+images/feed/evernote.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",c44d6ec9e0288505109d5032dbf9363cb4fc7e43
+images/feed/everything.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",fbfc0f8299a57dffec3d0a330c1693f5e12954f7
+images/feed/filezilla.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",f22d487063a0864117e44d422521740105abcb76
+images/feed/firefox.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",d273b63ee2b4c99e65263f068ca2f2ca465e00de
+images/feed/flux.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",8838e9276d67e003806bbf8ae835f9b79f90f1fe
+images/feed/foobar.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",a89d2e12bfb9ef33dea2cc7fb5b9588f0cb697d2
+images/feed/foxit.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",e744d88309075714356df969c1e721545e9f9837
+images/feed/freetube.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",5925ba783c6db7d5c466e346c17ea0e908c0e621
+images/feed/gimp.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",d9b6d9cb1cb36ed9ee4a7cade6e792a7d224a92b
+images/feed/github.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",5c926025521792a51e1e6b7be17cb0593b4bf696
+images/feed/gyazo.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",aa05b60c94c58fe8568654e5f6d8ecbdb6b1dfb8
+images/feed/iobitdefrag.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",29bdf721614239d467edcaececd8aacc4316c5ed
+images/feed/iobitdrivers.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",eb32fb909652d48ae76bce8795a756e8c74ed82c
+images/feed/iobituninstall.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0e6923d996e6e0c9bdcce42aedd2c052578aaf3f
+images/feed/iobitupdater.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",d2095ef0415cbd96c10368fbd475902cfba049e3
+images/feed/irfanview.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",84755d10a33f1a711108b37fc3202f1f56c0474e
+images/feed/itunes.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",9b060935bf313b1f13fb315038b01bb638f76997
+images/feed/java.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",ab2f5d9edc569a67faec251c786b028650ae8a1e
+images/feed/klite.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",04e9c8880fb66cd79d7013e041395b64ff1a7ee8
+images/feed/libreoffice.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",3b008551b36b1a5d1af694377999e03b86ae0a5a
+images/feed/lightshot.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",f2219b455fa2555f0639ddd968ab907492557ef9
+images/feed/malwarebytes.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",3b9bf910f8045487cfb118924432936b146f4558
+images/feed/maxthon.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",60e22144f5338d0c432bd95fac908ee4e6f55526
+images/feed/mega.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",b0553f0c54393628fe1aa70ac2b2143475070a19
+images/feed/motrix.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",7a360187e425cec05b21f8204fc53f5cd62a311f
+images/feed/mp3tag.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",de05574136d27b41988622f03d1b64e67d319be1
+images/feed/netfw.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",95c4a7a9a03c1fdd1ae1cc27bcb582dc24822958
+images/feed/nodejs.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",bc7b5c5cab9a0d870deaedca6f9e5d3e07592b3d
+images/feed/notepadpp.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",f0dbff77737e36ef3cf8eb3ccbe2468226799fc5
+images/feed/obs.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",35e679a41b83c7a125c6197e353dff950bed002e
+images/feed/onedrive.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",ca42f7cd942c94919c0d0a50d7e447c5d1bc455a
+images/feed/openshell.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",b6ee699b43df1261e34a1eaa9e9b01c4af98bbad
+images/feed/opera.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",e423d105081f230317508fcb7162a90764dce0da
+images/feed/origin.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",13cd8b584da2207cadd780c439ba55f07ed00b91
+images/feed/peazip.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",7d5cec612f42a4546dd6cfb9483ba00f300b7b85
+images/feed/photofiltre.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",fe833202b776e13382b244a7bbb5f90f167e82a0
+images/feed/postman.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",dabafb0f0f9913173acd2fcb2c043e1884b7f169
+images/feed/potplayer.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",1c19fb0eb3b9687801c21a626702c75fa5bead98
+images/feed/putty.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",bd2e8b97e46c1731a08d70a0ef7328c4bf0bc9d9
+images/feed/python.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",34bc892df5d6545c08f1d5b114a04f305f0742da
+images/feed/qbittorrent.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",86591d9fc2921b25f4fe41a755afdd142d4b1291
+images/feed/qview.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",bedbaf753a51dd97fcb295bf88eedb6453e78b5c
+images/feed/revo.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",424f919e615a39647aa2b64a07a5a6a57e77eb55
+images/feed/rufus.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0c96d81c4dc031662f218141985bb96b621e8a9b
+images/feed/rustdesk.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",006b58e1217af4b02cc5f569322901595b3922e1
+images/feed/session.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",7cbcdffc6147169271de3c8bf59ee5a824f3e879
+images/feed/sharex.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",f3e5b74fc57bda28b813633936c9ad8766e69c52
+images/feed/signal.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",7ee3d56fbb506b1b0e92950cbc9887e2a48f69fb
+images/feed/skype.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",76cb8a914b6d1512f0da78f22937db6594a8c45b
+images/feed/spotify.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",8ac2289a482a08d0e239c199122c719dbb6ab825
+images/feed/steam.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",611c9d059a1f8d553409d8389640bd4ef704d1e2
+images/feed/sublimemerge.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",65188db3a16550be09dee154ad53a81930c56812
+images/feed/sublimetext.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",152ee93a2cc71eb2862930d9d47c1db9b413705d
+images/feed/sumatrapdf.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",f8dd8f05a44c46bc4ade57d1d1e1a4bcf3448b93
+images/feed/tcpoptimizer.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",c5042fc45790c09da261f79f7b746407bad55ca1
+images/feed/teams.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0be9448c53064adb9c1891312c7cb12cc09eaf89
+images/feed/teamviewer.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",4c06a1c71eb35836323e13a5dad15c5bb8621ce2
+images/feed/telegram.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",6ab99d29ada4a696cceae20a92e0ff45599f5c63
+images/feed/thunderbird.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",6f8c9da84a2382deab1142d4d9def3616188258e
+images/feed/tor.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",d0d75bf26373339ec7b37ddc79fa9dd40f1f33b4
+images/feed/uplay.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",fc7116b8b7008e2fb3b372f6bc11c7a9eb2a0542
+images/feed/utorrent.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",6f72e10e41cbbdf33560763e225eabe3fcab2092
+images/feed/uui.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",407c4898d5a90e8909b0417cf08fa112015f969c
+images/feed/viber.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",a4d9b31413941a96637a343e91a21a97982d5524
+images/feed/viper.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",60c002c430d9939d7cdc74d8c404ee0cb7a55856
+images/feed/virtualbox.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",b3b20203109b9e97ce0b948afcff893a0eb36ecd
+images/feed/visualcpp.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",6398df8938931ab7d6b79f6ea9012d02330bcb27
+images/feed/visualstudio.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",1f5c26999b3464f55446d0e16f7547c60210580e
+images/feed/vivaldi.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",a049295f96f0911bd388ecccbd97e55ee2715e77
+images/feed/vlc.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",0d2733fa848ce4a403b724e9ec2a6b0d5c60c7e2
+images/feed/vscode.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",fa5e9cd846182d07211f6c5c8c363be32006c230
+images/feed/vscodium.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",cc15ff14296241790e0eae064c2feb3705d8bd9d
+images/feed/winamp.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",7d8297c94ad26bf32c0f569de6135a118126100a
+images/feed/wincdemu.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",844cbba399a46e6ab91c99b0fcb46ea8379712e0
+images/feed/winrar.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",32cbbb65f0646582fc88f1813f283d25cc5df78b
+images/feed/winscp.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",2d9abd1ed1d6cda8aac946b24c447f4abb2911c3
+images/feed/wireshark.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",3f889f86555994696500c412e2c7d90bdc49cf24
+images/feed/xampp.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",da0971c6458551b5c06ed9bf730d7affc2e9b6ca
+images/feed/zoom.png,12342,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",006aade93432d49f4fb5e7d2799da30b3b9ae133
+portable_apps/manifest.json,6710,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",8fb33b9a464c5164fec110dbe40c424655783943
+rules/README.md,1783,unknown-remaining,3 (core rewrite),837e8ff2ba0ab8c335231882ce46b39e9c7bbeed
+rules/helpdesk_template.yar,1287,new173-keep,5 (dependency audit),aa0e77c33500209ff580b21e83477bb4a95eb7ad
+rules/windows_baseline.yar,4953,new173-keep,5 (dependency audit),e54dc1432fe8972d8e4130cf3d73fd891667ea93
+scripts/brand.cjs,2298,new173-keep-after-decoupling,5 (dependency audit),482727d5b2aeee671d15419c84744ed881a4136f
+scripts/dashboard-test.cjs,4616,new173-keep,5 (dependency audit),11f34aebfe1a077a06e14c56dc8cc6d15e810364
+scripts/generate_cleanroom_assets.py,11224,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",edd18e5bba02235fac3e1fcd01632917377ecf8d
+scripts/generate_provenance_manifest.py,4948,added-after-baseline,audit on arrival,ba542e6b18223bec6ed7a3650fa6731a367ce968
+scripts/package-release.ps1,31725,new173-keep-after-decoupling,5 (dependency audit),2755c8bb6c2ba23ce2a2271b61d3a726cc4afc4e
+templates/template-windows10.json,3525,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",1ed1eca6d3b87b324826236c329b0af9cfa82b3f
+templates/template-windows11.json,3800,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",15d4abfcf2b3a56a45015ae00653c508c54ba75d
+templates/template-windows7.json,2401,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",1857e5bb511b5404fed1679e1baf671e758cfe7c
+templates/template-windows8.json,2430,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",21672291b909d34eb0a364c5c4441ecbe5f1566c
+tools/README.md,913,unknown-remaining,3 (core rewrite),6de2313d872815f1354666f73f37929655763df8
+tools/yara-release.json,436,new173-keep,5 (dependency audit),c5fdcaaaea3eb631956d4f4f714b00d85e17f353
+ui-demo/README.md,883,unknown-remaining,3 (core rewrite),46797124183b24a788c9a0bfc88ec6acd2c12356
+ui-demo/app.js,12138,new173-keep,5 (dependency audit),12eb169154fa6e19675550d162561071172d47f9
+ui-demo/dashboard.js,4399,new173-keep,5 (dependency audit),9c9f7857b435a82b2248391b7e1d7683f9bd88d0
+ui-demo/extract.py,15286,new173-keep-after-decoupling,5 (dependency audit),02929c44900449320e7ff92d13cbee57b1300198
+ui-demo/index.html,1149,new173-keep,5 (dependency audit),a0d14195d15bad50f7d413bdaa163e0dab5fc38a
+ui-demo/inventory.md,142793,new173-rewrite-review,5 (dependency audit),603cd71b2bed35912d91875e5482bd6afa8398e2
+ui-demo/live.js,10748,new173-keep,5 (dependency audit),8de985942e170458822e978dc6bd619815fcd13a
+ui-demo/overview.js,5822,new173-keep,5 (dependency audit),9211714e76054177da25f7814651ddee3744de76
+ui-demo/source-data.js,229438,new173-rewrite-review,5 (dependency audit),6e3eac5c536a67ac32c446918849de70720caddc
+ui-demo/styles.css,13000,new173-keep,5 (dependency audit),94f8518fb3ff5899fab001af956c81b0c2858939
+version.txt,5,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",e6d5cb833c634c4e2972335825d1100492e7c96b

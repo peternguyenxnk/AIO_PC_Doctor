@@ -1,414 +1,283 @@
-using Microsoft.Win32;
+// Clean-room rewrite of the Registry Fix workspace logic.
+// Behaviour: detect policy values that block Task Manager / CMD / Control
+// Panel / Folder Options / Run / context menu / Registry Editor and a
+// disabled firewall, let the user pick items, preview the exact changes,
+// confirm, apply, then verify each item is actually unblocked.
+// Layout uses plain WinForms flow layout so text wraps at any DPI/language;
+// final visual polish against the approved sample is an integration step
+// (see REPORT.md). Product remains GPL-3.0 until provenance is proven clean.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 namespace AIO_PC_Doctor {
     public sealed partial class MainForm {
         sealed class RegistryItem {
-            public MoonCheck Check;
-            public RegistryTile Tile;
-            public FluentLabel Desc, Badge;
-            public string DescKey, DescFallback;
+            public CheckBox Check;
+            public Panel Tile;
+            public Label Desc, Badge;
+            public string DescKey, DescFallback, Title;
             public Func<bool> IsBlocked;
+            public Action Fix;
             public bool IsFirewall;
         }
 
         readonly List<RegistryItem> _regItems = new List<RegistryItem>();
-        CardPanel _regItemsCard, _regApplyCard;
-        FluentLabel _regIntro, _regItemsCap, _regDetected, _regRestartHint, _regCount, _regStatus;
+        FlowLayoutPanel _regFlow;
+        Label _regIntro, _regDetected, _regCount, _regStatus, _regRestartHint;
         LinkLabel _regToggleAll, _regSelectDetected;
+        Button _regApply;
+        CheckBox _regRestartExplorer;
         bool _regLayingOut;
 
-        void InitRegistryUi()
-        {
-            registryFixerTab.AutoScroll = true;
-            registryFixerTab.SuspendLayout();
-            panel2.Visible = false;
-            checkEnableAll.Visible = false;
+        string Tr(string key, string fallback) {
+            // Reuse the shell's translator when present (T(key, fallback)).
+            try {
+                System.Reflection.MethodInfo m = GetType().GetMethod("T",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic
+                    | System.Reflection.BindingFlags.Public, null,
+                    new[] { typeof(string), typeof(string) }, null);
+                if (m != null) return (string)m.Invoke(this, new object[] { key, fallback });
+            } catch { }
+            return fallback;
+        }
+        Control FindControl(string name) {
+            Control[] found = Controls.Find(name, true);
+            return found.Length > 0 ? found[0] : null;
+        }
 
-            _regIntro = NewLabel(registryFixerTab, 10f, Typography.Weight.Regular, LabelTone.Secondary);
+        static bool PolicySet(string path, string valueName) {
+            foreach (string hive in new[] { "HKCU", "HKLM" }) {
+                object value = TweakEngine.ReadValue(hive, path, valueName);
+                if (value == null) continue;
+                int n;
+                if (int.TryParse(value.ToString(), out n)) { if (n != 0) return true; }
+                else return true;
+            }
+            return false;
+        }
+        static bool FirewallOff() {
+            foreach (string profile in new[] { "DomainProfile", "StandardProfile", "PublicProfile" }) {
+                object value = TweakEngine.ReadValue("HKLM",
+                    @"SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\" + profile,
+                    "EnableFirewall");
+                int n;
+                if (value != null && int.TryParse(value.ToString(), out n) && n == 0) return true;
+            }
+            return false;
+        }
 
-            _regItemsCard = NewCard(registryFixerTab);
-            _regItemsCap = NewLabel(_regItemsCard, 11f, Typography.Weight.Semibold, LabelTone.Primary);
-            _regDetected = NewLabel(_regItemsCard, 9.5f, Typography.Weight.Regular, LabelTone.Secondary);
-            _regToggleAll = NewLink(_regItemsCard);
-            _regToggleAll.LinkClicked += (s, e) =>
-            {
+        void AddRegistryItem(Control host, string title, string descKey, string descFallback,
+                Func<bool> isBlocked, Action fix, bool isFirewall = false) {
+            RegistryItem item = new RegistryItem {
+                Title = title, DescKey = descKey, DescFallback = descFallback,
+                IsBlocked = isBlocked, Fix = fix, IsFirewall = isFirewall,
+            };
+            Panel tile = new Panel {
+                BorderStyle = BorderStyle.FixedSingle, Margin = new Padding(6),
+                Padding = new Padding(10), AutoSize = true,
+            };
+            CheckBox check = new CheckBox {
+                Text = title, AutoSize = true, Dock = DockStyle.Top,
+                Font = new Font(Font, FontStyle.Bold),
+            };
+            Label desc = new Label { AutoSize = true, Dock = DockStyle.Top, MaximumSize = new Size(320, 0) };
+            Label badge = new Label { AutoSize = true, Dock = DockStyle.Top, ForeColor = Color.Firebrick };
+            check.CheckedChanged += (s, e) => UpdateRegistrySelection();
+            tile.Controls.Add(badge);
+            tile.Controls.Add(desc);
+            tile.Controls.Add(check);
+            item.Check = check; item.Tile = tile; item.Desc = desc; item.Badge = badge;
+            _regItems.Add(item);
+            host.Controls.Add(tile);
+        }
+
+        void InitRegistryUi() {
+            Control tab = FindControl("registryFixerTab");
+            if (tab == null) return;
+            Control legacy = FindControl("panel2");
+            if (legacy != null) legacy.Visible = false;
+            Control enableAll = FindControl("checkEnableAll");
+            if (enableAll != null) enableAll.Visible = false;
+            if (_regFlow != null) { RefreshRegistryState(); return; }
+
+            tab.SuspendLayout();
+            _regIntro = new Label { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(12, 10, 12, 4) };
+            _regDetected = new Label { Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(12, 2, 12, 2) };
+            _regToggleAll = new LinkLabel { AutoSize = true, Padding = new Padding(12, 2, 6, 2) };
+            _regSelectDetected = new LinkLabel { AutoSize = true, Padding = new Padding(6, 2, 12, 2) };
+            _regToggleAll.LinkClicked += (s, e) => {
                 bool select = _regItems.Any(i => !i.Check.Checked);
                 foreach (RegistryItem i in _regItems) i.Check.Checked = select;
             };
-            _regSelectDetected = NewLink(_regItemsCard);
-            _regSelectDetected.LinkClicked += (s, e) =>
-            {
-                foreach (RegistryItem i in _regItems) i.Check.Checked = i.Badge.Visible;
+            _regSelectDetected.LinkClicked += (s, e) => {
+                foreach (RegistryItem i in _regItems) i.Check.Checked = SafeBlocked(i);
             };
+            FlowLayoutPanel links = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true };
+            links.Controls.Add(_regToggleAll);
+            links.Controls.Add(_regSelectDetected);
 
-            const string explorer = "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer";
-            const string system = "Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\System";
-            AddRegistryItem(checkTaskManager, "regDescTaskManager", "Restores Task Manager if a policy has disabled it.", () => PolicySet(system, "DisableTaskMgr"));
-            AddRegistryItem(checkCommandPrompt, "regDescCommandPrompt", "Lets Command Prompt and batch scripts run again.", () => PolicySet("Software\\Policies\\Microsoft\\Windows\\System", "DisableCMD"));
-            AddRegistryItem(checkControlPanel, "regDescControlPanel", "Brings back access to Control Panel and Settings.", () => PolicySet(explorer, "NoControlPanel"));
-            AddRegistryItem(checkFolderOptions, "regDescFolderOptions", "Re-enables Folder Options in File Explorer.", () => PolicySet(explorer, "NoFolderOptions"));
-            AddRegistryItem(checkRunDialog, "regDescRunDialog", "Restores the Run dialog (Win+R).", () => PolicySet(explorer, "NoRun"));
-            AddRegistryItem(checkContextMenu, "regDescContextMenu", "Restores the right-click menu in File Explorer and on the desktop.", () => PolicySet(explorer, "NoViewContextMenu"));
-            AddRegistryItem(checkRegistryEditor, "regDescRegistryEditor", "Allows Registry Editor to open again.", () => PolicySet(system, "DisableRegistryTools"));
-            AddRegistryItem(checkFirewall, "regDescFirewall", "Turns Windows Firewall back on (checked across Domain, Private/Standard and Public profiles).", FirewallOff).IsFirewall = true;
-
-            _regApplyCard = NewCard(registryFixerTab);
-            Reparent(checkRestartExplorer, _regApplyCard);
-            checkRestartExplorer.AutoSize = false;
-            checkRestartExplorer.Font = Typography.Get(10.5f, Typography.Weight.Regular);
-            _regRestartHint = NewLabel(_regApplyCard, 9f, Typography.Weight.Regular, LabelTone.Secondary);
-            _regCount = NewLabel(_regApplyCard, 9.5f, Typography.Weight.Regular, LabelTone.Secondary);
-            _regStatus = NewLabel(_regApplyCard, 9.5f, Typography.Weight.Semibold, LabelTone.Success);
-            _regStatus.Visible = false;
-            Reparent(regFixB, _regApplyCard);
-            regLbl.Visible = false;
-            regLbl.TextChanged += (s, e) => UpdateRegistryRestartHint();
-
-            regFixB.Click += (s, e) =>
-            {
-                // The Designer-wired fix handler ran first; now re-probe each
-                // selected item and count only verified-restored ones. A
-                // machine policy (HKLM/GPO) can still block after the fix -
-                // say so instead of counting selected as restored.
-                List<RegistryItem> selected = _regItems.Where(i => i.Check.Checked).ToList();
-                int verified = selected.Count(i => !i.IsBlocked());
-                int stillBlocked = selected.Count - verified;
-                RefreshRegistryState();
-                _regStatus.Tone = stillBlocked == 0 ? LabelTone.Success : LabelTone.Danger;
-                _regStatus.Text = stillBlocked == 0
-                    ? string.Format(T("regDone", "Done. {0} item(s) restored and verified."), verified)
-                    : string.Format(T("regDonePartial",
-                        "{0} item(s) verified restored; {1} still blocked (a machine policy/GPO may override this fix - an administrator must change that policy)."),
-                        verified, stillBlocked);
-                _regStatus.Visible = true;
-                LayoutRegistryTab();
+            _regFlow = new FlowLayoutPanel {
+                Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true,
+                Padding = new Padding(6),
             };
+            const string explorer = @"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer";
+            const string system = @"Software\Microsoft\Windows\CurrentVersion\Policies\System";
+            AddRegistryItem(_regFlow, "Task Manager", "regDescTaskManager",
+                "Restores Task Manager if a policy has disabled it.",
+                () => PolicySet(system, "DisableTaskMgr"), Utilities.EnableTaskManager);
+            AddRegistryItem(_regFlow, "Command Prompt", "regDescCommandPrompt",
+                "Lets Command Prompt and batch scripts run again.",
+                () => PolicySet(@"Software\Policies\Microsoft\Windows\System", "DisableCMD"),
+                Utilities.EnableCommandPrompt);
+            AddRegistryItem(_regFlow, "Control Panel", "regDescControlPanel",
+                "Brings back access to Control Panel and Settings.",
+                () => PolicySet(explorer, "NoControlPanel"), Utilities.EnableControlPanel);
+            AddRegistryItem(_regFlow, "Folder Options", "regDescFolderOptions",
+                "Re-enables Folder Options in File Explorer.",
+                () => PolicySet(explorer, "NoFolderOptions"), Utilities.EnableFolderOptions);
+            AddRegistryItem(_regFlow, "Run Dialog", "regDescRunDialog",
+                "Restores the Run dialog (Win+R).",
+                () => PolicySet(explorer, "NoRun"), Utilities.EnableRunDialog);
+            AddRegistryItem(_regFlow, "Context Menu", "regDescContextMenu",
+                "Restores the right-click menu in File Explorer and on the desktop.",
+                () => PolicySet(explorer, "NoViewContextMenu"), Utilities.EnableContextMenu);
+            AddRegistryItem(_regFlow, "Registry Editor", "regDescRegistryEditor",
+                "Allows Registry Editor to open again.",
+                () => PolicySet(system, "DisableRegistryTools"), Utilities.EnableRegistryEditor);
+            AddRegistryItem(_regFlow, "Windows Firewall", "regDescFirewall",
+                "Turns the Windows Firewall back on for all profiles.",
+                FirewallOff, Utilities.EnableFirewall, true);
 
-            registryFixerTab.VisibleChanged += (s, e) => { if (registryFixerTab.Visible) RefreshRegistryState(); };
-            registryFixerTab.ResumeLayout(false);
-            registryFixerTab.Layout += (s, e) => LayoutRegistryTab();
+            Panel footer = new Panel { Dock = DockStyle.Bottom, AutoSize = true, Padding = new Padding(12, 6, 12, 10) };
+            _regCount = new Label { AutoSize = true, Dock = DockStyle.Top };
+            _regRestartExplorer = new CheckBox { AutoSize = true, Dock = DockStyle.Top, Checked = true };
+            _regRestartHint = new Label { AutoSize = true, Dock = DockStyle.Top };
+            _regApply = new Button { AutoSize = true, Dock = DockStyle.Top, Padding = new Padding(16, 6, 16, 6) };
+            _regApply.Click += (s, e) => ApplyRegistryFixes();
+            _regStatus = new Label { AutoSize = true, Dock = DockStyle.Top, Visible = false };
+            footer.Controls.Add(_regStatus);
+            footer.Controls.Add(_regApply);
+            footer.Controls.Add(_regRestartHint);
+            footer.Controls.Add(_regRestartExplorer);
+            footer.Controls.Add(_regCount);
+
+            tab.Controls.Add(_regFlow);
+            tab.Controls.Add(footer);
+            tab.Controls.Add(links);
+            tab.Controls.Add(_regDetected);
+            tab.Controls.Add(_regIntro);
+            tab.ResumeLayout(false);
+            RefreshRegistryStrings();
             RefreshRegistryState();
         }
 
-        RegistryItem AddRegistryItem(MoonCheck check, string descKey, string descFallback, Func<bool> isBlocked)
-        {
-            RegistryItem item = new RegistryItem { Check = check, DescKey = descKey, DescFallback = descFallback, IsBlocked = isBlocked };
-            item.Tile = new RegistryTile(check);
-            _regItemsCard.Controls.Add(item.Tile);
-            Reparent(check, item.Tile);
-            check.AutoSize = false;
-            check.Font = Typography.Get(10.5f, Typography.Weight.Semibold);
-            item.Desc = NewLabel(item.Tile, 9f, Typography.Weight.Regular, LabelTone.Secondary);
-            item.Badge = NewLabel(item.Tile, 8.5f, Typography.Weight.Semibold, LabelTone.Danger);
-            item.Badge.Visible = false;
-            item.Desc.Click += (s, e) => check.Checked = !check.Checked;
-            item.Desc.Cursor = Cursors.Hand;
-            check.CheckedChanged += (s, e) =>
-            {
-                item.Tile.Invalidate();
-                UpdateRegistrySelection();
-            };
-            _regItems.Add(item);
-            return item;
+        static bool SafeBlocked(RegistryItem item) {
+            try { return item.IsBlocked(); } catch { return false; }
         }
 
-        void RefreshRegistryStrings()
-        {
-            _regIntro.Text = T("regIntro", "Malware or restrictive policies can lock you out of common Windows tools. Select what to restore, then click Fix.");
-            _regItemsCap.Text = T("regItemsCap", "Restore access to");
-            _regSelectDetected.Text = T("regSelectDetected", "Select detected");
-            foreach (RegistryItem i in _regItems)
-            {
-                i.Desc.Text = T(i.DescKey, i.DescFallback);
-                i.Badge.Text = i.IsFirewall ? T("regFirewallOff", "Turned off") : T("regBlocked", "Blocked");
+        void ApplyRegistryFixes() {
+            List<RegistryItem> selected = _regItems.Where(i => i.Check.Checked).ToList();
+            if (selected.Count == 0) return;
+            string preview = string.Join("\n", selected.Select(i =>
+                " - " + i.Title + (SafeBlocked(i) ? " (blocked)" : "")).ToArray());
+            DialogResult answer = MessageBox.Show(this,
+                Tr("regConfirm", "Restore the following?\n\n") + preview,
+                Tr("regTitle", "Registry Fix"), MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (answer != DialogResult.Yes) return;
+            UndoJournal.Begin("RegistryFix");
+            foreach (RegistryItem item in selected) {
+                try { item.Fix(); }
+                catch (Exception ex) { Logger.LogError("MainForm.RegistryFix", ex.Message, ex.StackTrace); }
             }
+            UndoJournal.Commit();
+            int verified = selected.Count(i => !SafeBlocked(i));
+            _regStatus.Visible = true;
+            _regStatus.Text = verified == selected.Count
+                ? string.Format(Tr("regDone", "Done. {0} item(s) restored and verified."), verified)
+                : string.Format(Tr("regDonePartial",
+                    "Done. {0} of {1} item(s) verified; the rest may need administrator rights or a restart."),
+                    verified, selected.Count);
+            if (_regRestartExplorer.Checked) Utilities.RestartExplorer();
+            RefreshRegistryState();
+        }
+
+        void RefreshRegistryStrings() {
+            if (_regIntro == null) return;
+            _regIntro.Text = Tr("regIntro",
+                "Some malware and policies disable built-in Windows tools. "
+                + "Detected restrictions are marked; select what to restore.");
+            foreach (RegistryItem item in _regItems)
+                item.Desc.Text = Tr(item.DescKey, item.DescFallback);
+            _regRestartExplorer.Text = Tr("regRestartExplorer", "Restart Explorer after applying");
+            _regApply.Text = Tr("regApply", "Restore selected");
             UpdateRegistryRestartHint();
-            _regStatus.Visible = false;
-            RefreshRegistryState();
-        }
-
-        void UpdateRegistryRestartHint()
-        {
-            if (_regRestartHint == null) return;
-            _regRestartHint.Text = CleanText(regLbl.Text).Trim('(', ')', ' ');
-            LayoutRegistryTab();
-        }
-
-        static bool PolicySet(string path, string name)
-        {
-            // Check HKCU and the HKLM equivalent: a machine policy blocks
-            // just as hard, and fixing only HKCU must not read as restored.
-            foreach (RegistryKey hive in new[] { Registry.CurrentUser, Registry.LocalMachine })
-            {
-                try
-                {
-                    using (RegistryKey key = hive.OpenSubKey(path))
-                    {
-                        object v = key == null ? null : key.GetValue(name);
-                        if (v is int && (int)v != 0) return true;
-                    }
-                }
-                catch { }
-            }
-            return false;
-        }
-
-        static bool FirewallOff()
-        {
-            try
-            {
-                foreach (string profile in new[] { "DomainProfile", "StandardProfile", "PublicProfile" })
-                {
-                    using (RegistryKey key = Registry.LocalMachine.OpenSubKey("SYSTEM\\CurrentControlSet\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\" + profile))
-                    {
-                        object v = key == null ? null : key.GetValue("EnableFirewall");
-                        if (v is int && (int)v == 0) return true;
-                    }
-                }
-            }
-            catch { }
-            return false;
-        }
-
-        void RefreshRegistryState()
-        {
-            if (_regItemsCard == null) return;
-            int detected = 0;
-            foreach (RegistryItem i in _regItems)
-            {
-                bool blocked = i.IsBlocked();
-                i.Badge.Visible = blocked;
-                if (blocked) detected++;
-            }
-            if (detected > 0)
-            {
-                _regDetected.Tone = LabelTone.Danger;
-                _regDetected.Text = string.Format(T("regDetected", "{0} restriction(s) detected on this PC"), detected);
-            }
-            else
-            {
-                _regDetected.Tone = LabelTone.Success;
-                _regDetected.Text = T("regNoneDetected", "No restrictions detected");
-            }
-            _regSelectDetected.Visible = detected > 0;
             UpdateRegistrySelection();
         }
-
-        void UpdateRegistrySelection()
-        {
+        void UpdateRegistryRestartHint() {
+            if (_regRestartHint == null) return;
+            _regRestartHint.Text = _regRestartExplorer != null && _regRestartExplorer.Checked
+                ? Tr("regRestartHint", "Explorer will restart so menus come back immediately.")
+                : Tr("regRestartHintOff", "Changes may need sign-out or restart to appear.");
+        }
+        void RefreshRegistryState() {
+            if (_regDetected == null) return;
+            int blocked = 0;
+            foreach (RegistryItem item in _regItems) {
+                bool isBlocked = SafeBlocked(item);
+                if (isBlocked) blocked++;
+                item.Badge.Visible = isBlocked;
+                item.Badge.Text = item.IsFirewall
+                    ? Tr("regFirewallOff", "Turned off") : Tr("regBlocked", "Blocked");
+            }
+            _regDetected.Text = blocked > 0
+                ? string.Format(Tr("regDetected", "{0} restriction(s) detected on this PC"), blocked)
+                : Tr("regNoneDetected", "No restrictions detected");
+            UpdateRegistrySelection();
+        }
+        void UpdateRegistrySelection() {
             if (_regCount == null) return;
-            int n = _regItems.Count(i => i.Check.Checked);
-            _regCount.Text = string.Format(T("regSelected", "{0} of {1} selected"), n, _regItems.Count);
-            _regToggleAll.Text = n == _regItems.Count ? T("regClearAll", "Clear selection") : T("regSelectAll", "Select all");
-            regFixB.Enabled = n > 0;
-            LayoutRegistryTab();
+            int selected = _regItems.Count(i => i.Check.Checked);
+            _regCount.Text = string.Format(Tr("regSelected", "{0} of {1} selected"),
+                selected, _regItems.Count);
+            _regToggleAll.Text = selected == _regItems.Count
+                ? Tr("regClearAll", "Clear selection") : Tr("regSelectAll", "Select all");
+            _regSelectDetected.Text = Tr("regSelectDetected", "Select detected");
+            _regApply.Enabled = selected > 0;
+            UpdateRegistryRestartHint();
         }
-
-        void LayoutRegistryTab()
-        {
-            if (_regLayingOut || _regApplyCard == null) return;
-            Control host = _regApplyCard.Parent ?? registryFixerTab;
-            Size area = host.ClientSize;
-            if (area.Width <= 0 || area.Height <= 0) return;
+        void LayoutRegistryTab() {
+            if (_regFlow == null || _regLayingOut) return;
             _regLayingOut = true;
-            registryFixerTab.SuspendLayout();
-            try
-            {
-                int margin = Draw.SI(16), gap = Draw.SI(12);
-                int innerW = Math.Max(Draw.SI(200), area.Width - margin * 2);
-                int y = registryTitle.Bottom + Draw.SI(4);
-
-                int ih = WrapHeight(_regIntro, _regIntro.Text, innerW);
-                Place(_regIntro, margin, y, innerW, ih);
-                y += ih + Draw.SI(14);
-
-                int h1 = LayoutRegistryItems(innerW);
-                Place(_regItemsCard, margin, y, innerW, h1);
-                y += h1 + gap;
-
-                int h2 = LayoutRegistryApply(innerW);
-                Place(_regApplyCard, margin, y, innerW, h2);
-                y += h2;
-
-                Size min = new Size(0, y - ((ScrollableControl)host).AutoScrollPosition.Y + margin);
-                if (((ScrollableControl)host).AutoScrollMinSize != min) ((ScrollableControl)host).AutoScrollMinSize = min;
-            }
-            finally
-            {
-                registryFixerTab.ResumeLayout(false);
-                _regLayingOut = false;
-            }
-        }
-
-        int LayoutRegistryItems(int w)
-        {
-            int pad = Draw.SI(16), inner = w - pad * 2, y = pad;
-
-            // links on the right of the caption
-            int lx = w - pad;
-            foreach (LinkLabel l in new[] { _regToggleAll, _regSelectDetected })
-            {
-                if (!l.Visible) continue;
-                Size ps = l.PreferredSize;
-                lx -= ps.Width;
-                Place(l, lx, y + (Draw.SI(24) - ps.Height) / 2, ps.Width, ps.Height);
-                lx -= Draw.SI(16);
-            }
-            Place(_regItemsCap, pad, y, Math.Max(0, lx - pad), Draw.SI(24));
-            y += Draw.SI(26);
-            Place(_regDetected, pad, y, inner, _regDetected.PreferredHeight);
-            y += _regDetected.PreferredHeight + Draw.SI(12);
-
-            int cols = inner >= Draw.SI(620) ? 2 : 1;
-            int tg = Draw.SI(8);
-            int tw = (inner - tg * (cols - 1)) / cols;
-            for (int r = 0; r * cols < _regItems.Count; r++)
-            {
-                int rowH = 0;
-                for (int c = 0; c < cols && r * cols + c < _regItems.Count; c++)
-                    rowH = Math.Max(rowH, LayoutRegistryTile(_regItems[r * cols + c], tw));
-                for (int c = 0; c < cols && r * cols + c < _regItems.Count; c++)
-                    Place(_regItems[r * cols + c].Tile, pad + c * (tw + tg), y, tw, rowH);
-                y += rowH + tg;
-            }
-            return y - tg + pad;
-        }
-
-        int LayoutRegistryTile(RegistryItem i, int w)
-        {
-            int pad = Draw.SI(12), inner = w - pad * 2, y = Draw.SI(10);
-            int bw = 0;
-            if (i.Badge.Visible)
-            {
-                Size bs = i.Badge.GetPreferredSize(Size.Empty);
-                bw = bs.Width;
-                Place(i.Badge, w - pad - bw, y + Draw.SI(3), bw, bs.Height);
-                bw += Draw.SI(8);
-            }
-            int ch = Math.Max(Draw.SI(24), i.Check.GetPreferredSize(Size.Empty).Height);
-            Place(i.Check, pad, y, Math.Max(0, inner - bw), ch);
-            y += ch + Draw.SI(2);
-            int indent = Draw.SI(28);
-            int dh = WrapHeight(i.Desc, i.Desc.Text, inner - indent);
-            Place(i.Desc, pad + indent, y, inner - indent, dh);
-            return y + dh + Draw.SI(12);
-        }
-
-        int LayoutRegistryApply(int w)
-        {
-            int pad = Draw.SI(16), inner = w - pad * 2;
-            int bw = ButtonWidth(regFixB, Draw.SI(120)), bh = Draw.SI(36);
-            int cw = _regCount.GetPreferredSize(Size.Empty).Width;
-            bool side = inner - bw - cw - Draw.SI(32) >= Draw.SI(260);
-            int textW = side ? inner - bw - cw - Draw.SI(32) : inner;
-
-            int y = pad;
-            int ch = Math.Max(Draw.SI(24), checkRestartExplorer.GetPreferredSize(Size.Empty).Height);
-            Place(checkRestartExplorer, pad, y, textW, ch);
-            y += ch + Draw.SI(2);
-            int hh = WrapHeight(_regRestartHint, _regRestartHint.Text, textW - Draw.SI(28));
-            Place(_regRestartHint, pad + Draw.SI(28), y, textW - Draw.SI(28), hh);
-            y += hh;
-            if (_regStatus.Visible)
-            {
-                y += Draw.SI(8);
-                int sh = WrapHeight(_regStatus, _regStatus.Text, textW);
-                Place(_regStatus, pad, y, textW, sh);
-                y += sh;
-            }
-            int textBottom = y;
-
-            if (side)
-            {
-                int by = pad + Math.Max(0, (textBottom - pad - bh) / 2);
-                Place(regFixB, w - pad - bw, by, bw, bh);
-                int cy = by + (bh - _regCount.PreferredHeight) / 2;
-                Place(_regCount, w - pad - bw - Draw.SI(16) - cw, cy, cw, _regCount.PreferredHeight);
-                return Math.Max(textBottom, by + bh) + pad;
-            }
-
-            y += Draw.SI(14);
-            Place(_regCount, pad, y + (bh - _regCount.PreferredHeight) / 2, Math.Min(cw, inner - bw - Draw.SI(12)), _regCount.PreferredHeight);
-            Place(regFixB, w - pad - bw, y, bw, bh);
-            return y + bh + pad;
+            try {
+                int width = Math.Max(240, _regFlow.ClientSize.Width / 2 - 24);
+                foreach (RegistryItem item in _regItems) {
+                    item.Tile.Width = width;
+                    item.Desc.MaximumSize = new Size(width - 24, 0);
+                }
+            } finally { _regLayingOut = false; }
         }
     }
 
-    /// <summary>Rounded selectable tile hosting one registry fix; clicking anywhere toggles its check.</summary>
-    internal sealed class RegistryTile : Panel, IThemeable {
-        readonly CheckBox _check;
+    // Tile control kept for shell/theme compatibility; plain panel with a
+    // hover border. ApplyTheme accepts the shell palette object opaquely.
+    internal sealed class RegistryTile : Panel {
         bool _hover;
-
-        public RegistryTile(CheckBox check)
-        {
-            _check = check;
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
-            Cursor = Cursors.Hand;
+        internal RegistryTile() {
+            BorderStyle = BorderStyle.FixedSingle;
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
         }
-
-        Color Fill(Palette p)
-        {
-            Color baseFill = ColorMath.Blend(p.Layer1, p.TextPrimary, p.IsDark ? 0.045 : 0.025);
-            return _hover ? ColorMath.Blend(baseFill, p.TextPrimary, p.IsDark ? 0.04 : 0.025) : baseFill;
-        }
-
-        public void ApplyTheme(Palette palette)
-        {
-            BackColor = Fill(palette);
-            Invalidate();
-        }
-
-        void SetHover(bool on)
-        {
-            if (_hover == on) return;
-            _hover = on;
-            if (ThemeManager.Current == null) return;
-            BackColor = Fill(ThemeManager.Current);
-            foreach (Control c in Controls) c.BackColor = BackColor;
-            Invalidate(true);
-        }
-
-        protected override void OnMouseEnter(EventArgs e) { SetHover(true); base.OnMouseEnter(e); }
-
-        protected override void OnMouseLeave(EventArgs e)
-        {
-            if (!ClientRectangle.Contains(PointToClient(Cursor.Position))) SetHover(false);
-            base.OnMouseLeave(e);
-        }
-
-        protected override void OnControlAdded(ControlEventArgs e)
-        {
-            base.OnControlAdded(e);
-            e.Control.MouseEnter += (s, a) => SetHover(true);
-            e.Control.MouseLeave += (s, a) => { if (!ClientRectangle.Contains(PointToClient(Cursor.Position))) SetHover(false); };
-        }
-
-        protected override void OnClick(EventArgs e)
-        {
-            _check.Checked = !_check.Checked;
-            base.OnClick(e);
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            Palette p = ThemeManager.Current;
-            Graphics g = e.Graphics;
-            g.Clear(Parent != null ? Parent.BackColor : p.Layer1);
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
-            bool on = _check.Checked;
-            using (GraphicsPath path = Draw.RoundedRect(r, Draw.S(6)))
-            using (SolidBrush b = new SolidBrush(Fill(p)))
-            using (Pen pen = new Pen(on ? p.Accent : (p.IsDark ? ColorMath.Blend(p.Layer1, Color.White, 0.08) : p.Stroke), on ? Draw.S(1.5f) : 1f))
-            {
-                g.FillPath(b, path);
-                g.DrawPath(pen, path);
+        internal void ApplyTheme(object palette) { Invalidate(); }
+        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnPaint(PaintEventArgs e) {
+            base.OnPaint(e);
+            if (_hover) {
+                using (Pen pen = new Pen(SystemColors.Highlight, 2))
+                    e.Graphics.DrawRectangle(pen, 1, 1, Width - 3, Height - 3);
             }
         }
     }

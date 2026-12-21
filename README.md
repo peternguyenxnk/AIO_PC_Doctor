@@ -198,16 +198,19 @@ cover the WebView2 contract and UI layout rules.
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | UI tokens, typography, cards and layout rules |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 | [FAQ.md](FAQ.md) | Frequently asked questions |
-| [docs/AUTOMATION.md](docs/AUTOMATION.md) | Automation switches and schemas |
-| [docs/CONFS.md](docs/CONFS.md) | Configuration reference |
+| [docs/AUTOMATION.md](docs/AUTOMATION.md) | Silent automation templates |
+| [docs/CONFS.md](docs/CONFS.md) | Command-line switches and configuration reference |
 | [docs/FEED.md](docs/FEED.md) | App catalog feed notes |
 | [docs/YARA_BEST_PRACTICE.md](docs/YARA_BEST_PRACTICE.md) | YARA architecture, rules and smoke checks |
 
 ## 🙏 Attribution & License
 
-AIO PC Doctor is an independent source tree with its own project identifiers,
-application data and process mutex, developed from the AIO Tools IT Helpdesk line of
-work. It is licensed under [GPL-3.0](LICENSE). Bundled components keep their own
+AIO PC Doctor has its own project identifiers, application data and process
+mutex, developed from the AIO Tools IT Helpdesk line of work. Parts of the
+codebase derive from the GPL-3.0 Optimizer project, so the whole project
+remains licensed under [GPL-3.0](LICENSE) with that attribution until a
+clean-room replacement of every derived part is proven complete; no other
+license applies before then. Bundled components keep their own
 licenses: [YARA notice](LICENSES/YARA-COPYING.txt) ·
 [7-Zip notice](LICENSES/7ZIP-LGPL-NOTICE.txt) ·
 [UniKey notice](LICENSES/UNIKEY-NOTICE.txt).

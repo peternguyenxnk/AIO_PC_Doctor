@@ -7,7 +7,9 @@ namespace AIO_PC_Doctor {
     /// <summary>
     /// Central panel-string localization (full i18n batch, 2026-12-19).
     /// Legacy designer controls keep using the JSON resources
-    /// (AIO_PC_Doctor/Resources/i18n/*.json, key = control name, 28 languages).
+    /// (AIO_PC_Doctor/Resources/i18n/EN.json, VN.json, CN.json;
+    /// key = control name). English, Vietnamese and Simplified Chinese
+    /// are the only supported UI languages.
     /// Code-built panels historically used inline L(en, vn) pairs and
     /// hardcoded English labels, snapshot at construction time, so a
     /// language switch (or a Chinese UI) left them in the old language.
@@ -20,11 +22,9 @@ namespace AIO_PC_Doctor {
     ///    (EN/VN/CN) and writing the target language. OverviewPanel
     ///    subtree, ToggleCard, text inputs, combo items and list/tree
     ///    data rows are never touched.
-    /// Fallback policy (documented): TW and the other 24 UI languages
-    /// use their translated JSON for legacy controls and English for
-    /// code-built panel strings until those catalogs are translated;
-    /// a switch to any of them resets panel text to English instead of
-    /// leaving the previous language behind (no random mixing).
+    /// Fallback policy (documented): any saved language value other
+    /// than EN/VN/CN is normalized to English by the translation
+    /// loader, so panel text is never left in a removed language.
     /// </summary>
     internal static class I18n {
         static LanguageCode Lang {
@@ -1633,7 +1633,7 @@ namespace AIO_PC_Doctor {
             { "yara64.exe not found. Download the official release, then place yara64.exe next to the AIO_PC_Doctor executable (or in tools\\) and press Auto-Locate.", new string[] { "Không tìm thấy yara64.exe. Tải bản phát hành chính thức, rồi đặt yara64.exe cạnh file thực thi AIO_PC_Doctor (hoặc trong tools\\) và bấm Tự định vị.", "未找到 yara64.exe。下载官方发布版，然后将 yara64.exe 放在 AIO_PC_Doctor 可执行文件旁（或 tools\\ 中）并按自动定位。" } },
             { "{0:0.0}% of the app score if PASS (equal weight; scored/not-scored not recorded in current data)", new string[] { "{0:0.0}% điểm ứng dụng nếu ĐẠT (trọng số bằng nhau; scored/not-scored không được ghi trong dữ liệu hiện tại)", "如果通过，占应用分数 {0:0.0}%（等权重；当前数据未记录计分/未计分）" } },
             { "{0} / {1} applicable passed ({2}%)  |  FAIL {3}  |  {4}", new string[] { "{0} / {1} mục áp dụng được đã đạt ({2}%)  |  KHÔNG ĐẠT {3}  |  {4}", "{0} / {1} 适用通过 ({2}%)  |  失败 {3}  |  {4}" } },
-            { "{0} history entr{1}, {2} undoable. History file: {3}", new string[] { "{0} mục lịch sử, {2} mục hoàn tác được. File lịch sử: {3}", "{0} 条历史，{2} 可撤销。历史文件：{3}" } },
+            { "{0} history entr{1}, {2} undoable. History file: {3}", new string[] { "{0} mục lịch sử{1}, {2} mục hoàn tác được. File lịch sử: {3}", "{0} 条历史{1}，{2} 可撤销。历史文件：{3}" } },
             { "{0} restore point(s), newest first. Preflight updated.", new string[] { "{0} điểm khôi phục, mới nhất trước. Kiểm tra trước đã cập nhật.", "{0} 个还原点，最新在前。预检已更新。" } },
             { "{0} tweak switch(es) are ON and would be turned OFF (Windows default):\r\n- {1}{2}", new string[] { "{0} công tắc tinh chỉnh đang BẬT và sẽ bị TẮT (mặc định Windows):\r\n- {1}{2}", "{0} 个调整开关开启且将被关闭（Windows 默认值）：\r\n- {1}{2}" } },
             { "{0} tweak switch(es) will be turned OFF", new string[] { "{0} công tắc tinh chỉnh sẽ bị TẮT", "{0} 个调整开关将被关闭" } },

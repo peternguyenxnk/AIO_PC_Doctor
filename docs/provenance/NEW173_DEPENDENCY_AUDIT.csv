@@ -1,0 +1,174 @@
+path,size_bytes,verdict,derivative_ref_types,derivative_ref_total,derivative_refs,mentions
+.github/workflows/build.yml,8027,keep,0,0,,
+AIO_PC_Doctor.CoreTests/AIO_PC_Doctor.CoreTests.csproj,3426,keep,0,0,,Newtonsoft×3
+AIO_PC_Doctor.sln,1501,keep,0,0,,
+AIO_PC_Doctor/AIO_PC_Doctor.csproj,32915,keep-after-decoupling,80,169,MainForm×45; AboutForm×5; AppCard×5; FirstRunForm×5; HelperForm×5; HostsEditorForm×5; InfoForm×5; StartupPreviewForm×5; StartupRestoreForm×5; ToggleCard×5; UpdateForm×5; ByteSize×4; Hardware×2; Options×2; ActivityList×1; AppInfo×1; BinaryByteSize×1; ChoicePainter×1; CleanHelper×1; ColorHelper×1; ColorOverrider×1; ColorPicker×1; Constants×1; CoreHelper×1; DebugHelper×1; DecimalByteSize×1; DiskActivityMonitor×1; EmbeddedAssembly×1; Enums×1; ErrorLogger×1; FileHandleHelper×1; FluentButton×1; FluentMessageBox×1; FolderPicker×1; FontHelper×1; GlyphTint×1; HostsHelper×1; IndiciumHelper×1; IntegratorHelper×1; LayoutPanels×1; ListViewColumnSorter×1; LockerList×1; LogoArt×1; ModernTabControls×1; MoonCheck×1; MoonCheckList×1; MoonList×1; MoonMenuRenderer×1; MoonProgress×1; MoonRadio×1; MoonSelect×1; MoonTabs×1; MoonToggle×1; MoonTree×1; NetworkAdapter×1; NetworkMonitor×1; OptionsHelper×1; Palette×1; PingerHelper×1; SidebarNav×1; SilentConfig×1; SilentOps×1; StartupApproval×1; StartupBackupItem×1; StartupCard×1; StartupHelper×1; StartupItem×1; TelemetryData×1; TelemetryHelper×1; TextBoxChrome×1; ThemeManager×1; TipBubble×1; TokenPrivilegeHelper×1; Typography×1; UWPHelper×1; Utilities×1; UwpApp×1; WindowChrome×1; WorkEvent×1; WorkEventArgs×1,Optimizer×2; Newtonsoft×4; ByteSize×6; ColorPicker×1
+AIO_PC_Doctor/AIO_PC_Doctor.ico,8056,keep (phase1 audited),0,0,,
+AIO_PC_Doctor/AboutContent.Hardening.cs,215194,rewrite-review,2,3,Options×2; Hardware×1,
+AIO_PC_Doctor/AboutContent.Maintenance.cs,176743,rewrite-review,2,7,Options×4; Utilities×3,
+AIO_PC_Doctor/AboutContent.Monitoring.cs,133765,rewrite-review,1,7,Hardware×7,
+AIO_PC_Doctor/AboutContent.SuppC.cs,13976,rewrite-review,0,0,,Optimizer×1
+AIO_PC_Doctor/AboutContent.Troubleshoot.cs,10396,rewrite-review,0,0,,
+AIO_PC_Doctor/AboutContent.cs,5237,rewrite-review,2,4,Hardware×2; OptionsHelper×2,
+AIO_PC_Doctor/AboutReferences.cs,6186,keep,0,0,,
+AIO_PC_Doctor/AlertCenterHelper.cs,37986,keep-after-decoupling,5,7,OptionsHelper×2; StartupHelper×2; Hardware×1; MainForm×1; StartupItem×1,Newtonsoft×1
+AIO_PC_Doctor/AppLog.cs,11628,keep,0,0,,
+AIO_PC_Doctor/AssetInventoryHelper.cs,43459,keep-after-decoupling,5,34,Hardware×17; IndiciumHelper×12; Options×2; Utilities×2; OptionsHelper×1,Newtonsoft×1
+AIO_PC_Doctor/AuditChainHelper.cs,22740,keep,0,0,,Newtonsoft×1
+AIO_PC_Doctor/AuditReportGenerator.cs,34023,keep-after-decoupling,7,15,Options×5; Constants×3; OptionsHelper×2; Utilities×2; Hardware×1; HostsHelper×1; NetworkMonitor×1,
+AIO_PC_Doctor/BatteryHealthHelper.cs,11625,keep-after-decoupling,1,1,Hardware×1,
+AIO_PC_Doctor/BitLockerStatusHelper.cs,14759,keep-after-decoupling,1,1,Hardware×1,
+AIO_PC_Doctor/BrowserAccountPostureHelper.cs,51691,keep,0,0,,Newtonsoft×1
+AIO_PC_Doctor/CertificateExpiryHelper.cs,9300,keep,0,0,,
+AIO_PC_Doctor/ChannelValidationHelper.cs,11807,keep,0,0,,
+AIO_PC_Doctor/CisBenchmarkHelper.cs,117535,keep-after-decoupling,3,27,Options×21; OptionsHelper×5; MainForm×1,
+AIO_PC_Doctor/CloudReadinessHelper.cs,16042,keep,0,0,,Newtonsoft×2
+AIO_PC_Doctor/CmdbExportHelper.cs,19019,keep-after-decoupling,1,1,Utilities×1,Newtonsoft×1
+AIO_PC_Doctor/ComputerHealthReport.cs,21072,keep-after-decoupling,5,9,Options×4; StartupHelper×2; OptionsHelper×1; StartupApproval×1; StartupItem×1,
+AIO_PC_Doctor/Controls/AboutPanel.cs,18500,keep-after-decoupling,3,20,Typography×14; Palette×3; ThemeManager×3,
+AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs,77878,keep-after-decoupling,7,81,FluentButton×32; FluentMessageBox×17; Typography×16; MoonRadio×9; MoonTabs×3; Palette×2; ThemeManager×2,
+AIO_PC_Doctor/Controls/AssetSchedulePanel.cs,30906,keep-after-decoupling,7,45,FluentButton×15; Typography×14; Hardware×7; FluentMessageBox×6; MoonTabs×1; Palette×1; ThemeManager×1,
+AIO_PC_Doctor/Controls/BrowserAccountSecurityPanel.cs,60410,keep-after-decoupling,7,36,Typography×19; FluentButton×6; ThemeManager×4; FluentMessageBox×2; OptionsHelper×2; Palette×2; MoonTabs×1,
+AIO_PC_Doctor/Controls/CisBenchmarkPanel.cs,62524,keep-after-decoupling,7,73,Typography×32; FluentMessageBox×19; FluentButton×9; ThemeManager×5; Palette×4; MoonProgress×2; OptionsHelper×2,
+AIO_PC_Doctor/Controls/CloudReadinessPanel.cs,10675,keep-after-decoupling,6,19,FluentButton×6; Typography×5; OptionsHelper×4; FluentMessageBox×2; Palette×1; ThemeManager×1,
+AIO_PC_Doctor/Controls/CommandPalette.cs,7665,keep-after-decoupling,4,10,Typography×6; MainForm×2; Palette×1; ThemeManager×1,
+AIO_PC_Doctor/Controls/CopyQueuePanel.cs,82780,keep-after-decoupling,9,48,Typography×20; FluentButton×9; Palette×6; ThemeManager×5; FolderPicker×2; Options×2; OptionsHelper×2; MoonTabs×1; Utilities×1,
+AIO_PC_Doctor/Controls/DashboardPanel.cs,18981,keep-after-decoupling,6,12,Typography×6; OptionsHelper×2; FluentButton×1; MoonTabs×1; Palette×1; ThemeManager×1,
+AIO_PC_Doctor/Controls/DeviceDriverPanel.cs,49447,keep-after-decoupling,8,68,Typography×23; FluentMessageBox×22; FluentButton×11; ThemeManager×4; Palette×3; Hardware×2; MoonTabs×2; MainForm×1,
+AIO_PC_Doctor/Controls/DiagnosticSnapshotPanel.cs,24494,keep-after-decoupling,5,10,Typography×5; FluentButton×2; MoonTabs×1; Palette×1; ThemeManager×1,
+AIO_PC_Doctor/Controls/DiagnosticsPanel.cs,39645,keep-after-decoupling,6,32,Typography×19; FluentButton×6; Hardware×4; MoonTabs×1; Palette×1; ThemeManager×1,
+AIO_PC_Doctor/Controls/DiskHealthPanel.cs,30307,keep-after-decoupling,7,21,Typography×11; Palette×3; ThemeManager×3; FluentButton×1; Hardware×1; MainForm×1; MoonTabs×1,
+AIO_PC_Doctor/Controls/ExecutionControlPanel.cs,54695,keep-after-decoupling,10,82,Typography×34; FluentMessageBox×9; Utilities×9; FluentButton×7; ThemeManager×7; Palette×5; Options×4; OptionsHelper×3; MoonSelect×2; MoonTabs×2,Newtonsoft×1
+AIO_PC_Doctor/Controls/FileCompressorPanel.cs,25314,keep-after-decoupling,9,28,Typography×9; FluentButton×7; OptionsHelper×4; FolderPicker×2; Options×2; MoonTabs×1; Palette×1; ThemeManager×1; Utilities×1,
+AIO_PC_Doctor/Controls/FileHashPanel.cs,15174,keep-after-decoupling,6,23,Typography×11; FluentButton×6; ThemeManager×3; FolderPicker×1; Palette×1; Utilities×1,
+AIO_PC_Doctor/Controls/HardwarePanel.cs,55844,keep-after-decoupling,7,46,Hardware×16; IndiciumHelper×15; Typography×8; ThemeManager×3; Palette×2; MoonTabs×1; Utilities×1,
+AIO_PC_Doctor/Controls/HardwareTestPanel.cs,51547,keep-after-decoupling,6,30,Typography×20; Hardware×3; ThemeManager×3; FluentButton×2; MoonTabs×1; Palette×1,
+AIO_PC_Doctor/Controls/HeroBannerBar.cs,12541,keep-after-decoupling,5,18,Typography×9; SidebarNav×4; OptionsHelper×2; Palette×2; ThemeManager×1,
+AIO_PC_Doctor/Controls/HexViewerPanel.cs,16567,keep-after-decoupling,5,18,Typography×9; FluentButton×6; Palette×1; ThemeManager×1; Utilities×1,
+AIO_PC_Doctor/Controls/IsoToolsPanel.cs,16676,keep-after-decoupling,5,17,FluentButton×7; Typography×7; Palette×1; ThemeManager×1; Utilities×1,
+AIO_PC_Doctor/Controls/NetworkMonitorPanel.cs,38562,keep-after-decoupling,7,59,Typography×30; NetworkMonitor×10; FluentButton×7; ThemeManager×5; Palette×4; MoonTabs×2; FluentMessageBox×1,
+AIO_PC_Doctor/Controls/NetworkToolsPanel.cs,46172,keep-after-decoupling,3,38,FluentButton×20; Typography×17; ThemeManager×1,
+AIO_PC_Doctor/Controls/NotificationAuditPanel.cs,26912,keep-after-decoupling,7,23,FluentButton×10; Typography×6; OptionsHelper×2; ThemeManager×2; MainForm×1; MoonTabs×1; Palette×1,
+AIO_PC_Doctor/Controls/OverviewPanel.cs,114602,keep-after-decoupling,6,82,Typography×43; Palette×16; ThemeManager×11; FluentButton×5; OptionsHelper×4; MainForm×3,
+AIO_PC_Doctor/Controls/PanelUi.cs,50768,keep-after-decoupling,7,70,Typography×39; Palette×9; ThemeManager×9; FluentButton×5; MoonTabs×5; Utilities×2; Hardware×1,
+AIO_PC_Doctor/Controls/PlaybooksPanel.cs,27239,keep-after-decoupling,7,20,FluentButton×11; FluentMessageBox×3; OptionsHelper×2; MainForm×1; Palette×1; ThemeManager×1; Typography×1,
+AIO_PC_Doctor/Controls/PortableAppsPanel.cs,30601,keep-after-decoupling,7,34,Typography×16; ThemeManager×5; OptionsHelper×4; Palette×4; FluentButton×3; FolderPicker×1; Utilities×1,
+AIO_PC_Doctor/Controls/RecoveryDiskPanels.cs,51474,keep-after-decoupling,6,27,Typography×9; Hardware×6; Palette×4; ThemeManager×4; FluentButton×2; FolderPicker×2,
+AIO_PC_Doctor/Controls/RestoreUndoPanel.cs,45575,keep-after-decoupling,8,39,FluentMessageBox×15; FluentButton×9; Typography×7; MainForm×2; OptionsHelper×2; ThemeManager×2; MoonTabs×1; Palette×1,
+AIO_PC_Doctor/Controls/ScreenshotPanel.cs,43481,keep-after-decoupling,7,29,Typography×13; FluentButton×8; ThemeManager×3; OptionsHelper×2; FluentMessageBox×1; Palette×1; Utilities×1,
+AIO_PC_Doctor/Controls/SecureErasePanel.cs,83744,keep-after-decoupling,7,75,Typography×34; FluentButton×21; FluentMessageBox×14; OptionsHelper×2; ThemeManager×2; MoonTabs×1; Palette×1,
+AIO_PC_Doctor/Controls/ShortcutsHelpForm.cs,13466,keep-after-decoupling,7,25,Typography×14; Utilities×4; Palette×2; ThemeManager×2; FluentButton×1; MainForm×1; Options×1,
+AIO_PC_Doctor/Controls/SoftwareLicensePanel.cs,94099,keep-after-decoupling,7,78,Typography×49; FluentButton×16; ThemeManager×7; OptionsHelper×2; Palette×2; MoonTabs×1; TipBubble×1,
+AIO_PC_Doctor/Controls/SuppCPanels.cs,27770,keep-after-decoupling,6,18,Typography×8; FluentButton×3; FluentMessageBox×2; OptionsHelper×2; ThemeManager×2; Palette×1,Optimizer×2
+AIO_PC_Doctor/Controls/ToggleCatalogPanel.cs,34371,keep-after-decoupling,9,93,Typography×50; ThemeManager×17; FluentMessageBox×6; Constants×5; Palette×5; FluentButton×4; MoonToggle×2; OptionsHelper×2; TipBubble×2,
+AIO_PC_Doctor/Controls/TroubleshootPanel.cs,26966,keep-after-decoupling,2,9,Typography×8; FluentButton×1,
+AIO_PC_Doctor/Controls/TroubleshootersForm.cs,19672,keep-after-decoupling,5,17,FluentButton×11; Typography×3; FluentMessageBox×1; MoonTabs×1; ThemeManager×1,
+AIO_PC_Doctor/Controls/UsbHistoryPanel.cs,20888,keep-after-decoupling,7,13,Typography×5; FluentButton×2; OptionsHelper×2; MoonTabs×1; Palette×1; ThemeManager×1; Utilities×1,
+AIO_PC_Doctor/Controls/UtilitiesPanel.cs,5293,keep-after-decoupling,5,14,OptionsHelper×6; Utilities×5; MoonTabs×1; Palette×1; ThemeManager×1,
+AIO_PC_Doctor/Controls/WifiOptimizerPanel.cs,45989,keep-after-decoupling,6,31,Typography×14; Palette×8; ThemeManager×4; OptionsHelper×3; FluentButton×1; MoonTabs×1,Optimizer×42
+AIO_PC_Doctor/Controls/WingetPanel.cs,41066,keep-after-decoupling,5,16,FluentButton×5; Typography×5; ThemeManager×3; MoonProgress×2; FluentMessageBox×1,
+AIO_PC_Doctor/Controls/YaraScannerPanel.cs,127553,keep-after-decoupling,7,67,Typography×39; FluentButton×10; ThemeManager×9; Palette×5; OptionsHelper×2; MoonTabs×1; Options×1,
+AIO_PC_Doctor/CopyQueueAboutContent.cs,14328,rewrite-review,1,2,OptionsHelper×2,
+AIO_PC_Doctor/CopyQueueHelper.cs,51644,keep,0,0,,Newtonsoft×1
+AIO_PC_Doctor/CopyQueueScheduleHelper.cs,18688,keep,0,0,,
+AIO_PC_Doctor/DeliveryLogStore.cs,16236,keep,0,0,,Newtonsoft×1
+AIO_PC_Doctor/DeviceDriverHelper.cs,20734,keep,0,0,,
+AIO_PC_Doctor/DiagnosticBundleHelper.cs,23567,keep,0,0,,
+AIO_PC_Doctor/DiskHealthHelper.cs,57323,keep-after-decoupling,1,2,OptionsHelper×2,
+AIO_PC_Doctor/DriverBackupHelper.cs,11273,keep,0,0,,
+AIO_PC_Doctor/DriverInstallHelper.cs,27010,keep-after-decoupling,1,1,Hardware×1,
+AIO_PC_Doctor/FeatureDescriptions.cs,161130,rewrite-review,5,56,MainForm×44; Hardware×5; OptionsHelper×4; TipBubble×2; ToggleCard×1,
+AIO_PC_Doctor/FileCompressorHelper.cs,34636,keep-after-decoupling,1,8,Options×8,
+AIO_PC_Doctor/FileHashHelper.cs,7948,keep-after-decoupling,1,1,Utilities×1,
+AIO_PC_Doctor/Forms/DoctorDashboard.cs,10310,keep-after-decoupling,2,7,MainForm×4; Constants×3,Newtonsoft×1
+AIO_PC_Doctor/Forms/HelpdeskQuickToolsForm.cs,34910,keep-after-decoupling,8,55,Typography×23; FluentButton×17; Constants×3; FluentMessageBox×3; ThemeManager×3; MoonTabs×2; OptionsHelper×2; Palette×2,Newtonsoft×1
+AIO_PC_Doctor/Forms/MainForm.AboutTabs.cs,8414,keep-after-decoupling,4,5,Typography×2; Hardware×1; MoonTabs×1; Utilities×1,
+AIO_PC_Doctor/Forms/MainForm.AppsStartup.cs,9741,keep-after-decoupling,3,9,ThemeManager×4; MoonTabs×3; Typography×2,
+AIO_PC_Doctor/Forms/MainForm.Hardware.cs,12593,keep-after-decoupling,5,25,Hardware×13; ThemeManager×5; MoonTabs×3; OptionsHelper×2; Typography×2,
+AIO_PC_Doctor/Forms/MainForm.HistoryRecovery.cs,11455,keep-after-decoupling,4,11,ThemeManager×4; MoonTabs×3; Hardware×2; Typography×2,
+AIO_PC_Doctor/Forms/MainForm.Network.cs,16363,keep-after-decoupling,4,13,ThemeManager×5; MoonTabs×4; Hardware×2; Typography×2,
+AIO_PC_Doctor/Forms/MainForm.ReportsAlerts.cs,10131,keep-after-decoupling,3,9,ThemeManager×4; MoonTabs×3; Typography×2,
+AIO_PC_Doctor/Forms/MainForm.SuppC.cs,9983,keep-after-decoupling,1,1,ThemeManager×1,Optimizer×8
+AIO_PC_Doctor/Forms/MainForm.UninstallSoftware.cs,30982,keep-after-decoupling,6,33,Typography×16; Constants×6; FluentMessageBox×6; FluentButton×3; MoonCheck×1; UWPHelper×1,
+AIO_PC_Doctor/GoldenProfileHelper.cs,10409,keep-after-decoupling,1,1,Utilities×1,Newtonsoft×1
+AIO_PC_Doctor/GpuPeripheralDiagnosticsHelper.cs,32837,keep-after-decoupling,1,3,Hardware×3,
+AIO_PC_Doctor/HardwareDiagnosticsHelper.cs,33545,keep,0,0,,
+AIO_PC_Doctor/HelpdeskRepairHelper.cs,8200,keep,0,0,,
+AIO_PC_Doctor/I18n.cs,387177,rewrite-review,5,33,Hardware×24; Utilities×3; Options×2; OptionsHelper×2; ToggleCard×2,
+AIO_PC_Doctor/ImageCompressionHelper.cs,14592,keep-after-decoupling,1,1,Utilities×1,
+AIO_PC_Doctor/LicenseAdminHelper.cs,57218,keep-after-decoupling,1,1,Options×1,
+AIO_PC_Doctor/Models/InstalledSoftware.cs,2163,keep-after-decoupling,1,1,UwpApp×1,
+AIO_PC_Doctor/Models/ReportAppConfig.cs,23063,keep-after-decoupling,1,1,CoreHelper×1,Newtonsoft×1
+AIO_PC_Doctor/NetworkExtrasHelper.cs,44330,keep,0,0,,Newtonsoft×1
+AIO_PC_Doctor/NetworkScanner.cs,10837,keep-after-decoupling,1,1,NetworkMonitor×1,
+AIO_PC_Doctor/NetworkToolsHelper.cs,8901,keep,0,0,,
+AIO_PC_Doctor/OverviewHealthHelper.cs,62640,keep-after-decoupling,2,6,IndiciumHelper×5; Utilities×1,
+AIO_PC_Doctor/PdfExportHelper.cs,3959,keep,0,0,,
+AIO_PC_Doctor/PlaybookHelper.cs,52113,keep-after-decoupling,2,6,Hardware×5; MainForm×1,
+AIO_PC_Doctor/PortableAppsCatalog.cs,34844,keep,0,0,,
+AIO_PC_Doctor/PurgeHelper.cs,40095,keep-after-decoupling,2,3,Options×2; Utilities×1,
+AIO_PC_Doctor/QuickReportHelper.cs,17916,keep-after-decoupling,2,3,Options×2; OptionsHelper×1,
+AIO_PC_Doctor/RecoveryDiskHelper.cs,38649,keep,0,0,,
+AIO_PC_Doctor/ReportDeliveryService.cs,30181,keep,0,0,,Newtonsoft×2
+AIO_PC_Doctor/ReportRedactionHelper.cs,8275,keep,0,0,,Newtonsoft×1
+AIO_PC_Doctor/RestorePointHelper.cs,39119,keep-after-decoupling,1,2,Options×2,
+AIO_PC_Doctor/ScanHistoryStore.cs,6453,keep,0,0,,Newtonsoft×1
+AIO_PC_Doctor/ScheduledReportHelper.cs,18141,keep,0,0,,
+AIO_PC_Doctor/ScheduledYaraScanHelper.cs,17738,keep,0,0,,Newtonsoft×2
+AIO_PC_Doctor/ScreenshotHelper.cs,11380,keep-after-decoupling,1,1,Utilities×1,
+AIO_PC_Doctor/SecretProtectionHelper.cs,11800,keep-after-decoupling,1,1,CoreHelper×1,Newtonsoft×1
+AIO_PC_Doctor/SecureEraseHelper.cs,105362,keep-after-decoupling,2,7,OptionsHelper×4; Options×3,Newtonsoft×1
+AIO_PC_Doctor/SettingsTransferHelper.cs,27053,keep-after-decoupling,2,13,Options×9; OptionsHelper×4,Newtonsoft×2
+AIO_PC_Doctor/SnapshotDiffHelper.cs,19460,keep-after-decoupling,2,2,StartupHelper×1; StartupItem×1,Newtonsoft×1
+AIO_PC_Doctor/SoftwareCatalogHelper.cs,19205,keep,0,0,,
+AIO_PC_Doctor/SoftwareInventoryHelper.cs,16668,keep-after-decoupling,2,3,UWPHelper×2; UwpApp×1,
+AIO_PC_Doctor/SoftwareLicenseHelper.cs,21010,keep,0,0,,
+AIO_PC_Doctor/SuppCHelpers.cs,29732,keep,0,0,,
+AIO_PC_Doctor/SupportBundleHelper.cs,15473,keep-after-decoupling,1,3,Utilities×3,
+AIO_PC_Doctor/SystemDashboardHelper.cs,32321,keep,0,0,,
+AIO_PC_Doctor/SystemReportAssessment.cs,62158,keep-after-decoupling,2,2,Hardware×1; NetworkMonitor×1,
+AIO_PC_Doctor/SystemReportCollectors.cs,62112,keep-after-decoupling,2,6,NetworkMonitor×5; Options×1,
+AIO_PC_Doctor/SystemReportHtmlRenderer.cs,148431,keep-after-decoupling,4,13,Constants×5; NetworkMonitor×5; Hardware×2; Options×1,
+AIO_PC_Doctor/SystemTuningHelper.cs,148296,keep-after-decoupling,5,364,Utilities×324; CoreHelper×23; OptionsHelper×13; ErrorLogger×3; CleanHelper×1,
+AIO_PC_Doctor/TinyToolsHelper.cs,23977,keep,0,0,,
+AIO_PC_Doctor/ToggleCatalog.cs,27376,keep-after-decoupling,1,1,Hardware×1,
+AIO_PC_Doctor/ToggleStateReader.cs,53622,keep-after-decoupling,2,4,OptionsHelper×3; Utilities×1,
+AIO_PC_Doctor/TroubleshootCatalog.cs,126708,rewrite-review,1,3,Hardware×3,
+AIO_PC_Doctor/TroubleshooterHelper.cs,28280,keep-after-decoupling,1,1,Hardware×1,
+AIO_PC_Doctor/TweakDescriptions.cs,200660,rewrite-review,3,15,OptionsHelper×9; Hardware×3; ToggleCard×3,
+AIO_PC_Doctor/TweakUndoHelper.cs,26941,keep-after-decoupling,3,3,MainForm×1; Options×1; ToggleCard×1,Newtonsoft×2
+AIO_PC_Doctor/UsbHistoryHelper.cs,18772,keep,0,0,,
+AIO_PC_Doctor/WifiEncryptedExportHelper.cs,27332,keep,0,0,,Newtonsoft×2
+AIO_PC_Doctor/WifiOptimizerHelper.cs,45375,keep,0,0,,Optimizer×4
+AIO_PC_Doctor/WingetHelper.cs,15888,keep,0,0,,Newtonsoft×2
+AIO_PC_Doctor/YaraQuarantineHelper.cs,20846,keep,0,0,,Newtonsoft×1
+AIO_PC_Doctor/YaraRulePackHelper.cs,74366,keep-after-decoupling,1,1,Constants×1,Newtonsoft×2
+AIO_PC_Doctor/YaraScannerHelper.cs,47377,keep-after-decoupling,1,1,Options×1,
+CONTRIBUTING.md,1846,keep,0,0,,
+LICENSES/7ZIP-LGPL-NOTICE.txt,969,keep,0,0,,
+LICENSES/UNIKEY-NOTICE.txt,867,keep,0,0,,
+LICENSES/YARA-COPYING.txt,1508,keep,0,0,,
+config.example.js,1765,keep,0,0,,
+docs/DASHBOARD.md,4671,keep (phase1 audited),2,2,Hardware×1; MainForm×1,Newtonsoft×1
+docs/DESIGN_SYSTEM.md,13270,keep (phase1 audited),12,39,Palette×11; Utilities×7; Typography×4; SidebarNav×3; FluentButton×2; LayoutPanels×2; MoonTabs×2; MoonToggle×2; Options×2; ToggleCard×2; LogoArt×1; MainForm×1,
+docs/YARA_BEST_PRACTICE.md,7380,keep (phase1 audited),0,0,,
+docs/cloud/alert.schema.json,994,keep (phase1 audited),0,0,,
+docs/cloud/audit.schema.json,1210,keep (phase1 audited),0,0,,
+docs/cloud/fleet-inventory.schema.json,1072,keep (phase1 audited),0,0,,
+docs/cloud/script-package-manifest.schema.json,893,keep (phase1 audited),0,0,,
+portable_apps/manifest.json,3953,keep (phase1 audited),0,0,,
+rules/helpdesk_template.yar,1287,keep,0,0,,
+rules/windows_baseline.yar,4953,keep,0,0,,
+scripts/brand.cjs,2298,keep-after-decoupling,3,3,FirstRunForm×1; MainForm×1; SplashForm×1,
+scripts/dashboard-test.cjs,4616,keep,0,0,,
+scripts/package-release.ps1,32700,keep-after-decoupling,1,4,Constants×4,
+tools/yara-release.json,436,keep,0,0,,
+ui-demo/app.js,12138,keep,0,0,,
+ui-demo/dashboard.js,4399,keep,0,0,,
+ui-demo/extract.py,15286,keep-after-decoupling,3,24,MainForm×21; Options×2; ToggleCard×1,
+ui-demo/index.html,1149,keep,0,0,,
+ui-demo/inventory.md,146039,rewrite-review,3,231,MainForm×212; Options×18; Hardware×1,Optimizer×4
+ui-demo/live.js,10748,keep,0,0,,
+ui-demo/overview.js,5822,keep,0,0,,
+ui-demo/source-data.js,234552,rewrite-review,3,250,MainForm×219; Options×27; Hardware×4,Optimizer×11
+ui-demo/styles.css,13000,keep,0,0,,

@@ -1,0 +1,513 @@
+path,size_bytes,classification,mapped_upstream_path,blob_sha
+.gitattributes,2518,Upstream exact (unchanged),.gitattributes,1ff0c423042b46cb1d617b81efb715defbe8054d
+.github/workflows/build.yml,8027,"New vs upstream: presumptive Peter-side, audit required",.github/workflows/build.yml,5a032d2f92cd3ae678eeb39f4b6bd20acde8b4da
+.gitignore,5910,"Derivative: same path, modified",.gitignore,2f70afea639cd416fdf90599fb2a83ace557eb79
+AIO_PC_Doctor.CoreTests/AIO_PC_Doctor.CoreTests.csproj,3426,"New vs upstream: presumptive Peter-side, audit required",Optimizer.CoreTests/AIO_PC_Doctor.CoreTests.csproj,77dc65015302d6052f1b6a6d8f9850ed26aebf86
+AIO_PC_Doctor.CoreTests/Program.cs,61159,Unknown/derivative check: same basename elsewhere,Optimizer.CoreTests/Program.cs,05f96ea05da92778b47610b6d072cbe2d278cfa6
+AIO_PC_Doctor.CoreTests/README.md,950,Unknown/derivative check: same basename elsewhere,Optimizer.CoreTests/README.md,04b89a7c20ca918d6e3374857130e773e0fc997d
+AIO_PC_Doctor.sln,1501,"New vs upstream: presumptive Peter-side, audit required",AIO_PC_Doctor.sln,4468589b15f24d9d39bdd09f9008bb30870c4a25
+AIO_PC_Doctor/AIO_PC_Doctor.csproj,32915,"New vs upstream: presumptive Peter-side, audit required",Optimizer/AIO_PC_Doctor.csproj,61ee73f03f99ac8f55892872b8f09be073088ce4
+AIO_PC_Doctor/AIO_PC_Doctor.ico,8056,"New vs upstream: presumptive Peter-side, audit required",Optimizer/AIO_PC_Doctor.ico,7675db1f63ed09131b7992ebeed33229be967a79
+AIO_PC_Doctor/AboutContent.Hardening.cs,215194,"New vs upstream: presumptive Peter-side, audit required",Optimizer/AboutContent.Hardening.cs,e1772e9e6de9fcf057b009468d6e27b2e4acc8de
+AIO_PC_Doctor/AboutContent.Maintenance.cs,176743,"New vs upstream: presumptive Peter-side, audit required",Optimizer/AboutContent.Maintenance.cs,92c6ae2c7374cc7d1ddd72f653a16e97404cbeaf
+AIO_PC_Doctor/AboutContent.Monitoring.cs,133765,"New vs upstream: presumptive Peter-side, audit required",Optimizer/AboutContent.Monitoring.cs,f50f1a8a7cf015d93727c48b646afa2cea226c74
+AIO_PC_Doctor/AboutContent.SuppC.cs,13976,"New vs upstream: presumptive Peter-side, audit required",Optimizer/AboutContent.SuppC.cs,22e5686cc2eb3ea3a7ebf1399a8929b443fa9308
+AIO_PC_Doctor/AboutContent.Troubleshoot.cs,10396,"New vs upstream: presumptive Peter-side, audit required",Optimizer/AboutContent.Troubleshoot.cs,2c24f9150b3e53d346aab6dac54a51f3bd60fdfc
+AIO_PC_Doctor/AboutContent.cs,5237,"New vs upstream: presumptive Peter-side, audit required",Optimizer/AboutContent.cs,4ebcf75a75a8aa9c24c0b0bcd94de8494791b3e1
+AIO_PC_Doctor/AboutReferences.cs,6186,"New vs upstream: presumptive Peter-side, audit required",Optimizer/AboutReferences.cs,2bb1c06e755b36ea2a2b5655b2146c661cda09ec
+AIO_PC_Doctor/AlertCenterHelper.cs,37986,"New vs upstream: presumptive Peter-side, audit required",Optimizer/AlertCenterHelper.cs,26e66b5407e7210b449ca0fac072965e67e718fc
+AIO_PC_Doctor/App.config,365,Upstream exact (unchanged),Optimizer/App.config,4a3a3a51f3832d2754795ace4fbafeb771a0aef4
+AIO_PC_Doctor/AppLog.cs,11628,"New vs upstream: presumptive Peter-side, audit required",Optimizer/AppLog.cs,39d6c67302d3827614676eb4343de36826017ac5
+AIO_PC_Doctor/AssetInventoryHelper.cs,43459,"New vs upstream: presumptive Peter-side, audit required",Optimizer/AssetInventoryHelper.cs,34a156c0050f44def60054f75249a8ccfa61535c
+AIO_PC_Doctor/AuditChainHelper.cs,22740,"New vs upstream: presumptive Peter-side, audit required",Optimizer/AuditChainHelper.cs,c598a488a66cc763863440c6d1c511a7fe30503d
+AIO_PC_Doctor/AuditReportGenerator.cs,34023,"New vs upstream: presumptive Peter-side, audit required",Optimizer/AuditReportGenerator.cs,8ddaee48b5885988f948aadc99c8d4f2993a328e
+AIO_PC_Doctor/BatteryHealthHelper.cs,11625,"New vs upstream: presumptive Peter-side, audit required",Optimizer/BatteryHealthHelper.cs,a30e1138bd8b87173715eb105e800c69e206175b
+AIO_PC_Doctor/BitLockerStatusHelper.cs,14759,"New vs upstream: presumptive Peter-side, audit required",Optimizer/BitLockerStatusHelper.cs,04cb09d3c88aaae6630d55c39e98236732d83ff0
+AIO_PC_Doctor/BrowserAccountPostureHelper.cs,51691,"New vs upstream: presumptive Peter-side, audit required",Optimizer/BrowserAccountPostureHelper.cs,eb80ce417355a9967d9d8e1184888f53dcb7eee6
+AIO_PC_Doctor/ByteSize/BinaryByteSize.cs,2628,"Derivative: same path, modified",Optimizer/ByteSize/BinaryByteSize.cs,d3bfe2aa830e339b4ba3e5beb463f7006453cecd
+AIO_PC_Doctor/ByteSize/ByteSize.cs,13575,"Derivative: same path, modified",Optimizer/ByteSize/ByteSize.cs,d598c6bda6a69e20781ab2c759373643f2e9d6d3
+AIO_PC_Doctor/ByteSize/DecimalByteSize.cs,2260,"Derivative: same path, modified",Optimizer/ByteSize/DecimalByteSize.cs,6b884f9560dddd829e3cb5eff895f766d33fc951
+AIO_PC_Doctor/CertificateExpiryHelper.cs,9300,"New vs upstream: presumptive Peter-side, audit required",Optimizer/CertificateExpiryHelper.cs,1ed8f9c5f0394f8832949c4859e7e6dbfa9522cc
+AIO_PC_Doctor/ChannelValidationHelper.cs,11807,"New vs upstream: presumptive Peter-side, audit required",Optimizer/ChannelValidationHelper.cs,199b5a18966d826ed65b6de51dc0e5d0e55f7e24
+AIO_PC_Doctor/CisBenchmarkHelper.cs,117535,"New vs upstream: presumptive Peter-side, audit required",Optimizer/CisBenchmarkHelper.cs,247ee88c448c088ca90e1e8a41275147b0431b7a
+AIO_PC_Doctor/CleanHelper.cs,20804,"Derivative: same path, modified",Optimizer/CleanHelper.cs,1659f893a27bfb4c3abd56b8f3c39ad213ef75dd
+AIO_PC_Doctor/CloudReadinessHelper.cs,16042,"New vs upstream: presumptive Peter-side, audit required",Optimizer/CloudReadinessHelper.cs,83127643e0b4e56cceded4e65b2bef5220c12b22
+AIO_PC_Doctor/CmdbExportHelper.cs,19019,"New vs upstream: presumptive Peter-side, audit required",Optimizer/CmdbExportHelper.cs,0d25324a789aff1f39c67180998caca9f2f996df
+AIO_PC_Doctor/ColorHelper.cs,8753,"Derivative: same path, modified",Optimizer/ColorHelper.cs,68e2d735cd21dccab01a9040f7d2ad40bfb39fec
+AIO_PC_Doctor/ComputerHealthReport.cs,21072,"New vs upstream: presumptive Peter-side, audit required",Optimizer/ComputerHealthReport.cs,4fa8ceb76e6f2ec17ecd1b8021cd7d04672367c4
+AIO_PC_Doctor/Constants.cs,4770,"Derivative: same path, modified",Optimizer/Constants.cs,5822c6ef98df855d98ce367931d76eb98170849b
+AIO_PC_Doctor/Controls/AboutPanel.cs,18500,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/AboutPanel.cs,d0921bcd15e1d742f07bc252a3d67aa2728d2f88
+AIO_PC_Doctor/Controls/ActivityList.cs,19320,"Derivative: same path, modified",Optimizer/Controls/ActivityList.cs,edd64acd31d9f258afe70b8b8ee8773a7b7f9825
+AIO_PC_Doctor/Controls/AppCard.Designer.cs,4144,"Derivative: same path, modified",Optimizer/Controls/AppCard.Designer.cs,4892eba74f58f0d9ac8e204a005303f99de07d01
+AIO_PC_Doctor/Controls/AppCard.cs,13711,"Derivative: same path, modified",Optimizer/Controls/AppCard.cs,bc284c3a9bab8941fefe97b39a17f35ebe71dd8c
+AIO_PC_Doctor/Controls/AppCard.resx,5698,Upstream exact (unchanged),Optimizer/Controls/AppCard.resx,1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs,77878,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/ApplicationConfigPanel.cs,bce55fb2cd28ca9d993ff7fb279b3bbc8da26266
+AIO_PC_Doctor/Controls/AssetSchedulePanel.cs,30906,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/AssetSchedulePanel.cs,3eee3bbb4c828923fddac15aa47fbb97683cb06c
+AIO_PC_Doctor/Controls/BrowserAccountSecurityPanel.cs,60410,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/BrowserAccountSecurityPanel.cs,87f3f3cce8f1920a0b8153068731c3ce21946a56
+AIO_PC_Doctor/Controls/ChoicePainter.cs,5439,"Derivative: same path, modified",Optimizer/Controls/ChoicePainter.cs,738796378e009cd1f36c7e2e334d07bf41dae84e
+AIO_PC_Doctor/Controls/CisBenchmarkPanel.cs,62524,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/CisBenchmarkPanel.cs,762caaeb76de0378d8a68001617f62e63b9addd5
+AIO_PC_Doctor/Controls/CloudReadinessPanel.cs,10675,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/CloudReadinessPanel.cs,ddc0a6ddfcf71eff7d2ec55b1b565f20363df428
+AIO_PC_Doctor/Controls/ColorOverrider.cs,5234,"Derivative: same path, modified",Optimizer/Controls/ColorOverrider.cs,2a2c8af2c5c8241efda1944ccd34cbd6742d343d
+AIO_PC_Doctor/Controls/ColorPicker.cs,19465,"Derivative: same path, modified",Optimizer/Controls/ColorPicker.cs,f531b08b16b5690e24a75138e2a8f882f1498af8
+AIO_PC_Doctor/Controls/CommandPalette.cs,7665,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/CommandPalette.cs,736f9e552a54eda642bce622e9fc3a4405d31d35
+AIO_PC_Doctor/Controls/CopyQueuePanel.cs,82780,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/CopyQueuePanel.cs,2fddadb81fca48255343ff6b008f6d26409ca6d9
+AIO_PC_Doctor/Controls/DashboardPanel.cs,18981,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/DashboardPanel.cs,abbb951e55d28102cd25e60056c8cd4cb14d42f5
+AIO_PC_Doctor/Controls/DeviceDriverPanel.cs,49447,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/DeviceDriverPanel.cs,4d13970ec8be343bc3962ac6f14441b10b4ddcc4
+AIO_PC_Doctor/Controls/DiagnosticSnapshotPanel.cs,24494,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/DiagnosticSnapshotPanel.cs,e37842800f34756098a2c9fb96bde3c63a74230f
+AIO_PC_Doctor/Controls/DiagnosticsPanel.cs,39645,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/DiagnosticsPanel.cs,9ad67e119e23f6f58e01262743e4f6fd2ee9d7fb
+AIO_PC_Doctor/Controls/DiskHealthPanel.cs,30307,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/DiskHealthPanel.cs,4cbffe1349d209a97f902b920e93b82b6e8a4d03
+AIO_PC_Doctor/Controls/ExecutionControlPanel.cs,54695,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/ExecutionControlPanel.cs,511df07bc30e249d9f68002fcbc1e766f779af0d
+AIO_PC_Doctor/Controls/FileCompressorPanel.cs,25314,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/FileCompressorPanel.cs,f81cf89fef292b558c54ff63cfec09402994f544
+AIO_PC_Doctor/Controls/FileHashPanel.cs,15174,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/FileHashPanel.cs,515d1a306c9932f47151b37b6bcb7943dfad0f3f
+AIO_PC_Doctor/Controls/FluentButton.cs,6262,"Derivative: same path, modified",Optimizer/Controls/FluentButton.cs,2aaf83c0bc17097416c89523f1bafc5a9ba96625
+AIO_PC_Doctor/Controls/FluentMessageBox.cs,13935,"Derivative: same path, modified",Optimizer/Controls/FluentMessageBox.cs,317ecb9208180420f90c0f1f4783f2ecc0e08759
+AIO_PC_Doctor/Controls/HardwarePanel.cs,55844,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/HardwarePanel.cs,eb0fb4fcac4225f7892fa2d5654b8800cb241462
+AIO_PC_Doctor/Controls/HardwareTestPanel.cs,51547,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/HardwareTestPanel.cs,7f305a72006b47fe04dec90c4db0c97f0a485210
+AIO_PC_Doctor/Controls/HeroBannerBar.cs,12541,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/HeroBannerBar.cs,5edf9d6f2b1af7a7651ee90f28b4fefeea5e6790
+AIO_PC_Doctor/Controls/HexViewerPanel.cs,16567,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/HexViewerPanel.cs,31f4665de606431b982761032592492cc05f2366
+AIO_PC_Doctor/Controls/IsoToolsPanel.cs,16676,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/IsoToolsPanel.cs,1766029a4cdf5c46c11f99560980cd8d42e16b96
+AIO_PC_Doctor/Controls/LayoutPanels.cs,14883,"Derivative: same path, modified",Optimizer/Controls/LayoutPanels.cs,81dbe73d1d6cbebe3609fa76b756358615d38504
+AIO_PC_Doctor/Controls/ListViewColumnSorter.cs,1635,"Derivative: same path, modified",Optimizer/Controls/ListViewColumnSorter.cs,c48014d14d72b640bcb82900b899bb26e9ac0544
+AIO_PC_Doctor/Controls/LockerList.cs,13298,"Derivative: same path, modified",Optimizer/Controls/LockerList.cs,a4d632e34879cc05b1ec8cb4f8c0b7d1140de4cf
+AIO_PC_Doctor/Controls/ModernTabControls.cs,27442,"Derivative: same path, modified",Optimizer/Controls/ModernTabControls.cs,36d2b07a4cf703712ae7fd63e14ed30a3dfb0000
+AIO_PC_Doctor/Controls/MoonCheck.cs,2363,"Derivative: same path, modified",Optimizer/Controls/MoonCheck.cs,6f971223bcd70d78d8eb180d39c8c5accc2f390e
+AIO_PC_Doctor/Controls/MoonCheckList.cs,2721,"Derivative: same path, modified",Optimizer/Controls/MoonCheckList.cs,86245326c910f5e5856ad8ee890c67dab119d010
+AIO_PC_Doctor/Controls/MoonList.cs,7327,"Derivative: same path, modified",Optimizer/Controls/MoonList.cs,d3a0be4d8a0c308912be6e587c23f221c526d32d
+AIO_PC_Doctor/Controls/MoonMenuRenderer.cs,6329,"Derivative: same path, modified",Optimizer/Controls/MoonMenuRenderer.cs,56b0e68d25f2dea2cbfbe9e4f1f84eb4843fee92
+AIO_PC_Doctor/Controls/MoonProgress.cs,4687,"Derivative: same path, modified",Optimizer/Controls/MoonProgress.cs,db4cba35d382c071adf361a00236f45d450592a8
+AIO_PC_Doctor/Controls/MoonRadio.cs,2408,"Derivative: same path, modified",Optimizer/Controls/MoonRadio.cs,054bdbaef195852bbf54399b81bb9cc8ffef97ee
+AIO_PC_Doctor/Controls/MoonSelect.cs,3970,"Derivative: same path, modified",Optimizer/Controls/MoonSelect.cs,d76aee6a07dbfd3b6125f364415a0c143755a49b
+AIO_PC_Doctor/Controls/MoonTabs.cs,21187,"Derivative: same path, modified",Optimizer/Controls/MoonTabs.cs,2e25b2d67de48b51866b2eceadca61771f809554
+AIO_PC_Doctor/Controls/MoonToggle.cs,9220,"Derivative: same path, modified",Optimizer/Controls/MoonToggle.cs,9090e00d46f49079ec582b94d4b473e59deddf17
+AIO_PC_Doctor/Controls/MoonTree.cs,2776,"Derivative: same path, modified",Optimizer/Controls/MoonTree.cs,b392692887331fd553a464760a5f2a29d2ba8f95
+AIO_PC_Doctor/Controls/NetworkMonitorPanel.cs,38562,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/NetworkMonitorPanel.cs,8893cf98ce00c08b53e263ec14d26342c35e7a98
+AIO_PC_Doctor/Controls/NetworkToolsPanel.cs,46172,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/NetworkToolsPanel.cs,a3916f8a7eb92ecad49472cb53f951ff4a4b6c2c
+AIO_PC_Doctor/Controls/NotificationAuditPanel.cs,26912,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/NotificationAuditPanel.cs,cf4611ea421d596f9b83d45980717fdf645ba8eb
+AIO_PC_Doctor/Controls/OverviewPanel.cs,114602,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/OverviewPanel.cs,94fb933a8bc1bdeb9e08214b4e3e7007b60755d8
+AIO_PC_Doctor/Controls/PanelUi.cs,50768,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/PanelUi.cs,6157d9b79418c5e1373bf479742072f0f4195273
+AIO_PC_Doctor/Controls/PlaybooksPanel.cs,27239,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/PlaybooksPanel.cs,92bd00b27c45638eabb003d05b97c9a1da0863eb
+AIO_PC_Doctor/Controls/PortableAppsPanel.cs,30601,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/PortableAppsPanel.cs,d30aeb11d1bd8bf010e5a10db2e43021c9353bfc
+AIO_PC_Doctor/Controls/RecoveryDiskPanels.cs,51474,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/RecoveryDiskPanels.cs,b5f8eedd43153ef21ad1f0f004403b6bab7986a1
+AIO_PC_Doctor/Controls/RestoreUndoPanel.cs,45575,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/RestoreUndoPanel.cs,2759f2edbbbe9a7f3b437b7c54cde4e18a140a6f
+AIO_PC_Doctor/Controls/ScreenshotPanel.cs,43481,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/ScreenshotPanel.cs,50189a2d30cc0a4cbd1e6f01e27e60c7ae8a1e45
+AIO_PC_Doctor/Controls/SecureErasePanel.cs,83744,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/SecureErasePanel.cs,7f495fdb0ba042e25f2d2454ab5ca497675de57b
+AIO_PC_Doctor/Controls/ShortcutsHelpForm.cs,13466,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/ShortcutsHelpForm.cs,49f8ae6a525248cff08a7da37bcb1fa0316ddfe7
+AIO_PC_Doctor/Controls/SidebarNav.cs,54356,"Derivative: same path, modified",Optimizer/Controls/SidebarNav.cs,b3b518cb31deed51a3ef9674ca9b8423d64b099a
+AIO_PC_Doctor/Controls/SoftwareLicensePanel.cs,94099,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/SoftwareLicensePanel.cs,5ef648606078123ff36aca2e8fbfddf56e9110da
+AIO_PC_Doctor/Controls/StartupCard.cs,35604,"Derivative: same path, modified",Optimizer/Controls/StartupCard.cs,68a6dba5d920cbf5c1a621d272bae6864b64b74b
+AIO_PC_Doctor/Controls/SuppCPanels.cs,27770,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/SuppCPanels.cs,8eae77019e2f8b5aeaa0c059c4f4428e680cf327
+AIO_PC_Doctor/Controls/TipBubble.cs,23650,"Derivative: same path, modified",Optimizer/Controls/TipBubble.cs,2e4f61e167a9b5b4d06bc57b6ca3deaa20e86501
+AIO_PC_Doctor/Controls/ToggleCard.Designer.cs,4023,"Derivative: same path, modified",Optimizer/Controls/ToggleCard.Designer.cs,64c9bbeea93a7c1756d2857e6d094521f9f372d5
+AIO_PC_Doctor/Controls/ToggleCard.cs,17843,"Derivative: same path, modified",Optimizer/Controls/ToggleCard.cs,f9788c4227517c72fe3409290426dec5f1792968
+AIO_PC_Doctor/Controls/ToggleCard.resx,5698,Upstream exact (unchanged),Optimizer/Controls/ToggleCard.resx,1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/Controls/ToggleCatalogPanel.cs,34371,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/ToggleCatalogPanel.cs,552a1826a4480ba1783ea039b9342c17fe6e23d5
+AIO_PC_Doctor/Controls/TroubleshootPanel.cs,26966,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/TroubleshootPanel.cs,55e0a427c812eaa6dab6eef9cfac75355fed9ae8
+AIO_PC_Doctor/Controls/TroubleshootersForm.cs,19672,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/TroubleshootersForm.cs,68bad6ae8e54c45a8e6a84c8222bf9c02fbd14a3
+AIO_PC_Doctor/Controls/UsbHistoryPanel.cs,20888,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/UsbHistoryPanel.cs,89d4fe21e0d9a4306ab62884ebfbe7a8141e7677
+AIO_PC_Doctor/Controls/UtilitiesPanel.cs,5293,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/UtilitiesPanel.cs,2f7984a92d3a926d5dfa92abdd2da9090bf537c7
+AIO_PC_Doctor/Controls/WifiOptimizerPanel.cs,45989,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/WifiOptimizerPanel.cs,195d67351f90d5fa246fcb7dd5391612efea86ba
+AIO_PC_Doctor/Controls/WingetPanel.cs,41066,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/WingetPanel.cs,6a1fbc3666c55a30830a953fb698765e06534442
+AIO_PC_Doctor/Controls/YaraScannerPanel.cs,127553,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Controls/YaraScannerPanel.cs,969abeb69f02ad574901650bf70a7189a3d0d80d
+AIO_PC_Doctor/CopyQueueAboutContent.cs,14328,"New vs upstream: presumptive Peter-side, audit required",Optimizer/CopyQueueAboutContent.cs,0eda890decbf0ae7d9c1a8ebe766b905464a0081
+AIO_PC_Doctor/CopyQueueHelper.cs,51644,"New vs upstream: presumptive Peter-side, audit required",Optimizer/CopyQueueHelper.cs,9cfa6e0f1ed0a2b245fed103ede4de5ac5891250
+AIO_PC_Doctor/CopyQueueScheduleHelper.cs,18688,"New vs upstream: presumptive Peter-side, audit required",Optimizer/CopyQueueScheduleHelper.cs,75a60c7935f3806abbdb2d9c25b5324005e9c6c1
+AIO_PC_Doctor/CoreHelper.cs,5685,"Derivative: same path, modified",Optimizer/CoreHelper.cs,150fc1439f9ac6091900616558d438089776f77d
+AIO_PC_Doctor/DebugHelper.cs,961,"Derivative: same path, modified",Optimizer/DebugHelper.cs,2763d9d2b594b395c8d2b93172d0568369041d65
+AIO_PC_Doctor/DeliveryLogStore.cs,16236,"New vs upstream: presumptive Peter-side, audit required",Optimizer/DeliveryLogStore.cs,f93f30a63400c753bb2db50b28c3c5f3118fb275
+AIO_PC_Doctor/DeviceDriverHelper.cs,20734,"New vs upstream: presumptive Peter-side, audit required",Optimizer/DeviceDriverHelper.cs,1a965f06878932dd7228a63d6c2d658b29bb9011
+AIO_PC_Doctor/DiagnosticBundleHelper.cs,23567,"New vs upstream: presumptive Peter-side, audit required",Optimizer/DiagnosticBundleHelper.cs,9dc0e996157e46f0a6e55f7d7ea883a306fa3429
+AIO_PC_Doctor/DiskActivityMonitor.cs,8607,"Derivative: same path, modified",Optimizer/DiskActivityMonitor.cs,99973027644981b727021165ab6d3e53d8afa189
+AIO_PC_Doctor/DiskHealthHelper.cs,57323,"New vs upstream: presumptive Peter-side, audit required",Optimizer/DiskHealthHelper.cs,c3d253cf952327b51f928abb7561c1d8391778b2
+AIO_PC_Doctor/DriverBackupHelper.cs,11273,"New vs upstream: presumptive Peter-side, audit required",Optimizer/DriverBackupHelper.cs,2f6267d0c99ba7b3b9899209eb491a3102e4a530
+AIO_PC_Doctor/DriverInstallHelper.cs,27010,"New vs upstream: presumptive Peter-side, audit required",Optimizer/DriverInstallHelper.cs,f54daa1809b42c99af8f143fcf29b6c4df08076e
+AIO_PC_Doctor/EmbeddedAssembly.cs,2665,"Derivative: same path, modified",Optimizer/EmbeddedAssembly.cs,9b5fe8a67717b68a9f2e25a300cd96b88f423a00
+AIO_PC_Doctor/ErrorLogger.cs,7767,"Derivative: same path, modified",Optimizer/ErrorLogger.cs,d3098987853de7452902d954ba563fb2fe7d4195
+AIO_PC_Doctor/FeatureDescriptions.cs,161130,"New vs upstream: presumptive Peter-side, audit required",Optimizer/FeatureDescriptions.cs,ceecfdcaacc2504b834074bc0736a4863023916e
+AIO_PC_Doctor/FileCompressorHelper.cs,34636,"New vs upstream: presumptive Peter-side, audit required",Optimizer/FileCompressorHelper.cs,8a7781e480ee171163b685ed7a931cf701cddfc5
+AIO_PC_Doctor/FileHandleHelper.cs,4067,"Derivative: same path, modified",Optimizer/FileHandleHelper.cs,4e691a4f5886382bb7607075e81774b0fd5f69c4
+AIO_PC_Doctor/FileHashHelper.cs,7948,"New vs upstream: presumptive Peter-side, audit required",Optimizer/FileHashHelper.cs,d202be647f6f7c882d5e170155c07626b39f5d34
+AIO_PC_Doctor/FolderPicker.cs,5864,"Derivative: same path, modified",Optimizer/FolderPicker.cs,bdd63555523508214c1de6235979e7a561126616
+AIO_PC_Doctor/FontHelper.cs,5090,"Derivative: same path, modified",Optimizer/FontHelper.cs,5b199469d5f72c5da3f7775832689d1ec9b7ef37
+AIO_PC_Doctor/Forms/AboutForm.Designer.cs,5225,"Derivative: same path, modified",Optimizer/Forms/AboutForm.Designer.cs,ff95061e24fab8760feed676989a60a7e603eb23
+AIO_PC_Doctor/Forms/AboutForm.cs,1910,"Derivative: same path, modified",Optimizer/Forms/AboutForm.cs,3362b27c14f100c988fdae51742678aedcec3983
+AIO_PC_Doctor/Forms/AboutForm.resx,6073,Upstream exact (unchanged),Optimizer/Forms/AboutForm.resx,40744b2b26bda6325df2ee5431fdec907bc1b76b
+AIO_PC_Doctor/Forms/DoctorDashboard.cs,10310,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Forms/DoctorDashboard.cs,36f24067e801e1236d4b19c3db4022af1245dd0b
+AIO_PC_Doctor/Forms/FileUnlockForm.Designer.cs,8873,"Derivative: same path, modified",Optimizer/Forms/FileUnlockForm.Designer.cs,306926b482c4cc9cae99d4ff2d0357d7cfb34f45
+AIO_PC_Doctor/Forms/FileUnlockForm.cs,1888,"Derivative: same path, modified",Optimizer/Forms/FileUnlockForm.cs,f98ebd5a90db281d8f5932d48fdde1d52e36169c
+AIO_PC_Doctor/Forms/FileUnlockForm.resx,5698,Upstream exact (unchanged),Optimizer/Forms/FileUnlockForm.resx,1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/Forms/FirstRunForm.Designer.cs,59093,"Derivative: same path, modified",Optimizer/Forms/FirstRunForm.Designer.cs,d027baa8e07d13a31a16c790559973674a01f801
+AIO_PC_Doctor/Forms/FirstRunForm.cs,12590,"Derivative: same path, modified",Optimizer/Forms/FirstRunForm.cs,591672fc344546dc5b9f6c92f876e1b6bcb94d08
+AIO_PC_Doctor/Forms/FirstRunForm.resx,16732,"Derivative: same path, modified",Optimizer/Forms/FirstRunForm.resx,d2c2b6a158687fd94f80155c44c1213b42bf644f
+AIO_PC_Doctor/Forms/HelpdeskQuickToolsForm.cs,34910,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Forms/HelpdeskQuickToolsForm.cs,c74307f03c29fbb2bfa3794a701860cebd1efe58
+AIO_PC_Doctor/Forms/HelperForm.Designer.cs,4836,"Derivative: same path, modified",Optimizer/Forms/HelperForm.Designer.cs,1d156aee0bf2ff8dc0af30ce0ebf7179807faae7
+AIO_PC_Doctor/Forms/HelperForm.cs,2605,"Derivative: same path, modified",Optimizer/Forms/HelperForm.cs,060c8b49855e4c242d3376676c9af97d543c2d15
+AIO_PC_Doctor/Forms/HelperForm.resx,5695,Upstream exact (unchanged),Optimizer/Forms/HelperForm.resx,d58980a38d71402abe7cf7bbbdeb69d761a29c47
+AIO_PC_Doctor/Forms/HostsEditorForm.Designer.cs,6591,"Derivative: same path, modified",Optimizer/Forms/HostsEditorForm.Designer.cs,5ade01fa13fd715b103ce011cbd936e7a7e302eb
+AIO_PC_Doctor/Forms/HostsEditorForm.cs,1831,"Derivative: same path, modified",Optimizer/Forms/HostsEditorForm.cs,bb3434f6bbf528ece045f92afe3ed79180b75741
+AIO_PC_Doctor/Forms/HostsEditorForm.resx,5698,Upstream exact (unchanged),Optimizer/Forms/HostsEditorForm.resx,1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/Forms/InfoForm.Designer.cs,5818,"Derivative: same path, modified",Optimizer/Forms/InfoForm.Designer.cs,32fc0286c6c35a20279e71787c9c5cc29ee5bfb6
+AIO_PC_Doctor/Forms/InfoForm.cs,1446,"Derivative: same path, modified",Optimizer/Forms/InfoForm.cs,8fb4bcdeb037d9a473b4b9029f7a7b80efd946de
+AIO_PC_Doctor/Forms/InfoForm.resx,5698,Upstream exact (unchanged),Optimizer/Forms/InfoForm.resx,1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/Forms/MainForm.AboutTabs.cs,8414,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Forms/MainForm.AboutTabs.cs,d0bb5175eb6b4e9f835fa177ed992cf999d6a8ad
+AIO_PC_Doctor/Forms/MainForm.Apps.cs,30297,"Derivative: same path, modified",Optimizer/Forms/MainForm.Apps.cs,7266bb28ee45ff32e336392c8bcda3e24657c3dd
+AIO_PC_Doctor/Forms/MainForm.AppsStartup.cs,9741,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Forms/MainForm.AppsStartup.cs,3136da91c09370d6318d050eef53cfd0534d50e4
+AIO_PC_Doctor/Forms/MainForm.Cleaner.cs,15895,"Derivative: same path, modified",Optimizer/Forms/MainForm.Cleaner.cs,b2b3459bc147f8a16ecdbe89e799229451235e8a
+AIO_PC_Doctor/Forms/MainForm.CleanerLogic.cs,12997,"Derivative: same path, modified",Optimizer/Forms/MainForm.CleanerLogic.cs,9182b60e85b5a30e45f694ff33d11901a447b8f4
+AIO_PC_Doctor/Forms/MainForm.Designer.cs,495904,"Derivative: same path, modified",Optimizer/Forms/MainForm.Designer.cs,47c3290846ae391970494b665d341611fd303e93
+AIO_PC_Doctor/Forms/MainForm.DiskActivity.cs,33531,"Derivative: same path, modified",Optimizer/Forms/MainForm.DiskActivity.cs,60a3a0813665bab6b58f10cc53576ef24f8be4ee
+AIO_PC_Doctor/Forms/MainForm.Dns.cs,11906,"Derivative: same path, modified",Optimizer/Forms/MainForm.Dns.cs,c70060aa62b916fef59c9cb79b98132cb6f8c00b
+AIO_PC_Doctor/Forms/MainForm.FileHandles.cs,19954,"Derivative: same path, modified",Optimizer/Forms/MainForm.FileHandles.cs,00b11577b106e7afd9174cc6b45f40dfd114e7de
+AIO_PC_Doctor/Forms/MainForm.Hardware.cs,12593,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Forms/MainForm.Hardware.cs,2a159028e337fd98c16713973771da83fe4e695d
+AIO_PC_Doctor/Forms/MainForm.HistoryRecovery.cs,11455,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Forms/MainForm.HistoryRecovery.cs,1f9b8fe64ec1b1ed78979c542b7637d0d1addbfb
+AIO_PC_Doctor/Forms/MainForm.Hosts.cs,15718,"Derivative: same path, modified",Optimizer/Forms/MainForm.Hosts.cs,04013ca6a358be01a2ecc4a1795bccfbacbeed71
+AIO_PC_Doctor/Forms/MainForm.Integrator.cs,40383,"Derivative: same path, modified",Optimizer/Forms/MainForm.Integrator.cs,dd383e58cec3bf30282c97a40fad7a453c20e9ae
+AIO_PC_Doctor/Forms/MainForm.ModernTabs.cs,25156,"Derivative: same path, modified",Optimizer/Forms/MainForm.ModernTabs.cs,5446f8125f879ec5188853151b37c48ce99d89bd
+AIO_PC_Doctor/Forms/MainForm.Network.cs,16363,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Forms/MainForm.Network.cs,450d3586a5189db5bc11b8054c60916470068ce4
+AIO_PC_Doctor/Forms/MainForm.Options.cs,90299,"Derivative: same path, modified",Optimizer/Forms/MainForm.Options.cs,4048eafb7da8ab9930e2e4649059595474a069c4
+AIO_PC_Doctor/Forms/MainForm.Pinger.cs,12830,"Derivative: same path, modified",Optimizer/Forms/MainForm.Pinger.cs,f31f836e0d56bc439baeecf1346f7da6b84be2e4
+AIO_PC_Doctor/Forms/MainForm.Registry.cs,18863,"Derivative: same path, modified",Optimizer/Forms/MainForm.Registry.cs,00f4bf3006433fc9f0b8ba732c82e1dcf253b400
+AIO_PC_Doctor/Forms/MainForm.ReportsAlerts.cs,10131,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Forms/MainForm.ReportsAlerts.cs,d931e888a29765bd4fdc7e9453c15ec180fc37d0
+AIO_PC_Doctor/Forms/MainForm.Startup.cs,11872,"Derivative: same path, modified",Optimizer/Forms/MainForm.Startup.cs,d33f14a10da2e056de8b79bb4137c693a8d6e1be
+AIO_PC_Doctor/Forms/MainForm.SuppC.cs,9983,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Forms/MainForm.SuppC.cs,c11bba6c57461b25aadc8cb62b6ecc6d35afed26
+AIO_PC_Doctor/Forms/MainForm.UninstallSoftware.cs,30982,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Forms/MainForm.UninstallSoftware.cs,fbf5cc3e655b6b5b514289982148f12e110d3623
+AIO_PC_Doctor/Forms/MainForm.cs,375871,"Derivative: same path, modified",Optimizer/Forms/MainForm.cs,3b996988efd907adfd23b2d88f2d7b4b6f598dbb
+AIO_PC_Doctor/Forms/MainForm.resx,110887,"Derivative: same path, modified",Optimizer/Forms/MainForm.resx,256012730efbc2b8135ca4661c7b7e9676c187d9
+AIO_PC_Doctor/Forms/SplashForm.Designer.cs,4095,"Derivative: same path, modified",Optimizer/Forms/SplashForm.Designer.cs,3dd96b825dd5b22596f1d0d76715d3869185471a
+AIO_PC_Doctor/Forms/SplashForm.cs,428,"Derivative: same path, modified",Optimizer/Forms/SplashForm.cs,7e1ec82d9c8c8764c2828d06cb4cd6e024601288
+AIO_PC_Doctor/Forms/SplashForm.resx,16732,"Derivative: same path, modified",Optimizer/Forms/SplashForm.resx,d2c2b6a158687fd94f80155c44c1213b42bf644f
+AIO_PC_Doctor/Forms/StartupPreviewForm.Designer.cs,3978,"Derivative: same path, modified",Optimizer/Forms/StartupPreviewForm.Designer.cs,c484517691e194c4c769c5fde467efad1ce7819c
+AIO_PC_Doctor/Forms/StartupPreviewForm.cs,2094,"Derivative: same path, modified",Optimizer/Forms/StartupPreviewForm.cs,b96a46b69ae9cdd3689862d0de649989d6dfa4e0
+AIO_PC_Doctor/Forms/StartupPreviewForm.resx,5874,Upstream exact (unchanged),Optimizer/Forms/StartupPreviewForm.resx,498d48bb5c2b52f79837671c5944b14e3da25f36
+AIO_PC_Doctor/Forms/StartupRestoreForm.Designer.cs,9371,"Derivative: same path, modified",Optimizer/Forms/StartupRestoreForm.Designer.cs,6999c4b95742910a30cbc1bb7ce14b3ddc3b4f31
+AIO_PC_Doctor/Forms/StartupRestoreForm.cs,8751,"Derivative: same path, modified",Optimizer/Forms/StartupRestoreForm.cs,3312c175813aca2fef1348f07883d199101c9b65
+AIO_PC_Doctor/Forms/StartupRestoreForm.resx,5698,Upstream exact (unchanged),Optimizer/Forms/StartupRestoreForm.resx,1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/Forms/SubForm.Designer.cs,6115,"Derivative: same path, modified",Optimizer/Forms/SubForm.Designer.cs,9680d7f7789b0decb078c88f9f2f916cd4a73623
+AIO_PC_Doctor/Forms/SubForm.cs,806,"Derivative: same path, modified",Optimizer/Forms/SubForm.cs,3251149a77ca62830f46693528be2220b323e758
+AIO_PC_Doctor/Forms/SubForm.resx,5698,Upstream exact (unchanged),Optimizer/Forms/SubForm.resx,1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/Forms/UpdateForm.Designer.cs,8472,"Derivative: same path, modified",Optimizer/Forms/UpdateForm.Designer.cs,28a530f70a4b8e190922b76a6e12fedfc4a30cd7
+AIO_PC_Doctor/Forms/UpdateForm.cs,1704,"Derivative: same path, modified",Optimizer/Forms/UpdateForm.cs,a592e1c38b55bc3169f5e997c9825aa0a9c717c2
+AIO_PC_Doctor/Forms/UpdateForm.resx,5698,Upstream exact (unchanged),Optimizer/Forms/UpdateForm.resx,1af7de150c99c12dd67a509fe57c10d63e4eeb04
+AIO_PC_Doctor/GoldenProfileHelper.cs,10409,"New vs upstream: presumptive Peter-side, audit required",Optimizer/GoldenProfileHelper.cs,3fbf3595094114ac51a3f686b4ee6809d90dacf0
+AIO_PC_Doctor/GpuPeripheralDiagnosticsHelper.cs,32837,"New vs upstream: presumptive Peter-side, audit required",Optimizer/GpuPeripheralDiagnosticsHelper.cs,c361d2f428b603c7777546570e38259ae0ef79c0
+AIO_PC_Doctor/HardwareDiagnosticsHelper.cs,33545,"New vs upstream: presumptive Peter-side, audit required",Optimizer/HardwareDiagnosticsHelper.cs,257140a7bb6b45514efe46c78f48385fafd5b677
+AIO_PC_Doctor/HelpdeskRepairHelper.cs,8200,"New vs upstream: presumptive Peter-side, audit required",Optimizer/HelpdeskRepairHelper.cs,41ff2cff9d83bb75b1861724b70c8e001641db08
+AIO_PC_Doctor/HostsHelper.cs,10371,"Derivative: same path, modified",Optimizer/HostsHelper.cs,8575dd02f050927d9691641c0d640c06a28721d8
+AIO_PC_Doctor/I18n.cs,387177,"New vs upstream: presumptive Peter-side, audit required",Optimizer/I18n.cs,c86ac60e233d6709860850c2c6f7d81587559a03
+AIO_PC_Doctor/ImageCompressionHelper.cs,14592,"New vs upstream: presumptive Peter-side, audit required",Optimizer/ImageCompressionHelper.cs,7a0c1663cb1f1f927c75e7f3932edc37d7837763
+AIO_PC_Doctor/IndiciumHelper.cs,29036,"Derivative: same path, modified",Optimizer/IndiciumHelper.cs,803a9adb1eec43814b1c08919099d511d2fc0807
+AIO_PC_Doctor/IntegratorHelper.cs,14551,"Derivative: same path, modified",Optimizer/IntegratorHelper.cs,9e6cf83fdf88c803e43f725ae95b61c4d6298a29
+AIO_PC_Doctor/LicenseAdminHelper.cs,57218,"New vs upstream: presumptive Peter-side, audit required",Optimizer/LicenseAdminHelper.cs,b01f906771e7ba1b7f85796432d78063cfe62311
+AIO_PC_Doctor/Models/AppInfo.cs,510,"Derivative: same path, modified",Optimizer/Models/AppInfo.cs,70e1828d357859fa6aa8b69b76978eb73f357311
+AIO_PC_Doctor/Models/Enums.cs,2025,"Derivative: same path, modified",Optimizer/Models/Enums.cs,801219e6f6b991f49de312bf24f78f5f9e6b5ba4
+AIO_PC_Doctor/Models/Hardware.cs,5056,"Derivative: same path, modified",Optimizer/Models/Hardware.cs,6e75651571b2312cd4b4da0b28f8cf027c9335e6
+AIO_PC_Doctor/Models/InstalledSoftware.cs,2163,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Models/InstalledSoftware.cs,726ae1a564c7f8f8e7f920ebc5b6e22417139f7a
+AIO_PC_Doctor/Models/Options.cs,8909,"Derivative: same path, modified",Optimizer/Models/Options.cs,2aff6708bab8c783312dcc2316576aee03965235
+AIO_PC_Doctor/Models/ReportAppConfig.cs,23063,"New vs upstream: presumptive Peter-side, audit required",Optimizer/Models/ReportAppConfig.cs,2bab45144ac50464e6f981b6cc9e0d9651396b5b
+AIO_PC_Doctor/Models/SilentConfig.cs,12357,"Derivative: same path, modified",Optimizer/Models/SilentConfig.cs,62278ec9275687f4b02c825f75a459bce48d5a15
+AIO_PC_Doctor/Models/StartupBackupItem.cs,689,"Derivative: same path, modified",Optimizer/Models/StartupBackupItem.cs,14687c7cbcd2b3e61d1d150e10faf23fe2d50471
+AIO_PC_Doctor/Models/StartupItem.cs,4232,"Derivative: same path, modified",Optimizer/Models/StartupItem.cs,c4e25f4a887d65d8914932b824fb92e14933a814
+AIO_PC_Doctor/Models/TelemetryData.cs,1110,"Derivative: same path, modified",Optimizer/Models/TelemetryData.cs,a8880dec9445d5851f0684e7e1ceea799bfb8305
+AIO_PC_Doctor/Models/UwpApp.cs,1030,"Derivative: same path, modified",Optimizer/Models/UwpApp.cs,a8dab87a575b682803d7295f1ee12e3083afcd9b
+AIO_PC_Doctor/Models/WorkEvent.cs,1577,"Derivative: same path, modified",Optimizer/Models/WorkEvent.cs,99293b306da4e7918d1b5a0419b05b6cc2429077
+AIO_PC_Doctor/Models/WorkEventArgs.cs,1152,"Derivative: same path, modified",Optimizer/Models/WorkEventArgs.cs,dee2ce1e5ca07e08aea1dd86f3266286d38631d3
+AIO_PC_Doctor/NetworkAdapter.cs,1987,"Derivative: same path, modified",Optimizer/NetworkAdapter.cs,83fcece9f19d063def2c3d4b7f7c4953122d8d04
+AIO_PC_Doctor/NetworkExtrasHelper.cs,44330,"New vs upstream: presumptive Peter-side, audit required",Optimizer/NetworkExtrasHelper.cs,83b42889d25c70848892ad0706664c8ed570cfa1
+AIO_PC_Doctor/NetworkMonitor.cs,39309,"Derivative: same path, modified",Optimizer/NetworkMonitor.cs,d3e5c7ea87fab592964a9a0f295ccb78edf9ee79
+AIO_PC_Doctor/NetworkScanner.cs,10837,"New vs upstream: presumptive Peter-side, audit required",Optimizer/NetworkScanner.cs,1a8e98d6bdf5719d458bfb7212137d9d120ebd51
+AIO_PC_Doctor/NetworkToolsHelper.cs,8901,"New vs upstream: presumptive Peter-side, audit required",Optimizer/NetworkToolsHelper.cs,6c13653206da541954998bba61600bc2cb14b1e2
+AIO_PC_Doctor/Newtonsoft.Json.dll,721320,Upstream exact (unchanged),Optimizer/Newtonsoft.Json.dll,3f6541a5d482332c19507902beaa4a14cbb12c88
+AIO_PC_Doctor/OptionsHelper.cs,20693,"Derivative: same path, modified",Optimizer/OptionsHelper.cs,65f476fe215a418c4f19b192948a5da13188c6c4
+AIO_PC_Doctor/OverviewHealthHelper.cs,62640,"New vs upstream: presumptive Peter-side, audit required",Optimizer/OverviewHealthHelper.cs,2a939995e751a947282702f2c4f9d94a389b0ccb
+AIO_PC_Doctor/PdfExportHelper.cs,3959,"New vs upstream: presumptive Peter-side, audit required",Optimizer/PdfExportHelper.cs,a3cf4380989bc4f631c063516c8b47d9346a4bf9
+AIO_PC_Doctor/PingerHelper.cs,10967,"Derivative: same path, modified",Optimizer/PingerHelper.cs,2e2365f4074f8ca328e56a0da0e62afe96c039e2
+AIO_PC_Doctor/PlaybookHelper.cs,52113,"New vs upstream: presumptive Peter-side, audit required",Optimizer/PlaybookHelper.cs,7162b825982ecc3f7180fefd3c0f3d7c1c08f832
+AIO_PC_Doctor/PortableAppsCatalog.cs,34844,"New vs upstream: presumptive Peter-side, audit required",Optimizer/PortableAppsCatalog.cs,00402d5debb42f949a2ecac2e9019de38fbd9586
+AIO_PC_Doctor/Program.cs,26687,"Derivative: same path, modified",Optimizer/Program.cs,6cb6e142a747308fb9618ef6132a7e26cef907d8
+AIO_PC_Doctor/Properties/AssemblyInfo.cs,1606,"Derivative: same path, modified",Optimizer/Properties/AssemblyInfo.cs,32d5fd8c8c909325fa5ea06e2cdddf0146f311b6
+AIO_PC_Doctor/Properties/Resources.Designer.cs,72366,"Derivative: same path, modified",Optimizer/Properties/Resources.Designer.cs,1f4b7661fc410f7e016679eb0e2c9f79a881e373
+AIO_PC_Doctor/Properties/Resources.resx,24878,"Derivative: same path, modified",Optimizer/Properties/Resources.resx,e1b64ee10f1979679369f3533787f0c352a268de
+AIO_PC_Doctor/Properties/Settings.Designer.cs,1070,"Derivative: same path, modified",Optimizer/Properties/Settings.Designer.cs,6af060ff2b187b2efb56d84f4ccf6ea943e11f23
+AIO_PC_Doctor/Properties/Settings.settings,242,Upstream exact (unchanged),Optimizer/Properties/Settings.settings,39645652af62950ebf3b28ec3a5400dcec30b1c4
+AIO_PC_Doctor/PurgeHelper.cs,40095,"New vs upstream: presumptive Peter-side, audit required",Optimizer/PurgeHelper.cs,c34d3dca69ad73d0fa6d53b790686b38c46a0bc0
+AIO_PC_Doctor/QuickReportHelper.cs,17916,"New vs upstream: presumptive Peter-side, audit required",Optimizer/QuickReportHelper.cs,686f6f66df81633b1348d1c5c4fac16120577bf0
+AIO_PC_Doctor/RecoveryDiskHelper.cs,38649,"New vs upstream: presumptive Peter-side, audit required",Optimizer/RecoveryDiskHelper.cs,cb7036fbaa2c04583896d1df88f01beaddb150f4
+AIO_PC_Doctor/ReportDeliveryService.cs,30181,"New vs upstream: presumptive Peter-side, audit required",Optimizer/ReportDeliveryService.cs,1d3d91d8cba1a69382c7b9c8a7792867faf114cb
+AIO_PC_Doctor/ReportRedactionHelper.cs,8275,"New vs upstream: presumptive Peter-side, audit required",Optimizer/ReportRedactionHelper.cs,63f9c12d825226c25371c8eefcb132e6d889aa88
+AIO_PC_Doctor/Resources/Assets/logo.png,1536,"Derivative: same path, modified",Optimizer/Resources/Assets/logo.png,3cb1739ccaac7c2b37efbb0486ea4831f5717474
+AIO_PC_Doctor/Resources/Flags/brazil.png,775,Upstream exact (unchanged),Optimizer/Resources/Flags/brazil.png,d3f481b2b32be14daac8941c030af4cc7c25cf60
+AIO_PC_Doctor/Resources/Flags/bulgaria.png,142,Upstream exact (unchanged),Optimizer/Resources/Flags/bulgaria.png,4dc5fcad37e036859378fe8ba089c1880b854725
+AIO_PC_Doctor/Resources/Flags/china.png,394,Upstream exact (unchanged),Optimizer/Resources/Flags/china.png,c20114a59ce81867cae8ebea48a4906d0fc8f510
+AIO_PC_Doctor/Resources/Flags/croatia.png,342,Upstream exact (unchanged),Optimizer/Resources/Flags/croatia.png,55c41052e626e516fe0c478cfee7059f1aeaa94e
+AIO_PC_Doctor/Resources/Flags/czech.png,598,Upstream exact (unchanged),Optimizer/Resources/Flags/czech.png,a2e886ecf5acaa7d8b2eec8bed91c3b51f9ffa58
+AIO_PC_Doctor/Resources/Flags/dutch.png,136,Upstream exact (unchanged),Optimizer/Resources/Flags/dutch.png,89ecdb844c838e77bd8aac19e9f4836c13d3f87d
+AIO_PC_Doctor/Resources/Flags/egypt.png,315,Upstream exact (unchanged),Optimizer/Resources/Flags/egypt.png,a0db6e54e2d44d01a3a1117436fd2cea4ed9d446
+AIO_PC_Doctor/Resources/Flags/france.png,122,Upstream exact (unchanged),Optimizer/Resources/Flags/france.png,cc5c1bda886cea500393e10f37b65bb978f8d937
+AIO_PC_Doctor/Resources/Flags/germany.png,121,Upstream exact (unchanged),Optimizer/Resources/Flags/germany.png,48ac8ae5b6eb5fc29b86dc7beb3349aba1a4f175
+AIO_PC_Doctor/Resources/Flags/greece.png,441,Upstream exact (unchanged),Optimizer/Resources/Flags/greece.png,bb6afd68fc420300f122a0c495a32f4aadc9a23a
+AIO_PC_Doctor/Resources/Flags/hungary.png,140,Upstream exact (unchanged),Optimizer/Resources/Flags/hungary.png,17b890bd9fec0a38cf50683c455fe6e90c6516e1
+AIO_PC_Doctor/Resources/Flags/indonesia.png,349,Upstream exact (unchanged),Optimizer/Resources/Flags/indonesia.png,d59b15c7ea1fe1aca4a54eb558d9fc303bc8f40a
+AIO_PC_Doctor/Resources/Flags/iran.png,565,Upstream exact (unchanged),Optimizer/Resources/Flags/iran.png,3c01ca8b5fce200ed6c0557556214c8e63e6b84c
+AIO_PC_Doctor/Resources/Flags/italy.png,122,Upstream exact (unchanged),Optimizer/Resources/Flags/italy.png,8ecc4e8d165df6e251b9ccc1de5ec6d36fafe907
+AIO_PC_Doctor/Resources/Flags/japan.png,365,Upstream exact (unchanged),Optimizer/Resources/Flags/japan.png,1de87f9852e6a46400e22d6d592a0aebb7d14361
+AIO_PC_Doctor/Resources/Flags/korea.png,952,Upstream exact (unchanged),Optimizer/Resources/Flags/korea.png,da29f0ee9b130edee9640e7f9a45d3df9ec241b1
+AIO_PC_Doctor/Resources/Flags/kurdish.png,378,Upstream exact (unchanged),Optimizer/Resources/Flags/kurdish.png,afcb1baa55fb6b21fbe7057309d866cf2bd86aff
+AIO_PC_Doctor/Resources/Flags/nepal.png,852,Upstream exact (unchanged),Optimizer/Resources/Flags/nepal.png,fa65c867cb2e6910df66cc006039c80b92135fac
+AIO_PC_Doctor/Resources/Flags/pakistan.png,254,Upstream exact (unchanged),Optimizer/Resources/Flags/pakistan.png,7ef4aded56f880cecfaf6594339395ce6a6ef869
+AIO_PC_Doctor/Resources/Flags/poland.png,112,Upstream exact (unchanged),Optimizer/Resources/Flags/poland.png,6c1a1896cdd9a11187c484d084e03714c1db3242
+AIO_PC_Doctor/Resources/Flags/romania.png,125,Upstream exact (unchanged),Optimizer/Resources/Flags/romania.png,d8fdac737c373659f6b1b55886401fc75c7712b3
+AIO_PC_Doctor/Resources/Flags/russia.png,132,Upstream exact (unchanged),Optimizer/Resources/Flags/russia.png,9643f3a691efcfdce04a93ee3f3c4140779c01d6
+AIO_PC_Doctor/Resources/Flags/spain.png,487,Upstream exact (unchanged),Optimizer/Resources/Flags/spain.png,386f87f9415f4426d5ff14d318662ba96031bc03
+AIO_PC_Doctor/Resources/Flags/taiwan.png,436,Upstream exact (unchanged),Optimizer/Resources/Flags/taiwan.png,8becda0944d5750f6867754606182b6a6db7b480
+AIO_PC_Doctor/Resources/Flags/turkey.png,443,Upstream exact (unchanged),Optimizer/Resources/Flags/turkey.png,ee75520f86f0364d773feab2990ad9cbcaed3e57
+AIO_PC_Doctor/Resources/Flags/ukraine.png,117,Upstream exact (unchanged),Optimizer/Resources/Flags/ukraine.png,ae976ac177c30e5f512ea0760b3415214b026bb5
+AIO_PC_Doctor/Resources/Flags/united-kingdom.png,1287,Upstream exact (unchanged),Optimizer/Resources/Flags/united-kingdom.png,e71cb2979cc53b6ef0eff2d4e28f89dd43b664cd
+AIO_PC_Doctor/Resources/Flags/vietnam.png,306,Upstream exact (unchanged),Optimizer/Resources/Flags/vietnam.png,9a3daed63d5110a4d5b8aad616c0a43605971f1c
+AIO_PC_Doctor/Resources/Fonts/Poppins-Regular.ttf,156520,Upstream exact (unchanged),Optimizer/Resources/Fonts/Poppins-Regular.ttf,6bcdcc27f22e001e46defdfd9e23f224ff65dd67
+AIO_PC_Doctor/Resources/Scripts/AddOpenWithCMD.reg,671,Upstream exact (unchanged),Optimizer/Resources/Scripts/AddOpenWithCMD.reg,c0d1b1b1de50b3af08e5a088bf29c147476803b3
+AIO_PC_Doctor/Resources/Scripts/DesktopShortcuts.reg,5236,Upstream exact (unchanged),Optimizer/Resources/Scripts/DesktopShortcuts.reg,97d4f6573cdeb742d4f5e4f7cf4ca2d239246d76
+AIO_PC_Doctor/Resources/Scripts/DisableClassicPhotoViewer.reg,6882,"Derivative: same path, modified",Optimizer/Resources/Scripts/DisableClassicPhotoViewer.reg,8ee807d0fe86874f6111beb5e02eb1f93d216e38
+AIO_PC_Doctor/Resources/Scripts/DisableOfficeTelemetry.reg,629,Upstream exact (unchanged),Optimizer/Resources/Scripts/DisableOfficeTelemetry.reg,d204ed5abebc4c781c582ba4543577d8c99a48ca
+AIO_PC_Doctor/Resources/Scripts/DisableOfficeTelemetryTasks.bat,2438,Upstream exact (unchanged),Optimizer/Resources/Scripts/DisableOfficeTelemetryTasks.bat,0382b72c8f385d56e684ed46d51133d4d283b643
+AIO_PC_Doctor/Resources/Scripts/DisableTelemetryTasks.bat,5142,"Derivative: same path, modified",Optimizer/Resources/Scripts/DisableTelemetryTasks.bat,39d43a4d1e9590318907ae53c4ffd26fa66fe031
+AIO_PC_Doctor/Resources/Scripts/DisableXboxTasks.bat,270,Upstream exact (unchanged),Optimizer/Resources/Scripts/DisableXboxTasks.bat,a5dee77c8514c75704073a5548ffa59ce3d3d4f1
+AIO_PC_Doctor/Resources/Scripts/EnableDefenderSafeMode1903Plus.bat,3306,Upstream exact (unchanged),Optimizer/Resources/Scripts/EnableDefenderSafeMode1903Plus.bat,5fc14e429a1161f10cc451c4856b55278bf04ca8
+AIO_PC_Doctor/Resources/Scripts/EnableOfficeTelemetry.reg,447,Upstream exact (unchanged),Optimizer/Resources/Scripts/EnableOfficeTelemetry.reg,5555994393246c4660105589c2d5929c7efed0d5
+AIO_PC_Doctor/Resources/Scripts/EnableOfficeTelemetryTasks.bat,2164,"Derivative: same path, modified",Optimizer/Resources/Scripts/EnableOfficeTelemetryTasks.bat,9f91d72ba6cbd37698165976208bebe4515d1bf2
+AIO_PC_Doctor/Resources/Scripts/EnableTelemetryTasks.bat,2588,"Derivative: same path, modified",Optimizer/Resources/Scripts/EnableTelemetryTasks.bat,bc215fcf3e0498d22ab9f9eedb3a57532036f3bc
+AIO_PC_Doctor/Resources/Scripts/EnableXboxTasks.bat,145,Upstream exact (unchanged),Optimizer/Resources/Scripts/EnableXboxTasks.bat,cd1a8caee68299859d5814b8dd1ff1a9155b2eca
+AIO_PC_Doctor/Resources/Scripts/GPEditEnablerInHome.bat,367,Upstream exact (unchanged),Optimizer/Resources/Scripts/GPEditEnablerInHome.bat,1bbb84d8c4d4a0fc7a14d406fe38d5b9dc866461
+AIO_PC_Doctor/Resources/Scripts/InstallTakeOwnership.reg,644,Upstream exact (unchanged),Optimizer/Resources/Scripts/InstallTakeOwnership.reg,4f555146a801ff20ce0e42b2cb46460dffc3ed96
+AIO_PC_Doctor/Resources/Scripts/OneDrive_Uninstaller.bin,892,Upstream exact (unchanged),Optimizer/Resources/Scripts/OneDrive_Uninstaller.bin,9296de9e73f5dfb13cacbfc1c9a68e20f6047ff1
+AIO_PC_Doctor/Resources/Scripts/PowerMenu.reg,5188,Upstream exact (unchanged),Optimizer/Resources/Scripts/PowerMenu.reg,b881ffff61db1c8e70435333859af1a4b3f2c577
+AIO_PC_Doctor/Resources/Scripts/RemoveTakeOwnership.reg,250,Upstream exact (unchanged),Optimizer/Resources/Scripts/RemoveTakeOwnership.reg,b63d5921483e9c0a5be9036803ed095a81215018
+AIO_PC_Doctor/Resources/Scripts/RestoreClassicPhotoViewer.reg,28488,Upstream exact (unchanged),Optimizer/Resources/Scripts/RestoreClassicPhotoViewer.reg,4d8f4c4f446e8fe8168696b183f2b55429c97660
+AIO_PC_Doctor/Resources/Scripts/SystemShortcuts.reg,11368,Upstream exact (unchanged),Optimizer/Resources/Scripts/SystemShortcuts.reg,462ff89891ac00c966089b8231ff3500518bcb7a
+AIO_PC_Doctor/Resources/Scripts/SystemTools.reg,7778,Upstream exact (unchanged),Optimizer/Resources/Scripts/SystemTools.reg,e279627b0df394c5ccf88ca4ef1de00421a913b1
+AIO_PC_Doctor/Resources/Scripts/WindowsApps.reg,7954,Upstream exact (unchanged),Optimizer/Resources/Scripts/WindowsApps.reg,604da9d1a472c123284b5daea664e03dc1b59f96
+AIO_PC_Doctor/Resources/Scripts/hosts,798,Upstream exact (unchanged),Optimizer/Resources/Scripts/hosts,9717ea96db503173051d88b061f5ad6ba34333a5
+AIO_PC_Doctor/Resources/i18n/AR.json,49176,"Derivative: same path, modified",Optimizer/Resources/i18n/AR.json,574837b7d45b23ac27dd4d0f9336c8fe58f1b43b
+AIO_PC_Doctor/Resources/i18n/BG.json,56657,"Derivative: same path, modified",Optimizer/Resources/i18n/BG.json,35dbf689e8fb4694d3dda26c9932766ef9a40b29
+AIO_PC_Doctor/Resources/i18n/CN.json,35355,"Derivative: same path, modified",Optimizer/Resources/i18n/CN.json,1ebf423ba6f63ea381bf5fe8e1ca0539cc463293
+AIO_PC_Doctor/Resources/i18n/CZ.json,39001,"Derivative: same path, modified",Optimizer/Resources/i18n/CZ.json,4959a29719c0b775d59b92fe436d23a512db8913
+AIO_PC_Doctor/Resources/i18n/DE.json,40017,"Derivative: same path, modified",Optimizer/Resources/i18n/DE.json,edafcd0d946015e73b719f5ed49a06ca13e55115
+AIO_PC_Doctor/Resources/i18n/EL.json,59846,"Derivative: same path, modified",Optimizer/Resources/i18n/EL.json,11dc9cbcbd93d0d5e58e0d573bcfc0fe947bb53d
+AIO_PC_Doctor/Resources/i18n/EN.json,36328,"Derivative: same path, modified",Optimizer/Resources/i18n/EN.json,ecafc663faf120655999c1a10f724d98b00b3715
+AIO_PC_Doctor/Resources/i18n/ES.json,39856,"Derivative: same path, modified",Optimizer/Resources/i18n/ES.json,9f6f8a6431983a64ce11a00ce213f2fb4b929273
+AIO_PC_Doctor/Resources/i18n/FA.json,51482,"Derivative: same path, modified",Optimizer/Resources/i18n/FA.json,04864eea71123f5fee8e2d08dba8a6b5a16e9e63
+AIO_PC_Doctor/Resources/i18n/FR.json,41163,"Derivative: same path, modified",Optimizer/Resources/i18n/FR.json,e585312d54c10d1aa4ba9909ddc3248526676425
+AIO_PC_Doctor/Resources/i18n/HR.json,38175,"Derivative: same path, modified",Optimizer/Resources/i18n/HR.json,139c575906515d32c3c490095fd8537036b59d95
+AIO_PC_Doctor/Resources/i18n/HU.json,41466,"Derivative: same path, modified",Optimizer/Resources/i18n/HU.json,6cecb72a7002ac0d3b5917147445b77a2b999a05
+AIO_PC_Doctor/Resources/i18n/ID.json,37621,"Derivative: same path, modified",Optimizer/Resources/i18n/ID.json,097718a9da81159580c404ecf508e812fe52c891
+AIO_PC_Doctor/Resources/i18n/IT.json,38452,"Derivative: same path, modified",Optimizer/Resources/i18n/IT.json,2c0e7fc2d0bcdd98d974c08891dbe3065334c743
+AIO_PC_Doctor/Resources/i18n/JA.json,45588,"Derivative: same path, modified",Optimizer/Resources/i18n/JA.json,fe73ff17157214c1817c366fedcab76331940948
+AIO_PC_Doctor/Resources/i18n/KO.json,41025,"Derivative: same path, modified",Optimizer/Resources/i18n/KO.json,1c27a38deaaf4787bccf5ade7b7d02aecd00668e
+AIO_PC_Doctor/Resources/i18n/KU.json,52492,"Derivative: same path, modified",Optimizer/Resources/i18n/KU.json,f7acabac3054f022829418a4b47094f00fc1b87a
+AIO_PC_Doctor/Resources/i18n/NE.json,76789,"Derivative: same path, modified",Optimizer/Resources/i18n/NE.json,5d03fbde643b2652d305028b9187bf55cf8fb97e
+AIO_PC_Doctor/Resources/i18n/NL.json,38981,"Derivative: same path, modified",Optimizer/Resources/i18n/NL.json,9304ee50a3efed244921624f85bf9dbf8062d5b0
+AIO_PC_Doctor/Resources/i18n/PL.json,38868,"Derivative: same path, modified",Optimizer/Resources/i18n/PL.json,cecf559a2fc82a10ffe713fe13b8c90ce34ad32a
+AIO_PC_Doctor/Resources/i18n/PT.json,39634,"Derivative: same path, modified",Optimizer/Resources/i18n/PT.json,3bf7bd1b3ede039c4c441eb84f13c985d505480d
+AIO_PC_Doctor/Resources/i18n/RO.json,40492,"Derivative: same path, modified",Optimizer/Resources/i18n/RO.json,594dc46e54b3a5a845d5e3c536a21bd2e0744903
+AIO_PC_Doctor/Resources/i18n/RU.json,57002,"Derivative: same path, modified",Optimizer/Resources/i18n/RU.json,44acca5848e4fe5162380d0d230c33dea34d000d
+AIO_PC_Doctor/Resources/i18n/TR.json,40121,"Derivative: same path, modified",Optimizer/Resources/i18n/TR.json,4b4011aa0004a2b1a76e28cff2e40c6c23d930f6
+AIO_PC_Doctor/Resources/i18n/TW.json,34472,"Derivative: same path, modified",Optimizer/Resources/i18n/TW.json,8f2e91254021edcfc0a2992425164f848ae5131d
+AIO_PC_Doctor/Resources/i18n/UA.json,56866,"Derivative: same path, modified",Optimizer/Resources/i18n/UA.json,8e570b556affedcf203edbed0eed94ca5766a3c7
+AIO_PC_Doctor/Resources/i18n/UR.json,52975,"Derivative: same path, modified",Optimizer/Resources/i18n/UR.json,d498ad9e8c644ab89061e59dcdf6b9cb338887fe
+AIO_PC_Doctor/Resources/i18n/VN.json,45575,"Derivative: same path, modified",Optimizer/Resources/i18n/VN.json,9c04fbd869d087211db9fd8aee456f4f2052700e
+AIO_PC_Doctor/RestorePointHelper.cs,39119,"New vs upstream: presumptive Peter-side, audit required",Optimizer/RestorePointHelper.cs,aa6f7adfb81fd5860396208bb3c24e848a60d4be
+AIO_PC_Doctor/ScanHistoryStore.cs,6453,"New vs upstream: presumptive Peter-side, audit required",Optimizer/ScanHistoryStore.cs,0da61998c1b774f0c6042f56db9aaba96db3d5f8
+AIO_PC_Doctor/ScheduledReportHelper.cs,18141,"New vs upstream: presumptive Peter-side, audit required",Optimizer/ScheduledReportHelper.cs,014f80034b0a727c1464dcc38a9d16a1a02b5bc2
+AIO_PC_Doctor/ScheduledYaraScanHelper.cs,17738,"New vs upstream: presumptive Peter-side, audit required",Optimizer/ScheduledYaraScanHelper.cs,6b7cb08c6cafa180689ce51aae850bbe2960513e
+AIO_PC_Doctor/ScreenshotHelper.cs,11380,"New vs upstream: presumptive Peter-side, audit required",Optimizer/ScreenshotHelper.cs,46214d3edd951535e2d8b8f31a25a137e46825cd
+AIO_PC_Doctor/SecretProtectionHelper.cs,11800,"New vs upstream: presumptive Peter-side, audit required",Optimizer/SecretProtectionHelper.cs,c8c23c6ec5289cf652ca56d9f677fc61be1ed71f
+AIO_PC_Doctor/SecureEraseHelper.cs,105362,"New vs upstream: presumptive Peter-side, audit required",Optimizer/SecureEraseHelper.cs,c5182633b126d00867883865e173856fdaa6fe34
+AIO_PC_Doctor/SettingsTransferHelper.cs,27053,"New vs upstream: presumptive Peter-side, audit required",Optimizer/SettingsTransferHelper.cs,3379172d39d84c1960e06cb2ff47503a598c9ffd
+AIO_PC_Doctor/SilentOps.cs,54142,"Derivative: same path, modified",Optimizer/SilentOps.cs,450921ff72609cb7ff08e34e1b66fd9cc5bcb8ba
+AIO_PC_Doctor/SnapshotDiffHelper.cs,19460,"New vs upstream: presumptive Peter-side, audit required",Optimizer/SnapshotDiffHelper.cs,fd0810c3490b2630cdcb0eab849c327164b952d9
+AIO_PC_Doctor/SoftwareCatalogHelper.cs,19205,"New vs upstream: presumptive Peter-side, audit required",Optimizer/SoftwareCatalogHelper.cs,7a5cab85c1f80184da6b3ff9d98bdfb4e2cef203
+AIO_PC_Doctor/SoftwareInventoryHelper.cs,16668,"New vs upstream: presumptive Peter-side, audit required",Optimizer/SoftwareInventoryHelper.cs,1507ca1508001b6cb61535ee4cce74175798601d
+AIO_PC_Doctor/SoftwareLicenseHelper.cs,21010,"New vs upstream: presumptive Peter-side, audit required",Optimizer/SoftwareLicenseHelper.cs,7b2d9188d82dee793ef0759c2183180fcb72e73a
+AIO_PC_Doctor/StartupApproval.cs,5646,"Derivative: same path, modified",Optimizer/StartupApproval.cs,65e9943d25298c468d087c4ddff83494f34b89e3
+AIO_PC_Doctor/StartupHelper.cs,15278,"Derivative: same path, modified",Optimizer/StartupHelper.cs,51d20328a2001702d4df305dd523b481142d8c28
+AIO_PC_Doctor/SuppCHelpers.cs,29732,"New vs upstream: presumptive Peter-side, audit required",Optimizer/SuppCHelpers.cs,d2cccb8f9aa291f783933277ed15ae6c9eade294
+AIO_PC_Doctor/SupportBundleHelper.cs,15473,"New vs upstream: presumptive Peter-side, audit required",Optimizer/SupportBundleHelper.cs,48f96ec8ed4cb71ac54bbc60eb5fcef651351abe
+AIO_PC_Doctor/SystemDashboardHelper.cs,32321,"New vs upstream: presumptive Peter-side, audit required",Optimizer/SystemDashboardHelper.cs,eda7a883925f422fe3ccac9542506b8bd3760eaf
+AIO_PC_Doctor/SystemReportAssessment.cs,62158,"New vs upstream: presumptive Peter-side, audit required",Optimizer/SystemReportAssessment.cs,3a2f6a4dbe7d2061e825dd4d52bc3492d2a1b38b
+AIO_PC_Doctor/SystemReportCollectors.cs,62112,"New vs upstream: presumptive Peter-side, audit required",Optimizer/SystemReportCollectors.cs,da48d2f6e35eea15f7fc254cd67fe928356c593d
+AIO_PC_Doctor/SystemReportHtmlRenderer.cs,148431,"New vs upstream: presumptive Peter-side, audit required",Optimizer/SystemReportHtmlRenderer.cs,6f1f5274bae22cfa79911b79e00bf9db65ed38c3
+AIO_PC_Doctor/SystemTuningHelper.cs,148296,"New vs upstream: presumptive Peter-side, audit required",Optimizer/SystemTuningHelper.cs,a7b4f992fc0f061fd8568069d98a7238c02df32f
+AIO_PC_Doctor/TelemetryHelper.cs,3526,"Derivative: same path, modified",Optimizer/TelemetryHelper.cs,25dc048a6928f0b7c885425aebdaf3470a142ae2
+AIO_PC_Doctor/Theme/GlyphTint.cs,7235,"Derivative: same path, modified",Optimizer/Theme/GlyphTint.cs,cc34ba7cc373c2687a2a41c6a092cf60ffbea8d1
+AIO_PC_Doctor/Theme/LogoArt.cs,2989,"Derivative: same path, modified",Optimizer/Theme/LogoArt.cs,1d8cf710d338da4d4e7df328d54b95de2dab417d
+AIO_PC_Doctor/Theme/Palette.cs,11602,"Derivative: same path, modified",Optimizer/Theme/Palette.cs,4fdd895e3c4082251f58f28ed6568ca3e4ec868c
+AIO_PC_Doctor/Theme/TextBoxChrome.cs,4204,"Derivative: same path, modified",Optimizer/Theme/TextBoxChrome.cs,9bd0ca6f5d963332b4828048073b5f8519069378
+AIO_PC_Doctor/Theme/ThemeManager.cs,19393,"Derivative: same path, modified",Optimizer/Theme/ThemeManager.cs,a8d99635029d12703a7704071db14efecd6d6613
+AIO_PC_Doctor/Theme/Typography.cs,8511,"Derivative: same path, modified",Optimizer/Theme/Typography.cs,28707eac3a48148ba6c4d7e8b42edec0ab9e947a
+AIO_PC_Doctor/Theme/WindowChrome.cs,7236,"Derivative: same path, modified",Optimizer/Theme/WindowChrome.cs,d7a06c26d4bb17ecbe2cc18993d5f040c5f73388
+AIO_PC_Doctor/TinyToolsHelper.cs,23977,"New vs upstream: presumptive Peter-side, audit required",Optimizer/TinyToolsHelper.cs,013c0afd6b3cbfb811db59fe8b3834f647bd6efb
+AIO_PC_Doctor/ToggleCatalog.cs,27376,"New vs upstream: presumptive Peter-side, audit required",Optimizer/ToggleCatalog.cs,37d2b7d1acc02bd24e85d30f41e058bb57776d29
+AIO_PC_Doctor/ToggleStateReader.cs,53622,"New vs upstream: presumptive Peter-side, audit required",Optimizer/ToggleStateReader.cs,8c8ad5a55472b22ff5535d8c2828c3bc32c69dc7
+AIO_PC_Doctor/TokenPrivilegeHelper.cs,4220,"Derivative: same path, modified",Optimizer/TokenPrivilegeHelper.cs,45422b2cb9decaded9beebc63235861240e76103
+AIO_PC_Doctor/TroubleshootCatalog.cs,126708,"New vs upstream: presumptive Peter-side, audit required",Optimizer/TroubleshootCatalog.cs,136daad378c9f0bc571375e5d83faf5625ad8ce8
+AIO_PC_Doctor/TroubleshooterHelper.cs,28280,"New vs upstream: presumptive Peter-side, audit required",Optimizer/TroubleshooterHelper.cs,a943ad776e6cffc68b7af88a433bb9ad5d46ddac
+AIO_PC_Doctor/TweakDescriptions.cs,200660,"New vs upstream: presumptive Peter-side, audit required",Optimizer/TweakDescriptions.cs,cf59dc29da0bdc848db9d649e7e4325a9c8ff989
+AIO_PC_Doctor/TweakUndoHelper.cs,26941,"New vs upstream: presumptive Peter-side, audit required",Optimizer/TweakUndoHelper.cs,d10ff987e1d920a015e73c2977e149fadb071bf6
+AIO_PC_Doctor/UWPHelper.cs,20477,"Derivative: same path, modified",Optimizer/UWPHelper.cs,bfde67c5a4e53920e7de67c9c791bbccab5d40ba
+AIO_PC_Doctor/UsbHistoryHelper.cs,18772,"New vs upstream: presumptive Peter-side, audit required",Optimizer/UsbHistoryHelper.cs,7a27cc8dc20839ced79052cf5343bea11a2b7cb9
+AIO_PC_Doctor/Utilities.cs,50741,"Derivative: same path, modified",Optimizer/Utilities.cs,7d8084d65a0f0d61677ffc16a7fccef7eb4728c4
+AIO_PC_Doctor/WifiEncryptedExportHelper.cs,27332,"New vs upstream: presumptive Peter-side, audit required",Optimizer/WifiEncryptedExportHelper.cs,873be826b15db7519209934add3c9671fd5e6ca6
+AIO_PC_Doctor/WifiOptimizerHelper.cs,45375,"New vs upstream: presumptive Peter-side, audit required",Optimizer/WifiOptimizerHelper.cs,1268e04df4eed2cfc7872b83de0a2ec1d69e4650
+AIO_PC_Doctor/WingetHelper.cs,15888,"New vs upstream: presumptive Peter-side, audit required",Optimizer/WingetHelper.cs,6f724a321f1673942bfdf9528a057321fd1200e5
+AIO_PC_Doctor/YaraQuarantineHelper.cs,20846,"New vs upstream: presumptive Peter-side, audit required",Optimizer/YaraQuarantineHelper.cs,99724a12097e1caa624b6a45931a42664d14b3a2
+AIO_PC_Doctor/YaraRulePackHelper.cs,74366,"New vs upstream: presumptive Peter-side, audit required",Optimizer/YaraRulePackHelper.cs,dfacb112a65d5fcde3a3df9ea74f2667b98249f9
+AIO_PC_Doctor/YaraScannerHelper.cs,47377,"New vs upstream: presumptive Peter-side, audit required",Optimizer/YaraScannerHelper.cs,fad15efd36e0cd2a38294cad3603e61636f97853
+AIO_PC_Doctor/app.manifest,820,"Derivative: same path, modified",Optimizer/app.manifest,cacfb103a2cdf25b00406bef66535a39cbcadf73
+AIO_PC_Doctor/packages.config,1043,"Derivative: same path, modified",Optimizer/packages.config,13c8c522dd8cbad5b2a74a86d4e7e1a6381e7066
+CHANGELOG.md,1858,"Derivative: same path, modified",CHANGELOG.md,b0d1733bb8a8c7ef1c4523f02735ece8c9e36c4d
+CONTRIBUTING.md,1846,"New vs upstream: presumptive Peter-side, audit required",CONTRIBUTING.md,09a41da4fb406d3251b814934a77f988a788619d
+FAQ.md,3455,"Derivative: same path, modified",FAQ.md,532800cc9f54e9eed0c801f54805a00087c80077
+LICENSE,35141,Upstream exact (unchanged),LICENSE,9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc
+LICENSES/7ZIP-LGPL-NOTICE.txt,969,"New vs upstream: presumptive Peter-side, audit required",LICENSES/7ZIP-LGPL-NOTICE.txt,c6aec0b655f46210231ef932e22c5dc26a432a0b
+LICENSES/UNIKEY-NOTICE.txt,867,"New vs upstream: presumptive Peter-side, audit required",LICENSES/UNIKEY-NOTICE.txt,ecf1b197e0fd9f7de285ccdc77261f1b393cc1dd
+LICENSES/YARA-COPYING.txt,1508,"New vs upstream: presumptive Peter-side, audit required",LICENSES/YARA-COPYING.txt,b025db09abcb66895e0850840cafd070df235daa
+README.md,15540,"Derivative: same path, modified",README.md,6b34fb44c2518b4c106c3b55c38757f1545d7ef9
+SECURITY.md,1272,"Derivative: same path, modified",SECURITY.md,2449909dda96b93b62c4ac2dee20a28eb3acec80
+config.example.js,1765,"New vs upstream: presumptive Peter-side, audit required",config.example.js,6881a7a6669ac0a2ffc1134dd01b2da2386ddc5e
+docs/AUTOMATION.md,6809,Unknown/derivative check: same basename elsewhere,docs/AUTOMATION.md,83a0bf5490ba6533f58a68d349f21304e12c295f
+docs/CONFS.md,1509,Unknown/derivative check: same basename elsewhere,docs/CONFS.md,2de7afb88b9f67f3e68d1a40aa93f6a1a5d4b8c2
+docs/DASHBOARD.md,4671,"New vs upstream: presumptive Peter-side, audit required",docs/DASHBOARD.md,69dc5cbe48f69d0f3dd426a86012511ec452eb43
+docs/DESIGN_SYSTEM.md,13270,"New vs upstream: presumptive Peter-side, audit required",docs/DESIGN_SYSTEM.md,9eb9dcb7616ef27a6877a61a5855e153e4497a24
+docs/FEED.md,944,Unknown/derivative check: same basename elsewhere,docs/FEED.md,6bb5194a0d953c68317d8aeef8f61be7ad533d75
+docs/YARA_BEST_PRACTICE.md,7380,"New vs upstream: presumptive Peter-side, audit required",docs/YARA_BEST_PRACTICE.md,102731c3a428edd845f6d676efa46ed98e63a723
+docs/cloud/alert.schema.json,994,"New vs upstream: presumptive Peter-side, audit required",docs/cloud/alert.schema.json,d0ce2eaa44bdb0dbe6b822716409087a87cbb7ae
+docs/cloud/audit.schema.json,1210,"New vs upstream: presumptive Peter-side, audit required",docs/cloud/audit.schema.json,ba96005fae37eccab14a8effde66aaf5dadb662c
+docs/cloud/fleet-inventory.schema.json,1072,"New vs upstream: presumptive Peter-side, audit required",docs/cloud/fleet-inventory.schema.json,ca74dae4def2c599193e5d304b59afb7938e7808
+docs/cloud/script-package-manifest.schema.json,893,"New vs upstream: presumptive Peter-side, audit required",docs/cloud/script-package-manifest.schema.json,531b8d6e57f1c0c3059fdca442a148d177a292f4
+feed.json,28084,"Derivative: same path, modified",feed.json,3faba15ffdd6a8631807ec8c1f8998bf33304804
+images/feed.zip,1232580,"Derivative: same path, modified",images/feed.zip,b31de33df735580d9b5bcc6069e5dd882e636adc
+images/feed/7zip.png,5955,Upstream exact (unchanged),images/feed/7zip.png,2843b6535073c2d35514e49bf6047d32b9b1ddae
+images/feed/adobereader.png,835,Upstream exact (unchanged),images/feed/adobereader.png,5194572d777a5dd00147c94a6ea50acc8aafba47
+images/feed/androidstudio.png,7427,Upstream exact (unchanged),images/feed/androidstudio.png,63621cab2167ac8407cdc18dc6f2df62d61a901d
+images/feed/antiexploit.png,6690,Upstream exact (unchanged),images/feed/antiexploit.png,50e18efc011a4553cb9981ca4d9426daa2c76a39
+images/feed/anydesk.png,1183,Upstream exact (unchanged),images/feed/anydesk.png,b9ee773c7dda8e6891e29479c37be2d413465507
+images/feed/atom.png,10684,Upstream exact (unchanged),images/feed/atom.png,52f93ef49c53150047c2c3dcfc24871ffa3490c0
+images/feed/audacity.png,5805,Upstream exact (unchanged),images/feed/audacity.png,17b5c3fb5415c393643563a7469434283a1b1096
+images/feed/balena.png,2536,Upstream exact (unchanged),images/feed/balena.png,b37195ca1a075d8993af2dc3482fc47514b13a74
+images/feed/bittorrent.png,1750,Upstream exact (unchanged),images/feed/bittorrent.png,7a6e73d5c50c5d93c03c79fb37b3e281bd5d700a
+images/feed/blender.png,3319,Upstream exact (unchanged),images/feed/blender.png,cb4a50f3339b3fbe6e65e540d211fa94676e5f86
+images/feed/blizzard.png,24904,Upstream exact (unchanged),images/feed/blizzard.png,770cf23402db2b5126fe9543d8819d247ca9193c
+images/feed/brave.png,7382,Upstream exact (unchanged),images/feed/brave.png,fd27b927e749e83df0983a1e0891e8e9a22c684b
+images/feed/bsplayer.png,9060,Upstream exact (unchanged),images/feed/bsplayer.png,69de0233bd2c8b827f5e5c2fc0296cb49d75135a
+images/feed/bulkcrapuninstaller.png,2595,Upstream exact (unchanged),images/feed/bulkcrapuninstaller.png,7f37a4e1a8e5b7a0305ae54b9ea515d9f0e78b64
+images/feed/chrome.png,3143,Upstream exact (unchanged),images/feed/chrome.png,1e9a598b7d2d69ae13c98881262b18dc8e9213d4
+images/feed/chromium.png,5699,Upstream exact (unchanged),images/feed/chromium.png,8d6799e4d90d6d551af8df0d018d35481396e4eb
+images/feed/ddu.png,8013,Upstream exact (unchanged),images/feed/ddu.png,5d75808bd2ad5cc961f95ef4aef4515812eed755
+images/feed/deluge.png,1597,Upstream exact (unchanged),images/feed/deluge.png,c65ca6f8a7e9f935cb5f454791e4ad765e48be2c
+images/feed/directx.png,2005,Upstream exact (unchanged),images/feed/directx.png,aca387a93b3c03dfd1d3165ca7e57bb95a1f90cd
+images/feed/discord.png,1007,Upstream exact (unchanged),images/feed/discord.png,a2704f0376af601a15a85e67976e0e0c891c4b7c
+images/feed/dropbox.png,2935,Upstream exact (unchanged),images/feed/dropbox.png,9d99bfe6f2c4270dead8a0b8efd185bb097e634e
+images/feed/eclipse.png,9818,Upstream exact (unchanged),images/feed/eclipse.png,400b3ae2f102a94c0da619a1347afd4cad9f5138
+images/feed/edge.png,27666,Upstream exact (unchanged),images/feed/edge.png,031493d0655e563dc748a5d5f66acd07f4cdf2dd
+images/feed/epic.png,20983,Upstream exact (unchanged),images/feed/epic.png,dbc62e057670d81a18a439536e5b4dc83a399c57
+images/feed/evernote.png,1202,Upstream exact (unchanged),images/feed/evernote.png,66c93b13c76e9e34b15da44e7995249f4f39934e
+images/feed/everything.png,1684,Upstream exact (unchanged),images/feed/everything.png,7b70bfb02e1c3b0d90a8538fc9cc396231275872
+images/feed/filezilla.png,8785,Upstream exact (unchanged),images/feed/filezilla.png,fe2f92debe942f5d483007024fb4d459ea1f8a33
+images/feed/firefox.png,4685,Upstream exact (unchanged),images/feed/firefox.png,43c35adbfd7f6d2592c5946b1fe875f432c4852c
+images/feed/flux.png,8772,Upstream exact (unchanged),images/feed/flux.png,b3c3d5524a04605e41ad214baba5f73b30147518
+images/feed/foobar.png,23473,Upstream exact (unchanged),images/feed/foobar.png,1a2550b78ef905455ab482193230a5c0c8876247
+images/feed/foxit.png,2105,Upstream exact (unchanged),images/feed/foxit.png,48901a66452dc59215ca14d6d57e92eaa0003ffe
+images/feed/freetube.png,4675,Upstream exact (unchanged),images/feed/freetube.png,c57193b59cc7c1f5fb3bc863b9023da9dc208d61
+images/feed/gimp.png,4352,Upstream exact (unchanged),images/feed/gimp.png,4e09c94928721a3b42631c25878b667d3fb7f33a
+images/feed/github.png,2304,Upstream exact (unchanged),images/feed/github.png,9082c8c2210dcb8b716057029d08b0fa7005e1ee
+images/feed/gyazo.png,18157,Upstream exact (unchanged),images/feed/gyazo.png,42f49444ed1cb8efdd4e947c31c529b2e6caf43f
+images/feed/iobitdefrag.png,6277,Upstream exact (unchanged),images/feed/iobitdefrag.png,b190056b0f21aa17e5b590d4e101a83c329f13ad
+images/feed/iobitdrivers.png,4989,Upstream exact (unchanged),images/feed/iobitdrivers.png,4edf47d8128b26be3875244ef7fc2fa3b67afb63
+images/feed/iobituninstall.png,4064,Upstream exact (unchanged),images/feed/iobituninstall.png,68ae310c2b4535ebe96bb462cbb54035ca8e5f5f
+images/feed/iobitupdater.png,8790,Upstream exact (unchanged),images/feed/iobitupdater.png,348e77a01b94f8b5528c91acbb333a644e6e6179
+images/feed/irfanview.png,3945,Upstream exact (unchanged),images/feed/irfanview.png,0a29c6b7a2cec5641f676236c0ef661fa0d8413d
+images/feed/itunes.png,8705,Upstream exact (unchanged),images/feed/itunes.png,148a9442e515ed5b74af655eb03d7a1975670735
+images/feed/java.png,6714,Upstream exact (unchanged),images/feed/java.png,0ec7c2d72e0ac9ed5b334e2d1693cdc74b9afad4
+images/feed/klite.png,12437,Upstream exact (unchanged),images/feed/klite.png,3ecd3d079c6efea5472df062ea4f14cc25c26d57
+images/feed/libreoffice.png,9469,Upstream exact (unchanged),images/feed/libreoffice.png,07b12833b29adfe6ca99943550b6bbcb0beb004a
+images/feed/lightshot.png,14369,Upstream exact (unchanged),images/feed/lightshot.png,3e344c163186fd13fb37af4e1aa8a283570ae924
+images/feed/malwarebytes.png,9860,Upstream exact (unchanged),images/feed/malwarebytes.png,ca04da39a82154db9440de21e3690448e58b8f16
+images/feed/maxthon.png,3685,Upstream exact (unchanged),images/feed/maxthon.png,9e65580764392c65bf2f593e3cd7fd90505696bf
+images/feed/mega.png,7046,Upstream exact (unchanged),images/feed/mega.png,d00027e7d84fbd0a13a4acee5ecd7b543b1f1ff9
+images/feed/motrix.png,7405,Upstream exact (unchanged),images/feed/motrix.png,be883016451073a3a28c12db79865e47389e5940
+images/feed/mp3tag.png,25670,Upstream exact (unchanged),images/feed/mp3tag.png,0c6f182eead66d833775ee6bba50d5fef9e3b48e
+images/feed/netfw.png,4724,Upstream exact (unchanged),images/feed/netfw.png,112f9b38ac5c319d36627f3014eae0cf523c3996
+images/feed/nodejs.png,2274,Upstream exact (unchanged),images/feed/nodejs.png,0b2a88fbbe6a9fff7679785222916faddf9bed79
+images/feed/notepadpp.png,7527,Upstream exact (unchanged),images/feed/notepadpp.png,5a6909429bc64dd333145b4718580b2592e4ccbb
+images/feed/obs.png,29200,Upstream exact (unchanged),images/feed/obs.png,46a821a7cbc471c40134a2a95d8137038df486d6
+images/feed/onedrive.png,2330,Upstream exact (unchanged),images/feed/onedrive.png,c940ff2e25859a32e98a67f988ab790ca5993092
+images/feed/openshell.png,10814,Upstream exact (unchanged),images/feed/openshell.png,611d2d2a4ee53714ffb88804703e6cb31a3ffbcf
+images/feed/opera.png,3214,Upstream exact (unchanged),images/feed/opera.png,f4b616a28749710582e49f7d14f0b66e6124d04b
+images/feed/origin.png,1836,Upstream exact (unchanged),images/feed/origin.png,74f3cb72db6bd07c12b7fa172a61bb7bdc42f538
+images/feed/peazip.png,1148,Upstream exact (unchanged),images/feed/peazip.png,28f62928e70876b8544f2ca896b207a8915c0ac1
+images/feed/photofiltre.png,23180,Upstream exact (unchanged),images/feed/photofiltre.png,41fd4052a9e01e0fbef855209da80574863ef667
+images/feed/postman.png,4106,Upstream exact (unchanged),images/feed/postman.png,8bc2196fd9b1efad585206609aed1093ad91e4c9
+images/feed/potplayer.png,1798,Upstream exact (unchanged),images/feed/potplayer.png,f6c5d4390702479c2242339550fbe9a28b4f111a
+images/feed/putty.png,30648,Upstream exact (unchanged),images/feed/putty.png,85d24f3bf60f68362148dfa93023a120c4013e0a
+images/feed/python.png,2340,Upstream exact (unchanged),images/feed/python.png,516d3ab1f94104cbcae258c27469989c3d28c90a
+images/feed/qbittorrent.png,1554,Upstream exact (unchanged),images/feed/qbittorrent.png,deced52295be07915d83f3e0463d64f8c5ccdf9a
+images/feed/qview.png,23953,Upstream exact (unchanged),images/feed/qview.png,26e7e6f0fa0e2fcbd666d735c103256745fc2393
+images/feed/revo.png,12057,Upstream exact (unchanged),images/feed/revo.png,c0fe123b69297854543261f51a2651f0ed5382c7
+images/feed/rufus.png,31321,Upstream exact (unchanged),images/feed/rufus.png,16eac8fd7f67896434e4bca1aad487334a2555cd
+images/feed/rustdesk.png,3373,Upstream exact (unchanged),images/feed/rustdesk.png,066e38fe41f76e39a750504b0b28ae2af374f480
+images/feed/session.png,5159,Upstream exact (unchanged),images/feed/session.png,64447e3a5f76cf7d23a7a03e93e801b833215c2f
+images/feed/sharex.png,21509,Upstream exact (unchanged),images/feed/sharex.png,531e1f8490a18fd9a5a9dead35d1ed96c61b0dff
+images/feed/signal.png,14674,Upstream exact (unchanged),images/feed/signal.png,b36ae41a21800d55958b9efd70f30ed29a61e760
+images/feed/skype.png,1661,Upstream exact (unchanged),images/feed/skype.png,5ebabf9206c86d825dab8797cd20e5412191c036
+images/feed/spotify.png,1375,Upstream exact (unchanged),images/feed/spotify.png,9633d6cd5f24fa10aa85b8eb59022d396fed3669
+images/feed/steam.png,4746,Upstream exact (unchanged),images/feed/steam.png,24b47e38c0d46ffdd74f023a00b5ba6efe770f4a
+images/feed/sublimemerge.png,30846,Upstream exact (unchanged),images/feed/sublimemerge.png,3d35eff78a5633a0161195aebda9bdd1d51c2d7d
+images/feed/sublimetext.png,1084,Upstream exact (unchanged),images/feed/sublimetext.png,83484e16490e56bd773f6f188bbff625faf1c555
+images/feed/sumatrapdf.png,28838,Upstream exact (unchanged),images/feed/sumatrapdf.png,dffaf763e4473483e18f99e4d641810d3e3e7a3a
+images/feed/tcpoptimizer.png,344,Upstream exact (unchanged),images/feed/tcpoptimizer.png,bf17fa8cabb619aa5a4906a3eb8053062c58a562
+images/feed/teams.png,2225,Upstream exact (unchanged),images/feed/teams.png,8f3d16024f2c6d888fa5751b62bf4e7ad6878861
+images/feed/teamviewer.png,2454,Upstream exact (unchanged),images/feed/teamviewer.png,2534e26dfdc242cd506a56efc78c0599c3f1eafb
+images/feed/telegram.png,5366,Upstream exact (unchanged),images/feed/telegram.png,ac42250670c28fde636b71cabed5e350769134bc
+images/feed/thunderbird.png,21064,Upstream exact (unchanged),images/feed/thunderbird.png,7182ad118153f652a21353064cf1cd9d8155f3e3
+images/feed/tor.png,2221,Upstream exact (unchanged),images/feed/tor.png,bd4a402cf594f0462732a7fc39f7da59d6ca8328
+images/feed/uplay.png,23506,Upstream exact (unchanged),images/feed/uplay.png,d5884e0b3140e0bbe19ec35d55128b61451b49eb
+images/feed/utorrent.png,1504,Upstream exact (unchanged),images/feed/utorrent.png,1ce8af900355450fdde1dc0b0842916654929258
+images/feed/uui.png,10116,Upstream exact (unchanged),images/feed/uui.png,504de0c8682c02ee24bfd324b893bea1b78fa05a
+images/feed/viber.png,1477,Upstream exact (unchanged),images/feed/viber.png,2317b7933ec890e3ab7e58468c77a3c3b7975b51
+images/feed/viper.png,2866,Upstream exact (unchanged),images/feed/viper.png,e50d597c8e5dae57a3b0aa277aec78df4d069ea3
+images/feed/virtualbox.png,24036,Upstream exact (unchanged),images/feed/virtualbox.png,6f93af0563a1eae36b768bc99b62a8a04b53325c
+images/feed/visualcpp.png,12182,Upstream exact (unchanged),images/feed/visualcpp.png,dd37ed48372d2496f31bba45874aba4b42b3af0b
+images/feed/visualstudio.png,864,Upstream exact (unchanged),images/feed/visualstudio.png,db8bab3469b3323fd7b1524e5befbcf306ed29f1
+images/feed/vivaldi.png,1054,Upstream exact (unchanged),images/feed/vivaldi.png,e5c245b181195585bf04ade322791e534d31c481
+images/feed/vlc.png,3632,Upstream exact (unchanged),images/feed/vlc.png,1ddf0af46772ee2419cf1a0d3149197c59d5c225
+images/feed/vscode.png,4816,Upstream exact (unchanged),images/feed/vscode.png,5038ba2b72a2cec2de8505a97484df4c4bfd249e
+images/feed/vscodium.png,16822,Upstream exact (unchanged),images/feed/vscodium.png,fc85e46da88c3c76c09673569842baa0c0f4b715
+images/feed/winamp.png,12356,Upstream exact (unchanged),images/feed/winamp.png,4604f9aafa47150eea279c976c0ada7145b36baf
+images/feed/wincdemu.png,6717,Upstream exact (unchanged),images/feed/wincdemu.png,8591a2ff51f6e60139b62dd89f20f278c0fb4229
+images/feed/winrar.png,1664,Upstream exact (unchanged),images/feed/winrar.png,89dbd9d5adee6276da6513218a3ad3ccf52fa325
+images/feed/winscp.png,12200,Upstream exact (unchanged),images/feed/winscp.png,4ad74923ca9404f90bc58787816d2e044d0a155d
+images/feed/wireshark.png,3137,Upstream exact (unchanged),images/feed/wireshark.png,78427c26c00258249110e21358a29f8e43b5a688
+images/feed/xampp.png,8879,Upstream exact (unchanged),images/feed/xampp.png,3d16946e7ea2e0bd8ad86a90fb31b273f68de9f4
+images/feed/zoom.png,6297,Upstream exact (unchanged),images/feed/zoom.png,a148da2296590d8b6060d8b0438b9219b3eebba8
+portable_apps/manifest.json,3953,"New vs upstream: presumptive Peter-side, audit required",portable_apps/manifest.json,818b992d0703eb99113744bd77464bd4bbd7e098
+rules/README.md,1783,Unknown/derivative check: same basename elsewhere,rules/README.md,837e8ff2ba0ab8c335231882ce46b39e9c7bbeed
+rules/helpdesk_template.yar,1287,"New vs upstream: presumptive Peter-side, audit required",rules/helpdesk_template.yar,aa0e77c33500209ff580b21e83477bb4a95eb7ad
+rules/windows_baseline.yar,4953,"New vs upstream: presumptive Peter-side, audit required",rules/windows_baseline.yar,e54dc1432fe8972d8e4130cf3d73fd891667ea93
+scripts/brand.cjs,2298,"New vs upstream: presumptive Peter-side, audit required",scripts/brand.cjs,482727d5b2aeee671d15419c84744ed881a4136f
+scripts/dashboard-test.cjs,4616,"New vs upstream: presumptive Peter-side, audit required",scripts/dashboard-test.cjs,e10b4785f9019893cad7ae8fc41e760562367ee9
+scripts/package-release.ps1,32700,"New vs upstream: presumptive Peter-side, audit required",scripts/package-release.ps1,6a0c246fe02758d2cd74f5ff130f1c094a2a4b6f
+templates/template-windows10.json,4072,"Derivative: same path, modified",templates/template-windows10.json,77115952359be528275df928dbe3b42fe97d9c61
+templates/template-windows11.json,4387,"Derivative: same path, modified",templates/template-windows11.json,6292ba61179a6a3a232ee5eee96c0f804e57f7f0
+templates/template-windows7.json,2804,"Derivative: same path, modified",templates/template-windows7.json,bab51fe399758ab137e6adc7dfb50c92c0ac2638
+templates/template-windows8.json,2837,"Derivative: same path, modified",templates/template-windows8.json,7423d2556e72f10f6f337da4f43e716a45d2fac8
+tools/README.md,913,Unknown/derivative check: same basename elsewhere,tools/README.md,6de2313d872815f1354666f73f37929655763df8
+tools/yara-release.json,436,"New vs upstream: presumptive Peter-side, audit required",tools/yara-release.json,c5fdcaaaea3eb631956d4f4f714b00d85e17f353
+ui-demo/README.md,883,Unknown/derivative check: same basename elsewhere,ui-demo/README.md,46797124183b24a788c9a0bfc88ec6acd2c12356
+ui-demo/app.js,12138,"New vs upstream: presumptive Peter-side, audit required",ui-demo/app.js,12eb169154fa6e19675550d162561071172d47f9
+ui-demo/dashboard.js,4399,"New vs upstream: presumptive Peter-side, audit required",ui-demo/dashboard.js,9c9f7857b435a82b2248391b7e1d7683f9bd88d0
+ui-demo/extract.py,15286,"New vs upstream: presumptive Peter-side, audit required",ui-demo/extract.py,02929c44900449320e7ff92d13cbee57b1300198
+ui-demo/index.html,1149,"New vs upstream: presumptive Peter-side, audit required",ui-demo/index.html,a0d14195d15bad50f7d413bdaa163e0dab5fc38a
+ui-demo/inventory.md,146039,"New vs upstream: presumptive Peter-side, audit required",ui-demo/inventory.md,0374b5433e3f1fcd48ec25c0e4170fae58dd7db5
+ui-demo/live.js,10748,"New vs upstream: presumptive Peter-side, audit required",ui-demo/live.js,3e25d824875641288286a54f0c58e89c3a477ba4
+ui-demo/overview.js,5822,"New vs upstream: presumptive Peter-side, audit required",ui-demo/overview.js,9211714e76054177da25f7814651ddee3744de76
+ui-demo/source-data.js,234552,"New vs upstream: presumptive Peter-side, audit required",ui-demo/source-data.js,6699313625a1f872dbb61067c8b3057292245169
+ui-demo/styles.css,13000,"New vs upstream: presumptive Peter-side, audit required",ui-demo/styles.css,94f8518fb3ff5899fab001af956c81b0c2858939
+version.txt,5,"Derivative: same path, modified",version.txt,e6d5cb833c634c4e2972335825d1100492e7c96b

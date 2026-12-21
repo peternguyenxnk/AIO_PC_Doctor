@@ -1,5 +1,29 @@
 # Change log
 
+
+## Clean-room provenance audit: Phases 2–6 plan — 2026-12-21
+
+- Audited the full tree at Phase 1 head against the baseline
+  inventory: 518 files, 15 still byte-identical to upstream (11 small
+  `.resx` shells, `App.config`, `Settings.settings`, the embedded
+  Newtonsoft.Json.dll, and `LICENSE`), 124 derivative-path files still
+  to rewrite in Phases 2–4, and all 173 new-vs-upstream files checked
+  for coupling to derivative types.
+- Corrected the Phase 1 provenance table: `MainForm.cs`,
+  `MainForm.Startup.cs`, `FirstRunForm.cs`, and `OptionsHelper.cs`
+  were edited in Phase 1, not replaced, and remain Phase 2/3 work.
+- Added `docs/PROVENANCE_PHASES2_6.md`, a per-file provenance manifest
+  with a regeneration script, the 173-file dependency audit, and
+  `docs/THIRD_PARTY_NOTICES.md` covering every NuGet package and
+  bundled component.
+- CoreTests now gates provenance and licensing: exact-upstream files
+  may only shrink from the recorded 15, every package needs a notice,
+  derivative translations stay empty stubs, the manifest must cover
+  the whole tree, and feature parity is pinned at 152 entries in
+  12 groups.
+- No feature, UI, or behaviour change. The project remains GPL-3.0
+  with upstream attribution until the final clean-room audit.
+
 ## Clean-room phase 1: scripts, header/footer — 2026-12-21
 
 - Replaced the remaining registry/batch/hosts payloads independently,

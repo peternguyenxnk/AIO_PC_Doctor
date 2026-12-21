@@ -103,8 +103,8 @@ jobs:
         shell: pwsh
         run: |
           $version = '${{ steps.version.outputs.VERSION }}'
-        $requiredCommon = @(
-        "AIO_PC_Doctor_$version.exe",
+          $requiredCommon = @(
+            "AIO_PC_Doctor_$version.exe",
             "AIO_PC_Doctor_$version.exe.config",
             'Microsoft.Web.WebView2.Core.dll',
             'Microsoft.Web.WebView2.WinForms.dll',

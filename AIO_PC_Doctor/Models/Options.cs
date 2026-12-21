@@ -2,64 +2,31 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 
-namespace AIO_PC_Doctor {
-    public enum ThemeMode {
-        Dark = 0,
-        Light = 1
-    }
+namespace AIO_PC_Doctor
+{
+    public enum ThemeMode { Dark = 0, Light = 1 }
 
+    // Everything persisted to AIO_PC_Doctor.json. Property names are
+    // the on-disk JSON keys: renaming one silently resets that setting
+    // for existing users, so names and defaults must stay stable.
+    // Tweak flags only record the last applied state; flipping a flag
+    // here does not itself enable or disable the tweak.
     [Serializable]
-    public sealed class Options {
-        /// <summary>
-        /// Represents the theme color in RGB
-        /// </summary>
+    public sealed class Options
+    {
+        // Appearance
         public Color Theme { get; set; }
-
-        /// <summary>
-        /// Light or dark appearance. Default is Light (owner direction
-        /// 2026-12-19: light modern background); Dark stays available
-        /// in Options. Existing settings are migrated once - see
-        /// ThemeDefaultVersion.
-        /// </summary>
         public ThemeMode ThemeMode { get; set; } = ThemeMode.Light;
-
-        /// <summary>
-        /// One-time theme-default migration marker. 0 = settings written
-        /// before the light-default change (ThemeMode may be the old
-        /// Dark enum default, not a user choice); LoadSettings sets
-        /// Light once and stamps 1. After that the user's Options
-        /// dark/light choice is always respected.
-        /// </summary>
         public int ThemeDefaultVersion { get; set; }
 
-        /// <summary>
-        /// The folder in which the apps are downloaded from Apps tool
-        /// </summary>
+        // General behaviour
         public string AppsFolder { get; set; }
-
-        /// <summary>
-        /// Configures if the app will appear in the taskbar icons
-        /// </summary>
         public bool EnableTray { get; set; }
-
-        /// <summary>
-        /// Configures if the app will start with Windows
-        /// </summary>
         public bool AutoStart { get; set; }
-
-        /// <summary>
-        /// The DNS that the app will use for checking the internet connectivity
-        /// </summary>
         public string InternalDNS { get; set; }
-
-        /// <summary>
-        /// Configures if the app will check for updates automatically on each run
-        /// </summary>
         public bool UpdateOnLaunch { get; set; }
 
-        /// <summary>
-        /// Each option from this section will completely disable the respective tool (useful for troubleshooting)
-        /// </summary>
+        // Tool kill-switches (troubleshooting)
         public bool DisableIndicium { get; set; }
         public bool DisableAppsTool { get; set; }
         public bool DisableHostsEditor { get; set; }
@@ -69,21 +36,10 @@ namespace AIO_PC_Doctor {
         public bool DisableIntegrator { get; set; }
         public bool DisablePinger { get; set; }
 
-        /// <summary>
-        /// Telemetry-related info, unique to each instance
-        /// </summary>
-        //public string TelemetryClientID { get; set; }
-        //public bool DisableAIO_PC_DoctorTelemetry { get; set; }
-
-        /// <summary>
-        /// The saved language of the app
-        /// </summary>
+        // Language
         public LanguageCode LanguageCode { get; set; }
 
-        /// <summary>
-        /// The state of the general tweaks
-        /// Changing them will not disable/enable the respective tweak
-        /// </summary>
+        // Tweak and feature state
         public bool EnablePerformanceTweaks { get; set; }
         public bool DisableNetworkThrottling { get; set; }
         public bool DisableSystemRestore { get; set; }
@@ -107,34 +63,14 @@ namespace AIO_PC_Doctor {
         public bool EnableUtcTime { get; set; }
         public bool ShowAllTrayIcons { get; set; }
         public bool RemoveMenusDelay { get; set; }
-
-        /// <summary>
-        /// The state of the apps telemetry tweaks
-        /// Changing them will not disable/enable the respective tweak
-        /// </summary>
         public bool DisableOffice2016Telemetry { get; set; }
         public bool DisableVisualStudioTelemetry { get; set; }
         public bool DisableFirefoxTemeletry { get; set; }
         public bool DisableChromeTelemetry { get; set; }
         public bool DisableNVIDIATelemetry { get; set; }
-
-        /// <summary>
-        /// The state of the Edge-related tweaks
-        /// Changing them will not disable/enable the respective tweak
-        /// </summary>
         public bool DisableEdgeDiscoverBar { get; set; }
         public bool DisableEdgeTelemetry { get; set; }
-
-        /// <summary>
-        /// The state of the Windows 8/8.1 tweaks
-        /// Changing them will not disable/enable the respective tweak
-        /// </summary>
         public bool DisableOneDrive { get; set; }
-
-        /// <summary>
-        /// The state of the Windows 10 tweaks
-        /// Changing them will not disable/enable the respective tweak
-        /// </summary>
         public bool EnableLegacyVolumeSlider { get; set; }
         public bool DisableQuickAccessHistory { get; set; }
         public bool DisableStartMenuAds { get; set; }
@@ -160,11 +96,6 @@ namespace AIO_PC_Doctor {
         public bool HideTaskbarWeather { get; set; }
         public bool HideTaskbarSearch { get; set; }
         public bool DisableNewsInterests { get; set; }
-
-        /// <summary>
-        /// The state of the Windows 11 tweaks
-        /// Changing them will not disable/enable the respective tweak
-        /// </summary>
         public bool TaskbarToLeft { get; set; }
         public bool DisableSnapAssist { get; set; }
         public bool DisableWidgets { get; set; }
@@ -175,30 +106,14 @@ namespace AIO_PC_Doctor {
         public bool DisableStickers { get; set; }
         public bool DisableVBS { get; set; }
         public bool DisableCoPilotAI { get; set; }
-
-        /// <summary>
-        /// The state of the Advanced tweaks
-        /// </summary>
         public bool DisableHPET { get; set; }
         public bool EnableLoginVerbose { get; set; }
         public bool EnableRegistryBackups { get; set; }
-
-        /// <summary>
-        /// Execution Control - Script/Interpreter blocking
-        /// Users can customize which extensions/interpreters to block
-        /// </summary>
         public List<string> BlockedExtensions { get; set; } = new List<string>();
         public List<string> BlockedInterpreters { get; set; } = new List<string>();
         public List<string> BlockedLOLBins { get; set; } = new List<string>();
         public string BlockExtensionAction { get; set; } = "OpenWithNotepad";
-        /// <summary>
-        /// CIS Benchmark scoring profile chosen on the CIS tab:
-        /// "Windows11" (default) or "Windows10". Missing/unknown
-        /// values in older settings files fall back to Windows11
-        /// (see CisBenchmarkHelper.LoadSavedProfile).
-        /// </summary>
         public string CisScoringProfile { get; set; } = "Windows11";
-
         public string ObserverPath { get; set; }
         public bool? ObserverCreated { get; set; }
         public bool? ObserverModified { get; set; }

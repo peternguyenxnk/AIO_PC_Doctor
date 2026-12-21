@@ -1,6 +1,34 @@
 # Change log
 
 
+## Clean-room Batch E: MainForm, helpers and review — 2026-12-21
+
+- Rewrote MainForm/Designer/resx, FirstRunForm, Program,
+  Resources.Designer/resx, the remaining derivative helpers and
+  models, ByteSize and project config files with unchanged API,
+  layout, colours, fonts, text, event wiring and safety behaviour.
+  Compared against the old baseline: **152 entries in 12 groups**
+  plus 3 shared Ctrl+K pages (old 154; PDF Tools and the PDF
+  editor were removed earlier). Dead Sub/Splash/FileUnlock forms
+  and the embedded Newtonsoft.Json.dll still need deletion, and
+  the project remains GPL-3.0 with upstream attribution pending
+  CI, VM, screenshot and final audit.
+
+
+
+## Clean-room Batch E: About/catalog/inventory review — 2026-12-21
+
+- Reviewed the 10 `new173-rewrite-review` files (AboutContent,
+  CopyQueueAboutContent, TroubleshootCatalog, ui-demo inventory and
+  source-data) against the old baseline: project-original
+  EN/VI/zh-Hans text, **152 entries in 12 groups** plus 3 shared
+  Ctrl+K pages, About first-left and never auto-opened. Reclassified
+  as reviewed-original pending CI/VM/screenshot and final audit.
+- Raised three guidance-only troubleshoot entries to risk 3 so they
+  can never run; fixed one ISO control reference in About text;
+  named hellzerg in the README attribution.
+
+
 ## Clean-room Batch D: MainForm screen partials — 2026-12-21
 
 - Rewrote the Apps, Startup, Cleaner, CleanerLogic, DiskActivity,
@@ -9,8 +37,7 @@
   colours, fonts, text, event wiring and safety behaviour. Feature
   total remains **152 entries in 12 groups**. The project remains
   GPL-3.0 with upstream attribution pending CI, VM and screenshot
-  verification; MainForm.cs, MainForm.Designer.cs and MainForm.resx
-  are still derivative-remaining.
+  verification.
 
 
 ## Clean-room Batch C: cards, tabs and navigation — 2026-12-21

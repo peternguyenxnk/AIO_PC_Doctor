@@ -2,18 +2,20 @@ using Microsoft.Win32;
 using System;
 using System.IO;
 
-namespace AIO_PC_Doctor {
-    /// <summary>
-    /// Reads and writes the Enabled/Disabled state that Task Manager and Settings › Startup Apps keep under
-    /// Explorer\StartupApproved (Windows 8 and newer). Each value is 12 bytes: byte 0 is even when the item is
-    /// enabled and odd when disabled; bytes 4-11 hold the FILETIME of when it was disabled. A missing value means enabled.
-    /// </summary>
-    internal static class StartupApproval {
-        const string ApprovedRoot = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\";
+namespace AIO_PC_Doctor
+{
+    // The enabled/disabled state Task Manager keeps under
+    // Explorer\StartupApproved (Windows 8+). Each value is 12 bytes:
+    // bit 0 of byte 0 is set when disabled, bytes 4-11 hold the
+    // FILETIME of disabling. A missing value means enabled.
+    internal static class StartupApproval
+    {
+        const string ApprovedRoot =
+            @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\";
 
-        static readonly bool _supported = ComputeSupported();
+        static readonly bool Supported = ComputeSupported();
 
-        internal static bool IsSupported { get { return _supported; } }
+        internal static bool IsSupported { get { return Supported; } }
 
         static bool ComputeSupported()
         {
@@ -28,24 +30,30 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        static bool TryResolve(StartupItem item, out RegistryKey hive, out string subKey, out string valueName)
+        // Maps an item to its StartupApproved value, when it has one.
+        static bool TryResolve(StartupItem item, out RegistryKey hive,
+            out string subKey, out string valueName)
         {
             hive = null;
             subKey = null;
             valueName = null;
-            if (!_supported || item == null) return false;
+            if (!Supported || item == null) return false;
 
             FolderStartupItem folder = item as FolderStartupItem;
             if (folder != null)
             {
                 if (string.IsNullOrEmpty(folder.Shortcut)) return false;
-                hive = item.RegistryLocation == StartupItemLocation.LMStartupFolder ? Registry.LocalMachine : Registry.CurrentUser;
+                hive = item.RegistryLocation == StartupItemLocation.LMStartupFolder
+                    ? Registry.LocalMachine : Registry.CurrentUser;
                 subKey = ApprovedRoot + "StartupFolder";
                 valueName = Path.GetFileName(folder.Shortcut);
                 return true;
             }
 
-            if (!(item is RegistryStartupItem) || item.StartupType != StartupItemType.Run || string.IsNullOrEmpty(item.Name)) return false;
+            if (!(item is RegistryStartupItem) ||
+                item.StartupType != StartupItemType.Run ||
+                string.IsNullOrEmpty(item.Name))
+                return false;
 
             switch (item.RegistryLocation)
             {
@@ -75,9 +83,7 @@ namespace AIO_PC_Doctor {
             return TryResolve(item, out hive, out subKey, out valueName);
         }
 
-        /// <summary>
-        /// Returns the item's state, or null when the item cannot be toggled on this system.
-        /// </summary>
+        // Null when the item cannot be toggled on this system.
         internal static bool? GetEnabled(StartupItem item)
         {
             RegistryKey hive;
@@ -112,9 +118,9 @@ namespace AIO_PC_Doctor {
                 {
                     if (key == null) return false;
 
-                    byte[] old = key.GetValue(valueName) as byte[];
                     byte[] data = new byte[12];
-                    // Keep any extra flag bits Windows stored in the first dword; only flip the "disabled" bit.
+                    byte[] old = key.GetValue(valueName) as byte[];
+                    // Keep flag bits Windows stored; flip only bit 0.
                     if (old != null && old.Length >= 4) Array.Copy(old, data, 4);
                     else data[0] = 0x02;
 
@@ -125,7 +131,8 @@ namespace AIO_PC_Doctor {
                     else
                     {
                         data[0] = (byte)(data[0] | 1);
-                        Array.Copy(BitConverter.GetBytes(DateTime.UtcNow.ToFileTimeUtc()), 0, data, 4, 8);
+                        Array.Copy(BitConverter.GetBytes(DateTime.UtcNow.ToFileTimeUtc()),
+                            0, data, 4, 8);
                     }
 
                     key.SetValue(valueName, data, RegistryValueKind.Binary);
@@ -139,11 +146,10 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        /// <summary>
-        /// Re-reads the item's state into <see cref="StartupItem.CanToggle"/> and <see cref="StartupItem.Enabled"/>.
-        /// </summary>
+        // Re-reads the state into the item's CanToggle/Enabled fields.
         internal static void Refresh(StartupItem item)
         {
+            if (item == null) return;
             bool? state = GetEnabled(item);
             item.CanToggle = state.HasValue;
             item.Enabled = state ?? true;

@@ -1,80 +1,55 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
-using System.Security.Cryptography;
 
-namespace AIO_PC_Doctor {
-    internal sealed class EmbeddedAssembly {
-        static Dictionary<string, Assembly> _dictionary;
+namespace AIO_PC_Doctor
+{
+    // Loads an assembly stored as an embedded resource and serves it
+    // to the AssemblyResolve handler. A missing resource is not an
+    // error: the runtime then falls back to the copy beside the exe
+    // (that is how Newtonsoft.Json is resolved once the embedded DLL
+    // is removed). Nothing is written to the temp folder any more.
+    internal sealed class EmbeddedAssembly
+    {
+        static readonly Dictionary<string, Assembly> Loaded =
+            new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
+        static readonly object Gate = new object();
 
         internal static void Load(string embeddedResource, string fileName)
         {
-            if (_dictionary == null) _dictionary = new Dictionary<string, Assembly>();
-
-            byte[] bytes = null;
-            Assembly assembly = null;
-            Assembly currentAssembly = Assembly.GetExecutingAssembly();
-
-            using (Stream stream = currentAssembly.GetManifestResourceStream(embeddedResource))
+            try
             {
-                if (stream == null) throw new Exception($"{embeddedResource} is not found in Embedded Resources.");
-
-                bytes = new byte[(int)stream.Length];
-                stream.Read(bytes, 0, (int)stream.Length);
-
-                try
+                Assembly self = Assembly.GetExecutingAssembly();
+                using (Stream stream = self.GetManifestResourceStream(embeddedResource))
                 {
-                    assembly = Assembly.Load(bytes);
-
-                    _dictionary.Add(assembly.FullName, assembly);
-                    return;
-                }
-                catch (Exception ex)
-                {
-                    Logger.LogError("EmbeddedAssembly.Load", ex.Message, ex.StackTrace);
-                }
-            }
-
-            bool fileOk = false;
-            string tempFile = string.Empty;
-
-            using (SHA1CryptoServiceProvider sha1 = new SHA1CryptoServiceProvider())
-            {
-                string fileHash = BitConverter.ToString(sha1.ComputeHash(bytes)).Replace("-", string.Empty);
-
-                tempFile = Path.GetTempPath() + fileName;
-
-                if (File.Exists(tempFile))
-                {
-                    byte[] byteArray = File.ReadAllBytes(tempFile);
-                    string fileHash2 = BitConverter.ToString(sha1.ComputeHash(byteArray)).Replace("-", string.Empty);
-
-                    if (fileHash == fileHash2)
+                    if (stream == null) return;
+                    byte[] bytes = new byte[stream.Length];
+                    int read = 0;
+                    while (read < bytes.Length)
                     {
-                        fileOk = true;
+                        int chunk = stream.Read(bytes, read, bytes.Length - read);
+                        if (chunk <= 0) break;
+                        read += chunk;
                     }
-                }
-                else
-                {
-                    fileOk = false;
+                    Assembly assembly = Assembly.Load(bytes);
+                    lock (Gate) { Loaded[assembly.FullName] = assembly; }
                 }
             }
-
-            if (!fileOk)
+            catch (Exception ex)
             {
-                File.WriteAllBytes(tempFile, bytes);
+                Logger.LogError("EmbeddedAssembly.Load", ex.Message, ex.StackTrace);
             }
-
-            assembly = Assembly.LoadFile(tempFile);
-            _dictionary.Add(assembly.FullName, assembly);
         }
 
         internal static Assembly Get(string assemblyFullName)
         {
-            if (_dictionary == null || _dictionary.Count == 0) return null;
-            if (_dictionary.ContainsKey(assemblyFullName)) return _dictionary[assemblyFullName];
-            return null;
+            if (string.IsNullOrEmpty(assemblyFullName)) return null;
+            lock (Gate)
+            {
+                Assembly assembly;
+                return Loaded.TryGetValue(assemblyFullName, out assembly) ? assembly : null;
+            }
         }
     }
 }

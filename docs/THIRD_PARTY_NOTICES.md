@@ -1,6 +1,9 @@
 # Third-party components and notices
 
-Status at `cleanroom/phase1-assets-i18n` head `ad26023` (2026-12-21).
+Status at `cleanroom/phase1-assets-i18n` head `13c9e832` (2026-12-21),
+reviewed in Batch E. Naming a package below is an inventory entry, not
+the license notice itself: the MIT/Microsoft notice texts are still
+missing and remain a release blocker.
 This document is an engineering inventory, not legal advice. The project
 itself remains GPL-3.0 (see `LICENSE` and `docs/LICENSE_AND_ATTRIBUTION.md`)
 while GPL-derived parts remain; every component below keeps its own license
@@ -40,7 +43,7 @@ cannot land without a license entry.
 | Path | Status | Action |
 |---|---|---|
 | `AIO_PC_Doctor/ByteSize/*.cs` (3 files) | Derivative-path files, unchanged in Phase 1; the ByteSize library was credited as a third-party component upstream, but no license/notice for it exists in this tree | Phase 3: either replace with an original implementation or verify the original source and restore its exact license/attribution. Do not assume a license |
-| `AIO_PC_Doctor/Controls/ColorPicker.cs` | Derivative-path file, unchanged in Phase 1; credited as a third-party component upstream, no notice in this tree | Same as ByteSize: replace in Phase 2/3 or verify source and restore attribution |
+| `AIO_PC_Doctor/Controls/ColorPicker.cs` | Rewritten in Batch C (`rewritten-pending-ci-vm-screenshot` in the manifest); the upstream third-party credit no longer describes the current file, pending CI/VM/screenshot proof | Keep the rewrite proof with the batch; if any upstream expression is found in the final similarity audit, restore verified attribution or rewrite again |
 | Feed catalog (`feed.json`, `images/feed/`) | Catalog rewritten in Phase 1 against publisher locations; icons are original initial-letter tiles | Application names remain their owners' trademarks, used nominatively to identify the software; keep official download links only |
 | Flag and logo artwork | Redrawn programmatically in Phase 1 | Recorded in `docs/PROVENANCE_PHASE1.csv` |
 

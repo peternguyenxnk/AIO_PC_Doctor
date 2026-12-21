@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -8,434 +8,410 @@ using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 
-namespace AIO_PC_Doctor {
-    /// <summary>
-    /// Network Monitoring &amp; Visibility Engine
-    /// Provides real-time adapter throughput, PID-mapped TCP/UDP tables, ARP table, DNS cache, and Wi-Fi discovery.
-    /// </summary>
-    internal static class NetworkMonitor {
-        #region Win32 P/Invoke (iphlpapi.dll)
-
-        const int AF_INET = 2;
-        const int ERROR_INSUFFICIENT_BUFFER = 122;
-        const int TCP_TABLE_OWNER_PID_ALL = 5;
-        const int UDP_TABLE_OWNER_PID = 1;
-
-        [DllImport("iphlpapi.dll", SetLastError = true)]
-        static extern int GetIpNetTable(IntPtr pIpNetTable, ref int pdwSize, bool bOrder);
+namespace AIO_PC_Doctor
+{
+    // Network visibility: adapter throughput, PID-mapped TCP/UDP
+    // tables, ARP table, DNS cache and Wi-Fi discovery. IPv4 tables
+    // come from iphlpapi so each socket carries its owning process.
+    internal static class NetworkMonitor
+    {
+        const int AfInet = 2;
+        const int ErrorInsufficientBuffer = 122;
+        const int TcpTableOwnerPidAll = 5;
+        const int UdpTableOwnerPid = 1;
 
         [DllImport("iphlpapi.dll", SetLastError = true)]
-        static extern uint GetExtendedTcpTable(IntPtr pTcpTable, ref int dwOutBufLen, bool sort, int ipVersion, int tblClass, uint reserved);
+        static extern int GetIpNetTable(IntPtr table, ref int size, bool order);
 
         [DllImport("iphlpapi.dll", SetLastError = true)]
-        static extern uint GetExtendedUdpTable(IntPtr pUdpTable, ref int dwOutBufLen, bool sort, int ipVersion, int tblClass, uint reserved);
+        static extern uint GetExtendedTcpTable(IntPtr table, ref int size,
+            bool sort, int ipVersion, int tableClass, uint reserved);
 
-#pragma warning disable 0649
-        // Win32 MIB_IPNETROW (ipmib.h) - 24 bytes on both x86 and x64
+        [DllImport("iphlpapi.dll", SetLastError = true)]
+        static extern uint GetExtendedUdpTable(IntPtr table, ref int size,
+            bool sort, int ipVersion, int tableClass, uint reserved);
+
+#pragma warning disable 0649 // fields are filled by marshaling
+        // MIB_IPNETROW: 24 bytes on x86 and x64.
         [StructLayout(LayoutKind.Sequential)]
-        struct MIB_IPNETROW {
-            public int dwIndex;
-            public int dwPhysAddrLen;
-            public byte mac0;
-            public byte mac1;
-            public byte mac2;
-            public byte mac3;
-            public byte mac4;
-            public byte mac5;
-            public byte mac6;
-            public byte mac7;
-            public uint dwAddr;
-            public int dwType;
+        struct IpNetRow
+        {
+            public int InterfaceIndex;
+            public int PhysicalAddressLength;
+            public byte Mac0, Mac1, Mac2, Mac3, Mac4, Mac5, Mac6, Mac7;
+            public uint Address;
+            public int Type;
         }
 
-        // Win32 MIB_TCPROW_OWNER_PID - 24 bytes on both x86 and x64
+        // MIB_TCPROW_OWNER_PID: 24 bytes. Ports are network byte
+        // order in the first two of the four port bytes.
         [StructLayout(LayoutKind.Sequential)]
-        struct MIB_TCPROW_OWNER_PID {
-            public uint dwState;
-            public uint dwLocalAddr;
-            public byte localPort1;
-            public byte localPort2;
-            public byte localPort3;
-            public byte localPort4;
-            public uint dwRemoteAddr;
-            public byte remotePort1;
-            public byte remotePort2;
-            public byte remotePort3;
-            public byte remotePort4;
-            public int dwOwningPid;
+        struct TcpRowOwnerPid
+        {
+            public uint State;
+            public uint LocalAddress;
+            public byte LocalPortHigh, LocalPortLow, LocalPortPad1, LocalPortPad2;
+            public uint RemoteAddress;
+            public byte RemotePortHigh, RemotePortLow, RemotePortPad1, RemotePortPad2;
+            public int OwningPid;
         }
 
-        // Win32 MIB_UDPROW_OWNER_PID - 12 bytes on both x86 and x64
+        // MIB_UDPROW_OWNER_PID: 12 bytes.
         [StructLayout(LayoutKind.Sequential)]
-        struct MIB_UDPROW_OWNER_PID {
-            public uint dwLocalAddr;
-            public byte localPort1;
-            public byte localPort2;
-            public byte localPort3;
-            public byte localPort4;
-            public int dwOwningPid;
+        struct UdpRowOwnerPid
+        {
+            public uint LocalAddress;
+            public byte LocalPortHigh, LocalPortLow, LocalPortPad1, LocalPortPad2;
+            public int OwningPid;
         }
 #pragma warning restore 0649
 
-        #endregion
+        static int Port(byte high, byte low) { return (high << 8) | low; }
 
-        #region 1. Real-time Network Adapter Monitor (with RX/TX Rate Sampling)
+        static string IpText(uint address) { return new IPAddress(address).ToString(); }
 
-        sealed class NicSample {
-            public long BytesReceived;
-            public long BytesSent;
-            public DateTime TimestampUtc;
+        // ---- adapters with throughput sampling --------------------
+
+        sealed class NicSample
+        {
+            internal long Received;
+            internal long Sent;
+            internal DateTime AtUtc;
         }
 
-        static readonly object _sampleLock = new object();
-        static readonly Dictionary<string, NicSample> _prevSamples = new Dictionary<string, NicSample>(StringComparer.OrdinalIgnoreCase);
+        static readonly object SampleGate = new object();
+        static readonly Dictionary<string, NicSample> PreviousSamples =
+            new Dictionary<string, NicSample>(StringComparer.OrdinalIgnoreCase);
 
         public static List<NetworkAdapterInfo> GetNetworkAdapters()
         {
-            var adapters = new List<NetworkAdapterInfo>();
+            List<NetworkAdapterInfo> adapters = new List<NetworkAdapterInfo>();
             try
             {
                 DateTime now = DateTime.UtcNow;
-                var interfaces = NetworkInterface.GetAllNetworkInterfaces();
-
-                foreach (var iface in interfaces)
-                {
-                    long rxBytes = 0;
-                    long txBytes = 0;
-                    long rxPackets = 0;
-                    long txPackets = 0;
-
-                    try
-                    {
-                        var stats = iface.GetIPStatistics();
-                        rxBytes = stats.BytesReceived;
-                        txBytes = stats.BytesSent;
-                        rxPackets = stats.UnicastPacketsReceived;
-                        txPackets = stats.UnicastPacketsSent;
-                    }
-                    catch
-                    {
-                        try
-                        {
-                            var v4 = iface.GetIPv4Statistics();
-                            rxBytes = v4.BytesReceived;
-                            txBytes = v4.BytesSent;
-                        }
-                        catch { }
-                    }
-
-                    double downKBps = 0;
-                    double upKBps = 0;
-
-                    lock (_sampleLock)
-                    {
-                        NicSample prev;
-                        if (_prevSamples.TryGetValue(iface.Id, out prev))
-                        {
-                            double elapsedSec = (now - prev.TimestampUtc).TotalSeconds;
-                            if (elapsedSec >= 0.15)
-                            {
-                                long dRx = Math.Max(0, rxBytes - prev.BytesReceived);
-                                long dTx = Math.Max(0, txBytes - prev.BytesSent);
-                                downKBps = (dRx / 1024.0) / elapsedSec;
-                                upKBps = (dTx / 1024.0) / elapsedSec;
-                            }
-                        }
-
-                        _prevSamples[iface.Id] = new NicSample
-                        {
-                            BytesReceived = rxBytes,
-                            BytesSent = txBytes,
-                            TimestampUtc = now
-                        };
-                    }
-
-                    byte[] macBytes = iface.GetPhysicalAddress().GetAddressBytes();
-                    string formattedMac = macBytes.Length > 0
-                        ? string.Join(":", macBytes.Select(b => b.ToString("X2", CultureInfo.InvariantCulture)))
-                        : string.Empty;
-
-                    var adapter = new NetworkAdapterInfo
-                    {
-                        Id = iface.Id,
-                        Name = iface.Name,
-                        Description = iface.Description,
-                        Type = iface.NetworkInterfaceType.ToString(),
-                        Status = iface.OperationalStatus.ToString(),
-                        Speed = iface.Speed,
-                        MacAddress = formattedMac,
-                        BytesReceived = rxBytes,
-                        BytesSent = txBytes,
-                        PacketsReceived = rxPackets,
-                        PacketsSent = txPackets,
-                        DownloadKBps = downKBps,
-                        UploadKBps = upKBps,
-                        IsReceiveOnly = iface.IsReceiveOnly,
-                        SupportsMulticast = iface.SupportsMulticast
-                    };
-
-                    try
-                    {
-                        var ipProps = iface.GetIPProperties();
-                        foreach (var ua in ipProps.UnicastAddresses)
-                        {
-                            if (ua.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
-                                adapter.IPv4Addresses.Add(ua.Address.ToString());
-                            else if (ua.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
-                                adapter.IPv6Addresses.Add(ua.Address.ToString());
-                        }
-                        foreach (var gateway in ipProps.GatewayAddresses)
-                        {
-                            if (gateway.Address != null && !gateway.Address.ToString().Equals("0.0.0.0", StringComparison.Ordinal))
-                            {
-                                adapter.Gateways.Add(gateway.Address.ToString());
-                            }
-                        }
-                        foreach (var dns in ipProps.DnsAddresses)
-                        {
-                            adapter.DnsServers.Add(dns.ToString());
-                        }
-                    }
-                    catch { }
-
-                    adapters.Add(adapter);
-                }
+                foreach (NetworkInterface iface in NetworkInterface.GetAllNetworkInterfaces())
+                    adapters.Add(DescribeAdapter(iface, now));
             }
             catch (Exception ex)
             {
-                Logger.LogError("NetworkMonitor.GetNetworkAdapters", ex.Message, ex.StackTrace);
+                Logger.LogError("NetworkMonitor.GetNetworkAdapters",
+                    ex.Message, ex.StackTrace);
             }
             return adapters;
         }
 
-        #endregion
-
-        #region 2. Active Connections & Listening Ports (with PID / Process Name via iphlpapi)
-
-        static Dictionary<int, string> SnapshotProcessNames()
+        static NetworkAdapterInfo DescribeAdapter(NetworkInterface iface, DateTime now)
         {
-            var map = new Dictionary<int, string>();
-            map[0] = "Idle";
-            map[4] = "System";
+            long received = 0, sent = 0, packetsIn = 0, packetsOut = 0;
             try
             {
-                foreach (var p in Process.GetProcesses())
+                IPInterfaceStatistics stats = iface.GetIPStatistics();
+                received = stats.BytesReceived;
+                sent = stats.BytesSent;
+                packetsIn = stats.UnicastPacketsReceived;
+                packetsOut = stats.UnicastPacketsSent;
+            }
+            catch
+            {
+                try
                 {
-                    try
+                    IPv4InterfaceStatistics stats = iface.GetIPv4Statistics();
+                    received = stats.BytesReceived;
+                    sent = stats.BytesSent;
+                }
+                catch { }
+            }
+
+            double downloadKBps = 0, uploadKBps = 0;
+            lock (SampleGate)
+            {
+                NicSample previous;
+                if (PreviousSamples.TryGetValue(iface.Id, out previous))
+                {
+                    double elapsed = (now - previous.AtUtc).TotalSeconds;
+                    if (elapsed >= 0.15)
                     {
-                        map[p.Id] = p.ProcessName;
+                        downloadKBps = Math.Max(0, received - previous.Received) / 1024.0 / elapsed;
+                        uploadKBps = Math.Max(0, sent - previous.Sent) / 1024.0 / elapsed;
                     }
+                }
+                PreviousSamples[iface.Id] = new NicSample
+                {
+                    Received = received,
+                    Sent = sent,
+                    AtUtc = now
+                };
+            }
+
+            byte[] mac = iface.GetPhysicalAddress().GetAddressBytes();
+            NetworkAdapterInfo adapter = new NetworkAdapterInfo
+            {
+                Id = iface.Id,
+                Name = iface.Name,
+                Description = iface.Description,
+                Type = iface.NetworkInterfaceType.ToString(),
+                Status = iface.OperationalStatus.ToString(),
+                Speed = iface.Speed,
+                MacAddress = mac.Length == 0
+                    ? string.Empty
+                    : string.Join(":", mac.Select(
+                        b => b.ToString("X2", CultureInfo.InvariantCulture)).ToArray()),
+                BytesReceived = received,
+                BytesSent = sent,
+                PacketsReceived = packetsIn,
+                PacketsSent = packetsOut,
+                DownloadKBps = downloadKBps,
+                UploadKBps = uploadKBps,
+                IsReceiveOnly = iface.IsReceiveOnly,
+                SupportsMulticast = iface.SupportsMulticast
+            };
+
+            try
+            {
+                IPInterfaceProperties properties = iface.GetIPProperties();
+                foreach (UnicastIPAddressInformation unicast in properties.UnicastAddresses)
+                {
+                    if (unicast.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                        adapter.IPv4Addresses.Add(unicast.Address.ToString());
+                    else if (unicast.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
+                        adapter.IPv6Addresses.Add(unicast.Address.ToString());
+                }
+                foreach (GatewayIPAddressInformation gateway in properties.GatewayAddresses)
+                {
+                    if (gateway.Address != null &&
+                        gateway.Address.ToString() != "0.0.0.0")
+                        adapter.Gateways.Add(gateway.Address.ToString());
+                }
+                foreach (IPAddress dns in properties.DnsAddresses)
+                    adapter.DnsServers.Add(dns.ToString());
+            }
+            catch { }
+
+            return adapter;
+        }
+
+        // ---- TCP / UDP tables -------------------------------------
+
+        static Dictionary<int, string> ProcessNames()
+        {
+            Dictionary<int, string> names = new Dictionary<int, string>
+            {
+                { 0, "Idle" },
+                { 4, "System" }
+            };
+            try
+            {
+                foreach (Process process in Process.GetProcesses())
+                {
+                    try { names[process.Id] = process.ProcessName; }
                     catch { }
-                    finally
-                    {
-                        p.Dispose();
-                    }
+                    finally { process.Dispose(); }
                 }
             }
             catch { }
-            return map;
+            return names;
         }
 
-        static string MapTcpState(uint state)
+        static string ProcessName(Dictionary<int, string> names, int pid)
         {
-            switch (state)
+            string name;
+            return names.TryGetValue(pid, out name) ? name : "PID " + pid;
+        }
+
+        static readonly string[] TcpStates =
+        {
+            "", "Closed", "Listen", "SynSent", "SynReceived", "Established",
+            "FinWait1", "FinWait2", "CloseWait", "Closing", "LastAck",
+            "TimeWait", "DeleteTcb"
+        };
+
+        static string TcpStateName(uint state)
+        {
+            return state >= 1 && state < TcpStates.Length
+                ? TcpStates[state]
+                : state.ToString(CultureInfo.InvariantCulture);
+        }
+
+        // Reads one iphlpapi table into managed rows. The row count
+        // from the header is clamped to what the buffer can hold.
+        static List<TRow> ReadTable<TRow>(
+            Func<IntPtr, int, uint> fill, Func<int, int> sizeProbe)
+            where TRow : struct
+        {
+            int size = sizeProbe(0);
+            if (size <= 0) return null;
+
+            IntPtr buffer = Marshal.AllocHGlobal(size);
+            try
             {
-                case 1: return "Closed";
-                case 2: return "Listen";
-                case 3: return "SynSent";
-                case 4: return "SynReceived";
-                case 5: return "Established";
-                case 6: return "FinWait1";
-                case 7: return "FinWait2";
-                case 8: return "CloseWait";
-                case 9: return "Closing";
-                case 10: return "LastAck";
-                case 11: return "TimeWait";
-                case 12: return "DeleteTcb";
-                default: return state.ToString(CultureInfo.InvariantCulture);
+                if (fill(buffer, size) != 0) return null;
+                int rowSize = Marshal.SizeOf(typeof(TRow));
+                int count = Math.Min(Marshal.ReadInt32(buffer),
+                    Math.Max(0, (size - 4) / rowSize));
+                List<TRow> rows = new List<TRow>(count);
+                IntPtr current = IntPtr.Add(buffer, 4);
+                for (int i = 0; i < count; i++)
+                {
+                    rows.Add((TRow)Marshal.PtrToStructure(current, typeof(TRow)));
+                    current = IntPtr.Add(current, rowSize);
+                }
+                return rows;
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
             }
         }
 
         public static List<ActiveConnection> GetActiveTcpConnections()
         {
-            var connections = new List<ActiveConnection>();
-            var procMap = SnapshotProcessNames();
+            List<ActiveConnection> connections = new List<ActiveConnection>();
+            Dictionary<int, string> names = ProcessNames();
 
             try
             {
-                int bufSize = 0;
-                GetExtendedTcpTable(IntPtr.Zero, ref bufSize, true, AF_INET, TCP_TABLE_OWNER_PID_ALL, 0);
-                if (bufSize <= 0) return connections;
-
-                IntPtr tcpTablePtr = Marshal.AllocHGlobal(bufSize);
-                try
-                {
-                    uint ret = GetExtendedTcpTable(tcpTablePtr, ref bufSize, true, AF_INET, TCP_TABLE_OWNER_PID_ALL, 0);
-                    if (ret == 0)
+                List<TcpRowOwnerPid> rows = ReadTable<TcpRowOwnerPid>(
+                    delegate(IntPtr buffer, int size)
                     {
-                        int numEntries = Marshal.ReadInt32(tcpTablePtr);
-                        int rowSize = Marshal.SizeOf(typeof(MIB_TCPROW_OWNER_PID));
-                        int maxSafe = Math.Max(0, (bufSize - 4) / rowSize);
-                        int count = Math.Min(numEntries, maxSafe);
-                        IntPtr rowPtr = IntPtr.Add(tcpTablePtr, 4);
+                        return GetExtendedTcpTable(buffer, ref size, true,
+                            AfInet, TcpTableOwnerPidAll, 0);
+                    },
+                    delegate(int ignored)
+                    {
+                        int size = 0;
+                        GetExtendedTcpTable(IntPtr.Zero, ref size, true,
+                            AfInet, TcpTableOwnerPidAll, 0);
+                        return size;
+                    });
 
-                        for (int i = 0; i < count; i++)
-                        {
-                            MIB_TCPROW_OWNER_PID row = (MIB_TCPROW_OWNER_PID)Marshal.PtrToStructure(rowPtr, typeof(MIB_TCPROW_OWNER_PID));
-                            int localPort = (row.localPort1 << 8) | row.localPort2;
-                            int remotePort = (row.remotePort1 << 8) | row.remotePort2;
-                            string localIp = new IPAddress(row.dwLocalAddr).ToString();
-                            string remoteIp = new IPAddress(row.dwRemoteAddr).ToString();
-
-                            string procName;
-                            if (!procMap.TryGetValue(row.dwOwningPid, out procName))
-                            {
-                                procName = "PID " + row.dwOwningPid;
-                            }
-
-                            connections.Add(new ActiveConnection
-                            {
-                                Protocol = "TCP",
-                                LocalAddress = localIp,
-                                LocalPort = localPort,
-                                LocalEndPoint = localIp + ":" + localPort,
-                                RemoteAddress = remoteIp,
-                                RemotePort = remotePort,
-                                RemoteEndPoint = row.dwState == 2 ? "*:*" : (remoteIp + ":" + remotePort),
-                                State = MapTcpState(row.dwState),
-                                ProcessId = row.dwOwningPid,
-                                ProcessName = procName
-                            });
-
-                            rowPtr = IntPtr.Add(rowPtr, rowSize);
-                        }
-                        return connections;
-                    }
-                }
-                finally
+                if (rows != null)
                 {
-                    Marshal.FreeHGlobal(tcpTablePtr);
+                    foreach (TcpRowOwnerPid row in rows)
+                    {
+                        string localIp = IpText(row.LocalAddress);
+                        string remoteIp = IpText(row.RemoteAddress);
+                        int localPort = Port(row.LocalPortHigh, row.LocalPortLow);
+                        int remotePort = Port(row.RemotePortHigh, row.RemotePortLow);
+                        connections.Add(new ActiveConnection
+                        {
+                            Protocol = "TCP",
+                            LocalAddress = localIp,
+                            LocalPort = localPort,
+                            LocalEndPoint = localIp + ":" + localPort,
+                            RemoteAddress = remoteIp,
+                            RemotePort = remotePort,
+                            RemoteEndPoint = row.State == 2
+                                ? "*:*" : remoteIp + ":" + remotePort,
+                            State = TcpStateName(row.State),
+                            ProcessId = row.OwningPid,
+                            ProcessName = ProcessName(names, row.OwningPid)
+                        });
+                    }
+                    return connections;
                 }
             }
             catch (Exception ex)
             {
-                Logger.LogError("NetworkMonitor.GetActiveTcpConnections", ex.Message, ex.StackTrace);
+                Logger.LogError("NetworkMonitor.GetActiveTcpConnections",
+                    ex.Message, ex.StackTrace);
             }
 
-            // Fallback to managed API if GetExtendedTcpTable fails
+            // Managed fallback: no owning PID, but still the sockets.
             try
             {
-                var tcpConnections = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpConnections();
-                foreach (var conn in tcpConnections)
+                foreach (TcpConnectionInformation connection in IPGlobalProperties
+                    .GetIPGlobalProperties().GetActiveTcpConnections())
                 {
                     connections.Add(new ActiveConnection
                     {
                         Protocol = "TCP",
-                        LocalAddress = conn.LocalEndPoint.Address.ToString(),
-                        LocalPort = conn.LocalEndPoint.Port,
-                        LocalEndPoint = conn.LocalEndPoint.ToString(),
-                        RemoteAddress = conn.RemoteEndPoint.Address.ToString(),
-                        RemotePort = conn.RemoteEndPoint.Port,
-                        RemoteEndPoint = conn.RemoteEndPoint.ToString(),
-                        State = conn.State.ToString(),
+                        LocalAddress = connection.LocalEndPoint.Address.ToString(),
+                        LocalPort = connection.LocalEndPoint.Port,
+                        LocalEndPoint = connection.LocalEndPoint.ToString(),
+                        RemoteAddress = connection.RemoteEndPoint.Address.ToString(),
+                        RemotePort = connection.RemoteEndPoint.Port,
+                        RemoteEndPoint = connection.RemoteEndPoint.ToString(),
+                        State = connection.State.ToString(),
                         ProcessId = 0,
                         ProcessName = "N/A"
                     });
                 }
             }
             catch { }
-
             return connections;
         }
 
         public static List<ActiveConnection> GetActiveUdpListeners()
         {
-            var connections = new List<ActiveConnection>();
-            var procMap = SnapshotProcessNames();
+            List<ActiveConnection> connections = new List<ActiveConnection>();
+            Dictionary<int, string> names = ProcessNames();
 
             try
             {
-                int bufSize = 0;
-                GetExtendedUdpTable(IntPtr.Zero, ref bufSize, true, AF_INET, UDP_TABLE_OWNER_PID, 0);
-                if (bufSize <= 0) return connections;
-
-                IntPtr udpTablePtr = Marshal.AllocHGlobal(bufSize);
-                try
-                {
-                    uint ret = GetExtendedUdpTable(udpTablePtr, ref bufSize, true, AF_INET, UDP_TABLE_OWNER_PID, 0);
-                    if (ret == 0)
+                List<UdpRowOwnerPid> rows = ReadTable<UdpRowOwnerPid>(
+                    delegate(IntPtr buffer, int size)
                     {
-                        int numEntries = Marshal.ReadInt32(udpTablePtr);
-                        int rowSize = Marshal.SizeOf(typeof(MIB_UDPROW_OWNER_PID));
-                        int maxSafe = Math.Max(0, (bufSize - 4) / rowSize);
-                        int count = Math.Min(numEntries, maxSafe);
-                        IntPtr rowPtr = IntPtr.Add(udpTablePtr, 4);
+                        return GetExtendedUdpTable(buffer, ref size, true,
+                            AfInet, UdpTableOwnerPid, 0);
+                    },
+                    delegate(int ignored)
+                    {
+                        int size = 0;
+                        GetExtendedUdpTable(IntPtr.Zero, ref size, true,
+                            AfInet, UdpTableOwnerPid, 0);
+                        return size;
+                    });
 
-                        for (int i = 0; i < count; i++)
-                        {
-                            MIB_UDPROW_OWNER_PID row = (MIB_UDPROW_OWNER_PID)Marshal.PtrToStructure(rowPtr, typeof(MIB_UDPROW_OWNER_PID));
-                            int localPort = (row.localPort1 << 8) | row.localPort2;
-                            string localIp = new IPAddress(row.dwLocalAddr).ToString();
-
-                            string procName;
-                            if (!procMap.TryGetValue(row.dwOwningPid, out procName))
-                            {
-                                procName = "PID " + row.dwOwningPid;
-                            }
-
-                            connections.Add(new ActiveConnection
-                            {
-                                Protocol = "UDP",
-                                LocalAddress = localIp,
-                                LocalPort = localPort,
-                                LocalEndPoint = localIp + ":" + localPort,
-                                RemoteAddress = "*",
-                                RemotePort = 0,
-                                RemoteEndPoint = "*:*",
-                                State = "Listen",
-                                ProcessId = row.dwOwningPid,
-                                ProcessName = procName
-                            });
-
-                            rowPtr = IntPtr.Add(rowPtr, rowSize);
-                        }
-                    }
-                }
-                finally
+                if (rows != null)
                 {
-                    Marshal.FreeHGlobal(udpTablePtr);
+                    foreach (UdpRowOwnerPid row in rows)
+                    {
+                        string localIp = IpText(row.LocalAddress);
+                        int localPort = Port(row.LocalPortHigh, row.LocalPortLow);
+                        connections.Add(new ActiveConnection
+                        {
+                            Protocol = "UDP",
+                            LocalAddress = localIp,
+                            LocalPort = localPort,
+                            LocalEndPoint = localIp + ":" + localPort,
+                            RemoteAddress = "*",
+                            RemotePort = 0,
+                            RemoteEndPoint = "*:*",
+                            State = "Listen",
+                            ProcessId = row.OwningPid,
+                            ProcessName = ProcessName(names, row.OwningPid)
+                        });
+                    }
                 }
             }
             catch (Exception ex)
             {
-                Logger.LogError("NetworkMonitor.GetActiveUdpListeners", ex.Message, ex.StackTrace);
+                Logger.LogError("NetworkMonitor.GetActiveUdpListeners",
+                    ex.Message, ex.StackTrace);
             }
-
             return connections;
         }
 
         public static List<ListeningPort> GetListeningPorts()
         {
-            var ports = new List<ListeningPort>();
+            List<ListeningPort> ports = new List<ListeningPort>();
             try
             {
-                foreach (var tcp in GetActiveTcpConnections())
+                foreach (ActiveConnection tcp in GetActiveTcpConnections())
                 {
-                    if (string.Equals(tcp.State, "Listen", StringComparison.OrdinalIgnoreCase))
+                    if (!string.Equals(tcp.State, "Listen", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    ports.Add(new ListeningPort
                     {
-                        ports.Add(new ListeningPort
-                        {
-                            Port = tcp.LocalPort,
-                            Address = tcp.LocalAddress,
-                            Protocol = "TCP",
-                            State = "Listen",
-                            ProcessId = tcp.ProcessId,
-                            ProcessName = tcp.ProcessName
-                        });
-                    }
+                        Port = tcp.LocalPort,
+                        Address = tcp.LocalAddress,
+                        Protocol = "TCP",
+                        State = "Listen",
+                        ProcessId = tcp.ProcessId,
+                        ProcessName = tcp.ProcessName
+                    });
                 }
-
-                foreach (var udp in GetActiveUdpListeners())
+                foreach (ActiveConnection udp in GetActiveUdpListeners())
                 {
                     ports.Add(new ListeningPort
                     {
@@ -450,63 +426,60 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                Logger.LogError("NetworkMonitor.GetListeningPorts", ex.Message, ex.StackTrace);
+                Logger.LogError("NetworkMonitor.GetListeningPorts",
+                    ex.Message, ex.StackTrace);
             }
             return ports.OrderBy(p => p.Port).ThenBy(p => p.Protocol).ToList();
         }
 
-        #endregion
-
-        #region 3. ARP Table Monitor (Safe Win32 MIB_IPNETTABLE Marshaling)
+        // ---- ARP table --------------------------------------------
 
         public static List<ArpEntry> GetArpTable()
         {
-            var entries = new List<ArpEntry>();
+            List<ArpEntry> entries = new List<ArpEntry>();
             try
             {
                 int size = 0;
                 int result = GetIpNetTable(IntPtr.Zero, ref size, true);
-                if (result != ERROR_INSUFFICIENT_BUFFER && result != 0) return entries;
-                if (size <= 4) return entries;
+                if ((result != ErrorInsufficientBuffer && result != 0) || size <= 4)
+                    return entries;
 
                 IntPtr buffer = Marshal.AllocHGlobal(size);
                 try
                 {
-                    result = GetIpNetTable(buffer, ref size, true);
-                    if (result == 0)
+                    if (GetIpNetTable(buffer, ref size, true) != 0) return entries;
+                    int rowSize = Marshal.SizeOf(typeof(IpNetRow));
+                    int count = Math.Min(Marshal.ReadInt32(buffer),
+                        Math.Max(0, (size - 4) / rowSize));
+                    IntPtr current = IntPtr.Add(buffer, 4);
+
+                    for (int i = 0; i < count; i++)
                     {
-                        int numEntries = Marshal.ReadInt32(buffer);
-                        int entrySize = Marshal.SizeOf(typeof(MIB_IPNETROW));
-                        int maxSafe = Math.Max(0, (size - 4) / entrySize);
-                        int count = Math.Min(numEntries, maxSafe);
-                        IntPtr current = IntPtr.Add(buffer, 4);
+                        IpNetRow row = (IpNetRow)Marshal.PtrToStructure(
+                            current, typeof(IpNetRow));
+                        current = IntPtr.Add(current, rowSize);
+                        if (row.Type == 2) continue; // invalid entry
 
-                        for (int i = 0; i < count; i++)
+                        byte[] macBytes =
                         {
-                            MIB_IPNETROW row = (MIB_IPNETROW)Marshal.PtrToStructure(current, typeof(MIB_IPNETROW));
-                            current = IntPtr.Add(current, entrySize);
+                            row.Mac0, row.Mac1, row.Mac2, row.Mac3,
+                            row.Mac4, row.Mac5, row.Mac6, row.Mac7
+                        };
+                        int macLength = Math.Max(0, Math.Min(row.PhysicalAddressLength, 8));
+                        string mac = macLength == 0
+                            ? "00:00:00:00:00:00"
+                            : string.Join(":", macBytes.Take(macLength).Select(
+                                b => b.ToString("X2", CultureInfo.InvariantCulture)).ToArray());
 
-                            // Skip invalid ARP entries (dwType == 2)
-                            if (row.dwType == 2) continue;
-
-                            byte[] rawMac = new byte[] { row.mac0, row.mac1, row.mac2, row.mac3, row.mac4, row.mac5, row.mac6, row.mac7 };
-                            int macLen = Math.Max(0, Math.Min(row.dwPhysAddrLen, 8));
-                            string macStr = macLen > 0
-                                ? string.Join(":", rawMac.Take(macLen).Select(b => b.ToString("X2", CultureInfo.InvariantCulture)))
-                                : "00:00:00:00:00:00";
-
-                            string ipStr = new IPAddress((long)row.dwAddr).ToString();
-                            string typeStr = row.dwType == 4 ? "Static" : (row.dwType == 3 ? "Dynamic" : "Other");
-
-                            entries.Add(new ArpEntry
-                            {
-                                InterfaceIndex = row.dwIndex,
-                                IPAddress = ipStr,
-                                MacAddress = macStr,
-                                EntryType = typeStr,
-                                Vendor = NetworkScanner.GetMacVendor(macStr)
-                            });
-                        }
+                        entries.Add(new ArpEntry
+                        {
+                            InterfaceIndex = row.InterfaceIndex,
+                            IPAddress = new IPAddress((long)row.Address).ToString(),
+                            MacAddress = mac,
+                            EntryType = row.Type == 4 ? "Static"
+                                : row.Type == 3 ? "Dynamic" : "Other",
+                            Vendor = NetworkScanner.GetMacVendor(mac)
+                        });
                     }
                 }
                 finally
@@ -521,80 +494,66 @@ namespace AIO_PC_Doctor {
             return entries;
         }
 
-        #endregion
+        // ---- DNS cache --------------------------------------------
 
-        #region 4. DNS Cache Viewer & Flusher
+        static string RunTool(string fileName, string arguments, int timeoutMs)
+        {
+            ProcessStartInfo start = new ProcessStartInfo(fileName, arguments)
+            {
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+            using (Process process = Process.Start(start))
+            {
+                // Drain stderr on a side thread so a chatty tool
+                // cannot deadlock against a full pipe.
+                System.Threading.Tasks.Task<string> errors =
+                    System.Threading.Tasks.Task.Run(
+                        delegate { return process.StandardError.ReadToEnd(); });
+                string output = process.StandardOutput.ReadToEnd();
+                errors.Wait(timeoutMs);
+                if (!process.WaitForExit(timeoutMs))
+                {
+                    try { process.Kill(); } catch { }
+                    return null;
+                }
+                return process.ExitCode == 0 ? output : null;
+            }
+        }
 
         public static List<DnsCacheEntry> GetDnsCache()
         {
-            var entries = new List<DnsCacheEntry>();
+            List<DnsCacheEntry> entries = new List<DnsCacheEntry>();
             try
             {
-                using (var process = new Process
+                string output = RunTool("ipconfig", "/displaydns", 5000);
+                if (output == null) return entries;
+
+                DnsCacheEntry current = null;
+                foreach (string rawLine in output.Split(
+                    new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
                 {
-                    StartInfo = new ProcessStartInfo
+                    string line = rawLine.Trim();
+                    int colon = line.IndexOf(':');
+                    if (colon <= 0) continue;
+                    string key = line.Substring(0, colon).Trim();
+                    string value = line.Substring(colon + 1).Trim();
+
+                    if (key.IndexOf("Record Name", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
-                        FileName = "ipconfig",
-                        Arguments = "/displaydns",
-                        UseShellExecute = false,
-                        RedirectStandardOutput = true,
-                        CreateNoWindow = true
+                        if (current != null && !string.IsNullOrEmpty(current.RecordName))
+                            entries.Add(current);
+                        current = new DnsCacheEntry { RecordName = value };
                     }
-                })
-                {
-                    process.Start();
-                    string output = process.StandardOutput.ReadToEnd();
-                    process.WaitForExit(5000);
-
-                    var lines = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-                    DnsCacheEntry current = null;
-
-                    foreach (var line in lines)
+                    else if (current != null)
                     {
-                        string trimmed = line.Trim();
-                        int colon = trimmed.IndexOf(':');
-                        if (colon > 0)
-                        {
-                            string key = trimmed.Substring(0, colon).Trim();
-                            string val = trimmed.Substring(colon + 1).Trim();
-
-                            if (key.IndexOf("Record Name", StringComparison.OrdinalIgnoreCase) >= 0)
-                            {
-                                if (current != null && !string.IsNullOrEmpty(current.RecordName)) entries.Add(current);
-                                current = new DnsCacheEntry { RecordName = val };
-                            }
-                            else if (current != null)
-                            {
-                                if (key.IndexOf("Record Type", StringComparison.OrdinalIgnoreCase) >= 0)
-                                {
-                                    current.RecordType = MapDnsRecordType(val);
-                                }
-                                else if (key.IndexOf("Time To Live", StringComparison.OrdinalIgnoreCase) >= 0)
-                                {
-                                    int ttl;
-                                    if (int.TryParse(val, out ttl)) current.TTL = ttl;
-                                }
-                                else if (key.IndexOf("Data Length", StringComparison.OrdinalIgnoreCase) >= 0)
-                                {
-                                    int len;
-                                    if (int.TryParse(val, out len)) current.DataLength = len;
-                                }
-                                else if (string.IsNullOrEmpty(current.DataValue) &&
-                                         (key.IndexOf("Record", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                          key.IndexOf("Host", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                          key.IndexOf("CNAME", StringComparison.OrdinalIgnoreCase) >= 0))
-                                {
-                                    current.DataValue = val;
-                                }
-                            }
-                        }
-                    }
-
-                    if (current != null && !string.IsNullOrEmpty(current.RecordName))
-                    {
-                        entries.Add(current);
+                        ApplyDnsField(current, key, value);
                     }
                 }
+                if (current != null && !string.IsNullOrEmpty(current.RecordName))
+                    entries.Add(current);
             }
             catch (Exception ex)
             {
@@ -603,7 +562,27 @@ namespace AIO_PC_Doctor {
             return entries;
         }
 
-        static string MapDnsRecordType(string raw)
+        static void ApplyDnsField(DnsCacheEntry entry, string key, string value)
+        {
+            int number;
+            if (key.IndexOf("Record Type", StringComparison.OrdinalIgnoreCase) >= 0)
+                entry.RecordType = DnsRecordTypeName(value);
+            else if (key.IndexOf("Time To Live", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                if (int.TryParse(value, out number)) entry.TTL = number;
+            }
+            else if (key.IndexOf("Data Length", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                if (int.TryParse(value, out number)) entry.DataLength = number;
+            }
+            else if (string.IsNullOrEmpty(entry.DataValue) &&
+                     (key.IndexOf("Record", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                      key.IndexOf("Host", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                      key.IndexOf("CNAME", StringComparison.OrdinalIgnoreCase) >= 0))
+                entry.DataValue = value;
+        }
+
+        static string DnsRecordTypeName(string raw)
         {
             switch (raw)
             {
@@ -623,248 +602,199 @@ namespace AIO_PC_Doctor {
         {
             try
             {
-                using (var process = new Process
-                {
-                    StartInfo = new ProcessStartInfo
-                    {
-                        FileName = "ipconfig",
-                        Arguments = "/flushdns",
-                        UseShellExecute = false,
-                        CreateNoWindow = true
-                    }
-                })
-                {
-                    process.Start();
-                    process.WaitForExit(5000);
-                    return process.ExitCode == 0;
-                }
+                return RunTool("ipconfig", "/flushdns", 5000) != null;
             }
             catch (Exception ex)
             {
-                Logger.LogError("NetworkMonitor.FlushDnsCache", ex.Message, ex.StackTrace);
+                Logger.LogError("NetworkMonitor.FlushDnsCache",
+                    ex.Message, ex.StackTrace);
                 return false;
             }
         }
 
-        #endregion
-
-        #region 5. Per-Process Network Socket Footprint
+        // ---- per-process socket footprint -------------------------
 
         public static List<ProcessNetworkActivity> GetProcessNetworkActivity()
         {
-            var list = new List<ProcessNetworkActivity>();
+            Dictionary<int, ProcessNetworkActivity> byPid =
+                new Dictionary<int, ProcessNetworkActivity>();
             try
             {
-                var tcp = GetActiveTcpConnections();
-                var udp = GetActiveUdpListeners();
-
-                var byPid = new Dictionary<int, ProcessNetworkActivity>();
-
-                foreach (var c in tcp)
+                foreach (ActiveConnection tcp in GetActiveTcpConnections())
                 {
-                    ProcessNetworkActivity item;
-                    if (!byPid.TryGetValue(c.ProcessId, out item))
-                    {
-                        item = new ProcessNetworkActivity
-                        {
-                            ProcessId = c.ProcessId,
-                            ProcessName = c.ProcessName
-                        };
-                        byPid[c.ProcessId] = item;
-                    }
-
-                    if (string.Equals(c.State, "Established", StringComparison.OrdinalIgnoreCase))
+                    ProcessNetworkActivity item = ActivityFor(byPid, tcp);
+                    if (string.Equals(tcp.State, "Established", StringComparison.OrdinalIgnoreCase))
                         item.EstablishedTcpCount++;
-                    else if (string.Equals(c.State, "Listen", StringComparison.OrdinalIgnoreCase))
+                    else if (string.Equals(tcp.State, "Listen", StringComparison.OrdinalIgnoreCase))
                         item.ListeningTcpCount++;
                     else
                         item.OtherTcpCount++;
                 }
+                foreach (ActiveConnection udp in GetActiveUdpListeners())
+                    ActivityFor(byPid, udp).UdpEndpointCount++;
 
-                foreach (var u in udp)
-                {
-                    ProcessNetworkActivity item;
-                    if (!byPid.TryGetValue(u.ProcessId, out item))
-                    {
-                        item = new ProcessNetworkActivity
-                        {
-                            ProcessId = u.ProcessId,
-                            ProcessName = u.ProcessName
-                        };
-                        byPid[u.ProcessId] = item;
-                    }
-                    item.UdpEndpointCount++;
-                }
-
-                foreach (var p in Process.GetProcesses())
+                foreach (Process process in Process.GetProcesses())
                 {
                     try
                     {
                         ProcessNetworkActivity item;
-                        if (byPid.TryGetValue(p.Id, out item))
-                        {
-                            item.WorkingSetMB = p.WorkingSet64 / (1024 * 1024);
-                        }
+                        if (byPid.TryGetValue(process.Id, out item))
+                            item.WorkingSetMB = process.WorkingSet64 / (1024 * 1024);
                     }
                     catch { }
-                    finally
-                    {
-                        p.Dispose();
-                    }
+                    finally { process.Dispose(); }
                 }
-
-                list = byPid.Values
-                    .OrderByDescending(x => x.EstablishedTcpCount)
-                    .ThenByDescending(x => x.TotalSockets)
-                    .ToList();
             }
             catch (Exception ex)
             {
-                Logger.LogError("NetworkMonitor.GetProcessNetworkActivity", ex.Message, ex.StackTrace);
+                Logger.LogError("NetworkMonitor.GetProcessNetworkActivity",
+                    ex.Message, ex.StackTrace);
             }
-            return list;
+            return byPid.Values
+                .OrderByDescending(x => x.EstablishedTcpCount)
+                .ThenByDescending(x => x.TotalSockets)
+                .ToList();
         }
 
-        #endregion
+        static ProcessNetworkActivity ActivityFor(
+            Dictionary<int, ProcessNetworkActivity> byPid, ActiveConnection connection)
+        {
+            ProcessNetworkActivity item;
+            if (!byPid.TryGetValue(connection.ProcessId, out item))
+            {
+                item = new ProcessNetworkActivity
+                {
+                    ProcessId = connection.ProcessId,
+                    ProcessName = connection.ProcessName
+                };
+                byPid[connection.ProcessId] = item;
+            }
+            return item;
+        }
 
-        #region 6. Wireless (Wi-Fi) Network Analyzer
+        // ---- Wi-Fi discovery --------------------------------------
 
-        static readonly Regex _ssidHeaderRegex = new Regex(@"^SSID\s+\d+\s*:\s*(.*)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        static readonly Regex _bssidRegex = new Regex(@"([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}", RegexOptions.Compiled);
-        static readonly Regex _signalRegex = new Regex(@"(\d+)\s*%", RegexOptions.Compiled);
-        static readonly Regex _radioRegex = new Regex(@"802\.11[a-zA-Z0-9/]+", RegexOptions.Compiled);
+        static readonly Regex SsidHeader = new Regex(
+            @"^SSID\s+\d+\s*:\s*(.*)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        static readonly Regex BssidPattern = new Regex(
+            @"([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}", RegexOptions.Compiled);
+        static readonly Regex SignalPattern = new Regex(
+            @"(\d+)\s*%", RegexOptions.Compiled);
+        static readonly Regex RadioPattern = new Regex(
+            @"802\.11[a-zA-Z0-9/]+", RegexOptions.Compiled);
 
         public static List<WirelessNetworkInfo> GetWirelessNetworks(out string statusMessage)
         {
-            var networks = new List<WirelessNetworkInfo>();
+            List<WirelessNetworkInfo> networks = new List<WirelessNetworkInfo>();
             statusMessage = "Ready";
 
             try
             {
-                using (var process = new Process
+                string output = RunTool("netsh", "wlan show networks mode=bssid", 5000);
+                if (string.IsNullOrWhiteSpace(output))
                 {
-                    StartInfo = new ProcessStartInfo
-                    {
-                        FileName = "netsh",
-                        Arguments = "wlan show networks mode=bssid",
-                        UseShellExecute = false,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        CreateNoWindow = true
-                    }
-                })
-                {
-                    process.Start();
-                    string output = process.StandardOutput.ReadToEnd();
-                    process.WaitForExit(5000);
-
-                    if (process.ExitCode != 0 || string.IsNullOrWhiteSpace(output))
-                    {
-                        statusMessage = "Wireless AutoConfig (wlansvc) not running or no Wi-Fi adapter present.";
-                        return networks;
-                    }
-
-                    var lines = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-                    WirelessNetworkInfo current = null;
-                    string lastBssid = string.Empty;
-
-                    foreach (var rawLine in lines)
-                    {
-                        string line = rawLine.Trim();
-                        Match ssidMatch = _ssidHeaderRegex.Match(line);
-                        if (ssidMatch.Success)
-                        {
-                            if (current != null) networks.Add(current);
-                            string ssid = ssidMatch.Groups[1].Value.Trim();
-                            current = new WirelessNetworkInfo
-                            {
-                                Ssid = string.IsNullOrEmpty(ssid) ? "(Hidden Network)" : ssid,
-                                Security = "Unknown",
-                                RadioType = "-",
-                                Channel = "-"
-                            };
-                            lastBssid = string.Empty;
-                            continue;
-                        }
-
-                        if (current == null) continue;
-
-                        Match bssidMatch = _bssidRegex.Match(line);
-                        if (bssidMatch.Success)
-                        {
-                            lastBssid = bssidMatch.Value.ToUpperInvariant();
-                            if (string.IsNullOrEmpty(current.PrimaryBssid))
-                            {
-                                current.PrimaryBssid = lastBssid;
-                            }
-                            current.BssidCount++;
-                            continue;
-                        }
-
-                        Match sigMatch = _signalRegex.Match(line);
-                        if (sigMatch.Success)
-                        {
-                            int sig;
-                            if (int.TryParse(sigMatch.Groups[1].Value, out sig) && sig > current.SignalPercent)
-                            {
-                                current.SignalPercent = sig;
-                                if (!string.IsNullOrEmpty(lastBssid)) current.PrimaryBssid = lastBssid;
-                            }
-                            continue;
-                        }
-
-                        Match radioMatch = _radioRegex.Match(line);
-                        if (radioMatch.Success)
-                        {
-                            current.RadioType = radioMatch.Value;
-                            continue;
-                        }
-
-                        int colon = line.IndexOf(':');
-                        if (colon > 0)
-                        {
-                            string key = line.Substring(0, colon).Trim();
-                            string val = line.Substring(colon + 1).Trim();
-
-                            if (key.IndexOf("Auth", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                val.IndexOf("WPA", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                val.IndexOf("Open", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                val.IndexOf("WEP", StringComparison.OrdinalIgnoreCase) >= 0)
-                            {
-                                if (current.Security == "Unknown" && !string.IsNullOrEmpty(val))
-                                    current.Security = val;
-                            }
-                            else if (key.IndexOf("Channel", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                     key.IndexOf("Kênh", StringComparison.OrdinalIgnoreCase) >= 0)
-                            {
-                                int ch;
-                                if (int.TryParse(val, out ch))
-                                    current.Channel = ch.ToString(CultureInfo.InvariantCulture);
-                            }
-                        }
-                    }
-
-                    if (current != null) networks.Add(current);
-
-                    statusMessage = networks.Count > 0
-                        ? string.Format(CultureInfo.InvariantCulture, "Detected {0} Wi-Fi network(s).", networks.Count)
-                        : "No Wi-Fi networks found (adapter disconnected or Wi-Fi disabled).";
+                    statusMessage =
+                        "Wireless AutoConfig (wlansvc) not running or no Wi-Fi adapter present.";
+                    return networks;
                 }
+
+                WirelessNetworkInfo current = null;
+                string lastBssid = string.Empty;
+
+                foreach (string rawLine in output.Split(
+                    new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    string line = rawLine.Trim();
+
+                    Match ssid = SsidHeader.Match(line);
+                    if (ssid.Success)
+                    {
+                        if (current != null) networks.Add(current);
+                        string name = ssid.Groups[1].Value.Trim();
+                        current = new WirelessNetworkInfo
+                        {
+                            Ssid = name.Length == 0 ? "(Hidden Network)" : name,
+                            Security = "Unknown",
+                            RadioType = "-",
+                            Channel = "-"
+                        };
+                        lastBssid = string.Empty;
+                        continue;
+                    }
+                    if (current == null) continue;
+
+                    Match bssid = BssidPattern.Match(line);
+                    if (bssid.Success)
+                    {
+                        lastBssid = bssid.Value.ToUpperInvariant();
+                        if (string.IsNullOrEmpty(current.PrimaryBssid))
+                            current.PrimaryBssid = lastBssid;
+                        current.BssidCount++;
+                        continue;
+                    }
+
+                    Match signal = SignalPattern.Match(line);
+                    if (signal.Success)
+                    {
+                        int percent;
+                        if (int.TryParse(signal.Groups[1].Value, out percent) &&
+                            percent > current.SignalPercent)
+                        {
+                            current.SignalPercent = percent;
+                            if (lastBssid.Length > 0) current.PrimaryBssid = lastBssid;
+                        }
+                        continue;
+                    }
+
+                    Match radio = RadioPattern.Match(line);
+                    if (radio.Success)
+                    {
+                        current.RadioType = radio.Value;
+                        continue;
+                    }
+
+                    int colon = line.IndexOf(':');
+                    if (colon <= 0) continue;
+                    string key = line.Substring(0, colon).Trim();
+                    string value = line.Substring(colon + 1).Trim();
+
+                    if (key.IndexOf("Auth", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        value.IndexOf("WPA", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        value.IndexOf("Open", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        value.IndexOf("WEP", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        if (current.Security == "Unknown" && value.Length > 0)
+                            current.Security = value;
+                    }
+                    else if (key.IndexOf("Channel", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                             key.IndexOf("Kênh", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        int channel;
+                        if (int.TryParse(value, out channel))
+                            current.Channel = channel.ToString(CultureInfo.InvariantCulture);
+                    }
+                }
+                if (current != null) networks.Add(current);
+
+                statusMessage = networks.Count > 0
+                    ? string.Format(CultureInfo.InvariantCulture,
+                        "Detected {0} Wi-Fi network(s).", networks.Count)
+                    : "No Wi-Fi networks found (adapter disconnected or Wi-Fi disabled).";
             }
             catch (Exception ex)
             {
-                Logger.LogError("NetworkMonitor.GetWirelessNetworks", ex.Message, ex.StackTrace);
+                Logger.LogError("NetworkMonitor.GetWirelessNetworks",
+                    ex.Message, ex.StackTrace);
                 statusMessage = "Wi-Fi scan error: " + ex.Message;
             }
 
             return networks.OrderByDescending(n => n.SignalPercent).ToList();
         }
 
-        #endregion
+        // ---- data models ------------------------------------------
 
-        #region Data Models
-
-        public sealed class NetworkAdapterInfo {
+        public sealed class NetworkAdapterInfo
+        {
             public string Id { get; set; }
             public string Name { get; set; }
             public string Description { get; set; }
@@ -886,7 +816,8 @@ namespace AIO_PC_Doctor {
             public List<string> DnsServers { get; set; } = new List<string>();
         }
 
-        public sealed class ActiveConnection {
+        public sealed class ActiveConnection
+        {
             public string LocalAddress { get; set; }
             public int LocalPort { get; set; }
             public string LocalEndPoint { get; set; }
@@ -899,7 +830,8 @@ namespace AIO_PC_Doctor {
             public string ProcessName { get; set; }
         }
 
-        public sealed class ListeningPort {
+        public sealed class ListeningPort
+        {
             public int Port { get; set; }
             public string Address { get; set; }
             public string Protocol { get; set; }
@@ -908,7 +840,8 @@ namespace AIO_PC_Doctor {
             public string ProcessName { get; set; }
         }
 
-        public sealed class ArpEntry {
+        public sealed class ArpEntry
+        {
             public int InterfaceIndex { get; set; }
             public string IPAddress { get; set; }
             public string MacAddress { get; set; }
@@ -916,7 +849,8 @@ namespace AIO_PC_Doctor {
             public string Vendor { get; set; }
         }
 
-        public sealed class DnsCacheEntry {
+        public sealed class DnsCacheEntry
+        {
             public string RecordName { get; set; }
             public string RecordType { get; set; }
             public int TTL { get; set; }
@@ -924,18 +858,27 @@ namespace AIO_PC_Doctor {
             public string DataValue { get; set; }
         }
 
-        public sealed class ProcessNetworkActivity {
+        public sealed class ProcessNetworkActivity
+        {
             public int ProcessId { get; set; }
             public string ProcessName { get; set; }
             public int EstablishedTcpCount { get; set; }
             public int ListeningTcpCount { get; set; }
             public int OtherTcpCount { get; set; }
             public int UdpEndpointCount { get; set; }
-            public int TotalSockets { get { return EstablishedTcpCount + ListeningTcpCount + OtherTcpCount + UdpEndpointCount; } }
+            public int TotalSockets
+            {
+                get
+                {
+                    return EstablishedTcpCount + ListeningTcpCount +
+                           OtherTcpCount + UdpEndpointCount;
+                }
+            }
             public long WorkingSetMB { get; set; }
         }
 
-        public sealed class WirelessNetworkInfo {
+        public sealed class WirelessNetworkInfo
+        {
             public string Ssid { get; set; }
             public string PrimaryBssid { get; set; }
             public int BssidCount { get; set; }
@@ -944,7 +887,5 @@ namespace AIO_PC_Doctor {
             public string Channel { get; set; }
             public string Security { get; set; }
         }
-
-        #endregion
     }
 }

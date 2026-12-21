@@ -1,409 +1,402 @@
-﻿using System;
+﻿// First-run language picker.  The designer surface still carries the
+// full legacy language list; at load time only English, Vietnamese
+// and Simplified Chinese stay visible, stacked together, with
+// English preselected.  Every other entry maps to English if it is
+// ever shown again, exactly as the original handlers did.
+using System;
+using System.Collections.Generic;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
     public sealed partial class FirstRunForm : Form {
+        // The three languages the UI actually ships in.
+        private static readonly string[] SupportedRadios =
+        {
+            "radioEnglish", "radioVietnam", "radioChinese"
+        };
+
         public FirstRunForm()
         {
             InitializeComponent();
-            this.DoubleBuffered = true;
+            DoubleBuffered = true;
             OptionsHelper.ApplyTheme(this);
         }
 
         private void btnStart_Click(object sender, EventArgs e)
         {
-            this.Close();
+            Close();
         }
 
         private void FirstRunForm_Load(object sender, EventArgs e)
         {
-            this.Text = Constants.APP_NAME + " — Choose Language";
+            Text = Constants.APP_NAME + " — Choose Language";
             radioEnglish.Text = Constants.ENGLISH;
             radioVietnam.Text = Constants.VIETNAMESE;
             radioChinese.Text = Constants.CHINESE;
 
-            // Supported UI languages: English, Vietnamese and
-            // Simplified Chinese. Hide every other language entry
-            // (and the flag pictures) left in the designer layout,
-            // then stack the three remaining choices together.
-            System.Collections.Generic.List<RadioButton> kept =
-                new System.Collections.Generic.List<RadioButton>();
+            var kept = new List<RadioButton>();
             HideUnsupportedLanguageControls(this, kept);
-            if (kept.Count > 1)
-            {
-                kept.Sort(delegate(RadioButton a, RadioButton b)
-                {
-                    return a.Top.CompareTo(b.Top);
-                });
-                Control parent = kept[0].Parent;
-                bool sameParent = parent != null;
-                foreach (RadioButton r in kept)
-                    if (r.Parent != parent) sameParent = false;
-                if (sameParent)
-                {
-                    int top = kept[0].Top;
-                    int left = kept[0].Left;
-                    foreach (RadioButton r in kept)
-                    {
-                        r.AutoSize = true;
-                        r.Location = new System.Drawing.Point(left, top);
-                        top += r.Height + 12;
-                    }
-                }
-            }
+            StackKeptChoices(kept);
 
-            // Default language is English on first launch
+            // Default language is English on first launch.
             radioEnglish.Checked = true;
         }
 
+        // Hide every unsupported language entry (and all flag
+        // pictures), collecting the supported radios that remain.
         private static void HideUnsupportedLanguageControls(
-            Control root, System.Collections.Generic.List<RadioButton> kept)
+            Control root, List<RadioButton> kept)
         {
-            foreach (Control c in root.Controls)
+            foreach (Control child in root.Controls)
             {
-                RadioButton radio = c as RadioButton;
+                var radio = child as RadioButton;
                 if (radio != null)
                 {
-                    if (radio.Name == "radioEnglish" ||
-                        radio.Name == "radioVietnam" ||
-                        radio.Name == "radioChinese")
+                    if (Array.IndexOf(SupportedRadios, radio.Name) >= 0)
                         kept.Add(radio);
                     else
                         radio.Visible = false;
                 }
-                else if (c is PictureBox)
+                else if (child is PictureBox)
                 {
-                    c.Visible = false;
+                    child.Visible = false;
                 }
-                if (c.HasChildren)
-                    HideUnsupportedLanguageControls(c, kept);
+                if (child.HasChildren)
+                    HideUnsupportedLanguageControls(child, kept);
             }
+        }
+
+        // Close the gaps left by the hidden entries: same parent,
+        // sorted by their designer top, restacked from the first one.
+        private static void StackKeptChoices(List<RadioButton> kept)
+        {
+            if (kept.Count <= 1) return;
+            kept.Sort((a, b) => a.Top.CompareTo(b.Top));
+            Control parent = kept[0].Parent;
+            if (parent == null) return;
+            foreach (RadioButton radio in kept)
+                if (radio.Parent != parent) return;
+            int top = kept[0].Top;
+            int left = kept[0].Left;
+            foreach (RadioButton radio in kept)
+            {
+                radio.AutoSize = true;
+                radio.Location = new Point(left, top);
+                top += radio.Height + 12;
+            }
+        }
+
+        // Flag pictures forward their click to the matching radio.
+        private static void ForwardClick(MoonRadio radio)
+        {
+            radio.PerformClick();
+        }
+
+        // Persist the chosen language and reload translations.
+        private static void PersistLanguageChoice()
+        {
+            OptionsHelper.SaveSettings();
+            OptionsHelper.LoadTranslation();
         }
 
         private void pictureBox86_Click(object sender, EventArgs e)
         {
-            radioEnglish.PerformClick();
+            ForwardClick(radioEnglish);
         }
 
         private void pictureBox87_Click(object sender, EventArgs e)
         {
-            radioRussian.PerformClick();
+            ForwardClick(radioRussian);
         }
 
         private void pictureBox88_Click(object sender, EventArgs e)
         {
-            radioHellenic.PerformClick();
+            ForwardClick(radioHellenic);
+        }
+
+        private void pictureBox1_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioTurkish);
+        }
+
+        private void pictureBox2_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioGerman);
+        }
+
+        private void pictureBox3_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioSpanish);
+        }
+
+        private void pictureBox4_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioPortuguese);
+        }
+
+        private void pictureBox5_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioFrench);
+        }
+
+        private void pictureBox6_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioItalian);
+        }
+
+        private void pictureBox7_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioChinese);
+        }
+
+        private void pictureBox8_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioCzech);
+        }
+
+        private void pictureBox9_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioTaiwan);
+        }
+
+        private void pictureBox10_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioChinese);
+        }
+
+        private void pictureBox11_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioPolish);
+        }
+
+        private void pictureBox12_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioArabic);
+        }
+
+        private void pictureBox13_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioKurdish);
+        }
+
+        private void pictureBox14_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioHungarian);
+        }
+
+        private void pictureBox15_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioRomanian);
+        }
+
+        private void pictureBox16_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioDutch);
+        }
+
+        private void pictureBox17_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioJapanese);
+        }
+
+        private void pictureBox18_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioFarsi);
+        }
+
+        private void pictureBox19_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioNepali);
+        }
+
+        private void pictureBox22_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioVietnam);
+        }
+
+        private void pictureBox23_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioUrdu);
+        }
+
+        private void pictureBox25_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioCroatian);
+        }
+
+        private void pictureBox24_Click(object sender, EventArgs e)
+        {
+            ForwardClick(radioIndonesian);
         }
 
         private void radioEnglish_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
+            PersistLanguageChoice();
         }
 
         private void radioRussian_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
+            PersistLanguageChoice();
         }
 
         private void radioHellenic_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox1_Click(object sender, EventArgs e)
-        {
-            radioTurkish.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioTurkish_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
+            PersistLanguageChoice();
         }
 
         private void radioGerman_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox2_Click(object sender, EventArgs e)
-        {
-            radioGerman.PerformClick();
-        }
-
-        private void pictureBox3_Click(object sender, EventArgs e)
-        {
-            radioSpanish.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioSpanish_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
+            PersistLanguageChoice();
         }
 
         private void radioPortuguese_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox4_Click(object sender, EventArgs e)
-        {
-            radioPortuguese.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioFrench_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox5_Click(object sender, EventArgs e)
-        {
-            radioFrench.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioitalian_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox6_Click(object sender, EventArgs e)
-        {
-            radioItalian.PerformClick();
-        }
-
-        private void pictureBox7_Click(object sender, EventArgs e)
-        {
-            radioChinese.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioChinese_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.CN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox8_Click(object sender, EventArgs e)
-        {
-            radioCzech.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioCzech_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
+            PersistLanguageChoice();
         }
 
         private void radioTaiwan_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox9_Click(object sender, EventArgs e)
-        {
-            radioTaiwan.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioKorean_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox10_Click(object sender, EventArgs e)
-        {
-            radioChinese.PerformClick();
-        }
-
-        private void pictureBox11_Click(object sender, EventArgs e)
-        {
-            radioPolish.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioPolish_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
+            PersistLanguageChoice();
         }
 
         private void radioArabic_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox12_Click(object sender, EventArgs e)
-        {
-            radioArabic.PerformClick();
-        }
-
-        private void pictureBox13_Click(object sender, EventArgs e)
-        {
-            radioKurdish.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioKurdish_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox14_Click(object sender, EventArgs e)
-        {
-            radioHungarian.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioHungarian_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
+            PersistLanguageChoice();
         }
 
         private void radioRomanian_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox15_Click(object sender, EventArgs e)
-        {
-            radioRomanian.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioDutch_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox16_Click(object sender, EventArgs e)
-        {
-            radioDutch.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioJapanese_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox17_Click(object sender, EventArgs e)
-        {
-            radioJapanese.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioFarsi_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox18_Click(object sender, EventArgs e)
-        {
-            radioFarsi.PerformClick();
-        }
-
-        private void pictureBox19_Click(object sender, EventArgs e)
-        {
-            radioNepali.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioNepali_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
+            PersistLanguageChoice();
         }
 
         private void radioBulgarian_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
+            PersistLanguageChoice();
         }
 
         private void radioUkrainian_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
+            PersistLanguageChoice();
         }
 
         private void radioVietnam_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.VN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox22_Click(object sender, EventArgs e)
-        {
-            radioVietnam.PerformClick();
-        }
-
-        private void pictureBox23_Click(object sender, EventArgs e)
-        {
-            radioUrdu.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioUrdu_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-        }
-
-        private void pictureBox25_Click(object sender, EventArgs e)
-        {
-            radioCroatian.PerformClick();
-        }
-
-        private void pictureBox24_Click(object sender, EventArgs e)
-        {
-            radioIndonesian.PerformClick();
+            PersistLanguageChoice();
         }
 
         private void radioCroatian_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
+            PersistLanguageChoice();
         }
 
         private void radioIndonesian_CheckedChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
+            PersistLanguageChoice();
         }
+
     }
 }

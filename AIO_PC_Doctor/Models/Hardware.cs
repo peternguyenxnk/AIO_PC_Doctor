@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 
-namespace AIO_PC_Doctor {
-    /// <summary>
-    /// A full representation of all the computer components with the most usual details
-    /// </summary>
+namespace AIO_PC_Doctor
+{
+    // Plain data holders for the hardware inventory screens.
+    // Property names and types are the contract with the WMI readers
+    // and the report builders; keep them stable.
 
-    public sealed class CPU {
+    public sealed class CPU
+    {
         public string Name { get; set; }
         public ByteSize L2CacheSize { get; set; }
         public ByteSize L3CacheSize { get; set; }
@@ -19,7 +21,8 @@ namespace AIO_PC_Doctor {
         public string Revision { get; set; }
     }
 
-    public sealed class RAM {
+    public sealed class RAM
+    {
         public string BankLabel { get; set; }
         public ByteSize Capacity { get; set; }
         public string FormFactor { get; set; }
@@ -30,13 +33,15 @@ namespace AIO_PC_Doctor {
         public string PartNumber { get; set; }
     }
 
-    public sealed class VirtualMemory {
+    public sealed class VirtualMemory
+    {
         public ByteSize TotalVirtualMemory { get; set; }
         public ByteSize AvailableVirtualMemory { get; set; }
         public ByteSize UsedVirtualMemory { get; set; }
     }
 
-    public sealed class GPU {
+    public sealed class GPU
+    {
         public string Name { get; set; }
         public ByteSize Memory { get; set; }
         public UInt32 ResolutionX { get; set; }
@@ -48,7 +53,8 @@ namespace AIO_PC_Doctor {
         public string DriverDate { get; set; }
     }
 
-    public sealed class Disk {
+    public sealed class Disk
+    {
         public UInt32 BytesPerSector { get; set; }
         public string FirmwareRevision { get; set; }
         public string MediaType { get; set; }
@@ -58,7 +64,8 @@ namespace AIO_PC_Doctor {
         public string InterfaceType { get; set; }
     }
 
-    public sealed class Volume {
+    public sealed class Volume
+    {
         public UInt64 BlockSize { get; set; }
         public ByteSize Capacity { get; set; }
         public string Compressed { get; set; }
@@ -72,7 +79,8 @@ namespace AIO_PC_Doctor {
         public string DeviceId { get; set; }
     }
 
-    public sealed class NetworkDevice {
+    public sealed class NetworkDevice
+    {
         public string AdapterType { get; set; }
         public string Manufacturer { get; set; }
         public string ProductName { get; set; }
@@ -81,7 +89,8 @@ namespace AIO_PC_Doctor {
         public string ServiceName { get; set; }
     }
 
-    public sealed class Keyboard {
+    public sealed class Keyboard
+    {
         public string Name { get; set; }
         public string Layout { get; set; }
         public string Status { get; set; }
@@ -89,7 +98,8 @@ namespace AIO_PC_Doctor {
         public string Locked { get; set; }
     }
 
-    public sealed class PointingDevice {
+    public sealed class PointingDevice
+    {
         public string Name { get; set; }
         public string Manufacturer { get; set; }
         public string Status { get; set; }
@@ -100,13 +110,15 @@ namespace AIO_PC_Doctor {
         public string DeviceInterface { get; set; }
     }
 
-    public sealed class AudioDevice {
+    public sealed class AudioDevice
+    {
         public string ProductName { get; set; }
         public string Manufacturer { get; set; }
         public string Status { get; set; }
     }
 
-    public sealed class Motherboard {
+    public sealed class Motherboard
+    {
         public string Model { get; set; }
         public string Manufacturer { get; set; }
         public string Chipset { get; set; }
@@ -114,14 +126,14 @@ namespace AIO_PC_Doctor {
         public string Version { get; set; }
         public string Revision { get; set; }
         public string SystemModel { get; set; }
-
         public string BIOSName { get; set; }
         public string BIOSManufacturer { get; set; }
         public string BIOSVersion { get; set; }
         public string BIOSBuildNumber { get; set; }
     }
 
-    public static class HardwareSummary {
+    public static class HardwareSummary
+    {
         public static List<string> CPUs = new List<string>();
         public static string TotalRAM = string.Empty;
         public static List<string> Motherboards = new List<string>();

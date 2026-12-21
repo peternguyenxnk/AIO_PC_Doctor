@@ -4,12 +4,12 @@ AIO_PC_Doctor.CoreTests/AIO_PC_Doctor.CoreTests.csproj,3426,keep,0,0,,Newtonsoft
 AIO_PC_Doctor.sln,1501,keep,0,0,,
 AIO_PC_Doctor/AIO_PC_Doctor.csproj,32915,keep-after-decoupling,80,169,MainForm×45; AboutForm×5; AppCard×5; FirstRunForm×5; HelperForm×5; HostsEditorForm×5; InfoForm×5; StartupPreviewForm×5; StartupRestoreForm×5; ToggleCard×5; UpdateForm×5; ByteSize×4; Hardware×2; Options×2; ActivityList×1; AppInfo×1; BinaryByteSize×1; ChoicePainter×1; CleanHelper×1; ColorHelper×1; ColorOverrider×1; ColorPicker×1; Constants×1; CoreHelper×1; DebugHelper×1; DecimalByteSize×1; DiskActivityMonitor×1; EmbeddedAssembly×1; Enums×1; ErrorLogger×1; FileHandleHelper×1; FluentButton×1; FluentMessageBox×1; FolderPicker×1; FontHelper×1; GlyphTint×1; HostsHelper×1; IndiciumHelper×1; IntegratorHelper×1; LayoutPanels×1; ListViewColumnSorter×1; LockerList×1; LogoArt×1; ModernTabControls×1; MoonCheck×1; MoonCheckList×1; MoonList×1; MoonMenuRenderer×1; MoonProgress×1; MoonRadio×1; MoonSelect×1; MoonTabs×1; MoonToggle×1; MoonTree×1; NetworkAdapter×1; NetworkMonitor×1; OptionsHelper×1; Palette×1; PingerHelper×1; SidebarNav×1; SilentConfig×1; SilentOps×1; StartupApproval×1; StartupBackupItem×1; StartupCard×1; StartupHelper×1; StartupItem×1; TelemetryData×1; TelemetryHelper×1; TextBoxChrome×1; ThemeManager×1; TipBubble×1; TokenPrivilegeHelper×1; Typography×1; UWPHelper×1; Utilities×1; UwpApp×1; WindowChrome×1; WorkEvent×1; WorkEventArgs×1,Optimizer×2; Newtonsoft×4; ByteSize×6; ColorPicker×1
 AIO_PC_Doctor/AIO_PC_Doctor.ico,8056,keep (phase1 audited),0,0,,
-AIO_PC_Doctor/AboutContent.Hardening.cs,215194,rewrite-review,2,3,Options×2; Hardware×1,
-AIO_PC_Doctor/AboutContent.Maintenance.cs,176743,rewrite-review,2,7,Options×4; Utilities×3,
-AIO_PC_Doctor/AboutContent.Monitoring.cs,133765,rewrite-review,1,7,Hardware×7,
-AIO_PC_Doctor/AboutContent.SuppC.cs,13976,rewrite-review,0,0,,Optimizer×1
-AIO_PC_Doctor/AboutContent.Troubleshoot.cs,10396,rewrite-review,0,0,,
-AIO_PC_Doctor/AboutContent.cs,5237,rewrite-review,2,4,Hardware×2; OptionsHelper×2,
+AIO_PC_Doctor/AboutContent.Hardening.cs,215194,reviewed-original-pending-verification,2,3,Options×2; Hardware×1,
+AIO_PC_Doctor/AboutContent.Maintenance.cs,176743,reviewed-original-pending-verification,2,7,Options×4; Utilities×3,
+AIO_PC_Doctor/AboutContent.Monitoring.cs,133765,reviewed-original-pending-verification,1,7,Hardware×7,
+AIO_PC_Doctor/AboutContent.SuppC.cs,13976,reviewed-original-pending-verification,0,0,,Optimizer×1
+AIO_PC_Doctor/AboutContent.Troubleshoot.cs,10396,reviewed-original-pending-verification,0,0,,
+AIO_PC_Doctor/AboutContent.cs,5536,reviewed-original-pending-verification,2,4,Hardware×2; OptionsHelper×2,
 AIO_PC_Doctor/AboutReferences.cs,6186,keep,0,0,,
 AIO_PC_Doctor/AlertCenterHelper.cs,37986,keep-after-decoupling,5,7,OptionsHelper×2; StartupHelper×2; Hardware×1; MainForm×1; StartupItem×1,Newtonsoft×1
 AIO_PC_Doctor/AppLog.cs,11628,keep,0,0,,
@@ -68,7 +68,7 @@ AIO_PC_Doctor/Controls/UtilitiesPanel.cs,5293,keep-after-decoupling,5,14,Options
 AIO_PC_Doctor/Controls/WifiOptimizerPanel.cs,45989,keep-after-decoupling,6,31,Typography×14; Palette×8; ThemeManager×4; OptionsHelper×3; FluentButton×1; MoonTabs×1,Optimizer×42
 AIO_PC_Doctor/Controls/WingetPanel.cs,41066,keep-after-decoupling,5,16,FluentButton×5; Typography×5; ThemeManager×3; MoonProgress×2; FluentMessageBox×1,
 AIO_PC_Doctor/Controls/YaraScannerPanel.cs,127553,keep-after-decoupling,7,67,Typography×39; FluentButton×10; ThemeManager×9; Palette×5; OptionsHelper×2; MoonTabs×1; Options×1,
-AIO_PC_Doctor/CopyQueueAboutContent.cs,14328,rewrite-review,1,2,OptionsHelper×2,
+AIO_PC_Doctor/CopyQueueAboutContent.cs,14328,reviewed-original-pending-verification,1,2,OptionsHelper×2,
 AIO_PC_Doctor/CopyQueueHelper.cs,51644,keep,0,0,,Newtonsoft×1
 AIO_PC_Doctor/CopyQueueScheduleHelper.cs,18688,keep,0,0,,
 AIO_PC_Doctor/DeliveryLogStore.cs,16236,keep,0,0,,Newtonsoft×1
@@ -133,7 +133,7 @@ AIO_PC_Doctor/SystemTuningHelper.cs,148296,keep-after-decoupling,5,364,Utilities
 AIO_PC_Doctor/TinyToolsHelper.cs,23977,keep,0,0,,
 AIO_PC_Doctor/ToggleCatalog.cs,27376,keep-after-decoupling,1,1,Hardware×1,
 AIO_PC_Doctor/ToggleStateReader.cs,53622,keep-after-decoupling,2,4,OptionsHelper×3; Utilities×1,
-AIO_PC_Doctor/TroubleshootCatalog.cs,126708,rewrite-review,1,3,Hardware×3,
+AIO_PC_Doctor/TroubleshootCatalog.cs,126708,reviewed-original-pending-verification,1,3,Hardware×3,
 AIO_PC_Doctor/TroubleshooterHelper.cs,28280,keep-after-decoupling,1,1,Hardware×1,
 AIO_PC_Doctor/TweakDescriptions.cs,200660,rewrite-review,3,15,OptionsHelper×9; Hardware×3; ToggleCard×3,
 AIO_PC_Doctor/TweakUndoHelper.cs,26941,keep-after-decoupling,3,3,MainForm×1; Options×1; ToggleCard×1,Newtonsoft×2
@@ -167,8 +167,8 @@ ui-demo/app.js,12138,keep,0,0,,
 ui-demo/dashboard.js,4399,keep,0,0,,
 ui-demo/extract.py,15286,keep-after-decoupling,3,24,MainForm×21; Options×2; ToggleCard×1,
 ui-demo/index.html,1149,keep,0,0,,
-ui-demo/inventory.md,146039,rewrite-review,3,231,MainForm×212; Options×18; Hardware×1,Optimizer×4
+ui-demo/inventory.md,142793,reviewed-original-pending-verification,3,231,MainForm×212; Options×18; Hardware×1,Optimizer×4
 ui-demo/live.js,10748,keep,0,0,,
 ui-demo/overview.js,5822,keep,0,0,,
-ui-demo/source-data.js,234552,rewrite-review,3,250,MainForm×219; Options×27; Hardware×4,Optimizer×11
+ui-demo/source-data.js,229438,reviewed-original-pending-verification,3,250,MainForm×219; Options×27; Hardware×4,Optimizer×11
 ui-demo/styles.css,13000,keep,0,0,,

@@ -1,5 +1,42 @@
 # Clean-room provenance: status at Phase 1 head and Phases 2–6 plan
 
+> Batch E update (2026-12-21, head `13c9e832`): the 10 remaining
+> `new173-rewrite-review` files (six `AboutContent*`, 
+> `CopyQueueAboutContent.cs`, `TroubleshootCatalog.cs`,
+> `ui-demo/inventory.md`, `ui-demo/source-data.js`) were reviewed
+> against the old baseline `backup/cleanroom-phase1-20261221`
+> (`8e60e678`). The About/catalog text is project-original
+> EN/VI/zh-Hans material (the only "Optimizer" mentions are the
+> Wi-Fi Optimizer feature and the TCP Optimizer catalog entry);
+> inventory/source-data now trace **152 entries in 12 groups** plus
+> the 3 shared Ctrl+K pages. They are reclassified
+> `new173-reviewed-original-pending-verification` — reviewed, not
+> proven clean: CI, VM, screenshot and the final similarity audit
+> still apply. Three guidance-only troubleshoot entries were raised
+> to risk 3 so they can never run. GPL-3.0 with Optimizer/hellzerg
+> attribution remains; the proprietary target license does **not**
+> apply.
+>
+> Manifest at `13c9e832` (525 files): phase1-replaced/audited 205,
+> rewritten-pending-ci-vm-screenshot 85, new173-keep-after-decoupling
+> 97, new173-keep 53, derivative-remaining 51 plus 3 Phase-1-edit-only
+> (`MainForm.cs`, `FirstRunForm.cs`, `OptionsHelper.cs`),
+> exact-upstream-remaining 4 (`LICENSE`, embedded
+> `Newtonsoft.Json.dll`, `App.config`, `Settings.settings`),
+> the 5 former unknown files reviewed-original pending
+> verification, added-after-baseline 11,
+> added-cleanroom-pending-ci 1, and the 10 Batch E reviewed files.
+> Remaining blockers to 100%: rewrite the 54 derivative files
+> (incl. `MainForm.Designer.cs`/`MainForm.resx`/`Program.cs` and
+> ByteSize), delete/replace the 3 non-LICENSE exact files, decouple the 97 keep-after-decoupling files
+> from derivative types, add the missing NuGet MIT/Microsoft notice
+> texts, record UniKey GPL source availability, then CI + VM +
+> screenshot proof, an independent similarity audit, legal review,
+> and a fresh-history clean release. The sections below are the
+> historical Phase 1 audit (`ad26023`) and phase plan; counts there
+> are superseded by this update and by
+> `docs/provenance/PROVENANCE_MANIFEST.csv`.
+
 > Batch C update (2026-12-21): cards, MoonTabs/ModernTabControls,
 > MainForm.ModernTabs, SidebarNav, TipBubble, ColorPicker and
 > ColorHelper were rewritten with unchanged API/layout/navigation;

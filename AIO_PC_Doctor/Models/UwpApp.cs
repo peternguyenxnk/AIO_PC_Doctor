@@ -2,11 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 
-namespace AIO_PC_Doctor {
-    /// <summary>
-    /// An installed packaged (UWP / Store) app, grouped by package name across architectures.
-    /// </summary>
-    public sealed class UwpApp {
+namespace AIO_PC_Doctor
+{
+    // An installed packaged (UWP / Store) app, grouped by package name
+    // across architectures. FullNames holds every architecture found.
+    public sealed class UwpApp
+    {
         public string Name { get; set; }
         public string DisplayName { get; set; }
         public string InstallLocation { get; set; }
@@ -18,7 +19,7 @@ namespace AIO_PC_Doctor {
         public bool IsRemovable { get; set; }
         public List<string> FullNames { get; } = new List<string>();
 
-        /// <summary>Preloaded, detached copy of the package logo (may be null).</summary>
+        // Preloaded, detached copy of the package logo (may be null).
         public Image Logo { get; set; }
 
         public string Title

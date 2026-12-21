@@ -3,769 +3,405 @@ using System;
 using System.Collections.Generic;
 using System.Management;
 
-namespace AIO_PC_Doctor {
-    public static class IndiciumHelper {
+namespace AIO_PC_Doctor
+{
+    // Hardware inventory read from WMI (Win32_* classes). Every
+    // query is best-effort: a failing class logs and yields whatever
+    // was collected, so one broken provider cannot blank the screen.
+    public static class IndiciumHelper
+    {
         public static List<Volume> Volumes = new List<Volume>();
         public static List<Volume> Opticals = new List<Volume>();
         public static List<Volume> Removables = new List<Volume>();
-
         public static List<NetworkDevice> PhysicalAdapters = new List<NetworkDevice>();
         public static List<NetworkDevice> VirtualAdapters = new List<NetworkDevice>();
-
         public static List<Keyboard> Keyboards = new List<Keyboard>();
         public static List<PointingDevice> PointingDevices = new List<PointingDevice>();
 
-        public static List<CPU> GetCPUs()
-        {
-            List<CPU> CPUs = new List<CPU>();
-            CPU cpu;
+        // ---- WMI plumbing -----------------------------------------
 
+        static void Query(string className, string logName, Action<ManagementObject> read)
+        {
             try
             {
-                ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT * FROM Win32_Processor");
-                foreach (ManagementObject mo in searcher.Get())
+                using (ManagementObjectSearcher searcher =
+                    new ManagementObjectSearcher("SELECT * FROM " + className))
+                using (ManagementObjectCollection results = searcher.Get())
                 {
-                    cpu = new CPU();
-
-                    cpu.Name = Convert.ToString(mo.Properties["Name"].Value);
-                    cpu.L2CacheSize = ByteSize.FromKiloBytes(Convert.ToDouble(mo.Properties["L2CacheSize"].Value));
-                    cpu.L3CacheSize = ByteSize.FromKiloBytes(Convert.ToDouble(mo.Properties["L3CacheSize"].Value));
-                    cpu.Cores = Convert.ToUInt32(mo.Properties["NumberOfCores"].Value);
-
-                    // ThreadCount is for Windows 10+
-                    //cpu.Threads = Convert.ToUInt32(mo.Properties["ThreadCount"].Value);
-
-                    cpu.LogicalCpus = Convert.ToUInt32(mo.Properties["NumberOfLogicalProcessors"].Value);
-
-                    if (Utilities.CurrentWindowsVersion != WindowsVersion.Windows7)
+                    foreach (ManagementObject item in results)
                     {
-                        bool temp = Convert.ToBoolean(mo.Properties["VirtualizationFirmwareEnabled"].Value);
-                        cpu.Virtualization = (temp) ? "Yes" : "No";
+                        using (item) { read(item); }
                     }
-                    else
-                    {
-                        cpu.Virtualization = "-";
-                    }
-
-                    cpu.Stepping = Convert.ToString(mo.Properties["Description"].Value);
-                    cpu.Revision = Convert.ToString(mo.Properties["Revision"].Value);
-
-                    try
-                    {
-                        ManagementObjectSearcher searcher2 = new ManagementObjectSearcher("SELECT * FROM Win32_OperatingSystem");
-                        foreach (ManagementObject mo2 in searcher2.Get())
-                        {
-                            bool temp2 = Convert.ToBoolean(mo2.Properties["DataExecutionPrevention_Available"].Value);
-                            cpu.DataExecutionPrevention = (temp2) ? "Yes" : "No";
-                        }
-                    }
-                    catch
-                    {
-                        cpu.DataExecutionPrevention = "-";
-                    }
-
-                    if (string.IsNullOrEmpty(cpu.Name)) cpu.Name = GetCPUNameAlternative();
-
-                    CPUs.Add(cpu);
                 }
             }
             catch (Exception ex)
             {
-                Logger.LogError("IndiciumHelper.GetCPUs", ex.Message, ex.StackTrace);
+                Logger.LogError(logName, ex.Message, ex.StackTrace);
             }
-
-            return CPUs;
         }
 
-        private static string GetCPUNameAlternative()
+        static object Value(ManagementObject item, string property)
         {
-            using (RegistryKey key = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0", false))
+            PropertyData data = item.Properties[property];
+            return data == null ? null : data.Value;
+        }
+
+        static string Text(ManagementObject item, string property)
+        {
+            return Convert.ToString(Value(item, property));
+        }
+
+        static string YesNo(ManagementObject item, string property)
+        {
+            return Convert.ToBoolean(Value(item, property)) ? "Yes" : "No";
+        }
+
+        static ByteSize KiloBytes(ManagementObject item, string property)
+        {
+            return ByteSize.FromKiloBytes(Convert.ToDouble(Value(item, property)));
+        }
+
+        static ByteSize Bytes(ManagementObject item, string property)
+        {
+            return ByteSize.FromBytes(Convert.ToDouble(Value(item, property)));
+        }
+
+        // ---- inventory --------------------------------------------
+
+        public static List<CPU> GetCPUs()
+        {
+            List<CPU> cpus = new List<CPU>();
+            Query("Win32_Processor", "IndiciumHelper.GetCPUs", delegate(ManagementObject mo)
             {
-                return key.GetValue("ProcessorNameString").ToString();
+                CPU cpu = new CPU
+                {
+                    Name = Text(mo, "Name"),
+                    L2CacheSize = KiloBytes(mo, "L2CacheSize"),
+                    L3CacheSize = KiloBytes(mo, "L3CacheSize"),
+                    Cores = Convert.ToUInt32(Value(mo, "NumberOfCores")),
+                    LogicalCpus = Convert.ToUInt32(Value(mo, "NumberOfLogicalProcessors")),
+                    Virtualization = Utilities.CurrentWindowsVersion == WindowsVersion.Windows7
+                        ? "-" : YesNo(mo, "VirtualizationFirmwareEnabled"),
+                    Stepping = Text(mo, "Description"),
+                    Revision = Text(mo, "Revision"),
+                    DataExecutionPrevention = "-"
+                };
+
+                Query("Win32_OperatingSystem", "IndiciumHelper.GetCPUs",
+                    delegate(ManagementObject os)
+                    {
+                        cpu.DataExecutionPrevention =
+                            YesNo(os, "DataExecutionPrevention_Available");
+                    });
+
+                if (string.IsNullOrEmpty(cpu.Name)) cpu.Name = CpuNameFromRegistry();
+                cpus.Add(cpu);
+            });
+            return cpus;
+        }
+
+        static string CpuNameFromRegistry()
+        {
+            try
+            {
+                using (RegistryKey key = Registry.LocalMachine.OpenSubKey(
+                    @"HARDWARE\DESCRIPTION\System\CentralProcessor\0", false))
+                {
+                    object value = key == null ? null : key.GetValue("ProcessorNameString");
+                    return value == null ? string.Empty : value.ToString();
+                }
+            }
+            catch
+            {
+                return string.Empty;
             }
         }
 
         public static VirtualMemory GetVM()
         {
             VirtualMemory vm = new VirtualMemory();
-
-            try
+            Query("Win32_OperatingSystem", "IndiciumHelper.GetVM", delegate(ManagementObject mo)
             {
-                ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT * FROM Win32_OperatingSystem");
-                foreach (ManagementObject mo in searcher.Get())
-                {
-                    vm.TotalVirtualMemory = ByteSize.FromKiloBytes(Convert.ToUInt64(mo.Properties["TotalVirtualMemorySize"].Value));
-                    vm.AvailableVirtualMemory = ByteSize.FromKiloBytes(Convert.ToUInt64(mo.Properties["FreeVirtualMemory"].Value));
-                    vm.UsedVirtualMemory = vm.TotalVirtualMemory.Subtract(vm.AvailableVirtualMemory);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("IndiciumHelper.GetVM", ex.Message, ex.StackTrace);
-            }
-
+                vm.TotalVirtualMemory = ByteSize.FromKiloBytes(
+                    Convert.ToUInt64(Value(mo, "TotalVirtualMemorySize")));
+                vm.AvailableVirtualMemory = ByteSize.FromKiloBytes(
+                    Convert.ToUInt64(Value(mo, "FreeVirtualMemory")));
+                vm.UsedVirtualMemory = vm.TotalVirtualMemory.Subtract(vm.AvailableVirtualMemory);
+            });
             return vm;
         }
 
         public static List<RAM> GetRAM()
         {
             List<RAM> modules = new List<RAM>();
-            RAM module;
-
-            try
+            Query("Win32_PhysicalMemory", "IndiciumHelper.GetRAM", delegate(ManagementObject mo)
             {
-                ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT * FROM Win32_PhysicalMemory");
-                foreach (ManagementObject mo in searcher.Get())
+                modules.Add(new RAM
                 {
-                    module = new RAM();
-
-                    module.BankLabel = Convert.ToString(mo.Properties["BankLabel"].Value);
-                    module.DeviceLocator = Convert.ToString(mo.Properties["DeviceLocator"].Value);
-                    module.PartNumber = Convert.ToString(mo.Properties["PartNumber"].Value);
-                    module.Capacity = ByteSize.FromBytes(Convert.ToDouble(mo.Properties["Capacity"].Value));
-                    module.Manufacturer = Convert.ToString(mo.Properties["Manufacturer"].Value);
-                    module.Speed = Convert.ToUInt32(mo.Properties["Speed"].Value);
-                    UInt16 memorytype = Convert.ToUInt16(mo.Properties["MemoryType"].Value);
-                    UInt16 formfactor = Convert.ToUInt16(mo.Properties["FormFactor"].Value);
-                    module.MemoryType = SanitizeMemoryType(memorytype);
-                    module.FormFactor = SanitizeFormFactor(formfactor);
-
-                    modules.Add(module);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("IndiciumHelper.GetRAM", ex.Message, ex.StackTrace);
-            }
-
+                    BankLabel = Text(mo, "BankLabel"),
+                    DeviceLocator = Text(mo, "DeviceLocator"),
+                    PartNumber = Text(mo, "PartNumber"),
+                    Capacity = Bytes(mo, "Capacity"),
+                    Manufacturer = Text(mo, "Manufacturer"),
+                    Speed = Convert.ToUInt32(Value(mo, "Speed")),
+                    MemoryType = MemoryTypeName(Convert.ToUInt16(Value(mo, "MemoryType"))),
+                    FormFactor = FormFactorName(Convert.ToUInt16(Value(mo, "FormFactor")))
+                });
+            });
             return modules;
         }
 
         public static List<Motherboard> GetMotherboards()
         {
-            List<Motherboard> mobos = new List<Motherboard>();
-
-            try
+            List<Motherboard> boards = new List<Motherboard>();
+            Query("Win32_BaseBoard", "IndiciumHelper.GetMotherboards", delegate(ManagementObject mo)
             {
-                ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT * FROM Win32_BaseBoard");
-                foreach (ManagementObject mo in searcher.Get())
+                Motherboard board = new Motherboard
                 {
-                    Motherboard mobo = new Motherboard();
+                    Model = Text(mo, "Model"),
+                    Manufacturer = Text(mo, "Manufacturer"),
+                    Product = Text(mo, "Product"),
+                    Version = Text(mo, "Version")
+                };
 
-                    mobo.Model = Convert.ToString(mo.Properties["Model"].Value);
-                    mobo.Manufacturer = Convert.ToString(mo.Properties["Manufacturer"].Value);
-                    mobo.Product = Convert.ToString(mo.Properties["Product"].Value);
-                    mobo.Version = Convert.ToString(mo.Properties["Version"].Value);
-
-                    try
+                Query("Win32_IDEController", "IndiciumHelper.GetMotherboards",
+                    delegate(ManagementObject ide)
                     {
-                        ManagementObjectSearcher searcher2 = new ManagementObjectSearcher("SELECT * FROM Win32_IDEController");
-                        foreach (ManagementObject mo2 in searcher2.Get())
-                        {
-                            mobo.Chipset = Convert.ToString(mo2.Properties["Description"].Value);
-                        }
-                    }
-                    catch { }
-
-                    try
+                        board.Chipset = Text(ide, "Description");
+                        board.Revision = Text(ide, "RevisionNumber");
+                    });
+                Query("Win32_ComputerSystem", "IndiciumHelper.GetMotherboards",
+                    delegate(ManagementObject system)
                     {
-                        ManagementObjectSearcher searcher3 = new ManagementObjectSearcher("SELECT * FROM Win32_IDEController");
-                        foreach (ManagementObject mo3 in searcher3.Get())
-                        {
-                            mobo.Revision = Convert.ToString(mo3.Properties["RevisionNumber"].Value);
-                        }
-                    }
-                    catch { }
-
-                    try
+                        board.SystemModel = Text(system, "Model");
+                    });
+                Query("Win32_BIOS", "IndiciumHelper.GetMotherboards",
+                    delegate(ManagementObject bios)
                     {
-                        ManagementObjectSearcher searcher4 = new ManagementObjectSearcher("SELECT * FROM Win32_ComputerSystem");
-                        foreach (ManagementObject mo4 in searcher4.Get())
-                        {
-                            mobo.SystemModel = Convert.ToString(mo4.Properties["Model"].Value);
-                        }
-                    }
-                    catch { }
+                        board.BIOSName = Text(bios, "Name");
+                        board.BIOSManufacturer = Text(bios, "Manufacturer");
+                        board.BIOSVersion = Text(bios, "Version");
+                        board.BIOSBuildNumber = Text(bios, "BuildNumber");
+                    });
 
-                    ManagementObjectSearcher searcher5 = new ManagementObjectSearcher("SELECT * FROM Win32_BIOS");
-                    foreach (ManagementObject mo5 in searcher5.Get())
-                    {
-                        mobo.BIOSName = Convert.ToString(mo5.Properties["Name"].Value);
-                        mobo.BIOSManufacturer = Convert.ToString(mo5.Properties["Manufacturer"].Value);
-                        mobo.BIOSVersion = Convert.ToString(mo5.Properties["Version"].Value);
-                        mobo.BIOSBuildNumber = Convert.ToString(mo5.Properties["BuildNumber"].Value);
-                        //ReleaseDate = DateTime.Parse(mo.Properties["ReleaseDate"].Value.ToString());
-                    }
-
-                    mobos.Add(mobo);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("IndiciumHelper.GetMotherboards", ex.Message, ex.StackTrace);
-            }
-
-            return mobos;
+                boards.Add(board);
+            });
+            return boards;
         }
 
         public static List<Disk> GetDisks()
         {
             List<Disk> disks = new List<Disk>();
-
-            try
+            Query("Win32_DiskDrive", "IndiciumHelper.GetDisks", delegate(ManagementObject mo)
             {
-                ManagementObjectSearcher searcher2 = new ManagementObjectSearcher("SELECT * FROM Win32_DiskDrive");
-                foreach (ManagementObject mo2 in searcher2.Get())
+                disks.Add(new Disk
                 {
-                    Disk disk = new Disk();
-
-                    disk.Model = Convert.ToString(mo2.Properties["Model"].Value);
-                    disk.BytesPerSector = Convert.ToUInt32(mo2.Properties["BytesPerSector"].Value);
-                    disk.FirmwareRevision = Convert.ToString(mo2.Properties["FirmwareRevision"].Value);
-                    disk.MediaType = Convert.ToString(mo2.Properties["MediaType"].Value);
-                    disk.SerialNumber = Convert.ToString(mo2.Properties["SerialNumber"].Value);
-                    disk.InterfaceType = Convert.ToString(mo2.Properties["InterfaceType"].Value);
-                    disk.Capacity = ByteSize.FromBytes(Convert.ToDouble(mo2.Properties["Size"].Value));
-
-                    disks.Add(disk);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("IndiciumHelper.GetDisks", ex.Message, ex.StackTrace);
-            }
-
+                    Model = Text(mo, "Model"),
+                    BytesPerSector = Convert.ToUInt32(Value(mo, "BytesPerSector")),
+                    FirmwareRevision = Text(mo, "FirmwareRevision"),
+                    MediaType = Text(mo, "MediaType"),
+                    SerialNumber = Text(mo, "SerialNumber"),
+                    InterfaceType = Text(mo, "InterfaceType"),
+                    Capacity = Bytes(mo, "Size")
+                });
+            });
             return disks;
         }
 
         public static void GetVolumes()
         {
-            // Static lists must be cleared per call: appending without clearing duplicated
-            // every partition on each Hardware refresh (owner screenshot 2026-12-18).
+            // Cleared per call: appending duplicated every partition
+            // on each Hardware refresh.
             Volumes.Clear();
             Opticals.Clear();
             Removables.Clear();
-            try
+
+            Query("Win32_Volume", "IndiciumHelper.GetVolumes", delegate(ManagementObject mo)
             {
-                ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT * FROM Win32_Volume");
-                foreach (ManagementObject mo in searcher.Get())
+                uint driveType = Convert.ToUInt32(Value(mo, "DriveType"));
+                Volume volume = new Volume
                 {
-                    Volume volume = new Volume();
+                    BlockSize = Convert.ToUInt64(Value(mo, "BlockSize")),
+                    Capacity = Bytes(mo, "Capacity"),
+                    Compressed = YesNo(mo, "Compressed"),
+                    DriveLetter = Text(mo, "DriveLetter"),
+                    DriveType = DriveTypeName(driveType),
+                    FileSystem = Text(mo, "FileSystem"),
+                    FreeSpace = Bytes(mo, "FreeSpace"),
+                    Indexing = YesNo(mo, "IndexingEnabled"),
+                    Label = Text(mo, "Label"),
+                    DeviceId = Text(mo, "DeviceID")
+                };
+                volume.UsedSpace = volume.Capacity.Subtract(volume.FreeSpace);
 
-                    volume.BlockSize = Convert.ToUInt64(mo.Properties["BlockSize"].Value);
-                    volume.Capacity = ByteSize.FromBytes(Convert.ToDouble(mo.Properties["Capacity"].Value));
-                    bool temp = Convert.ToBoolean(mo.Properties["Compressed"].Value);
-                    volume.Compressed = (temp) ? "Yes" : "No";
-                    volume.DriveLetter = Convert.ToString(mo.Properties["DriveLetter"].Value);
-                    UInt32 i = Convert.ToUInt32(mo.Properties["DriveType"].Value);
-                    volume.DriveType = SanitizeDriveType(i);
-                    volume.FileSystem = Convert.ToString(mo.Properties["FileSystem"].Value);
-                    volume.FreeSpace = ByteSize.FromBytes(Convert.ToDouble(mo.Properties["FreeSpace"].Value));
-                    volume.UsedSpace = volume.Capacity.Subtract(volume.FreeSpace);
-                    bool temp2 = Convert.ToBoolean(mo.Properties["IndexingEnabled"].Value);
-                    volume.Indexing = (temp2) ? "Yes" : "No";
-                    volume.Label = Convert.ToString(mo.Properties["Label"].Value);
-                    volume.DeviceId = Convert.ToString(mo.Properties["DeviceID"].Value);
-
-                    if (i == 2)
-                    {
-                        Removables.Add(volume);
-                    }
-                    else if (i == 5)
-                    {
-                        Opticals.Add(volume);
-                    }
-                    else
-                    {
-                        Volumes.Add(volume);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("IndiciumHelper.GetVolumes", ex.Message, ex.StackTrace);
-            }
+                if (driveType == 2) Removables.Add(volume);
+                else if (driveType == 5) Opticals.Add(volume);
+                else Volumes.Add(volume);
+            });
         }
 
         public static void GetPeripherals()
         {
             Keyboards.Clear();
             PointingDevices.Clear();
-            try
+
+            Query("Win32_Keyboard", "IndiciumHelper.GetKeyboards", delegate(ManagementObject mo)
             {
-                ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT * FROM Win32_Keyboard");
-                foreach (ManagementObject mo in searcher.Get())
+                Keyboards.Add(new Keyboard
                 {
-                    Keyboard keyboard = new Keyboard();
+                    Name = Text(mo, "Description"),
+                    Layout = Text(mo, "Layout"),
+                    Status = Text(mo, "Status"),
+                    FunctionKeys = Convert.ToUInt16(Value(mo, "NumberOfFunctionKeys")),
+                    Locked = YesNo(mo, "IsLocked")
+                });
+            });
 
-                    keyboard.Name = Convert.ToString(mo.Properties["Description"].Value);
-                    keyboard.Layout = Convert.ToString(mo.Properties["Layout"].Value);
-                    keyboard.Status = Convert.ToString(mo.Properties["Status"].Value);
-                    keyboard.FunctionKeys = Convert.ToUInt16(mo.Properties["NumberOfFunctionKeys"].Value);
-                    bool temp = Convert.ToBoolean(mo.Properties["IsLocked"].Value);
-                    keyboard.Locked = (temp) ? "Yes" : "No";
-
-                    Keyboards.Add(keyboard);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("IndiciumHelper.GetKeyboards", ex.Message, ex.StackTrace);
-            }
-
-            try
-            {
-                ManagementObjectSearcher searcher2 = new ManagementObjectSearcher("SELECT * FROM Win32_PointingDevice");
-                foreach (ManagementObject mo2 in searcher2.Get())
+            Query("Win32_PointingDevice", "IndiciumHelper.GetPointingDevices",
+                delegate(ManagementObject mo)
                 {
-                    PointingDevice pointingDevice = new PointingDevice();
-
-                    pointingDevice.Name = Convert.ToString(mo2.Properties["Description"].Value);
-                    pointingDevice.Manufacturer = Convert.ToString(mo2.Properties["Manufacturer"].Value);
-                    pointingDevice.Status = Convert.ToString(mo2.Properties["Status"].Value);
-                    pointingDevice.Buttons = Convert.ToUInt16(mo2.Properties["NumberOfButtons"].Value);
-                    bool temp = Convert.ToBoolean(mo2.Properties["IsLocked"].Value);
-                    pointingDevice.Locked = (temp) ? "Yes" : "No";
-                    pointingDevice.HardwareType = Convert.ToString(mo2.Properties["HardwareType"].Value);
-                    UInt16 i = Convert.ToUInt16(mo2.Properties["PointingType"].Value);
-                    pointingDevice.PointingType = SanitizePointingType(i);
-                    UInt16 i2 = Convert.ToUInt16(mo2.Properties["DeviceInterface"].Value);
-                    pointingDevice.DeviceInterface = SanitizeDeviceInterface(i2);
-
-                    PointingDevices.Add(pointingDevice);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("IndiciumHelper.GetPointingDevices", ex.Message, ex.StackTrace);
-            }
+                    PointingDevices.Add(new PointingDevice
+                    {
+                        Name = Text(mo, "Description"),
+                        Manufacturer = Text(mo, "Manufacturer"),
+                        Status = Text(mo, "Status"),
+                        Buttons = Convert.ToUInt16(Value(mo, "NumberOfButtons")),
+                        Locked = YesNo(mo, "IsLocked"),
+                        HardwareType = Text(mo, "HardwareType"),
+                        PointingType = PointingTypeName(
+                            Convert.ToUInt16(Value(mo, "PointingType"))),
+                        DeviceInterface = DeviceInterfaceName(
+                            Convert.ToUInt16(Value(mo, "DeviceInterface")))
+                    });
+                });
         }
 
         public static List<GPU> GetGPUs()
         {
-            List<GPU> GPUs = new List<GPU>();
-
-            try
+            List<GPU> gpus = new List<GPU>();
+            Query("Win32_VideoController", "IndiciumHelper.GetGPUs", delegate(ManagementObject mo)
             {
-                ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT * FROM Win32_VideoController");
-                foreach (ManagementObject mo in searcher.Get())
+                gpus.Add(new GPU
                 {
-                    GPU gpu = new GPU();
-
-                    gpu.Name = Convert.ToString(mo.Properties["Name"].Value);
-                    gpu.Memory = ByteSize.FromBytes(Convert.ToDouble(mo.Properties["AdapterRAM"].Value));
-                    gpu.ResolutionX = Convert.ToUInt32(mo.Properties["CurrentHorizontalResolution"].Value);
-                    gpu.ResolutionY = Convert.ToUInt32(mo.Properties["CurrentVerticalResolution"].Value);
-                    gpu.RefreshRate = Convert.ToUInt32(mo.Properties["CurrentRefreshRate"].Value);
-                    gpu.DACType = Convert.ToString(mo.Properties["AdapterDACType"].Value);
-                    gpu.DriverVersion = Convert.ToString(mo.Properties["DriverVersion"].Value);
-                    gpu.DriverDate = Convert.ToString(mo.Properties["DriverDate"].Value);
-                    UInt16 vtype = Convert.ToUInt16(mo.Properties["VideoMemoryType"].Value);
-                    gpu.VideoMemoryType = SanitizeVideoMemoryType(vtype);
-
-                    GPUs.Add(gpu);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("IndiciumHelper.GetGPUs", ex.Message, ex.StackTrace);
-            }
-
-            return GPUs;
+                    Name = Text(mo, "Name"),
+                    Memory = Bytes(mo, "AdapterRAM"),
+                    ResolutionX = Convert.ToUInt32(Value(mo, "CurrentHorizontalResolution")),
+                    ResolutionY = Convert.ToUInt32(Value(mo, "CurrentVerticalResolution")),
+                    RefreshRate = Convert.ToUInt32(Value(mo, "CurrentRefreshRate")),
+                    DACType = Text(mo, "AdapterDACType"),
+                    DriverVersion = Text(mo, "DriverVersion"),
+                    DriverDate = Text(mo, "DriverDate"),
+                    VideoMemoryType = VideoMemoryTypeName(
+                        Convert.ToUInt16(Value(mo, "VideoMemoryType")))
+                });
+            });
+            return gpus;
         }
 
         public static void GetNetworkAdapters()
         {
             PhysicalAdapters.Clear();
             VirtualAdapters.Clear();
-            try
-            {
-                ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT * FROM Win32_NetworkAdapter");
-                foreach (ManagementObject mo in searcher.Get())
+
+            Query("Win32_NetworkAdapter", "IndiciumHelper.GetNetworkAdapters",
+                delegate(ManagementObject mo)
                 {
-                    NetworkDevice adapter = new NetworkDevice();
-
-                    adapter.AdapterType = Convert.ToString(mo.Properties["AdapterType"].Value);
-                    adapter.Manufacturer = Convert.ToString(mo.Properties["Manufacturer"].Value);
-                    adapter.ProductName = Convert.ToString(mo.Properties["ProductName"].Value);
-                    bool temp = Convert.ToBoolean(mo.Properties["PhysicalAdapter"].Value);
-                    adapter.PhysicalAdapter = (temp) ? "Yes" : "No";
-                    adapter.MacAddress = Convert.ToString(mo.Properties["MacAddress"].Value);
-                    adapter.ServiceName = Convert.ToString(mo.Properties["ServiceName"].Value);
-
-                    if (temp)
+                    bool physical = Convert.ToBoolean(Value(mo, "PhysicalAdapter"));
+                    NetworkDevice adapter = new NetworkDevice
                     {
-                        PhysicalAdapters.Add(adapter);
-                    }
-                    else
-                    {
-                        VirtualAdapters.Add(adapter);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("IndiciumHelper.GetNetworkAdapters", ex.Message, ex.StackTrace);
-            }
+                        AdapterType = Text(mo, "AdapterType"),
+                        Manufacturer = Text(mo, "Manufacturer"),
+                        ProductName = Text(mo, "ProductName"),
+                        PhysicalAdapter = physical ? "Yes" : "No",
+                        MacAddress = Text(mo, "MacAddress"),
+                        ServiceName = Text(mo, "ServiceName")
+                    };
+                    if (physical) PhysicalAdapters.Add(adapter);
+                    else VirtualAdapters.Add(adapter);
+                });
         }
 
         public static List<AudioDevice> GetAudioDevices()
         {
-            List<AudioDevice> audioDevices = new List<AudioDevice>();
-
-            try
-            {
-                ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT * FROM Win32_SoundDevice");
-                foreach (ManagementObject mo in searcher.Get())
+            List<AudioDevice> devices = new List<AudioDevice>();
+            Query("Win32_SoundDevice", "IndiciumHelper.GetAudioDevices",
+                delegate(ManagementObject mo)
                 {
-                    AudioDevice device = new AudioDevice();
-
-                    device.ProductName = Convert.ToString(mo.Properties["ProductName"].Value);
-                    device.Manufacturer = Convert.ToString(mo.Properties["Manufacturer"].Value);
-                    device.Status = Convert.ToString(mo.Properties["Status"].Value);
-
-                    audioDevices.Add(device);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("IndiciumHelper.GetAudioDevices", ex.Message, ex.StackTrace);
-            }
-
-            return audioDevices;
+                    devices.Add(new AudioDevice
+                    {
+                        ProductName = Text(mo, "ProductName"),
+                        Manufacturer = Text(mo, "Manufacturer"),
+                        Status = Text(mo, "Status")
+                    });
+                });
+            return devices;
         }
 
-        private static string SanitizeDriveType(UInt32 i)
+        // ---- WMI code tables (values from the Win32 class docs) ---
+
+        static string Lookup(Dictionary<int, string> table, int code)
         {
-            string result = string.Empty;
-
-            switch (i)
-            {
-                case 0:
-                    result = "Unknown";
-                    break;
-                case 1:
-                    result = "No Root Directory";
-                    break;
-                case 2:
-                    result = "Removable Disk";
-                    break;
-                case 3:
-                    result = "Local Disk";
-                    break;
-                case 4:
-                    result = "Network Drive";
-                    break;
-                case 5:
-                    result = "Compact Disk";
-                    break;
-                case 6:
-                    result = "RAM Disk";
-                    break;
-            }
-
-            return result;
+            string name;
+            return table.TryGetValue(code, out name) ? name : string.Empty;
         }
 
-        private static string SanitizeVideoMemoryType(UInt16 i)
+        static readonly Dictionary<int, string> DriveTypes = new Dictionary<int, string>
         {
-            string result = string.Empty;
+            { 0, "Unknown" }, { 1, "No Root Directory" }, { 2, "Removable Disk" },
+            { 3, "Local Disk" }, { 4, "Network Drive" }, { 5, "Compact Disk" },
+            { 6, "RAM Disk" }
+        };
 
-            switch (i)
-            {
-                case 1:
-                    result = "Other";
-                    break;
-                case 2:
-                    result = "Unknown";
-                    break;
-                case 3:
-                    result = "VRAM";
-                    break;
-                case 4:
-                    result = "DRAM";
-                    break;
-                case 5:
-                    result = "SRAM";
-                    break;
-                case 6:
-                    result = "WRAM";
-                    break;
-                case 7:
-                    result = "EDO RAM";
-                    break;
-                case 8:
-                    result = "Burst Synchronous DRAM";
-                    break;
-                case 9:
-                    result = "Pipelined Burst SRAM";
-                    break;
-                case 10:
-                    result = "CDRAM";
-                    break;
-                case 11:
-                    result = "3DRAM";
-                    break;
-                case 12:
-                    result = "SDRAM";
-                    break;
-                case 13:
-                    result = "SGRAM";
-                    break;
-            }
-
-            return result;
-        }
-
-        private static string SanitizeFormFactor(UInt16 i)
+        static readonly Dictionary<int, string> VideoMemoryTypes = new Dictionary<int, string>
         {
-            string result = string.Empty;
+            { 1, "Other" }, { 2, "Unknown" }, { 3, "VRAM" }, { 4, "DRAM" },
+            { 5, "SRAM" }, { 6, "WRAM" }, { 7, "EDO RAM" },
+            { 8, "Burst Synchronous DRAM" }, { 9, "Pipelined Burst SRAM" },
+            { 10, "CDRAM" }, { 11, "3DRAM" }, { 12, "SDRAM" }, { 13, "SGRAM" }
+        };
 
-            switch (i)
-            {
-                case 0:
-                    result = "Unknown";
-                    break;
-                case 1:
-                    result = "Other";
-                    break;
-                case 2:
-                    result = "SIP";
-                    break;
-                case 3:
-                    result = "DIP";
-                    break;
-                case 4:
-                    result = "ZIP";
-                    break;
-                case 5:
-                    result = "SOJ";
-                    break;
-                case 6:
-                    result = "Proprietary";
-                    break;
-                case 7:
-                    result = "SIMM";
-                    break;
-                case 8:
-                    result = "DIMM";
-                    break;
-                case 9:
-                    result = "TSOP";
-                    break;
-                case 10:
-                    result = "PGA";
-                    break;
-                case 11:
-                    result = "RIMM";
-                    break;
-                case 12:
-                    result = "SODIMM";
-                    break;
-                case 13:
-                    result = "SRIMM";
-                    break;
-                case 14:
-                    result = "SMD";
-                    break;
-                case 15:
-                    result = "SSMP";
-                    break;
-                case 16:
-                    result = "QFP";
-                    break;
-                case 17:
-                    result = "TQFP";
-                    break;
-                case 18:
-                    result = "SOIC";
-                    break;
-                case 19:
-                    result = "LCC";
-                    break;
-                case 20:
-                    result = "PLCC";
-                    break;
-                case 21:
-                    result = "BGA";
-                    break;
-                case 22:
-                    result = "FPBGA";
-                    break;
-                case 23:
-                    result = "LGA";
-                    break;
-            }
-
-            return result;
-        }
-
-        private static string SanitizeMemoryType(UInt16 i)
+        static readonly Dictionary<int, string> FormFactors = new Dictionary<int, string>
         {
-            string result = string.Empty;
+            { 0, "Unknown" }, { 1, "Other" }, { 2, "SIP" }, { 3, "DIP" },
+            { 4, "ZIP" }, { 5, "SOJ" }, { 6, "Proprietary" }, { 7, "SIMM" },
+            { 8, "DIMM" }, { 9, "TSOP" }, { 10, "PGA" }, { 11, "RIMM" },
+            { 12, "SODIMM" }, { 13, "SRIMM" }, { 14, "SMD" }, { 15, "SSMP" },
+            { 16, "QFP" }, { 17, "TQFP" }, { 18, "SOIC" }, { 19, "LCC" },
+            { 20, "PLCC" }, { 21, "BGA" }, { 22, "FPBGA" }, { 23, "LGA" }
+        };
 
-            switch (i)
-            {
-                case 0:
-                    result = "Unknown";
-                    break;
-                case 1:
-                    result = "Other";
-                    break;
-                case 2:
-                    result = "DRAM";
-                    break;
-                case 3:
-                    result = "Synchonous DRAM";
-                    break;
-                case 4:
-                    result = "Cache DRAM";
-                    break;
-                case 5:
-                    result = "EDO";
-                    break;
-                case 6:
-                    result = "EDRAM";
-                    break;
-                case 7:
-                    result = "VRAM";
-                    break;
-                case 8:
-                    result = "SRAM";
-                    break;
-                case 9:
-                    result = "RAM";
-                    break;
-                case 10:
-                    result = "ROM";
-                    break;
-                case 11:
-                    result = "Flash";
-                    break;
-                case 12:
-                    result = "EEPROM";
-                    break;
-                case 13:
-                    result = "FEPROM";
-                    break;
-                case 14:
-                    result = "EPROM";
-                    break;
-                case 15:
-                    result = "CDRAM";
-                    break;
-                case 16:
-                    result = "3DRAM";
-                    break;
-                case 17:
-                    result = "SDRAM";
-                    break;
-                case 18:
-                    result = "SGRAM";
-                    break;
-                case 19:
-                    result = "RDRAM";
-                    break;
-                case 20:
-                    result = "DDR";
-                    break;
-                case 21:
-                    result = "DDR2";
-                    break;
-                case 22:
-                    result = "DDR2 FB-DIMM";
-                    break;
-                case 24:
-                    result = "DDR3";
-                    break;
-                case 25:
-                    result = "FBD2";
-                    break;
-            }
-
-            return result;
-        }
-
-        private static string SanitizeDeviceInterface(UInt16 i)
+        static readonly Dictionary<int, string> MemoryTypes = new Dictionary<int, string>
         {
-            string result = string.Empty;
+            { 0, "Unknown" }, { 1, "Other" }, { 2, "DRAM" },
+            { 3, "Synchonous DRAM" }, { 4, "Cache DRAM" }, { 5, "EDO" },
+            { 6, "EDRAM" }, { 7, "VRAM" }, { 8, "SRAM" }, { 9, "RAM" },
+            { 10, "ROM" }, { 11, "Flash" }, { 12, "EEPROM" }, { 13, "FEPROM" },
+            { 14, "EPROM" }, { 15, "CDRAM" }, { 16, "3DRAM" }, { 17, "SDRAM" },
+            { 18, "SGRAM" }, { 19, "RDRAM" }, { 20, "DDR" }, { 21, "DDR2" },
+            { 22, "DDR2 FB-DIMM" }, { 24, "DDR3" }, { 25, "FBD2" }
+        };
 
-            switch (i)
-            {
-                case 1:
-                    result = "Other";
-                    break;
-                case 2:
-                    result = "Unknown";
-                    break;
-                case 3:
-                    result = "Serial";
-                    break;
-                case 4:
-                    result = "PS/2";
-                    break;
-                case 5:
-                    result = "Infrared";
-                    break;
-                case 6:
-                    result = "HP-HIL";
-                    break;
-                case 7:
-                    result = "Bus mouse";
-                    break;
-                case 8:
-                    result = "ADB (Apple Desktop Bus)";
-                    break;
-                case 160:
-                    result = "Bus mouse DB-9";
-                    break;
-                case 161:
-                    result = "Bus mouse micro-DIN";
-                    break;
-                case 162:
-                    result = "USB";
-                    break;
-            }
-
-            return result;
-        }
-
-        private static string SanitizePointingType(UInt16 i)
+        static readonly Dictionary<int, string> DeviceInterfaces = new Dictionary<int, string>
         {
-            string result = string.Empty;
+            { 1, "Other" }, { 2, "Unknown" }, { 3, "Serial" }, { 4, "PS/2" },
+            { 5, "Infrared" }, { 6, "HP-HIL" }, { 7, "Bus mouse" },
+            { 8, "ADB (Apple Desktop Bus)" }, { 160, "Bus mouse DB-9" },
+            { 161, "Bus mouse micro-DIN" }, { 162, "USB" }
+        };
 
-            switch (i)
-            {
-                case 1:
-                    result = "Other";
-                    break;
-                case 2:
-                    result = "Unknown";
-                    break;
-                case 3:
-                    result = "Mouse";
-                    break;
-                case 4:
-                    result = "Track Ball";
-                    break;
-                case 5:
-                    result = "Track Point";
-                    break;
-                case 6:
-                    result = "Glide Point";
-                    break;
-                case 7:
-                    result = "Touch Pad";
-                    break;
-                case 8:
-                    result = "Touch Screen";
-                    break;
-                case 9:
-                    result = "Mouse - Optical Sensor";
-                    break;
-            }
+        static readonly Dictionary<int, string> PointingTypes = new Dictionary<int, string>
+        {
+            { 1, "Other" }, { 2, "Unknown" }, { 3, "Mouse" },
+            { 4, "Track Ball" }, { 5, "Track Point" }, { 6, "Glide Point" },
+            { 7, "Touch Pad" }, { 8, "Touch Screen" },
+            { 9, "Mouse - Optical Sensor" }
+        };
 
-            return result;
-        }
+        static string DriveTypeName(uint code) { return Lookup(DriveTypes, (int)code); }
+        static string VideoMemoryTypeName(ushort code) { return Lookup(VideoMemoryTypes, code); }
+        static string FormFactorName(ushort code) { return Lookup(FormFactors, code); }
+        static string MemoryTypeName(ushort code) { return Lookup(MemoryTypes, code); }
+        static string DeviceInterfaceName(ushort code) { return Lookup(DeviceInterfaces, code); }
+        static string PointingTypeName(ushort code) { return Lookup(PointingTypes, code); }
     }
 }

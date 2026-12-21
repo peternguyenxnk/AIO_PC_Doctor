@@ -1,105 +1,122 @@
-﻿using System;
+using System;
 using System.Runtime.InteropServices;
 using System.Security;
 
-namespace AIO_PC_Doctor {
-    /*
-     *  Allows clients to obtain a Windows token privilege for a well-defined scope simply by "using" an instance of this class.
-     */
-    sealed class TokenPrivilegeHelper : IDisposable {
-        private enum PrivilegeAction : uint {
-            Disable = 0x0,
-            Enable = 0x2
-        }
+namespace AIO_PC_Doctor
+{
+    // Enables one Windows token privilege for the lifetime of the
+    // object:  using (TokenPrivilegeHelper.Backup) { ... }
+    // Dispose disables it again and never throws.
+    sealed class TokenPrivilegeHelper : IDisposable
+    {
+        const uint PrivilegeDisabled = 0x0;
+        const uint PrivilegeEnabled = 0x2;
+        const int TokenQuery = 0x8;
+        const int TokenAdjustPrivileges = 0x20;
+        const int ErrorNotAllAssigned = 1300;
 
-        public static TokenPrivilegeHelper Backup => new TokenPrivilegeHelper("SeBackupPrivilege");
-        public static TokenPrivilegeHelper Restore => new TokenPrivilegeHelper("SeRestorePrivilege");
-        public static TokenPrivilegeHelper TakeOwnership => new TokenPrivilegeHelper("SeTakeOwnershipPrivilege");
+        public static TokenPrivilegeHelper Backup
+        { get { return new TokenPrivilegeHelper("SeBackupPrivilege"); } }
 
-        private readonly string privilegeName;
+        public static TokenPrivilegeHelper Restore
+        { get { return new TokenPrivilegeHelper("SeRestorePrivilege"); } }
 
-        private TokenPrivilegeHelper(string privilegeName)
+        public static TokenPrivilegeHelper TakeOwnership
+        { get { return new TokenPrivilegeHelper("SeTakeOwnershipPrivilege"); } }
+
+        readonly string _privilegeName;
+        bool _disposed;
+
+        TokenPrivilegeHelper(string privilegeName)
         {
-            this.privilegeName = privilegeName;
-            Apply(PrivilegeAction.Enable);
-        }
-
-        private void Apply(PrivilegeAction action)
-        {
-            OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, out IntPtr tokenHandle);
-            LookupPrivilegeValue(null, privilegeName, out Luid luid);
-            var tokenPrivilege = new TokenPrivileges(luid, (uint)action);
-            UpdateTokenPrivileges(tokenHandle, tokenPrivilege);
-        }
-
-        private void UpdateTokenPrivileges(IntPtr tokenHandle, TokenPrivileges privilegeInfo)
-        {
-            bool successful = AdjustTokenPrivileges(tokenHandle, false, ref privilegeInfo, 0, IntPtr.Zero, IntPtr.Zero);
-            if (!successful || Marshal.GetLastWin32Error() == ERROR_NOT_ALL_ASSIGNED)
-                throw new SecurityException($"Can't adjust token privilege {privilegeName}");
+            _privilegeName = privilegeName;
+            Apply(PrivilegeEnabled);
         }
 
         public void Dispose()
         {
-            Apply(PrivilegeAction.Disable);
+            if (_disposed) return;
+            _disposed = true;
+            try { Apply(PrivilegeDisabled); }
+            catch { /* best effort: the process keeps the privilege */ }
         }
 
-        #region P/Invoke structs and methods
-        private const int ERROR_NOT_ALL_ASSIGNED = 1300;
+        void Apply(uint attributes)
+        {
+            IntPtr token;
+            if (!OpenProcessToken(GetCurrentProcess(),
+                    TokenAdjustPrivileges | TokenQuery, out token))
+                throw new SecurityException("Can't open process token for " + _privilegeName);
+            try
+            {
+                Luid luid;
+                if (!LookupPrivilegeValue(null, _privilegeName, out luid))
+                    throw new SecurityException("Unknown privilege " + _privilegeName);
+
+                TokenPrivileges state = new TokenPrivileges(luid, attributes);
+                bool ok = AdjustTokenPrivileges(token, false, ref state, 0,
+                    IntPtr.Zero, IntPtr.Zero);
+                if (!ok || Marshal.GetLastWin32Error() == ErrorNotAllAssigned)
+                    throw new SecurityException("Can't adjust token privilege " + _privilegeName);
+            }
+            finally
+            {
+                CloseHandle(token);
+            }
+        }
 
         [StructLayout(LayoutKind.Sequential)]
-        private struct TokenPrivileges {
-            // We can use this struct only with one privilege since CLR doesn't support marshalling dynamic-sized arrays
+        struct TokenPrivileges
+        {
             public TokenPrivileges(Luid luid, uint attributes)
             {
                 Count = 1;
-                Privileges = new[] {
-                    new LuidAndAttributes(luid, attributes)
-                };
+                Privileges = new[] { new LuidAndAttributes(luid, attributes) };
             }
 
-            private uint Count;
+            uint Count;
+
             [MarshalAs(UnmanagedType.ByValArray, SizeConst = 1)]
-            private LuidAndAttributes[] Privileges;
+            LuidAndAttributes[] Privileges;
         }
 
         [StructLayout(LayoutKind.Sequential)]
-        private readonly struct LuidAndAttributes {
+        struct LuidAndAttributes
+        {
             public LuidAndAttributes(Luid luid, uint attributes)
             {
                 Luid = luid;
                 Attributes = attributes;
             }
 
-            private readonly Luid Luid;
-            private readonly uint Attributes;
+            readonly Luid Luid;
+            readonly uint Attributes;
         }
 
         [StructLayout(LayoutKind.Sequential)]
-        private readonly struct Luid {
-            private readonly uint LowPart;
-            private readonly int HighPart;
+        struct Luid
+        {
+            readonly uint LowPart;
+            readonly int HighPart;
         }
 
-        private const int TOKEN_QUERY = 0x8;
-        private const int TOKEN_ADJUST_PRIVILEGES = 0x20;
-
         [DllImport("advapi32.dll", SetLastError = true)]
-        private static extern bool AdjustTokenPrivileges(IntPtr tokenHandle,
-                                                         bool disableAllPrivileges,
-                                                         ref TokenPrivileges newState,
-                                                         int bufferLength,
-                                                         IntPtr previousState,
-                                                         IntPtr returnLength);
+        static extern bool AdjustTokenPrivileges(IntPtr tokenHandle,
+            bool disableAllPrivileges, ref TokenPrivileges newState,
+            int bufferLength, IntPtr previousState, IntPtr returnLength);
 
         [DllImport("kernel32.dll")]
-        private static extern IntPtr GetCurrentProcess();
+        static extern IntPtr GetCurrentProcess();
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool CloseHandle(IntPtr handle);
 
         [DllImport("advapi32.dll", SetLastError = true)]
-        private static extern bool OpenProcessToken(IntPtr processHandle, int desiredAccess, out IntPtr tokenHandle);
+        static extern bool OpenProcessToken(IntPtr processHandle,
+            int desiredAccess, out IntPtr tokenHandle);
 
-        [DllImport("advapi32.dll", SetLastError = true)]
-        private static extern bool LookupPrivilegeValue(string systemName, string privilegeName, out Luid privilegeLuid);
-        #endregion
+        [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        static extern bool LookupPrivilegeValue(string systemName,
+            string privilegeName, out Luid privilegeLuid);
     }
 }

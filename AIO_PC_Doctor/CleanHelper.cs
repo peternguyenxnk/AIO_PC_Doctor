@@ -4,127 +4,120 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 
-namespace AIO_PC_Doctor {
-    internal static class CleanHelper {
+namespace AIO_PC_Doctor
+{
+    // Builds the preview list for the cleaner (nothing is deleted
+    // until Clean runs) and totals the space it would free.
+    // Chromium-family paths are expanded to every "Profile N" folder
+    // beside Default, so extra browser profiles are not skipped.
+    internal static class CleanHelper
+    {
         [DllImport("Shell32.dll")]
-        static extern int SHEmptyRecycleBin(IntPtr hwnd, string pszRootPath, RecycleFlag dwFlags);
+        static extern int SHEmptyRecycleBin(IntPtr hwnd, string rootPath, RecycleFlag flags);
 
-        // SYSTEM FOLDERS
-        internal static readonly string System32Folder = Environment.GetFolderPath(Environment.SpecialFolder.System);
+        internal static readonly string System32Folder =
+            Environment.GetFolderPath(Environment.SpecialFolder.System);
         internal static readonly string TempFolder = Path.GetTempPath();
-        internal static readonly string ProfileAppDataRoaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        internal static readonly string ProgramData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
-        internal static readonly string ProfileAppDataLocal = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        //internal static readonly string ProfileAppDataLocalLow = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + "Low";
-        //internal static readonly string OSDrive = System32Folder.Substring(0, 3);
-        internal static readonly string OSDriveWindows = Environment.GetEnvironmentVariable("WINDIR", EnvironmentVariableTarget.Machine);
+        internal static readonly string ProfileAppDataRoaming =
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        internal static readonly string ProgramData =
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+        internal static readonly string ProfileAppDataLocal =
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        internal static readonly string OSDriveWindows =
+            Environment.GetEnvironmentVariable("WINDIR", EnvironmentVariableTarget.Machine);
 
-        // INTERNET EXPLORER CACHE
-        static string[] ieCache =
+        static string Local(params string[] parts)
         {
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Windows\\INetCache\\IE"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Windows\\WebCache.old")
-        };
+            string path = ProfileAppDataLocal;
+            foreach (string part in parts) path = Path.Combine(path, part);
+            return path;
+        }
 
-        // CHROME FOLDERS
-        static string chromeFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData\\Local\\Google\\Chrome\\User Data");
-        static string[] chromeUserDataCacheDirs = { "Default\\Cache", "Default\\Code Cache\\", "Default\\GPUCache\\", "ShaderCache", "Default\\Service Worker\\CacheStorage\\", "Default\\Service Worker\\ScriptCache\\", "GrShaderCache\\GPUCache\\", "Default\\File System\\", "Default\\JumpListIconsMostVisited\\", "Default\\JumpListIconsRecentClosed\\", "Default\\Service Worker\\Database" };
-        static string chromePasswordsDir = Path.Combine(ProfileAppDataLocal, "Google\\Chrome\\User Data\\Default\\Login Data");
-        static string[] chromeSessionDirs =
+        static string[] LocalAll(string[][] paths)
         {
-            Path.Combine(ProfileAppDataLocal, "Google\\Chrome\\User Data\\Default\\Sessions"),
-            Path.Combine(ProfileAppDataLocal, "Google\\Chrome\\User Data\\Default\\Session Storage"),
-            Path.Combine(ProfileAppDataLocal, "Google\\Chrome\\User Data\\Default\\Extension State"),
-        };
-        static string[] chromeCookiesDirs =
+            return paths.Select(p => Local(p)).ToArray();
+        }
+
+        // Relative cache folders inside a Chromium "User Data" folder.
+        static readonly string[] ChromiumCacheDirs =
         {
-            Path.Combine(ProfileAppDataLocal, "Google\\Chrome\\User Data\\Default\\IndexedDB"),
-            Path.Combine(ProfileAppDataLocal, "Google\\Chrome\\User Data\\Default\\Cookies"),
-            Path.Combine(ProfileAppDataLocal, "Google\\Chrome\\User Data\\Default\\Cookies-journal")
-        };
-        static string[] chromeHistoryDirs =
-        {
-            Path.Combine(ProfileAppDataLocal, "Google\\Chrome\\User Data\\Default\\History"),
-            Path.Combine(ProfileAppDataLocal, "Google\\Chrome\\User Data\\Default\\History Provider Cache"),
-            Path.Combine(ProfileAppDataLocal, "Google\\Chrome\\User Data\\Default\\History-journal")
+            @"Default\Cache", @"Default\Code Cache\", @"Default\GPUCache\",
+            "ShaderCache", @"Default\Service Worker\CacheStorage\",
+            @"Default\Service Worker\ScriptCache\", @"GrShaderCache\GPUCache\",
+            @"Default\File System\", @"Default\JumpListIconsMostVisited\",
+            @"Default\JumpListIconsRecentClosed\", @"Default\Service Worker\Database"
         };
 
-        // FIREFOX FOLDERS
-        static string firefoxRoaming = Path.Combine(ProfileAppDataRoaming, "Mozilla\\Firefox\\Profiles");
-        static string firefoxLocal = Path.Combine(ProfileAppDataLocal, "Mozilla\\Firefox\\Profiles");
+        static readonly string ChromeFolder = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            @"AppData\Local\Google\Chrome\User Data");
+        static readonly string BraveFolder = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            @"AppData\Local\BraveSoftware\Brave-Browser\User Data");
 
-        // EDGE FOLDERS
-        static string edgeHistory = Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\History");
-        static string[] edgeCookies =
+        static string[][] Under(string browser, params string[] tails)
         {
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\Cookies"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\IndexedDB"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\Local Storage")
-        };
-        static string[] edgeSession =
-        {
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\Sessions"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\Session Storage"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\Extension State"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\Local Extension Settings"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\Local Storage")
-        };
-        static string[] edgeCache =
-        {
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\Cache"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\Code Cache"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\GPUCache"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\ShaderCache"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\Service Worker\\CacheStorage"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\Service Worker\\ScriptCache"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\GrShaderCache\\GPUCache"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\Service Worker\\Database"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\Service Worker"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\LocalCache"),
-            Path.Combine(ProfileAppDataLocal, "Microsoft\\Edge\\User Data\\Default\\#!001\\Cache")
-        };
+            return tails.Select(t => new[] { browser, t }).ToArray();
+        }
 
-        // BRAVE FOLDERS
-        static string braveFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData\\Local\\BraveSoftware\\Brave-Browser\\User Data");
-        static string[] braveUserDataCacheDirs = { "Default\\Cache", "Default\\Code Cache\\", "Default\\GPUCache\\", "ShaderCache", "Default\\Service Worker\\CacheStorage\\", "Default\\Service Worker\\ScriptCache\\", "GrShaderCache\\GPUCache\\", "Default\\File System\\", "Default\\JumpListIconsMostVisited\\", "Default\\JumpListIconsRecentClosed\\", "Default\\Service Worker\\Database" };
-        static string bravePasswordsDir = Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\Login Data");
-        static string[] braveSessionDirs =
+        static readonly string[] IeCache = LocalAll(new[]
         {
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\Sessions"),
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\Session Storage"),
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\Extension State"),
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\Local Storage"),
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\IndexedDB"),
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\Service Worker")
-        };
-        static string[] braveCookiesDirs =
-        {
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\IndexedDB"),
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\Cookies"),
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\Cookies-journal"),
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\Local Storage")
-        };
-        static string[] braveHistoryDirs =
-        {
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\History"),
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\History Provider Cache"),
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\History-journal"),
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\Top Sites"),
-            Path.Combine(ProfileAppDataLocal, "BraveSoftware\\Brave-Browser\\User Data\\Default\\Visited Links")
-        };
+            new[] { @"Microsoft\Windows\INetCache\IE" },
+            new[] { @"Microsoft\Windows\WebCache.old" }
+        });
 
+        static readonly string ChromePasswords =
+            Local(@"Google\Chrome\User Data\Default\Login Data");
+        static readonly string[] ChromeSessions = LocalAll(Under(@"Google\Chrome\User Data",
+            @"Default\Sessions", @"Default\Session Storage", @"Default\Extension State"));
+        static readonly string[] ChromeCookies = LocalAll(Under(@"Google\Chrome\User Data",
+            @"Default\IndexedDB", @"Default\Cookies", @"Default\Cookies-journal"));
+        static readonly string[] ChromeHistory = LocalAll(Under(@"Google\Chrome\User Data",
+            @"Default\History", @"Default\History Provider Cache", @"Default\History-journal"));
+
+        static readonly string FirefoxRoaming =
+            Path.Combine(ProfileAppDataRoaming, @"Mozilla\Firefox\Profiles");
+        static readonly string FirefoxLocal =
+            Local(@"Mozilla\Firefox\Profiles");
+
+        static readonly string EdgeHistory =
+            Local(@"Microsoft\Edge\User Data\Default\History");
+        static readonly string[] EdgeCookies = LocalAll(Under(@"Microsoft\Edge\User Data",
+            @"Default\Cookies", @"Default\IndexedDB", @"Default\Local Storage"));
+        static readonly string[] EdgeSessions = LocalAll(Under(@"Microsoft\Edge\User Data",
+            @"Default\Sessions", @"Default\Session Storage", @"Default\Extension State",
+            @"Default\Local Extension Settings", @"Default\Local Storage"));
+        static readonly string[] EdgeCache = LocalAll(Under(@"Microsoft\Edge\User Data",
+            @"Default\Cache", @"Default\Code Cache", @"Default\GPUCache", "ShaderCache",
+            @"Default\Service Worker\CacheStorage", @"Default\Service Worker\ScriptCache",
+            @"GrShaderCache\GPUCache", @"Default\Service Worker\Database",
+            @"Default\Service Worker", @"Default\LocalCache", @"Default\#!001\Cache"));
+
+        static readonly string BravePasswords =
+            Local(@"BraveSoftware\Brave-Browser\User Data\Default\Login Data");
+        static readonly string[] BraveSessions = LocalAll(Under(@"BraveSoftware\Brave-Browser\User Data",
+            @"Default\Sessions", @"Default\Session Storage", @"Default\Extension State",
+            @"Default\Local Storage", @"Default\IndexedDB", @"Default\Service Worker"));
+        static readonly string[] BraveCookies = LocalAll(Under(@"BraveSoftware\Brave-Browser\User Data",
+            @"Default\IndexedDB", @"Default\Cookies", @"Default\Cookies-journal",
+            @"Default\Local Storage"));
+        static readonly string[] BraveHistory = LocalAll(Under(@"BraveSoftware\Brave-Browser\User Data",
+            @"Default\History", @"Default\History Provider Cache", @"Default\History-journal",
+            @"Default\Top Sites", @"Default\Visited Links"));
 
         internal static List<string> PreviewCleanList = new List<string>();
-
         internal static ByteSize PreviewSizeToBeFreed = new ByteSize(0);
+
+        // ---- preview plumbing -------------------------------------
 
         internal static void PreviewFolder(string path)
         {
             foreach (string expanded in ExpandBrowserProfiles(path))
-                PreviewFolderSingle(expanded);
+                PreviewOne(expanded);
         }
 
-        static void PreviewFolderSingle(string path)
+        static void PreviewOne(string path)
         {
             try
             {
@@ -133,319 +126,178 @@ namespace AIO_PC_Doctor {
                     PreviewCleanList.Add(path);
                     return;
                 }
-
-                DirectoryInfo di = new DirectoryInfo(path);
-
-                foreach (FileInfo file in di.GetFiles("*", SearchOption.AllDirectories))
-                {
-                    try
-                    {
-                        PreviewCleanList.Add(file.FullName);
-                    }
-                    catch { }
-                }
-
-                foreach (DirectoryInfo dir in di.GetDirectories("*", SearchOption.AllDirectories))
-                {
-                    try
-                    {
-                        PreviewCleanList.Add(dir.FullName);
-                    }
-                    catch { }
-                }
+                DirectoryInfo directory = new DirectoryInfo(path);
+                foreach (FileInfo file in directory.GetFiles("*", SearchOption.AllDirectories))
+                    PreviewCleanList.Add(file.FullName);
+                foreach (DirectoryInfo sub in directory.GetDirectories("*", SearchOption.AllDirectories))
+                    PreviewCleanList.Add(sub.FullName);
             }
-            catch { }
+            catch { /* missing or locked locations are skipped */ }
         }
 
+        // Deletes everything the preview collected. Files go first,
+        // then folders deepest-first so parents are empty by then.
         internal static void Clean()
         {
-            foreach (string x in PreviewCleanList)
+            foreach (string path in PreviewCleanList)
             {
-                try
-                {
-                    if (Directory.Exists(x)) Directory.Delete(x);
-                    if (File.Exists(x)) File.Delete(x);
-                }
-                catch { continue; }
+                try { if (File.Exists(path)) File.Delete(path); }
+                catch { }
+            }
+            foreach (string path in PreviewCleanList
+                .OrderByDescending(p => p.Length))
+            {
+                try { if (Directory.Exists(path)) Directory.Delete(path); }
+                catch { }
             }
         }
 
-        /// <summary>Empties the Recycle Bin; returns the shell HRESULT
-        /// (0 = S_OK). Confirmation is the caller's job - the shell flags
-        /// below suppress the shell's own prompt, never the app's.</summary>
+        // Empties the Recycle Bin; returns the shell HRESULT (0 = OK).
+        // Confirmation is the caller's job: these flags only suppress
+        // the shell's own prompt, never the app's.
         internal static int EmptyRecycleBin()
         {
-            return SHEmptyRecycleBin(IntPtr.Zero, null, RecycleFlag.SHERB_NOSOUND | RecycleFlag.SHERB_NOCONFIRMATION);
+            return SHEmptyRecycleBin(IntPtr.Zero, null,
+                RecycleFlag.SHERB_NOSOUND | RecycleFlag.SHERB_NOCONFIRMATION);
         }
 
-        // Chromium-family browsers keep extra profiles in "Profile N"
-        // folders beside "Default". Expand a Default-profile path to every
-        // profile that exists so preview/clean do not silently skip them.
         static List<string> ExpandBrowserProfiles(string path)
         {
             List<string> result = new List<string> { path };
             try
             {
-                string marker = "\\User Data\\Default\\";
+                const string marker = @"\User Data\Default\";
                 int at = path.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
                 if (at < 0) return result;
-                string userData = path.Substring(0, at + "\\User Data".Length);
+                string userData = path.Substring(0, at + @"\User Data".Length);
                 string tail = path.Substring(at + marker.Length);
                 if (!Directory.Exists(userData)) return result;
-                foreach (string dir in Directory.GetDirectories(userData, "Profile *"))
-                    result.Add(Path.Combine(dir, tail));
+                foreach (string profile in Directory.GetDirectories(userData, "Profile *"))
+                    result.Add(Path.Combine(profile, tail));
             }
             catch { }
             return result;
         }
 
+        internal static ByteSize CalculateSize(string fileOrFolder)
+        {
+            ByteSize total = new ByteSize(0);
+            foreach (string expanded in ExpandBrowserProfiles(fileOrFolder))
+                total += SizeOf(expanded);
+            return total;
+        }
+
+        static ByteSize SizeOf(string fileOrFolder)
+        {
+            try
+            {
+                if (Directory.Exists(fileOrFolder))
+                {
+                    long bytes = new DirectoryInfo(fileOrFolder)
+                        .EnumerateFiles("*", SearchOption.AllDirectories)
+                        .Sum(file => file.Length);
+                    return ByteSize.FromBytes(bytes);
+                }
+                return ByteSize.FromBytes(new FileInfo(fileOrFolder).Length);
+            }
+            catch
+            {
+                return new ByteSize(0);
+            }
+        }
+
+        static void PreviewAndMeasure(string path)
+        {
+            PreviewFolder(path);
+            PreviewSizeToBeFreed += CalculateSize(path);
+        }
+
+        static void PreviewAndMeasure(IEnumerable<string> paths)
+        {
+            foreach (string path in paths) PreviewAndMeasure(path);
+        }
+
+        // ---- preview categories -----------------------------------
+
         internal static void PreviewTemp()
         {
-            PreviewFolder(TempFolder);
-            PreviewSizeToBeFreed += CalculateSize(TempFolder);
+            PreviewAndMeasure(TempFolder);
         }
 
         internal static void PreviewMinidumps()
         {
-            PreviewFolder(Path.Combine(OSDriveWindows, "Minidump"));
-            PreviewSizeToBeFreed += CalculateSize(Path.Combine(OSDriveWindows, "Minidump"));
+            PreviewAndMeasure(Path.Combine(OSDriveWindows, "Minidump"));
         }
 
         internal static void PreviewErrorReports()
         {
-            PreviewFolder(Path.Combine(ProfileAppDataLocal, "Microsoft\\Windows\\WER\\ReportArchive"));
-            PreviewFolder(Path.Combine(ProfileAppDataLocal, "Microsoft\\Windows\\WER\\ReportQueue"));
-            PreviewFolder(Path.Combine(ProfileAppDataLocal, "Microsoft\\Windows\\WER\\Temp"));
-            PreviewFolder(Path.Combine(ProfileAppDataLocal, "Microsoft\\Windows\\WER\\ERC"));
-            PreviewFolder(Path.Combine(ProgramData, "Microsoft\\Windows\\WER\\ReportArchive"));
-            PreviewFolder(Path.Combine(ProgramData, "Microsoft\\Windows\\WER\\ReportQueue"));
-            PreviewFolder(Path.Combine(ProgramData, "Microsoft\\Windows\\WER\\Temp"));
-            PreviewFolder(Path.Combine(ProgramData, "Microsoft\\Windows\\WER\\ERC"));
-
-            PreviewSizeToBeFreed += CalculateSize(Path.Combine(ProfileAppDataLocal, "Microsoft\\Windows\\WER\\ReportArchive"));
-            PreviewSizeToBeFreed += CalculateSize(Path.Combine(ProfileAppDataLocal, "Microsoft\\Windows\\WER\\ReportQueue"));
-            PreviewSizeToBeFreed += CalculateSize(Path.Combine(ProfileAppDataLocal, "Microsoft\\Windows\\WER\\Temp"));
-            PreviewSizeToBeFreed += CalculateSize(Path.Combine(ProfileAppDataLocal, "Microsoft\\Windows\\WER\\ERC"));
-            PreviewSizeToBeFreed += CalculateSize(Path.Combine(ProgramData, "Microsoft\\Windows\\WER\\ReportArchive"));
-            PreviewSizeToBeFreed += CalculateSize(Path.Combine(ProgramData, "Microsoft\\Windows\\WER\\ReportQueue"));
-            PreviewSizeToBeFreed += CalculateSize(Path.Combine(ProgramData, "Microsoft\\Windows\\WER\\Temp"));
-            PreviewSizeToBeFreed += CalculateSize(Path.Combine(ProgramData, "Microsoft\\Windows\\WER\\ERC"));
-        }
-
-        internal static ByteSize CalculateSize(string fileOrFolder)
-        {
-            // Sum every browser profile, matching PreviewFolder expansion.
-            List<string> expandedPaths = ExpandBrowserProfiles(fileOrFolder);
-            if (expandedPaths.Count > 1)
-            {
-                ByteSize sum = new ByteSize(0);
-                foreach (string expanded in expandedPaths) sum += CalculateSizeSingle(expanded);
-                return sum;
-            }
-            return CalculateSizeSingle(fileOrFolder);
-        }
-
-        static ByteSize CalculateSizeSingle(string fileOrFolder)
-        {
-            ByteSize totalSize = new ByteSize(0);
-            bool isFolder = Directory.Exists(fileOrFolder);
-
-            try
-            {
-                if (isFolder)
-                {
-                    DirectoryInfo dir = new DirectoryInfo(fileOrFolder);
-                    totalSize += totalSize.AddBytes(dir.EnumerateFiles("*", SearchOption.AllDirectories).Sum(file => file.Length));
-                }
-                else
-                {
-                    FileInfo file = new FileInfo(fileOrFolder);
-                    totalSize = totalSize.AddBytes(file.Length);
-                }
-            }
-            catch { }
-
-            return totalSize;
-        }
-
-        internal static void PreviewEdgeClean(bool cache, bool cookies, bool seachHistory, bool session)
-        {
-            if (cache)
-            {
-                foreach (string x in edgeCache)
-                {
-                    PreviewFolder(x);
-                    PreviewSizeToBeFreed += CalculateSize(x);
-                }
-            }
-
-            if (cookies)
-            {
-                foreach (string x in edgeCookies)
-                {
-                    PreviewFolder(x);
-                    PreviewSizeToBeFreed += CalculateSize(x);
-                }
-            }
-
-            if (seachHistory)
-            {
-                PreviewFolder(edgeHistory);
-                PreviewSizeToBeFreed += CalculateSize(edgeHistory);
-            }
-
-            if (session)
-            {
-                foreach (string x in edgeSession)
-                {
-                    PreviewFolder(x);
-                    PreviewSizeToBeFreed += CalculateSize(x);
-                }
-            }
+            string[] folders = { "ReportArchive", "ReportQueue", "Temp", "ERC" };
+            foreach (string root in new[] { ProfileAppDataLocal, ProgramData })
+                foreach (string folder in folders)
+                    PreviewAndMeasure(Path.Combine(root, @"Microsoft\Windows\WER", folder));
         }
 
         internal static void PreviewInternetExplorerCache()
         {
-            foreach (string x in ieCache)
+            PreviewAndMeasure(IeCache);
+        }
+
+        internal static void PreviewEdgeClean(bool cache, bool cookies,
+            bool seachHistory, bool session)
+        {
+            if (cache) PreviewAndMeasure(EdgeCache);
+            if (cookies) PreviewAndMeasure(EdgeCookies);
+            if (seachHistory) PreviewAndMeasure(EdgeHistory);
+            if (session) PreviewAndMeasure(EdgeSessions);
+        }
+
+        internal static void PreviewFireFoxClean(bool cache, bool cookies,
+            bool searchHistory)
+        {
+            if (Directory.Exists(FirefoxRoaming))
             {
-                PreviewFolder(x);
-                PreviewSizeToBeFreed += CalculateSize(x);
+                foreach (string profile in Directory.EnumerateDirectories(FirefoxRoaming))
+                {
+                    if (cookies) PreviewAndMeasure(Path.Combine(profile, "cookies.sqlite"));
+                    if (searchHistory) PreviewAndMeasure(Path.Combine(profile, "places.sqlite"));
+                    if (cache) PreviewAndMeasure(Path.Combine(profile, "shader-cache"));
+                }
+            }
+            if (cache && Directory.Exists(FirefoxLocal))
+            {
+                foreach (string profile in Directory.EnumerateDirectories(FirefoxLocal))
+                    PreviewAndMeasure(Path.Combine(profile, "cache2"));
             }
         }
 
-        internal static void PreviewFireFoxClean(bool cache, bool cookies, bool searchHistory)
+        static void PreviewChromium(string userDataFolder, string[] sessions,
+            string[] cookies, string[] history, string passwords,
+            bool cache, bool wantCookies, bool searchHistory,
+            bool session, bool wantPasswords)
         {
-            if (Directory.Exists(firefoxRoaming))
-            {
-                foreach (string x in Directory.EnumerateDirectories(firefoxRoaming))
-                {
-                    if (true) // every Firefox profile, not only *.default-release
-                    {
-                        if (cookies)
-                        {
-                            PreviewFolder(Path.Combine(x, "cookies.sqlite"));
-                            PreviewSizeToBeFreed += CalculateSize(Path.Combine(x, "cookies.sqlite"));
-                        }
-
-                        if (searchHistory)
-                        {
-                            PreviewFolder(Path.Combine(x, "places.sqlite"));
-                            PreviewSizeToBeFreed += CalculateSize(Path.Combine(x, "places.sqlite"));
-                        }
-
-                        if (cache)
-                        {
-                            PreviewFolder(Path.Combine(x, "shader-cache"));
-                            PreviewSizeToBeFreed += CalculateSize(Path.Combine(x, "shader-cache"));
-                        }
-                    }
-                }
-            }
-
             if (cache)
-            {
-                if (Directory.Exists(firefoxLocal))
-                {
-                    foreach (string x in Directory.EnumerateDirectories(firefoxLocal))
-                    {
-                        if (true) // every Firefox profile, not only *.default-release
-                        {
-                            PreviewFolder(Path.Combine(x, "cache2"));
-                            PreviewSizeToBeFreed += CalculateSize(Path.Combine(x, "cache2"));
-                        }
-                    }
-                }
-            }
+                PreviewAndMeasure(ChromiumCacheDirs
+                    .Select(dir => Path.Combine(userDataFolder, dir)));
+            if (session) PreviewAndMeasure(sessions);
+            if (wantCookies) PreviewAndMeasure(cookies);
+            if (searchHistory) PreviewAndMeasure(history);
+            if (wantPasswords) PreviewAndMeasure(passwords);
         }
 
-        internal static void PreviewBraveClean(bool cache, bool cookies, bool searchHistory, bool session, bool passwords)
+        internal static void PreviewChromeClean(bool cache, bool cookies,
+            bool searchHistory, bool session, bool passwords)
         {
-            if (cache)
-            {
-                foreach (string x in braveUserDataCacheDirs)
-                {
-                    PreviewFolder(Path.Combine(braveFolder, x));
-                    PreviewSizeToBeFreed += CalculateSize(Path.Combine(braveFolder, x));
-                }
-            }
-
-            if (session)
-            {
-                foreach (string x in braveSessionDirs)
-                {
-                    PreviewFolder(x);
-                    PreviewSizeToBeFreed += CalculateSize(x);
-                }
-            }
-
-            if (cookies)
-            {
-                foreach (string x in braveCookiesDirs)
-                {
-                    PreviewFolder(x);
-                    PreviewSizeToBeFreed += CalculateSize(x);
-                }
-            }
-
-            if (searchHistory)
-            {
-                foreach (string x in braveHistoryDirs)
-                {
-                    PreviewFolder(x);
-                    PreviewSizeToBeFreed += CalculateSize(x);
-                }
-            }
-
-            if (passwords)
-            {
-                PreviewFolder(bravePasswordsDir);
-                PreviewSizeToBeFreed += CalculateSize(bravePasswordsDir);
-            }
+            PreviewChromium(ChromeFolder, ChromeSessions, ChromeCookies,
+                ChromeHistory, ChromePasswords,
+                cache, cookies, searchHistory, session, passwords);
         }
 
-        internal static void PreviewChromeClean(bool cache, bool cookies, bool searchHistory, bool session, bool passwords)
+        internal static void PreviewBraveClean(bool cache, bool cookies,
+            bool searchHistory, bool session, bool passwords)
         {
-            if (cache)
-            {
-                foreach (string x in chromeUserDataCacheDirs)
-                {
-                    PreviewFolder(Path.Combine(chromeFolder, x));
-                    PreviewSizeToBeFreed += CalculateSize(Path.Combine(chromeFolder, x));
-                }
-            }
-
-            if (session)
-            {
-                foreach (string x in chromeSessionDirs)
-                {
-                    PreviewFolder(x);
-                    PreviewSizeToBeFreed += CalculateSize(x);
-                }
-            }
-
-            if (cookies)
-            {
-                foreach (string x in chromeCookiesDirs)
-                {
-                    PreviewFolder(x);
-                    PreviewSizeToBeFreed += CalculateSize(x);
-                }
-            }
-
-            if (searchHistory)
-            {
-                foreach (string x in chromeHistoryDirs)
-                {
-                    PreviewFolder(x);
-                    PreviewSizeToBeFreed += CalculateSize(x);
-                }
-            }
-
-            if (passwords)
-            {
-                PreviewFolder(chromePasswordsDir);
-                PreviewSizeToBeFreed += CalculateSize(chromePasswordsDir);
-            }
+            PreviewChromium(BraveFolder, BraveSessions, BraveCookies,
+                BraveHistory, BravePasswords,
+                cache, cookies, searchHistory, session, passwords);
         }
     }
 }

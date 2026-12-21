@@ -207,7 +207,7 @@ cover the WebView2 contract and UI layout rules.
 
 AIO PC Doctor has its own project identifiers, application data and process
 mutex, developed from the AIO Tools IT Helpdesk line of work. Parts of the
-codebase derive from the GPL-3.0 Optimizer project, so the whole project
+codebase derive from the GPL-3.0 Optimizer project by hellzerg, so the whole project
 remains licensed under [GPL-3.0](LICENSE) with that attribution until a
 clean-room replacement of every derived part is proven complete; no other
 license applies before then. Bundled components keep their own

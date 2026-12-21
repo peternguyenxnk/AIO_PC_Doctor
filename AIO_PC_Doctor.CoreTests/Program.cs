@@ -79,6 +79,7 @@ namespace AIO_PC_Doctor.CoreTests {
                 Run("Startup MoonTabs resize no feedback loop", TestMoonTabsResizeStable);
                 Run("Feature inventory code/UI parity totals", TestFeatureInventoryParity);
                 Run("Provenance, license and third-party gate", TestProvenanceAndLicenseGate);
+                Run("Batch E About/catalog/Ctrl+K parity", TestBatchEReviewParity);
             }
             finally
             {
@@ -239,6 +240,51 @@ namespace AIO_PC_Doctor.CoreTests {
             Contains(systemTuning,
                 "EnsureScript(\"DisableOfficeTelemetryTasks.reg\")",
                 "Office telemetry disable fallback");
+        }
+
+
+        static void TestBatchEReviewParity()
+        {
+            string repo = FindRepoRoot();
+            string inventory = File.ReadAllText(Path.Combine(repo,
+                "ui-demo", "inventory.md"), Encoding.UTF8);
+            string sourceData = File.ReadAllText(Path.Combine(repo,
+                "ui-demo", "source-data.js"), Encoding.UTF8);
+            Equal(3, Regex.Matches(inventory,
+                @"(?m)^### Ctrl\+K ·").Count,
+                "shared Ctrl+K pages in inventory");
+            Equal(3, Regex.Matches(sourceData,
+                "\"shared\": true").Count,
+                "shared Ctrl+K pages in source-data");
+            string quick = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "Forms", "HelpdeskQuickToolsForm.cs"),
+                Encoding.UTF8);
+            Equal(3, Regex.Matches(quick,
+                @"tabs\.TabPages\.Add\(").Count,
+                "Ctrl+K workbench tab pages");
+            string aboutTabs = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "Forms", "MainForm.AboutTabs.cs"),
+                Encoding.UTF8);
+            Contains(aboutTabs, "host.TabPages.Add(about);",
+                "About first in workspace strip");
+            Contains(aboutTabs, "tabs.SelectedTab = main;",
+                "About never auto-opened");
+            string catalog = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "TroubleshootCatalog.cs"),
+                Encoding.UTF8);
+            // Guidance-only command entries (shell "none" before the
+            // Errors list) must carry risk 3 so the panel never runs
+            // them; error-catalog entries are display-only.
+            string commands = catalog.Substring(0,
+                catalog.IndexOf("static List<TroubleshootEntry> Errors",
+                    StringComparison.Ordinal));
+            foreach (Match entry in Regex.Matches(commands,
+                         @"new TroubleshootEntry\([^\n]*""none"""))
+                True(Regex.IsMatch(entry.Value,
+                         @",\d,3,(true|false),(true|false),"),
+                     "guidance entry is risk 3: " + entry.Value);
+            NotContains(catalog, "hellzerg",
+                "catalog has no upstream attribution text");
         }
 
 

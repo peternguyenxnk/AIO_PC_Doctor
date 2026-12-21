@@ -17,7 +17,7 @@ assert.match(demo.main(),/LAPTOP-IT01/)
 const live=harness(['dashboard','live'])
 assert.deepEqual(live.sent,['ready'])
 assert.deepEqual(JSON.parse(live.eval('JSON.stringify(groups)')),JSON.parse(demo.eval('JSON.stringify(H.map(h=>[h.group,h.title,count(h)]))')))
-assert.equal(live.eval('count'),154)
+assert.equal(live.eval('count'),152)
 const data={version:'1.0.2',author:'Test'}
 const push=()=>live.events.message({data:structuredClone(data)})
 push()

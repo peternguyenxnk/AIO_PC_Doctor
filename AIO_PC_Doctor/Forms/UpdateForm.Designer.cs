@@ -1,160 +1,128 @@
-﻿
-namespace AIO_PC_Doctor
-{
-    partial class UpdateForm
-    {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
-        private System.ComponentModel.IContainer components = null;
+// AIO PC Doctor - independently written dialog code. GPL-3.0 until proven clean.
+using System;
+using System.ComponentModel;
+using System.Drawing;
+using System.Windows.Forms;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing && (components != null))
-            {
-                components.Dispose();
-            }
+namespace AIO_PC_Doctor {
+    partial class UpdateForm {
+        private IContainer components = null;
+
+        protected override void Dispose(bool disposing) {
+            if (disposing && components != null) components.Dispose();
             base.Dispose(disposing);
         }
 
-        #region Windows Form Designer generated code
+        // Layout, control names, texts and event wiring are the
+        // approved dialog layout; only the code shape is new.
+        private void InitializeComponent() {
+            txtMessage = new Label();
+            btnOK = new FluentButton();
+            btnNo = new FluentButton();
+            txtVersions = new Label();
+            txtChanges = new Label();
+            txtInfo = new TextBox();
+            SuspendLayout();
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
-        private void InitializeComponent()
-        {
-            this.txtMessage = new System.Windows.Forms.Label();
-            this.btnOK = new AIO_PC_Doctor.FluentButton();
-            this.btnNo = new AIO_PC_Doctor.FluentButton();
-            this.txtVersions = new System.Windows.Forms.Label();
-            this.txtChanges = new System.Windows.Forms.Label();
-            this.txtInfo = new System.Windows.Forms.TextBox();
-            this.SuspendLayout();
-            // 
-            // txtMessage
-            // 
-            this.txtMessage.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtMessage.Font = new System.Drawing.Font("Segoe UI Semibold", 11.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtMessage.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.txtMessage.Location = new System.Drawing.Point(11, 9);
-            this.txtMessage.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.txtMessage.Name = "txtMessage";
-            this.txtMessage.Size = new System.Drawing.Size(562, 60);
-            this.txtMessage.TabIndex = 62;
-            this.txtMessage.Tag = "themeable";
-            this.txtMessage.Text = "Message";
-            // 
-            // btnOK
-            // 
-            this.btnOK.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnOK.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnOK.Location = new System.Drawing.Point(442, 464);
-            this.btnOK.Margin = new System.Windows.Forms.Padding(2);
-            this.btnOK.Name = "btnOK";
-            this.btnOK.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.btnOK.Size = new System.Drawing.Size(131, 31);
-            this.btnOK.TabIndex = 63;
-            this.btnOK.Text = "Yes";
-            // 
-            // btnNo
-            // 
-            this.btnNo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnNo.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnNo.Location = new System.Drawing.Point(307, 464);
-            this.btnNo.Margin = new System.Windows.Forms.Padding(2);
-            this.btnNo.Name = "btnNo";
-            this.btnNo.Size = new System.Drawing.Size(131, 31);
-            this.btnNo.TabIndex = 64;
-            this.btnNo.Text = "No";
-            // 
-            // txtVersions
-            // 
-            this.txtVersions.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtVersions.Font = new System.Drawing.Font("Segoe UI Semibold", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtVersions.ForeColor = System.Drawing.Color.White;
-            this.txtVersions.Location = new System.Drawing.Point(11, 80);
-            this.txtVersions.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.txtVersions.Name = "txtVersions";
-            this.txtVersions.Size = new System.Drawing.Size(562, 39);
-            this.txtVersions.TabIndex = 66;
-            this.txtVersions.Tag = "";
-            this.txtVersions.Text = "-";
-            this.txtVersions.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // txtChanges
-            // 
-            this.txtChanges.AutoSize = true;
-            this.txtChanges.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtChanges.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.txtChanges.Location = new System.Drawing.Point(11, 135);
-            this.txtChanges.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.txtChanges.Name = "txtChanges";
-            this.txtChanges.Size = new System.Drawing.Size(102, 20);
-            this.txtChanges.TabIndex = 67;
-            this.txtChanges.Tag = "themeable";
-            this.txtChanges.Text = "View changes";
-            // 
-            // txtInfo
-            // 
-            this.txtInfo.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.txtInfo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtInfo.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.txtInfo.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtInfo.ForeColor = System.Drawing.Color.White;
-            this.txtInfo.Location = new System.Drawing.Point(15, 168);
-            this.txtInfo.Margin = new System.Windows.Forms.Padding(2);
-            this.txtInfo.Multiline = true;
-            this.txtInfo.Name = "txtInfo";
-            this.txtInfo.ReadOnly = true;
-            this.txtInfo.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.txtInfo.Size = new System.Drawing.Size(558, 280);
-            this.txtInfo.TabIndex = 68;
-            this.txtInfo.Text = "Integrator InfoBox";
-            // 
-            // UpdateForm
-            // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.ClientSize = new System.Drawing.Size(584, 506);
-            this.Controls.Add(this.txtInfo);
-            this.Controls.Add(this.txtChanges);
-            this.Controls.Add(this.txtVersions);
-            this.Controls.Add(this.btnNo);
-            this.Controls.Add(this.btnOK);
-            this.Controls.Add(this.txtMessage);
-            this.DoubleBuffered = true;
-            this.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.ForeColor = System.Drawing.Color.White;
-            this.MinimizeBox = false;
-            this.Name = "UpdateForm";
-            this.ShowIcon = false;
-            this.ShowInTaskbar = false;
-            this.SizeGripStyle = System.Windows.Forms.SizeGripStyle.Hide;
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Load += new System.EventHandler(this.UpdateForm_Load);
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            txtMessage.Anchor = (AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right;
+            txtMessage.Font = new Font("Segoe UI Semibold", 11.5F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtMessage.ForeColor = Color.DodgerBlue;
+            txtMessage.Location = new Point(11, 9);
+            txtMessage.Margin = new Padding(2, 0, 2, 0);
+            txtMessage.Name = "txtMessage";
+            txtMessage.Size = new Size(562, 60);
+            txtMessage.TabIndex = 62;
+            txtMessage.Tag = "themeable";
+            txtMessage.Text = "Message";
 
+            btnOK.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnOK.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            btnOK.Location = new Point(442, 464);
+            btnOK.Margin = new Padding(2);
+            btnOK.Name = "btnOK";
+            btnOK.Kind = ButtonKind.Primary;
+            btnOK.Size = new Size(131, 31);
+            btnOK.TabIndex = 63;
+            btnOK.Text = "Yes";
+
+            btnNo.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnNo.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            btnNo.Location = new Point(307, 464);
+            btnNo.Margin = new Padding(2);
+            btnNo.Name = "btnNo";
+            btnNo.Size = new Size(131, 31);
+            btnNo.TabIndex = 64;
+            btnNo.Text = "No";
+
+            txtVersions.Anchor = (AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right;
+            txtVersions.Font = new Font("Segoe UI Semibold", 16F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtVersions.ForeColor = Color.White;
+            txtVersions.Location = new Point(11, 80);
+            txtVersions.Margin = new Padding(2, 0, 2, 0);
+            txtVersions.Name = "txtVersions";
+            txtVersions.Size = new Size(562, 39);
+            txtVersions.TabIndex = 66;
+            txtVersions.Tag = "";
+            txtVersions.Text = "-";
+            txtVersions.TextAlign = ContentAlignment.MiddleCenter;
+
+            txtChanges.AutoSize = true;
+            txtChanges.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtChanges.ForeColor = Color.DodgerBlue;
+            txtChanges.Location = new Point(11, 135);
+            txtChanges.Margin = new Padding(2, 0, 2, 0);
+            txtChanges.Name = "txtChanges";
+            txtChanges.Size = new Size(102, 20);
+            txtChanges.TabIndex = 67;
+            txtChanges.Tag = "themeable";
+            txtChanges.Text = "View changes";
+
+            txtInfo.Anchor = ((AnchorStyles.Top | AnchorStyles.Bottom) | AnchorStyles.Left) | AnchorStyles.Right;
+            txtInfo.BackColor = Color.FromArgb(20, 20, 20);
+            txtInfo.BorderStyle = BorderStyle.None;
+            txtInfo.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtInfo.ForeColor = Color.White;
+            txtInfo.Location = new Point(15, 168);
+            txtInfo.Margin = new Padding(2);
+            txtInfo.Multiline = true;
+            txtInfo.Name = "txtInfo";
+            txtInfo.ReadOnly = true;
+            txtInfo.ScrollBars = ScrollBars.Vertical;
+            txtInfo.Size = new Size(558, 280);
+            txtInfo.TabIndex = 68;
+            txtInfo.Text = "Integrator InfoBox";
+
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = Color.FromArgb(20, 20, 20);
+            ClientSize = new Size(584, 506);
+
+            Controls.Add(txtInfo);
+            Controls.Add(txtChanges);
+            Controls.Add(txtVersions);
+            Controls.Add(btnNo);
+            Controls.Add(btnOK);
+            Controls.Add(txtMessage);
+
+            DoubleBuffered = true;
+            Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            ForeColor = Color.White;
+            MinimizeBox = false;
+            Name = "UpdateForm";
+            ShowIcon = false;
+            ShowInTaskbar = false;
+            SizeGripStyle = SizeGripStyle.Hide;
+            StartPosition = FormStartPosition.CenterScreen;
+            Load += new EventHandler(UpdateForm_Load);
+            ResumeLayout(false);
+            PerformLayout();
         }
 
-        #endregion
-
-        private System.Windows.Forms.Label txtMessage;
-        private AIO_PC_Doctor.FluentButton btnOK;
-        private AIO_PC_Doctor.FluentButton btnNo;
-        private System.Windows.Forms.Label txtVersions;
-        private System.Windows.Forms.Label txtChanges;
-        private System.Windows.Forms.TextBox txtInfo;
+        private Label txtMessage;
+        private FluentButton btnOK;
+        private FluentButton btnNo;
+        private Label txtVersions;
+        private Label txtChanges;
+        private TextBox txtInfo;
     }
 }

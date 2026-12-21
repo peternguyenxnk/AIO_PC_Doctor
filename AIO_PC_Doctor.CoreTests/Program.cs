@@ -6,6 +6,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace AIO_PC_Doctor.CoreTests {
@@ -54,6 +55,8 @@ namespace AIO_PC_Doctor.CoreTests {
                 Run("ReportRedactionHelper masks usernames and paths", TestRedactUsernames);
                 Run("ReportRedactionHelper toggles and defaults", TestRedactToggles);
                 Run("ReportRedactionHelper leaves plain text alone", TestRedactPlainText);
+                Run("ReportRedactionHelper masks webhooks and tokens", TestRedactSecrets);
+                Run("ReportRedactionHelper masks emails and UNC paths", TestRedactEmailsAndUnc);
                 Run("TinyToolsHelper activation channel and masking", TestActivationParsing);
                 Run("TinyToolsHelper hex page formatting", TestHexFormatting);
                 Run("TinyToolsHelper offset and pattern parsing", TestHexParsing);
@@ -76,6 +79,9 @@ namespace AIO_PC_Doctor.CoreTests {
                 Run("UI Variant A short tab names, no ellipsis", TestUiShortTabs);
                 Run("UI compact banner description not red", TestUiBanner);
                 Run("Startup MoonTabs resize no feedback loop", TestMoonTabsResizeStable);
+                Run("Feature inventory code/UI parity totals", TestFeatureInventoryParity);
+                Run("Provenance, license and third-party gate", TestProvenanceAndLicenseGate);
+                Run("Batch E About/catalog/Ctrl+K parity", TestBatchEReviewParity);
             }
             finally
             {
@@ -102,6 +108,351 @@ namespace AIO_PC_Doctor.CoreTests {
                 Console.WriteLine("[FAIL] " + name + ": " +
                                   ex.GetType().Name + ": " + ex.Message);
             }
+        }
+
+
+        static string FindRepoRoot()
+        {
+            string[] starts = { Directory.GetCurrentDirectory(),
+                AppDomain.CurrentDomain.BaseDirectory };
+            foreach (string start in starts)
+            {
+                DirectoryInfo dir = new DirectoryInfo(start);
+                while (dir != null)
+                {
+                    if (File.Exists(Path.Combine(dir.FullName,
+                            "ui-demo", "inventory.md")) &&
+                        File.Exists(Path.Combine(dir.FullName, "README.md")))
+                        return dir.FullName;
+                    dir = dir.Parent;
+                }
+            }
+            throw new Exception("Repository root with ui-demo/inventory.md not found");
+        }
+
+        static void TestFeatureInventoryParity()
+        {
+            string repo = FindRepoRoot();
+            string inventory = File.ReadAllText(Path.Combine(repo,
+                "ui-demo", "inventory.md"), Encoding.UTF8);
+            string sourceData = File.ReadAllText(Path.Combine(repo,
+                "ui-demo", "source-data.js"), Encoding.UTF8);
+            string readme = File.ReadAllText(Path.Combine(repo,
+                "README.md"), Encoding.UTF8);
+            string about = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "AboutContent.cs"), Encoding.UTF8);
+            string contributing = File.ReadAllText(Path.Combine(repo,
+                "CONTRIBUTING.md"), Encoding.UTF8);
+            string mainForm = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "Forms", "MainForm.cs"), Encoding.UTF8);
+            string mainFormDesigner = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "Forms", "MainForm.Designer.cs"),
+                Encoding.UTF8);
+            string coreHelper = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "CoreHelper.cs"), Encoding.UTF8);
+            string systemTuning = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "SystemTuningHelper.cs"), Encoding.UTF8);
+
+            Match total = Regex.Match(inventory, @"\*\*(\d+) mục");
+            True(total.Success, "inventory declares a feature total");
+            int expected = int.Parse(total.Groups[1].Value);
+            Equal(152, expected, "reconciled feature total");
+
+            MatchCollection headings = Regex.Matches(inventory,
+                @"(?m)^### (\d{3}) ·");
+            Equal(expected, headings.Count, "numbered inventory entries");
+            for (int i = 0; i < headings.Count; i++)
+                Equal(i + 1, int.Parse(headings[i].Groups[1].Value),
+                    "inventory entry sequence " + (i + 1));
+
+            int groupTotal = 0;
+            int groupCount = 0;
+            foreach (Match group in Regex.Matches(inventory,
+                         @"(?m)^## [^\r\n]* · (\d+)\r?$"))
+            {
+                groupTotal += int.Parse(group.Groups[1].Value);
+                groupCount++;
+            }
+            Equal(expected, groupTotal, "inventory group totals");
+            Equal(12, groupCount, "inventory group count");
+
+            MatchCollection ids = Regex.Matches(sourceData,
+                @"""id"": ""(\d{3})""");
+            Equal(expected, ids.Count, "source-data feature entries");
+            for (int i = 0; i < ids.Count; i++)
+                Equal(i + 1, int.Parse(ids[i].Groups[1].Value),
+                    "source-data entry sequence " + (i + 1));
+
+            Contains(readme, "152 entries", "README feature total");
+            NotContains(readme, "154 entries", "README stale feature total");
+            NotContains(inventory, "PdfToolsPanel", "removed PDF inventory");
+            NotContains(inventory, "PdfVisualForm", "removed PDF editor inventory");
+            NotContains(sourceData, "PdfToolsPanel", "removed PDF source-data");
+            Contains(inventory, "078 · Wi-Fi Optimizer", "Wi-Fi inventory entry");
+            Contains(about, "\"dashboardTab\"", "history About mapping");
+            Contains(about, "\"networkMonitorTab\"", "monitor About mapping");
+            Contains(about, "\"alertsAuditTab\"", "alerts About mapping");
+            Contains(contributing, "Feature inventory parity",
+                "contributing parity rule");
+            Contains(mainForm, "CreateGeneratedAppIcon(x.Title)",
+                "per-app generated feed icon fallback");
+            NotContains(mainForm, "PlaceholderAppIcon",
+                "generic feed icon for every app");
+            NotContains(mainFormDesigner, "_placeholderAppIcon",
+                "stale generic feed icon disposal");
+            Contains(mainForm,
+                "_topLangPanel.BackColor = ThemeManager.Current.WindowBg;",
+                "language selector panel color token");
+            Contains(mainForm,
+                "_topThemePanel.BackColor = ThemeManager.Current.WindowBg;",
+                "theme selector panel color token");
+            NotContains(mainForm, "ThemeManager.Current.Card",
+                "missing palette card token");
+            Contains(mainForm, "_topLangPanel", "top language selector");
+            Contains(mainForm, "Constants.CHINESE", "Chinese language option");
+            Contains(mainForm, "Width = Draw.SI(264)", "large theme selector");
+            Contains(mainForm, "Width = Draw.SI(316)", "large language selector");
+            Contains(mainForm, "Typography.Get(11f, Typography.Weight.Semibold)",
+                "readable top selector text");
+            Contains(mainForm, "ButtonKind.Primary",
+                "clear selected top selector state");
+            Contains(mainForm, "Text = Constants.GITHUB_REPO",
+                "bottom full GitHub path");
+            Contains(mainForm, "Text = Constants.SUPPORT_WHATSAPP_URL",
+                "bottom full WhatsApp path");
+            Contains(mainForm, "txtVersion.Visible = true",
+                "version/build stays top-left");
+            NotContains(mainForm, "_headerGitHubLink",
+                "support links moved out of header");
+            NotContains(mainForm, "_headerWhatsAppLink",
+                "support links moved out of header");
+            Contains(mainForm, "_bottomStatusBar.SetInfo(left);",
+                "bottom status without duplicate version");
+            NotContains(mainForm, "_bottomStatusBar.SetInfo(left, right);",
+                "duplicate bottom version/build");
+            NotContains(mainForm, "Utilities (PDF,", "stale PDF hub text");
+            Contains(mainForm, "validInstaller",
+                "installer magic-byte validation");
+            Contains(mainForm, "no fake .exe was saved",
+                "HTML download page is not saved as installer");
+            Contains(coreHelper, "Always refresh deployed payloads",
+                "script payloads refresh on upgrade");
+            Contains(systemTuning, "Never delete the user's OneDrive folders",
+                "OneDrive uninstall preserves user data");
+            Contains(systemTuning,
+                "EnsureScript(\"DisableOfficeTelemetryTasks.reg\")",
+                "Office telemetry disable fallback");
+        }
+
+
+        static void TestBatchEReviewParity()
+        {
+            string repo = FindRepoRoot();
+            string inventory = File.ReadAllText(Path.Combine(repo,
+                "ui-demo", "inventory.md"), Encoding.UTF8);
+            string sourceData = File.ReadAllText(Path.Combine(repo,
+                "ui-demo", "source-data.js"), Encoding.UTF8);
+            Equal(3, Regex.Matches(inventory,
+                @"(?m)^### Ctrl\+K ·").Count,
+                "shared Ctrl+K pages in inventory");
+            Equal(3, Regex.Matches(sourceData,
+                "\"shared\": true").Count,
+                "shared Ctrl+K pages in source-data");
+            string quick = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "Forms", "HelpdeskQuickToolsForm.cs"),
+                Encoding.UTF8);
+            Equal(3, Regex.Matches(quick,
+                @"tabs\.TabPages\.Add\(").Count,
+                "Ctrl+K workbench tab pages");
+            string aboutTabs = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "Forms", "MainForm.AboutTabs.cs"),
+                Encoding.UTF8);
+            Contains(aboutTabs, "host.TabPages.Add(about);",
+                "About first in workspace strip");
+            Contains(aboutTabs, "tabs.SelectedTab = main;",
+                "About never auto-opened");
+            string catalog = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "TroubleshootCatalog.cs"),
+                Encoding.UTF8);
+            // Guidance-only command entries (shell "none" before the
+            // Errors list) must carry risk 3 so the panel never runs
+            // them; error-catalog entries are display-only.
+            string commands = catalog.Substring(0,
+                catalog.IndexOf("static List<TroubleshootEntry> Errors",
+                    StringComparison.Ordinal));
+            foreach (Match entry in Regex.Matches(commands,
+                         @"new TroubleshootEntry\([^\n]*""none"""))
+                True(Regex.IsMatch(entry.Value,
+                         @",\d,3,(true|false),(true|false),"),
+                     "guidance entry is risk 3: " + entry.Value);
+            NotContains(catalog, "hellzerg",
+                "catalog has no upstream attribution text");
+        }
+
+
+        // ------------------------------------------------------ provenance
+
+        // Paths whose blob is still byte-identical to the upstream
+        // project after Batch C integration (2026-12-21). This allowlist
+        // may only shrink: removing a path is progress, adding one means
+        // upstream material came back and must fail the build. LICENSE
+        // stays until the final clean-room audit (Phase 6).
+        static readonly string[] ExactUpstreamAllowlist =
+        {
+            "AIO_PC_Doctor/App.config",
+            "AIO_PC_Doctor/Newtonsoft.Json.dll",
+            "AIO_PC_Doctor/Properties/Settings.settings",
+            "LICENSE",
+        };
+
+        static string GitBlobSha(string path)
+        {
+            byte[] data = File.ReadAllBytes(path);
+            byte[] header = Encoding.ASCII.GetBytes(
+                "blob " + data.Length + "\0");
+            using (SHA1 sha1 = SHA1.Create())
+            {
+                sha1.TransformBlock(header, 0, header.Length, null, 0);
+                sha1.TransformFinalBlock(data, 0, data.Length);
+                StringBuilder hex = new StringBuilder(40);
+                foreach (byte b in sha1.Hash)
+                    hex.Append(b.ToString("x2"));
+                return hex.ToString();
+            }
+        }
+
+        static void CollectRepoFiles(string repo, string dir,
+                                     List<string> into)
+        {
+            foreach (string file in Directory.GetFiles(dir))
+                into.Add(file.Substring(repo.Length + 1)
+                             .Replace('\\', '/'));
+            foreach (string sub in Directory.GetDirectories(dir))
+            {
+                string name = Path.GetFileName(sub);
+                if (name == ".git" || name == "bin" || name == "obj" ||
+                    name == "packages" || name == ".vs" ||
+                    name == "TestResults")
+                    continue;
+                CollectRepoFiles(repo, sub, into);
+            }
+        }
+
+        static void TestProvenanceAndLicenseGate()
+        {
+            string repo = FindRepoRoot();
+
+            // GPL-3.0 stays while any GPL-derived part remains; the
+            // proprietary target license must not be applied early.
+            string license = File.ReadAllText(
+                Path.Combine(repo, "LICENSE"), Encoding.UTF8);
+            Contains(license, "GNU GENERAL PUBLIC LICENSE",
+                     "GPL license text present");
+            Contains(license, "Version 3", "GPL version 3");
+            string attribution = File.ReadAllText(Path.Combine(repo,
+                "docs", "LICENSE_AND_ATTRIBUTION.md"), Encoding.UTF8);
+            Contains(attribution, "GPL-3.0", "attribution states GPL-3.0");
+            Contains(attribution, "does **not** apply",
+                     "proprietary target not applied to mixed tree");
+            Contains(attribution, "hellzerg",
+                     "upstream author attribution");
+
+            // Every NuGet package needs a license entry in the notices.
+            string packages = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "packages.config"), Encoding.UTF8);
+            string notices = File.ReadAllText(Path.Combine(repo,
+                "docs", "THIRD_PARTY_NOTICES.md"), Encoding.UTF8);
+            MatchCollection packageIds = Regex.Matches(packages,
+                @"<package id=""([^""]+)""");
+            True(packageIds.Count > 0, "packages.config lists packages");
+            foreach (Match packageId in packageIds)
+                Contains(notices, packageId.Groups[1].Value,
+                         "third-party notice for " +
+                         packageId.Groups[1].Value);
+            foreach (string notice in new[]
+                     {
+                         "7ZIP-LGPL-NOTICE.txt", "POPPINS-NOTICE.txt",
+                         "UNIKEY-NOTICE.txt", "YARA-COPYING.txt",
+                     })
+                True(File.Exists(Path.Combine(repo, "LICENSES", notice)),
+                     "bundled-component notice " + notice);
+
+            // Newtonsoft.Json comes from NuGet, not the in-tree DLL.
+            string csproj = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "AIO_PC_Doctor.csproj"), Encoding.UTF8);
+            Contains(csproj,
+                     @"packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll",
+                     "Newtonsoft.Json NuGet reference");
+
+            // Only EN/VI/zh-Hans translations carry text; the 25
+            // derivative language files stay empty stubs.
+            string i18nDir = Path.Combine(repo, "AIO_PC_Doctor",
+                                          "Resources", "i18n");
+            foreach (string file in Directory.GetFiles(i18nDir, "*.json"))
+            {
+                string name = Path.GetFileNameWithoutExtension(file);
+                long size = new FileInfo(file).Length;
+                if (name == "EN" || name == "VN" || name == "CN")
+                    True(size > 1000, "kept translation " + name);
+                else
+                    True(size <= 10,
+                         "derivative translation stays stub " + name);
+            }
+
+            // The removed Poppins binary and its Phase 1 placeholder
+            // must not silently return; the UI uses Segoe UI.
+            string poppins = Path.Combine(repo, "AIO_PC_Doctor",
+                "Resources", "Fonts", "Poppins-Regular.ttf");
+            True(!File.Exists(poppins),
+                 "Poppins placeholder deleted, no font binary");
+
+            // Exact-upstream ratchet + manifest completeness.
+            var exactShas = new HashSet<string>();
+            foreach (string line in File.ReadAllLines(Path.Combine(repo,
+                         "docs", "provenance",
+                         "exact-upstream-blob-shas.txt"), Encoding.UTF8))
+            {
+                string trimmed = line.Trim();
+                if (trimmed.Length >= 40 && trimmed[0] != '#')
+                    exactShas.Add(trimmed.Substring(0, 40));
+            }
+            Equal(159, exactShas.Count, "baseline exact-upstream unique blobs");
+            var allowlist = new HashSet<string>(ExactUpstreamAllowlist);
+
+            var manifestPaths = new HashSet<string>();
+            foreach (string line in File.ReadAllLines(Path.Combine(repo,
+                         "docs", "provenance", "PROVENANCE_MANIFEST.csv"),
+                         Encoding.UTF8))
+            {
+                if (line.StartsWith("path,", StringComparison.Ordinal))
+                    continue;
+                int comma = line.IndexOf(',');
+                if (comma > 0)
+                    manifestPaths.Add(line.Substring(0, comma));
+            }
+
+            var files = new List<string>();
+            CollectRepoFiles(repo, repo, files);
+            int exactMatches = 0;
+            foreach (string rel in files)
+            {
+                True(manifestPaths.Contains(rel),
+                     "provenance manifest covers " + rel +
+                     " (regenerate with scripts/" +
+                     "generate_provenance_manifest.py)");
+                string sha = GitBlobSha(Path.Combine(repo,
+                    rel.Replace('/', Path.DirectorySeparatorChar)));
+                if (exactShas.Contains(sha))
+                {
+                    exactMatches++;
+                    True(allowlist.Contains(rel),
+                         "no new exact-upstream file: " + rel);
+                }
+            }
+            Equal(files.Count, manifestPaths.Count,
+                  "provenance manifest has no stale rows");
+            True(exactMatches <= ExactUpstreamAllowlist.Length,
+                 "exact-upstream count only shrinks");
         }
 
         // ------------------------------------------------------ assertions
@@ -709,6 +1060,7 @@ namespace AIO_PC_Doctor.CoreTests {
             True(defaults.MaskUsernames, "username masking on by default");
             True(defaults.MaskWifi, "Wi-Fi masking on by default");
             True(defaults.MaskSerials, "serial masking on by default");
+            True(defaults.MaskSecrets, "webhook/token masking on by default");
             Contains(defaults.Describe(), "IPs masked", "describe defaults");
 
             ReportRedactionOptions ipShown = new ReportRedactionOptions
@@ -724,7 +1076,8 @@ namespace AIO_PC_Doctor.CoreTests {
                 MaskIpAddresses = false,
                 MaskUsernames = false,
                 MaskWifi = false,
-                MaskSerials = false
+                MaskSerials = false,
+                MaskSecrets = false
             };
             string original = "Server 192.168.10.25 SSID: HomeNet5G";
             Equal(original, ReportRedactionHelper.Redact(original, allOff),
@@ -856,6 +1209,48 @@ namespace AIO_PC_Doctor.CoreTests {
             string original = "Build finished with 3 warnings in 12 seconds.";
             Equal(original, RedactAll(original),
                 "non-sensitive text unchanged");
+        }
+
+        static void TestRedactSecrets()
+        {
+            string text =
+                "Teams https://outlook.office.com/webhook/abc/IncomingWebhook/123/456 " +
+                "Slack https://hooks.slack.com/services/T000/B000/xxxx " +
+                "Discord https://discord.com/api/webhooks/123456/abcdef " +
+                "Telegram https://api.telegram.org/bot123456:ABC-def/sendMessage";
+            string redacted = RedactAll(text);
+            NotContains(redacted, "outlook.office.com/webhook", "Teams webhook masked");
+            NotContains(redacted, "hooks.slack.com", "Slack webhook masked");
+            NotContains(redacted, "discord.com/api/webhooks", "Discord webhook masked");
+            NotContains(redacted, "bot123456", "Telegram bot token masked");
+            Contains(redacted, "[webhook redacted]", "webhook placeholder present");
+
+            string labeled = RedactAll("api_key = sample-value-123");
+            NotContains(labeled, "sample-value-123", "labeled secret masked");
+            Contains(labeled, "[secret redacted]", "secret placeholder present");
+
+            // Public links are not credentials and must survive.
+            string link = "Source https://github.com/example/AIO_PC_Doctor";
+            Equal(link, RedactAll(link), "public link unchanged");
+
+            ReportRedactionOptions shown = new ReportRedactionOptions
+            {
+                MaskSecrets = false
+            };
+            Contains(ReportRedactionHelper.Redact(text, shown),
+                "hooks.slack.com", "webhook shown when toggle off");
+            Contains(shown.Describe(), "webhooks/tokens shown",
+                "describe secrets toggle off");
+        }
+
+        static void TestRedactEmailsAndUnc()
+        {
+            string redacted = RedactAll(
+                "Owner alice.nguyen@contoso.com share \\\\FILESERVER01\\DeptShare\\report.html");
+            NotContains(redacted, "alice.nguyen@contoso.com", "email masked");
+            Contains(redacted, "[email redacted]", "email placeholder present");
+            NotContains(redacted, "FILESERVER01", "UNC server masked");
+            Contains(redacted, "[path redacted]", "UNC placeholder present");
         }
 
         static InstalledSoftware SampleSoftware()

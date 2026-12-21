@@ -28,6 +28,10 @@ namespace AIO_PC_Doctor {
         LabelTone _daNoticeTone;
         bool _daLayingOut, _daLoading;
 
+        // The tab is assembled in passes that preserve the original
+        // creation order exactly: three cards, monitor/clock, menus,
+        // persisted settings, event wiring, drag targets, then the tab
+        // and tray entry are attached to the shell.
         void InitDiskActivityUi()
         {
             diskActivityTab = new TabPage
@@ -45,6 +49,33 @@ namespace AIO_PC_Doctor {
             Font btnFont = Typography.Get(10f, Typography.Weight.Regular);
             Font chkFont = Typography.Get(10f, Typography.Weight.Regular);
 
+            BuildFolderWatchCard(btnFont, chkFont);
+            BuildFolderExclusionsCard(btnFont, chkFont);
+            BuildFolderActivityListCard(btnFont);
+
+            _daMonitor = new DiskActivityMonitor();
+            _daList.SetSource(_daMonitor.Entries);
+            _daClock = new Timer { Interval = 1000 };
+            _daClock.Tick += (s, e) => UpdateDiskActivityStatus();
+
+            BuildFolderActivityMenus();
+            LoadDiskActivitySettings();
+            WireFolderActivityEvents();
+            WireFolderActivityDragTargets();
+            AttachFolderActivityTab();
+
+            FormClosed += (s, e) =>
+            {
+                _daClock.Dispose();
+                _daMonitor.Dispose();
+            };
+
+            diskActivityTab.ResumeLayout(false);
+            diskActivityTab.Layout += (s, e) => LayoutDiskActivityTab();
+        }
+
+        void BuildFolderWatchCard(Font btnFont, Font chkFont)
+        {
             _daWatchCard = NewCard(diskActivityTab);
             _daWatchCap = NewLabel(_daWatchCard, 11f, Typography.Weight.Semibold, LabelTone.Primary);
             _daHint = NewLabel(_daWatchCard, 9.5f, Typography.Weight.Regular, LabelTone.Secondary);
@@ -60,7 +91,10 @@ namespace AIO_PC_Doctor {
             _daStatus = NewLabel(_daWatchCard, 9.5f, Typography.Weight.Regular, LabelTone.Secondary);
             _daStatus.AutoEllipsis = true;
             _daStatus.TextAlign = ContentAlignment.MiddleLeft;
+        }
 
+        void BuildFolderExclusionsCard(Font btnFont, Font chkFont)
+        {
             _daExclCard = NewCard(diskActivityTab);
             _daExclCap = NewLabel(_daExclCard, 11f, Typography.Weight.Semibold, LabelTone.Primary);
             _daExclEnabled = new MoonCheck { AutoSize = true, Font = chkFont };
@@ -70,7 +104,10 @@ namespace AIO_PC_Doctor {
             _daExclRemove = new FluentButton { Kind = ButtonKind.Standard, Font = btnFont };
             _daExclClear = new FluentButton { Kind = ButtonKind.Standard, Font = btnFont };
             _daExclCard.Controls.AddRange(new Control[] { _daExclEnabled, _daExclInput, _daExclAdd, _daExclList, _daExclRemove, _daExclClear });
+        }
 
+        void BuildFolderActivityListCard(Font btnFont)
+        {
             _daListCard = NewCard(diskActivityTab);
             _daListCap = NewLabel(_daListCard, 11f, Typography.Weight.Semibold, LabelTone.Primary);
             _daCount = NewLabel(_daListCard, 9f, Typography.Weight.Regular, LabelTone.Secondary);
@@ -80,12 +117,10 @@ namespace AIO_PC_Doctor {
             _daExport = new FluentButton { Kind = ButtonKind.Standard, Font = btnFont };
             _daList = new ActivityList();
             _daListCard.Controls.AddRange(new Control[] { _daFilter, _daClear, _daExport, _daList });
+        }
 
-            _daMonitor = new DiskActivityMonitor();
-            _daList.SetSource(_daMonitor.Entries);
-            _daClock = new Timer { Interval = 1000 };
-            _daClock.Tick += (s, e) => UpdateDiskActivityStatus();
-
+        void BuildFolderActivityMenus()
+        {
             _daRowMenu = new ContextMenuStrip();
             _daMenuReveal = new ToolStripMenuItem { Tag = SidebarNav.Glyph.Search };
             _daMenuCopy = new ToolStripMenuItem { Tag = SidebarNav.Glyph.Document };
@@ -95,9 +130,18 @@ namespace AIO_PC_Doctor {
             _daMenuCopy.Click += (s, e) => { if (_daList.Selected != null) CopyActivityPath(_daList.Selected); };
             _daMenuExclude.Click += (s, e) => { if (_daList.Selected != null) ExcludeActivityFolder(_daList.Selected); };
             _daDriveMenu = new ContextMenuStrip();
+        }
 
-            LoadDiskActivitySettings();
+        void WireFolderActivityEvents()
+        {
+            WireFolderWatchEvents();
+            WireFolderExclusionEvents();
+            WireFolderActivityListEvents();
+            WireFolderMonitorEvents();
+        }
 
+        void WireFolderWatchEvents()
+        {
             _daBrowse.Click += (s, e) => BrowseWatchFolder();
             _daDrive.Click += (s, e) => ShowDriveMenu();
             _daStart.Click += (s, e) => ToggleDiskActivity();
@@ -108,9 +152,19 @@ namespace AIO_PC_Doctor {
                 e.Handled = e.SuppressKeyPress = true;
                 if (!_daMonitor.Running) ToggleDiskActivity();
             };
-            foreach (MoonCheck c in new[] { _daCreated, _daModified, _daDeleted, _daRenamed, _daExclEnabled })
+            foreach (MoonCheck c in FolderKindChecks())
                 c.CheckedChanged += (s, e) => ApplyDiskActivityFilters();
+            _daExclEnabled.CheckedChanged += (s, e) => ApplyDiskActivityFilters();
+        }
 
+        // The four event-kind toggles, in display order.
+        MoonCheck[] FolderKindChecks()
+        {
+            return new[] { _daCreated, _daModified, _daDeleted, _daRenamed };
+        }
+
+        void WireFolderExclusionEvents()
+        {
             _daExclInput.TextChanged += (s, e) => UpdateDiskActivityState();
             _daExclInput.KeyDown += (s, e) =>
             {
@@ -127,14 +181,20 @@ namespace AIO_PC_Doctor {
                 _daExclList.Items.Clear();
                 SyncExclusions();
             };
+        }
 
+        void WireFolderActivityListEvents()
+        {
             _daFilter.TextChanged += (s, e) => { _daList.Filter = _daFilter.Text; UpdateDiskActivityCount(); };
             _daClear.Click += (s, e) => _daMonitor.Clear();
             _daExport.Click += (s, e) => ExportDiskActivity();
             _daList.RowActivated += (s, row) => RevealActivity(row);
             _daList.RowMenuRequested += (s, row) => ShowActivityMenu();
             _daList.SelectionChanged += (s, e) => UpdateDiskActivityState();
+        }
 
+        void WireFolderMonitorEvents()
+        {
             _daMonitor.Updated += (s, e) =>
             {
                 if (IsDisposed) return;
@@ -147,14 +207,20 @@ namespace AIO_PC_Doctor {
                 SetDiskActivityNotice(T("daLost", "Watching stopped because the folder is no longer available."), LabelTone.Danger);
                 OnDiskActivityStopped();
             };
+        }
 
+        void WireFolderActivityDragTargets()
+        {
             foreach (Control c in new Control[] { diskActivityTab, _daWatchCard, _daPath })
             {
                 c.AllowDrop = true;
                 c.DragEnter += DiskActivity_DragEnter;
                 c.DragDrop += DiskActivity_DragDrop;
             }
+        }
 
+        void AttachFolderActivityTab()
+        {
             // Append only: TabPages.Insert/RemoveAt before the handle
             // exists desyncs TabPages from Controls (phantom Overview
             // page made TabPages.Count exceed Controls.Count and this
@@ -178,20 +244,13 @@ namespace AIO_PC_Doctor {
                 RestoreWindow();
             };
             launcherMenu.Items.Insert(launcherMenu.Items.IndexOf(trayUnlocker) + 1, trayDiskActivity);
-
-            FormClosed += (s, e) =>
-            {
-                _daClock.Dispose();
-                _daMonitor.Dispose();
-            };
-
-            diskActivityTab.ResumeLayout(false);
-            diskActivityTab.Layout += (s, e) => LayoutDiskActivityTab();
         }
 
         void LoadDiskActivitySettings()
         {
             Options o = OptionsHelper.CurrentOptions;
+            // _daLoading mutes the change handlers while persisted values
+            // are pushed into the controls; filters apply once at the end.
             _daLoading = true;
             _daPath.Text = o.ObserverPath ?? string.Empty;
             _daCreated.Checked = o.ObserverCreated ?? true;
@@ -220,6 +279,15 @@ namespace AIO_PC_Doctor {
             SafeSetTabText(diskActivityTab, T("daTitle", "Folder Activity"));
             if (trayDiskActivity != null)
                 trayDiskActivity.Text = T("daTitle", "Folder Activity");
+            RefreshFolderWatchStrings();
+            RefreshFolderExclusionStrings();
+            RefreshFolderActivityListStrings();
+            UpdateDiskActivityState();
+            LayoutDiskActivityTab();
+        }
+
+        void RefreshFolderWatchStrings()
+        {
             _daWatchCap.Text = T("daWatchCaption", "Watch a folder");
             _daHint.Text = T("daHint", "See which files and folders are created, modified, deleted or renamed inside a folder and all of its subfolders.");
             SetCue(_daPath, T("daPathCue", "Folder to watch"));
@@ -229,6 +297,10 @@ namespace AIO_PC_Doctor {
             _daModified.Text = T("daModified", "Modified");
             _daDeleted.Text = T("daDeleted", "Deleted");
             _daRenamed.Text = T("daRenamed", "Renamed");
+        }
+
+        void RefreshFolderExclusionStrings()
+        {
             _daExclCap.Text = T("daExclCaption", "Exclusions");
             _daExclEnabled.Text = T("daExclEnable", "Ignore folders whose path contains");
             SetCue(_daExclInput, T("daExclCue", "Folder or part of a path"));
@@ -236,6 +308,10 @@ namespace AIO_PC_Doctor {
             _daExclRemove.Text = T("daRemove", "Remove");
             _daExclClear.Text = T("daClearAll", "Clear all");
             _daExclList.EmptyText = T("daExclEmpty", "Nothing is excluded.");
+        }
+
+        void RefreshFolderActivityListStrings()
+        {
             _daListCap.Text = T("daListCaption", "Activity");
             SetCue(_daFilter, T("daFilterCue", "Filter by path or type"));
             _daClear.Text = T("daClear", "Clear");
@@ -245,8 +321,6 @@ namespace AIO_PC_Doctor {
             _daMenuExclude.Text = T("daExcludeFolder", "Exclude this folder");
             _daList.SetColumns(T("daColPath", "File or folder"), T("daColType", "Type"), T("daColCount", "Count"), T("daColLast", "Last seen"));
             _daList.SetKindNames(_daCreated.Text, _daModified.Text, _daDeleted.Text, _daRenamed.Text);
-            UpdateDiskActivityState();
-            LayoutDiskActivityTab();
         }
 
         void ApplyDiskActivityFilters()
@@ -279,11 +353,17 @@ namespace AIO_PC_Doctor {
         {
             text = (text ?? string.Empty).Trim().Trim('"');
             if (text.Length == 0) return;
-            foreach (object x in _daExclList.Items)
-                if (string.Equals((string)x, text, StringComparison.OrdinalIgnoreCase)) { _daExclInput.Clear(); return; }
+            if (FolderExclusionExists(text)) { _daExclInput.Clear(); return; }
             _daExclList.Items.Add(text);
             _daExclInput.Clear();
             SyncExclusions();
+        }
+
+        bool FolderExclusionExists(string text)
+        {
+            foreach (object x in _daExclList.Items)
+                if (string.Equals((string)x, text, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
         }
 
         void RemoveExclusion()
@@ -323,14 +403,8 @@ namespace AIO_PC_Doctor {
             _daDriveMenu.Items.Clear();
             foreach (DriveInfo d in DriveInfo.GetDrives())
             {
-                string label;
-                try
-                {
-                    if (!d.IsReady || (d.DriveType != DriveType.Fixed && d.DriveType != DriveType.Removable)) continue;
-                    label = string.IsNullOrEmpty(d.VolumeLabel) ? d.Name : d.Name + "  " + d.VolumeLabel;
-                }
-                catch (IOException) { continue; }
-                catch (UnauthorizedAccessException) { continue; }
+                string label = FolderDriveLabel(d);
+                if (label == null) continue;
                 string root = d.Name;
                 ToolStripMenuItem item = new ToolStripMenuItem(label) { Tag = SidebarNav.Glyph.Drive };
                 item.Click += (s, e) => _daPath.Text = root;
@@ -339,6 +413,19 @@ namespace AIO_PC_Doctor {
             if (_daDriveMenu.Items.Count == 0) return;
             ThemeManager.ApplyMenu(_daDriveMenu);
             _daDriveMenu.Show(_daDrive, new Point(0, _daDrive.Height + Draw.SI(2)));
+        }
+
+        // Label for a watchable drive, or null when the drive is not
+        // ready, is neither fixed nor removable, or cannot be queried.
+        static string FolderDriveLabel(DriveInfo d)
+        {
+            try
+            {
+                if (!d.IsReady || (d.DriveType != DriveType.Fixed && d.DriveType != DriveType.Removable)) return null;
+                return string.IsNullOrEmpty(d.VolumeLabel) ? d.Name : d.Name + "  " + d.VolumeLabel;
+            }
+            catch (IOException) { return null; }
+            catch (UnauthorizedAccessException) { return null; }
         }
 
         void ShowActivityMenu()
@@ -369,8 +456,7 @@ namespace AIO_PC_Doctor {
                 SetDiskActivityNotice(T("daNoFolder", "The folder doesn't exist."), LabelTone.Danger);
                 return;
             }
-            try { path = Path.GetFullPath(path); }
-            catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is PathTooLongException || ex is System.Security.SecurityException) { }
+            path = FolderCanonicalPath(path);
 
             ApplyDiskActivityFilters();
             _daMonitor.Clear();
@@ -387,6 +473,13 @@ namespace AIO_PC_Doctor {
             _daNotice = null;
             _daClock.Start();
             UpdateDiskActivityState();
+        }
+
+        // Full path when it can be formed; the typed path otherwise.
+        static string FolderCanonicalPath(string path)
+        {
+            try { return Path.GetFullPath(path); }
+            catch (Exception ex) when (ex is ArgumentException || ex is NotSupportedException || ex is PathTooLongException || ex is System.Security.SecurityException) { return path; }
         }
 
         void OnDiskActivityStopped()
@@ -414,9 +507,7 @@ namespace AIO_PC_Doctor {
             }
             else if (_daMonitor.Running)
             {
-                TimeSpan t = DateTime.Now - _daMonitor.StartedAt;
-                text = string.Format(T("daWatching", "Watching {0} · {1} · {2} events"), _daMonitor.WatchedPath,
-                    t.ToString(t.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss", CultureInfo.InvariantCulture), _daMonitor.TotalEvents.ToString("N0"));
+                text = FolderWatchingStatusText();
                 tone = LabelTone.Success;
             }
             else
@@ -431,6 +522,14 @@ namespace AIO_PC_Doctor {
             if (!_daLayingOut) LayoutDiskActivityTab();
         }
 
+        string FolderWatchingStatusText()
+        {
+            TimeSpan t = DateTime.Now - _daMonitor.StartedAt;
+            string elapsed = t.ToString(t.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss", CultureInfo.InvariantCulture);
+            return string.Format(T("daWatching", "Watching {0} · {1} · {2} events"),
+                _daMonitor.WatchedPath, elapsed, _daMonitor.TotalEvents.ToString("N0"));
+        }
+
         void UpdateDiskActivityCount()
         {
             if (_daCount == null) return;
@@ -440,12 +539,17 @@ namespace AIO_PC_Doctor {
             bool resize = _daCount.Text.Length != text.Length;
             _daCount.Text = text;
 
-            _daList.EmptyText = items > 0 ? T("daNoMatch", "Nothing matches the filter.")
-                : _daMonitor.Running ? T("daWaiting", "Waiting for activity…")
-                : T("daEmpty", "Start watching a folder to see its activity here.");
+            _daList.EmptyText = FolderActivityEmptyText(items);
             _daExport.Enabled = shown > 0;
             _daClear.Enabled = items > 0;
             if (resize && !_daLayingOut && _daListCard != null) LayoutDiskActivityList(_daListCard.Width, _daListCard.Height);
+        }
+
+        string FolderActivityEmptyText(int items)
+        {
+            if (items > 0) return T("daNoMatch", "Nothing matches the filter.");
+            if (_daMonitor.Running) return T("daWaiting", "Waiting for activity…");
+            return T("daEmpty", "Start watching a folder to see its activity here.");
         }
 
         void UpdateDiskActivityState()
@@ -520,32 +624,11 @@ namespace AIO_PC_Doctor {
             })
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
-                StringBuilder sb = new StringBuilder();
-                if (dlg.FilterIndex == 2 || dlg.FileName.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
-                {
-                    sb.AppendLine("Path,Old path,Type,Count,Last seen");
-                    foreach (ActivityEntry r in rows)
-                        sb.Append(Csv(r.Path)).Append(',').Append(Csv(r.OldPath)).Append(',').Append(r.Kind)
-                          .Append(',').Append(r.Count.ToString(CultureInfo.InvariantCulture))
-                          .Append(',').AppendLine(r.LastSeen.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
-                }
-                else
-                {
-                    DateTime now = DateTime.Now;
-                    sb.AppendLine(string.Format("Observer log - {0}, {1}", now.ToLongDateString(), now.ToLongTimeString()));
-                    sb.AppendLine();
-                    foreach (ActivityEntry r in rows)
-                    {
-                        sb.AppendLine("Object: " + (r.OldPath != null ? r.OldPath + " -> " + r.Path : r.Path));
-                        sb.AppendLine("Last accessed: " + r.LastSeen.ToLongTimeString());
-                        sb.AppendLine("Access count: " + r.Count.ToString(CultureInfo.InvariantCulture));
-                        sb.AppendLine("Access type: " + r.Kind);
-                        sb.AppendLine();
-                    }
-                }
+                bool csv = dlg.FilterIndex == 2 || dlg.FileName.EndsWith(".csv", StringComparison.OrdinalIgnoreCase);
+                string content = csv ? BuildFolderActivityCsv(rows) : BuildFolderActivityLog(rows);
                 try
                 {
-                    File.WriteAllText(dlg.FileName, sb.ToString(), Encoding.UTF8);
+                    File.WriteAllText(dlg.FileName, content, Encoding.UTF8);
                 }
                 catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                 {
@@ -554,12 +637,43 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        static string BuildFolderActivityCsv(IList<ActivityEntry> rows)
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("Path,Old path,Type,Count,Last seen");
+            foreach (ActivityEntry r in rows)
+                sb.Append(Csv(r.Path)).Append(',').Append(Csv(r.OldPath)).Append(',').Append(r.Kind)
+                  .Append(',').Append(r.Count.ToString(CultureInfo.InvariantCulture))
+                  .Append(',').AppendLine(r.LastSeen.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
+            return sb.ToString();
+        }
+
+        static string BuildFolderActivityLog(IList<ActivityEntry> rows)
+        {
+            StringBuilder sb = new StringBuilder();
+            DateTime now = DateTime.Now;
+            sb.AppendLine(string.Format("Observer log - {0}, {1}", now.ToLongDateString(), now.ToLongTimeString()));
+            sb.AppendLine();
+            foreach (ActivityEntry r in rows)
+            {
+                sb.AppendLine("Object: " + (r.OldPath != null ? r.OldPath + " -> " + r.Path : r.Path));
+                sb.AppendLine("Last accessed: " + r.LastSeen.ToLongTimeString());
+                sb.AppendLine("Access count: " + r.Count.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("Access type: " + r.Kind);
+                sb.AppendLine();
+            }
+            return sb.ToString();
+        }
+
         static string Csv(string s)
         {
             if (string.IsNullOrEmpty(s)) return string.Empty;
             return s.IndexOfAny(new[] { ',', '"', '\n', '\r' }) < 0 ? s : "\"" + s.Replace("\"", "\"\"") + "\"";
         }
 
+        // Wide hosts put watch + exclusions side by side; narrow hosts
+        // stack them. The activity list takes the remaining height (at
+        // least the minimum) and the host scrolls to reach it.
         void LayoutDiskActivityTab()
         {
             if (_daLayingOut || _daListCard == null) return;
@@ -574,28 +688,8 @@ namespace AIO_PC_Doctor {
             {
                 int margin = Draw.SI(16), gap = Draw.SI(12), minList = Draw.SI(260);
                 int innerW = area.Width - margin * 2;
-                int y = margin, scroll = ((ScrollableControl)host).AutoScrollPosition.Y;
-
-                if (innerW >= Draw.SI(900))
-                {
-                    int exclW = Math.Max(Draw.SI(300), innerW * 36 / 100);
-                    int watchW = innerW - exclW - gap;
-                    int h = Math.Max(LayoutWatchCard(watchW), Draw.SI(196));
-                    Place(_daWatchCard, margin, y + scroll, watchW, h);
-                    Place(_daExclCard, margin + watchW + gap, y + scroll, exclW, h);
-                    LayoutExclusionsCard(exclW, h);
-                    y += h + gap;
-                }
-                else
-                {
-                    int h = LayoutWatchCard(innerW);
-                    Place(_daWatchCard, margin, y + scroll, innerW, h);
-                    y += h + gap;
-                    int eh = Draw.SI(196);
-                    Place(_daExclCard, margin, y + scroll, innerW, eh);
-                    LayoutExclusionsCard(innerW, eh);
-                    y += eh + gap;
-                }
+                int scroll = ((ScrollableControl)host).AutoScrollPosition.Y;
+                int y = margin + LayoutFolderTopCards(innerW, margin, gap, scroll);
 
                 int listH = Math.Max(minList, area.Height - y - margin);
                 Place(_daListCard, margin, y + scroll, innerW, listH);
@@ -609,6 +703,30 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        // Places the watch and exclusions cards; returns the height they
+        // consumed including the gap before the list card.
+        int LayoutFolderTopCards(int innerW, int margin, int gap, int scroll)
+        {
+            int y = margin;
+            if (innerW >= Draw.SI(900))
+            {
+                int exclW = Math.Max(Draw.SI(300), innerW * 36 / 100);
+                int watchW = innerW - exclW - gap;
+                int h = Math.Max(LayoutWatchCard(watchW), Draw.SI(196));
+                Place(_daWatchCard, margin, y + scroll, watchW, h);
+                Place(_daExclCard, margin + watchW + gap, y + scroll, exclW, h);
+                LayoutExclusionsCard(exclW, h);
+                return h + gap;
+            }
+
+            int watchH = LayoutWatchCard(innerW);
+            Place(_daWatchCard, margin, y + scroll, innerW, watchH);
+            int eh = Draw.SI(196);
+            Place(_daExclCard, margin, y + watchH + gap + scroll, innerW, eh);
+            LayoutExclusionsCard(innerW, eh);
+            return watchH + gap + eh + gap;
+        }
+
         int LayoutWatchCard(int w)
         {
             int pad = Draw.SI(16), inner = w - pad * 2, y = pad, btnH = Draw.SI(32), sp = Draw.SI(8);
@@ -618,7 +736,24 @@ namespace AIO_PC_Doctor {
             Place(_daHint, pad, y, inner, hintH);
             y += hintH + Draw.SI(12);
 
-            int startW = ButtonWidth(_daStart, Draw.SI(96)), browseW = ButtonWidth(_daBrowse, Draw.SI(88)), driveW = ButtonWidth(_daDrive, Draw.SI(88));
+            y += LayoutFolderPathRow(pad, inner, y, btnH, sp);
+            y += Draw.SI(12);
+            y += LayoutFolderKindChecks(pad, inner, y);
+            y += Draw.SI(10);
+
+            Place(_daStatus, pad, y, inner, Draw.SI(22));
+            y += Draw.SI(22);
+            return y + pad;
+        }
+
+        // Path box plus Browse / Whole drive / Start on one row when the
+        // box keeps a usable width; otherwise the buttons drop below it,
+        // still right-aligned. Returns the row height consumed.
+        int LayoutFolderPathRow(int pad, int inner, int y, int btnH, int sp)
+        {
+            int startW = ButtonWidth(_daStart, Draw.SI(96));
+            int browseW = ButtonWidth(_daBrowse, Draw.SI(88));
+            int driveW = ButtonWidth(_daDrive, Draw.SI(88));
             int boxW = inner - startW - browseW - driveW - sp * 3;
             if (boxW >= Draw.SI(180))
             {
@@ -627,21 +762,23 @@ namespace AIO_PC_Doctor {
                 Place(_daBrowse, x, y, browseW, btnH); x += browseW + sp;
                 Place(_daDrive, x, y, driveW, btnH);
                 Place(_daStart, pad + inner - startW, y, startW, btnH);
-                y += btnH;
+                return btnH;
             }
-            else
-            {
-                Place(_daPath, pad, y, inner, _daPath.Height);
-                y += _daPath.Height + Draw.SI(10);
-                Place(_daStart, pad + inner - startW, y, startW, btnH);
-                Place(_daDrive, pad + inner - startW - sp - driveW, y, driveW, btnH);
-                Place(_daBrowse, pad + inner - startW - driveW - sp * 2 - browseW, y, browseW, btnH);
-                y += btnH;
-            }
-            y += Draw.SI(12);
 
-            int cx = pad, rowH = 0;
-            foreach (MoonCheck c in new[] { _daCreated, _daModified, _daDeleted, _daRenamed })
+            Place(_daPath, pad, y, inner, _daPath.Height);
+            int btnY = y + _daPath.Height + Draw.SI(10);
+            Place(_daStart, pad + inner - startW, btnY, startW, btnH);
+            Place(_daDrive, pad + inner - startW - sp - driveW, btnY, driveW, btnH);
+            Place(_daBrowse, pad + inner - startW - driveW - sp * 2 - browseW, btnY, browseW, btnH);
+            return _daPath.Height + Draw.SI(10) + btnH;
+        }
+
+        // Flow layout for the four kind toggles: wrap to a new row when
+        // the next toggle would cross the card's inner edge.
+        int LayoutFolderKindChecks(int pad, int inner, int y)
+        {
+            int cx = pad, rowH = 0, top = y;
+            foreach (MoonCheck c in FolderKindChecks())
             {
                 Size s = c.GetPreferredSize(Size.Empty);
                 if (cx > pad && cx + s.Width > pad + inner) { cx = pad; y += rowH + Draw.SI(6); rowH = 0; }
@@ -649,11 +786,7 @@ namespace AIO_PC_Doctor {
                 cx += s.Width + Draw.SI(20);
                 rowH = Math.Max(rowH, s.Height);
             }
-            y += rowH + Draw.SI(10);
-
-            Place(_daStatus, pad, y, inner, Draw.SI(22));
-            y += Draw.SI(22);
-            return y + pad;
+            return y - top + rowH;
         }
 
         void LayoutExclusionsCard(int w, int h)
@@ -670,7 +803,15 @@ namespace AIO_PC_Doctor {
             Place(_daExclAdd, pad + inner - addW, y, addW, btnH);
             y += btnH + Draw.SI(8);
 
-            int removeW = ButtonWidth(_daExclRemove, Draw.SI(72)), clearW = ButtonWidth(_daExclClear, Draw.SI(72));
+            LayoutFolderExclusionList(pad, inner, y, h, btnH, sp);
+        }
+
+        // The list fills the card's remaining height beside a Remove /
+        // Clear-all button column pinned to the right edge.
+        void LayoutFolderExclusionList(int pad, int inner, int y, int h, int btnH, int sp)
+        {
+            int removeW = ButtonWidth(_daExclRemove, Draw.SI(72));
+            int clearW = ButtonWidth(_daExclClear, Draw.SI(72));
             int bottom = h - pad - btnH;
             Place(_daExclList, pad, y, inner - removeW - sp, Math.Max(Draw.SI(30), h - pad - y));
             Place(_daExclRemove, pad + inner - removeW, y, removeW, btnH);

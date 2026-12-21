@@ -1,18 +1,20 @@
-﻿using Microsoft.Win32;
+using Microsoft.Win32;
 using System;
 using System.IO;
 
-namespace AIO_PC_Doctor {
-    /// <summary>
-    /// Represents a base Windows startup item
-    /// </summary>
-    internal class StartupItem {
+namespace AIO_PC_Doctor
+{
+    // One program that starts with Windows, from a Run key or a
+    // Startup folder. Remove/Locate are overridden per source.
+    internal class StartupItem
+    {
         internal string Name { get; set; }
         internal string FileLocation { get; set; }
         internal StartupItemLocation RegistryLocation { get; set; }
         internal StartupItemType StartupType { get; set; }
 
-        /// <summary>True when Windows tracks an Enabled/Disabled state for this item (Windows 8+, non-RunOnce).</summary>
+        // True when Windows tracks an enabled/disabled state for this
+        // item (Windows 8+, non-RunOnce). See StartupApproval.
         internal bool CanToggle { get; set; }
         internal bool Enabled { get; set; } = true;
 
@@ -22,22 +24,21 @@ namespace AIO_PC_Doctor {
 
         public override string ToString()
         {
-            if (RegistryLocation == StartupItemLocation.LMStartupFolder) return RegistryLocation.ToString();
-            return string.Format("{0}:{1}", RegistryLocation, StartupType);
+            return RegistryLocation == StartupItemLocation.LMStartupFolder
+                ? RegistryLocation.ToString()
+                : RegistryLocation + ":" + StartupType;
         }
     }
 
-    internal sealed class FolderStartupItem : StartupItem {
+    internal sealed class FolderStartupItem : StartupItem
+    {
         internal string Shortcut { get; set; }
 
         internal override void Remove()
         {
             try
             {
-                if (File.Exists(Shortcut))
-                {
-                    File.Delete(Shortcut);
-                }
+                if (File.Exists(Shortcut)) File.Delete(Shortcut);
             }
             catch (Exception ex)
             {
@@ -47,10 +48,7 @@ namespace AIO_PC_Doctor {
 
         internal override void LocateFile()
         {
-            try
-            {
-                Utilities.FindFile(FileLocation);
-            }
+            try { Utilities.FindFile(FileLocation); }
             catch (Exception ex)
             {
                 Logger.LogError("FolderStartupItem.LocateFile", ex.Message, ex.StackTrace);
@@ -58,33 +56,25 @@ namespace AIO_PC_Doctor {
         }
     }
 
-    internal sealed class RegistryStartupItem : StartupItem {
+    internal sealed class RegistryStartupItem : StartupItem
+    {
         internal RegistryHive Hive { get; set; }
         internal string RegistrySubKey { get; set; }
 
-        RegistryKey OpenKey(bool writable)
+        RegistryKey RootKey()
         {
-            RegistryKey root;
-            if (Hive == RegistryHive.LocalMachine) root = Registry.LocalMachine;
-            else if (Hive == RegistryHive.CurrentUser) root = Registry.CurrentUser;
-            else return null;
-
-            return string.IsNullOrEmpty(RegistrySubKey) ? null : root.OpenSubKey(RegistrySubKey, writable);
+            if (Hive == RegistryHive.LocalMachine) return Registry.LocalMachine;
+            if (Hive == RegistryHive.CurrentUser) return Registry.CurrentUser;
+            return null;
         }
 
         internal override void LocateKey()
         {
             try
             {
-                if (Hive != RegistryHive.LocalMachine && Hive != RegistryHive.CurrentUser) return;
-
-                string root = Hive == RegistryHive.LocalMachine
-                    ? Registry.LocalMachine.Name
-                    : Registry.CurrentUser.Name;
-                if (!string.IsNullOrEmpty(RegistrySubKey))
-                {
-                    Utilities.FindKeyInRegistry(root + "\\" + RegistrySubKey);
-                }
+                RegistryKey root = RootKey();
+                if (root == null || string.IsNullOrEmpty(RegistrySubKey)) return;
+                Utilities.FindKeyInRegistry(root.Name + "\\" + RegistrySubKey);
             }
             catch (Exception ex)
             {
@@ -96,7 +86,9 @@ namespace AIO_PC_Doctor {
         {
             try
             {
-                using (RegistryKey key = OpenKey(true))
+                RegistryKey root = RootKey();
+                if (root == null || string.IsNullOrEmpty(RegistrySubKey)) return;
+                using (RegistryKey key = root.OpenSubKey(RegistrySubKey, true))
                 {
                     if (key != null) key.DeleteValue(Name, false);
                 }
@@ -109,31 +101,28 @@ namespace AIO_PC_Doctor {
 
         internal override void LocateFile()
         {
-            try
-            {
-                Utilities.FindFile(SanitizePath(FileLocation));
-            }
+            try { Utilities.FindFile(SanitizePath(FileLocation)); }
             catch (Exception ex)
             {
                 Logger.LogError("RegistryStartupItem.LocateFile", ex.Message, ex.StackTrace);
             }
         }
 
+        // Run values look like:  "C:\path\app.exe" /switch
+        // Keep only the executable part for Explorer highlighting.
         internal string SanitizePath(string s)
         {
-            s = s.Replace("\"", string.Empty);
-            int i;
+            if (string.IsNullOrWhiteSpace(s)) return string.Empty;
+            string path = s.Replace("\"", string.Empty).Trim();
 
-            while (s.Contains("/"))
-            {
-                i = s.LastIndexOf("/");
-                s = s.Substring(0, i);
-            }
+            int exeEnd = path.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+            if (exeEnd >= 0) return path.Substring(0, exeEnd + 4).Trim();
 
-            i = s.IndexOf(".exe");
-            s = s.Substring(0, i + 4);
-
-            return s.Trim();
+            // No .exe: drop trailing switches after the first slash
+            // that is not part of a drive/UNC prefix.
+            int slash = path.LastIndexOf('/');
+            if (slash > 2) path = path.Substring(0, slash);
+            return path.Trim();
         }
     }
 }

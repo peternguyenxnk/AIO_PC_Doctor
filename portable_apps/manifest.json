@@ -31,7 +31,7 @@
     }
   ],
   "catalogVersion": 1,
-  "description": "Compact Portable Apps catalog. Only the bundled UniKey and 7-Zip for Windows are downloaded from the pinned official source by scripts/package-release.ps1, SHA-256 verified (UniKey signature too), staged into portable_apps in the release ZIP, and copied offline by the app. Every guideOrLink item is an official-page link or built-in-OS guide only: the app never downloads or copies it.",
+  "description": "Portable Apps catalog. Only the bundled UniKey and 7-Zip for Windows are fetched from their pinned official URLs by scripts/package-release.ps1, checked against the SHA-256 below (UniKey also needs a valid signature), staged into portable_apps in the release ZIP, and copied offline by the app. Every guideOrLink item is an official-page link or a built-in-OS guide only: the app never downloads or copies it.",
   "download": [],
   "guideOrLink": [
     {
@@ -105,6 +105,86 @@
       "platform": "windows",
       "source": "https://www.ultraviewer.net/en/download.html",
       "version": "6.6.124"
+    },
+    {
+      "id": "rufus-win",
+      "license": "GPL-3.0 - link only, not bundled or downloaded by the app",
+      "name": "Rufus",
+      "platform": "windows",
+      "source": "https://rufus.ie/en/",
+      "version": "Official page"
+    },
+    {
+      "id": "sumatrapdf-win",
+      "license": "GPL-3.0 - link only, not bundled or downloaded by the app",
+      "name": "SumatraPDF",
+      "platform": "windows",
+      "source": "https://www.sumatrapdfreader.org/download-free-pdf-viewer",
+      "version": "Official page"
+    },
+    {
+      "id": "notepadpp-win",
+      "license": "GPL-3.0 - link only, not bundled or downloaded by the app",
+      "name": "Notepad++",
+      "platform": "windows",
+      "source": "https://notepad-plus-plus.org/downloads/",
+      "version": "Official page"
+    },
+    {
+      "id": "vlc-win",
+      "license": "GPL-2.0+ - link only, not bundled or downloaded by the app",
+      "name": "VLC media player",
+      "platform": "windows",
+      "source": "https://www.videolan.org/vlc/",
+      "version": "Official page"
+    },
+    {
+      "id": "everything-win",
+      "license": "Freeware - link only, not bundled or downloaded by the app",
+      "name": "Everything (voidtools)",
+      "platform": "windows",
+      "source": "https://www.voidtools.com/downloads/",
+      "version": "Official page"
+    },
+    {
+      "id": "cpuz-win",
+      "license": "Freeware - link only, not bundled or downloaded by the app",
+      "name": "CPU-Z",
+      "platform": "windows",
+      "source": "https://www.cpuid.com/softwares/cpu-z.html",
+      "version": "Official page"
+    },
+    {
+      "id": "hwinfo-win",
+      "license": "Free for personal use - link only, not bundled or downloaded by the app",
+      "name": "HWiNFO",
+      "platform": "windows",
+      "source": "https://www.hwinfo.com/download/",
+      "version": "Official page"
+    },
+    {
+      "id": "malwarebytes-win",
+      "license": "Free / paid plans - link only, not bundled or downloaded by the app",
+      "name": "Malwarebytes",
+      "platform": "windows",
+      "source": "https://www.malwarebytes.com/mwb-download",
+      "version": "Official page"
+    },
+    {
+      "id": "eset-online-win",
+      "license": "Free one-time scan - link only, not bundled or downloaded by the app",
+      "name": "ESET Online Scanner",
+      "platform": "windows",
+      "source": "https://www.eset.com/int/home/online-scanner/",
+      "version": "Official page"
+    },
+    {
+      "id": "macrium-win",
+      "license": "Free / paid editions - link only, not bundled or downloaded by the app",
+      "name": "Macrium Reflect",
+      "platform": "windows",
+      "source": "https://www.macrium.com/reflectfree",
+      "version": "Official page"
     }
   ]
 }

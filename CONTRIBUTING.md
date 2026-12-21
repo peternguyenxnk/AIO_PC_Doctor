@@ -28,13 +28,25 @@ msbuild .\AIO_PC_Doctor.sln /t:Rebuild /m /p:Configuration=Release '/p:Platform=
 CI also runs the dashboard fixture test and `AIO_PC_Doctor.CoreTests`, then
 packages one standard ZIP and verifies its contents and SHA-256.
 
+
+## Feature inventory parity (required after every change)
+
+After every edit, reconcile the features in source code with the features
+shown in the UI. Totals in `ui-demo/inventory.md`, `ui-demo/source-data.js`,
+README, navigation, Ctrl+K and About must match. A user-facing feature in
+code without a UI entry point must be wired into the existing design or
+explicitly documented as internal/command-only. A removed feature must be
+removed from the inventory, README, Ctrl+K and About in the same change.
+The CoreTests feature-inventory gate fails CI when totals, numbered entries
+or stale removed-feature references drift.
+
 ## Pull requests
 
 - Explain what changed, why, and how it was tested.
 - For UI changes, include Windows screenshots at 100%, 125% and 150% DPI in
   light and dark themes, and check supported languages for clipped or
   overlapped text. A green CI run alone does not prove the interface.
-- Update the changelog and relevant documentation with user-visible changes.
+- Reconcile code/UI feature totals (see above) and update the changelog and relevant documentation with user-visible changes.
 - Keep public text free of local paths, private planning notes and personal
   data beyond the project's published contact details.
 

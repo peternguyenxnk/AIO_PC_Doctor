@@ -14,53 +14,60 @@ using System.Text;
 using System.Threading;
 using System.Xml;
 
-namespace AIO_PC_Doctor {
-    /// <summary>
-    /// Packaged (UWP / Store) app enumeration and removal. Uses the Windows Runtime PackageManager
-    /// (available since Windows 8) through late binding, so no WinMD reference is required, and falls
-    /// back to the Appx PowerShell module when the runtime API is unavailable or fails.
-    /// </summary>
-    internal static class UWPHelper {
+namespace AIO_PC_Doctor
+{
+    // Packaged (UWP / Store) app listing and removal. The Windows
+    // Runtime PackageManager is reached by late binding, so no WinMD
+    // reference is needed; the Appx PowerShell module is the fallback
+    // when the runtime API is unavailable or fails.
+    internal static class UWPHelper
+    {
         const int LogoSize = 64;
 
-        sealed class Entry {
+        sealed class Entry
+        {
             internal UwpApp App;
             internal string LogoPath;
         }
 
         [DllImport("shlwapi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
-        static extern int SHLoadIndirectString(string pszSource, StringBuilder pszOutBuf, int cchOutBuf, IntPtr ppvReserved);
+        static extern int SHLoadIndirectString(string source,
+            StringBuilder buffer, int bufferChars, IntPtr reserved);
 
         static Type WinRtType(string typeName, string assemblyName)
         {
-            return Type.GetType(typeName + ", " + assemblyName + ", ContentType=WindowsRuntime", false);
+            return Type.GetType(typeName + ", " + assemblyName +
+                                ", ContentType=WindowsRuntime", false);
         }
 
         static object CreatePackageManager()
         {
-            Type t = WinRtType("Windows.Management.Deployment.PackageManager", "Windows.Management.Deployment");
-            return t == null ? null : Activator.CreateInstance(t);
+            Type type = WinRtType("Windows.Management.Deployment.PackageManager",
+                                  "Windows.Management.Deployment");
+            return type == null ? null : Activator.CreateInstance(type);
         }
 
-        static object Prop(object o, string name)
+        // Late-bound property read; null when the property does not
+        // exist on this Windows version or the package is broken.
+        static object Prop(object target, string name)
         {
-            if (o == null) return null;
+            if (target == null) return null;
             try
             {
-                PropertyInfo p = o.GetType().GetProperty(name);
-                return p == null ? null : p.GetValue(o, null);
+                PropertyInfo property = target.GetType().GetProperty(name);
+                return property == null ? null : property.GetValue(target, null);
             }
             catch
             {
-                // not available on this Windows version, or the package is in a broken state
                 return null;
             }
         }
 
         internal static List<UwpApp> GetUWPApps(bool showAll)
         {
-            // removability information is not exposed before Windows 10
-            if (Utilities.CurrentWindowsVersion == WindowsVersion.Windows8) showAll = true;
+            // Removability is not exposed before Windows 10.
+            if (Utilities.CurrentWindowsVersion == WindowsVersion.Windows8)
+                showAll = true;
 
             List<Entry> entries = null;
             try
@@ -74,31 +81,44 @@ namespace AIO_PC_Doctor {
             if (entries == null) entries = EnumeratePowerShell(showAll);
 
             List<UwpApp> apps = new List<UwpApp>(entries.Count);
-            foreach (Entry e in entries)
+            foreach (Entry entry in entries)
             {
-                Complete(e);
-                apps.Add(e.App);
+                Complete(entry);
+                apps.Add(entry.App);
             }
             return apps;
         }
 
-        static void Add(Dictionary<string, Entry> byName, List<Entry> list, string name, string fullName,
-            string location, bool isFramework, bool removable, string displayName, string logoPath,
-            string publisher = null, string version = null, DateTime? installedOn = null, string description = null)
+        // Groups architectures of one package into a single entry,
+        // filling blank fields from whichever architecture has them.
+        static void Add(Dictionary<string, Entry> byName, List<Entry> list,
+            string name, string fullName, string location, bool isFramework,
+            bool removable, string displayName, string logoPath,
+            string publisher = null, string version = null,
+            DateTime? installedOn = null, string description = null)
         {
-            Entry e;
-            if (!byName.TryGetValue(name, out e))
+            Entry entry;
+            if (!byName.TryGetValue(name, out entry))
             {
-                e = new Entry { App = new UwpApp { Name = name, IsFramework = isFramework, IsRemovable = removable } };
-                byName.Add(name, e);
-                list.Add(e);
+                entry = new Entry
+                {
+                    App = new UwpApp
+                    {
+                        Name = name,
+                        IsFramework = isFramework,
+                        IsRemovable = removable
+                    }
+                };
+                byName.Add(name, entry);
+                list.Add(entry);
             }
 
-            UwpApp app = e.App;
-            if (!app.FullNames.Contains(fullName, StringComparer.OrdinalIgnoreCase)) app.FullNames.Add(fullName);
+            UwpApp app = entry.App;
+            if (!app.FullNames.Contains(fullName, StringComparer.OrdinalIgnoreCase))
+                app.FullNames.Add(fullName);
             if (string.IsNullOrEmpty(app.InstallLocation)) app.InstallLocation = location;
             if (string.IsNullOrWhiteSpace(app.DisplayName)) app.DisplayName = displayName;
-            if (string.IsNullOrEmpty(e.LogoPath)) e.LogoPath = logoPath;
+            if (string.IsNullOrEmpty(entry.LogoPath)) entry.LogoPath = logoPath;
             if (string.IsNullOrWhiteSpace(app.Publisher)) app.Publisher = publisher;
             if (string.IsNullOrWhiteSpace(app.Version)) app.Version = version;
             if (!app.InstalledOn.HasValue) app.InstalledOn = installedOn;
@@ -107,71 +127,55 @@ namespace AIO_PC_Doctor {
 
         static List<Entry> EnumerateWinRt(bool showAll)
         {
-            object pm = CreatePackageManager();
-            if (pm == null) return null;
+            object manager = CreatePackageManager();
+            if (manager == null) return null;
 
-            MethodInfo find = pm.GetType().GetMethod("FindPackagesForUser", new[] { typeof(string) });
-            IEnumerable packages = find == null ? null : find.Invoke(pm, new object[] { string.Empty }) as IEnumerable;
+            MethodInfo find = manager.GetType()
+                .GetMethod("FindPackagesForUser", new[] { typeof(string) });
+            IEnumerable packages = find == null
+                ? null
+                : find.Invoke(manager, new object[] { string.Empty }) as IEnumerable;
             if (packages == null) return null;
 
-            Dictionary<string, Entry> byName = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, Entry> byName =
+                new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
             List<Entry> list = new List<Entry>();
 
-            foreach (object pkg in packages)
+            foreach (object package in packages)
             {
-                object id = Prop(pkg, "Id");
+                object id = Prop(package, "Id");
                 string name = Prop(id, "Name") as string;
                 string fullName = Prop(id, "FullName") as string;
-                if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(fullName)) continue;
+                if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(fullName))
+                    continue;
+                if (IsTrue(Prop(package, "IsResourcePackage"))) continue;
 
-                object resource = Prop(pkg, "IsResourcePackage");
-                if (resource is bool && (bool)resource) continue;
-
-                // Windows 10+: System-signed packages ship with the OS and cannot be removed
-                object kind = Prop(pkg, "SignatureKind");
+                // System-signed packages ship with the OS (Windows 10+).
+                object kind = Prop(package, "SignatureKind");
                 bool removable = kind == null || kind.ToString() != "System";
                 if (!showAll && !removable) continue;
 
-                object framework = Prop(pkg, "IsFramework");
-                Uri logo = Prop(pkg, "Logo") as Uri;
-
+                Uri logo = Prop(package, "Logo") as Uri;
                 Add(byName, list, name, fullName,
-                    Prop(Prop(pkg, "InstalledLocation"), "Path") as string,
-                    framework is bool && (bool)framework,
+                    Prop(Prop(package, "InstalledLocation"), "Path") as string,
+                    IsTrue(Prop(package, "IsFramework")),
                     removable,
-                    Prop(pkg, "DisplayName") as string,
+                    Prop(package, "DisplayName") as string,
                     logo != null && logo.IsFile ? logo.LocalPath : null,
-                    Prop(pkg, "PublisherDisplayName") as string ?? Prop(id, "Publisher") as string,
+                    Prop(package, "PublisherDisplayName") as string ??
+                        Prop(id, "Publisher") as string,
                     PackageVersion(id),
-                    PackageInstalledOn(pkg),
-                    Prop(pkg, "Description") as string);
+                    PackageInstalledOn(package),
+                    Prop(package, "Description") as string);
             }
-
             return list;
         }
 
-        static object PsValue(PSObject o, string name)
+        static bool IsTrue(object value)
         {
-            try
-            {
-                PSPropertyInfo p = o.Properties[name];
-                return p == null ? null : p.Value;
-            }
-            catch
-            {
-                return null;
-            }
+            return value is bool && (bool)value;
         }
 
-        static bool PsBool(PSObject o, string name)
-        {
-            object v = PsValue(o, name);
-            if (v is bool) return (bool)v;
-            bool parsed;
-            return v != null && bool.TryParse(v.ToString(), out parsed) && parsed;
-        }
-
-        // PackageId.Version is a PackageVersion struct (Major/Minor/Build/Revision).
         static string PackageVersion(object id)
         {
             object version = Prop(id, "Version");
@@ -182,69 +186,92 @@ namespace AIO_PC_Doctor {
                    Prop(version, "Build") + "." + Prop(version, "Revision");
         }
 
-        // Package.InstalledDate exists on Windows 10+ (DateTimeOffset).
-        static DateTime? PackageInstalledOn(object pkg)
+        static DateTime? PackageInstalledOn(object package)
         {
-            object installed = Prop(pkg, "InstalledDate");
+            object installed = Prop(package, "InstalledDate");
             if (installed is DateTimeOffset) return ((DateTimeOffset)installed).DateTime;
             if (installed is DateTime) return (DateTime)installed;
             return null;
         }
 
+        static object PsValue(PSObject item, string name)
+        {
+            try
+            {
+                PSPropertyInfo property = item.Properties[name];
+                return property == null ? null : property.Value;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        static bool PsBool(PSObject item, string name)
+        {
+            object value = PsValue(item, name);
+            if (value is bool) return (bool)value;
+            bool parsed;
+            return value != null && bool.TryParse(value.ToString(), out parsed) && parsed;
+        }
+
         static List<Entry> EnumeratePowerShell(bool showAll)
         {
-            Dictionary<string, Entry> byName = new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, Entry> byName =
+                new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
             List<Entry> list = new List<Entry>();
 
             using (PowerShell script = PowerShell.Create())
             {
                 script.AddScript("Get-AppxPackage");
-
-                Collection<PSObject> psResult;
+                Collection<PSObject> results;
                 try
                 {
-                    psResult = script.Invoke();
+                    results = script.Invoke();
                 }
                 catch (Exception ex)
                 {
-                    Logger.LogError("UWPHelper.GetUWPApps-PowerShell", ex.Message, ex.StackTrace);
+                    Logger.LogError("UWPHelper.GetUWPApps-PowerShell",
+                        ex.Message, ex.StackTrace);
                     return list;
                 }
+                if (results == null) return list;
 
-                if (psResult == null) return list;
-
-                foreach (PSObject x in psResult)
+                foreach (PSObject item in results)
                 {
-                    if (x == null) continue;
+                    if (item == null) continue;
+                    string name = PsValue(item, "Name") as string;
+                    string fullName = PsValue(item, "PackageFullName") as string;
+                    if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(fullName))
+                        continue;
+                    if (PsBool(item, "IsResourcePackage")) continue;
 
-                    string name = PsValue(x, "Name") as string;
-                    string fullName = PsValue(x, "PackageFullName") as string;
-                    if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(fullName)) continue;
-                    if (PsBool(x, "IsResourcePackage")) continue;
-
-                    bool removable = !PsBool(x, "NonRemovable");
+                    bool removable = !PsBool(item, "NonRemovable");
                     if (!showAll && !removable) continue;
 
-                    object psVersion = PsValue(x, "Version");
-                    Add(byName, list, name, fullName, PsValue(x, "InstallLocation") as string,
-                        PsBool(x, "IsFramework"), removable, null, null,
-                        PsValue(x, "Publisher") as string,
-                        psVersion == null ? null : psVersion.ToString());
+                    object version = PsValue(item, "Version");
+                    Add(byName, list, name, fullName,
+                        PsValue(item, "InstallLocation") as string,
+                        PsBool(item, "IsFramework"), removable, null, null,
+                        PsValue(item, "Publisher") as string,
+                        version == null ? null : version.ToString());
                 }
             }
-
             return list;
         }
 
-        // fills in what the runtime did not provide: friendly name (Windows 8 / unresolved) and logo
-        static void Complete(Entry e)
+        // ---- name and logo completion -----------------------------
+
+        static void Complete(Entry entry)
         {
-            UwpApp app = e.App;
-            bool needName = string.IsNullOrWhiteSpace(app.DisplayName) || IsResourceReference(app.DisplayName);
-            string logo = ExistingFile(e.LogoPath);
+            UwpApp app = entry.App;
+            bool needName = string.IsNullOrWhiteSpace(app.DisplayName) ||
+                            IsResourceReference(app.DisplayName);
+            string logo = ExistingFile(entry.LogoPath);
 
             string manifestName = null, manifestLogo = null;
-            if (needName || logo == null) ReadManifest(app.InstallLocation, out manifestName, out manifestLogo);
+            if (needName || logo == null)
+                ReadManifest(app.InstallLocation, out manifestName, out manifestLogo);
 
             if (needName) app.DisplayName = ResolveString(manifestName, app);
             if (logo == null) logo = ResolveLogo(app.InstallLocation, manifestLogo);
@@ -253,7 +280,8 @@ namespace AIO_PC_Doctor {
 
         static bool IsResourceReference(string value)
         {
-            return value.StartsWith("ms-resource:", StringComparison.OrdinalIgnoreCase);
+            return value != null &&
+                   value.StartsWith("ms-resource:", StringComparison.OrdinalIgnoreCase);
         }
 
         static string ExistingFile(string path)
@@ -279,14 +307,10 @@ namespace AIO_PC_Doctor {
                 string manifest = Path.Combine(location, "AppxManifest.xml");
                 if (!File.Exists(manifest)) return;
 
-                XmlDocument doc = new XmlDocument { XmlResolver = null };
-                doc.Load(manifest);
-
-                XmlNode node = doc.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Properties']/*[local-name()='DisplayName']");
-                if (node != null) displayName = node.InnerText.Trim();
-
-                node = doc.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Properties']/*[local-name()='Logo']");
-                if (node != null) logo = node.InnerText.Trim();
+                XmlDocument document = new XmlDocument { XmlResolver = null };
+                document.Load(manifest);
+                displayName = ManifestText(document, "DisplayName");
+                logo = ManifestText(document, "Logo");
             }
             catch (Exception ex)
             {
@@ -294,6 +318,15 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        static string ManifestText(XmlDocument document, string element)
+        {
+            XmlNode node = document.SelectSingleNode(
+                "/*[local-name()='Package']/*[local-name()='Properties']/*[local-name()='" +
+                element + "']");
+            return node == null ? null : node.InnerText.Trim();
+        }
+
+        // Resolves an ms-resource: reference through the shell.
         static string ResolveString(string value, UwpApp app)
         {
             if (string.IsNullOrWhiteSpace(value)) return null;
@@ -312,7 +345,8 @@ namespace AIO_PC_Doctor {
             else
             {
                 uris.Add("ms-resource://" + app.Name + "/Resources/" + key);
-                if (key.IndexOf('/') >= 0) uris.Add("ms-resource://" + app.Name + "/" + key);
+                if (key.IndexOf('/') >= 0)
+                    uris.Add("ms-resource://" + app.Name + "/" + key);
             }
 
             StringBuilder buffer = new StringBuilder(1024);
@@ -323,15 +357,20 @@ namespace AIO_PC_Doctor {
                     buffer.Clear();
                     try
                     {
-                        if (SHLoadIndirectString("@{" + fullName + "?" + uri + "}", buffer, buffer.Capacity, IntPtr.Zero) == 0)
+                        int result = SHLoadIndirectString(
+                            "@{" + fullName + "?" + uri + "}",
+                            buffer, buffer.Capacity, IntPtr.Zero);
+                        if (result == 0)
                         {
                             string resolved = buffer.ToString().Trim();
-                            if (resolved.Length > 0 && !IsResourceReference(resolved)) return resolved;
+                            if (resolved.Length > 0 && !IsResourceReference(resolved))
+                                return resolved;
                         }
                     }
                     catch (Exception ex)
                     {
-                        Logger.LogError("UWPHelper.ResolveString", ex.Message, ex.StackTrace);
+                        Logger.LogError("UWPHelper.ResolveString",
+                            ex.Message, ex.StackTrace);
                         return null;
                     }
                 }
@@ -341,14 +380,14 @@ namespace AIO_PC_Doctor {
 
         static int QualifierRank(string path)
         {
-            string p = path.ToLowerInvariant();
+            string lowered = path.ToLowerInvariant();
             int rank;
-            if (p.Contains("scale-100") || p.Contains("targetsize-48")) rank = 0;
-            else if (p.Contains("scale-200") || p.Contains("targetsize-64")) rank = 1;
-            else if (p.Contains("scale-150") || p.Contains("scale-125")) rank = 2;
+            if (lowered.Contains("scale-100") || lowered.Contains("targetsize-48")) rank = 0;
+            else if (lowered.Contains("scale-200") || lowered.Contains("targetsize-64")) rank = 1;
+            else if (lowered.Contains("scale-150") || lowered.Contains("scale-125")) rank = 2;
             else rank = 3;
-            // high-contrast variants look wrong on a regular card
-            if (p.Contains("contrast-")) rank += 10;
+            // High-contrast variants look wrong on a regular card.
+            if (lowered.Contains("contrast-")) rank += 10;
             return rank;
         }
 
@@ -356,28 +395,32 @@ namespace AIO_PC_Doctor {
         {
             try
             {
-                if (string.IsNullOrEmpty(location) || !Directory.Exists(location)) return null;
+                if (string.IsNullOrEmpty(location) || !Directory.Exists(location))
+                    return null;
 
                 if (!string.IsNullOrEmpty(relative))
                 {
                     string full = Path.Combine(location, relative.TrimStart('\\', '/'));
                     if (File.Exists(full)) return full;
 
-                    // assets are usually stored with resource qualifiers, e.g. StoreLogo.scale-100.png
-                    string dir = Path.GetDirectoryName(full);
-                    if (Directory.Exists(dir))
+                    // Assets usually carry qualifiers, e.g.
+                    // StoreLogo.scale-100.png beside the plain name.
+                    string directory = Path.GetDirectoryName(full);
+                    if (Directory.Exists(directory))
                     {
-                        string best = Directory.EnumerateFiles(dir, Path.GetFileNameWithoutExtension(full) + "*" + Path.GetExtension(full), SearchOption.AllDirectories)
+                        string pattern = Path.GetFileNameWithoutExtension(full) +
+                                         "*" + Path.GetExtension(full);
+                        string best = Directory
+                            .EnumerateFiles(directory, pattern, SearchOption.AllDirectories)
                             .OrderBy(QualifierRank)
                             .FirstOrDefault();
                         if (best != null) return best;
                     }
                 }
 
-                // last resort: the largest picture in the package
                 FileInfo largest = new DirectoryInfo(location)
                     .EnumerateFiles("*.png", SearchOption.AllDirectories)
-                    .OrderByDescending(f => f.Length)
+                    .OrderByDescending(file => file.Length)
                     .FirstOrDefault();
                 return largest == null ? null : largest.FullName;
             }
@@ -388,26 +431,28 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        // loads a small detached copy so no file handle or lazy GDI+ stream is kept alive
+        // Small detached copy: no file handle or lazy GDI+ stream
+        // stays alive after this returns.
         static Image LoadLogo(string path)
         {
             if (path == null) return null;
-
             try
             {
-                using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-                using (Image source = Image.FromStream(fs))
+                using (FileStream stream = new FileStream(path, FileMode.Open,
+                    FileAccess.Read, FileShare.ReadWrite))
+                using (Image source = Image.FromStream(stream))
                 {
-                    double scale = Math.Min(1.0, (double)LogoSize / Math.Max(source.Width, source.Height));
-                    int w = Math.Max(1, (int)Math.Round(source.Width * scale));
-                    int h = Math.Max(1, (int)Math.Round(source.Height * scale));
+                    double scale = Math.Min(1.0,
+                        (double)LogoSize / Math.Max(source.Width, source.Height));
+                    int width = Math.Max(1, (int)Math.Round(source.Width * scale));
+                    int height = Math.Max(1, (int)Math.Round(source.Height * scale));
 
-                    Bitmap logo = new Bitmap(w, h, PixelFormat.Format32bppArgb);
-                    using (Graphics g = Graphics.FromImage(logo))
+                    Bitmap logo = new Bitmap(width, height, PixelFormat.Format32bppArgb);
+                    using (Graphics graphics = Graphics.FromImage(logo))
                     {
-                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                        g.DrawImage(source, new Rectangle(0, 0, w, h));
+                        graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                        graphics.DrawImage(source, new Rectangle(0, 0, width, height));
                     }
                     return logo;
                 }
@@ -419,84 +464,105 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        /// <summary>Removes every installed architecture of the app for the current user. Returns true when an error occurred.</summary>
+        // ---- removal and restore ----------------------------------
+
+        // Removes every installed architecture for the current user.
+        // Returns true when an error occurred.
         internal static bool UninstallUWPApp(UwpApp app)
         {
+            if (app == null) return true;
             bool failed = app.FullNames.Count == 0;
             try
             {
                 foreach (string fullName in app.FullNames)
-                {
                     if (!RemoveWithPackageManager(fullName)) failed = true;
-                }
             }
             catch (Exception ex)
             {
-                Logger.LogError("UWPHelper.UninstallUWPApp-WinRT", ex.Message, ex.StackTrace);
+                Logger.LogError("UWPHelper.UninstallUWPApp-WinRT",
+                    ex.Message, ex.StackTrace);
                 failed = true;
             }
-
             return failed ? RemoveWithPowerShell(app.Name) : false;
         }
 
         static bool RemoveWithPackageManager(string fullName)
         {
-            object pm = CreatePackageManager();
-            Type asyncInfo = WinRtType("Windows.Foundation.IAsyncInfo", "Windows.Foundation");
-            if (pm == null || asyncInfo == null) return false;
+            object manager = CreatePackageManager();
+            Type asyncInfo = WinRtType("Windows.Foundation.IAsyncInfo",
+                                       "Windows.Foundation");
+            if (manager == null || asyncInfo == null) return false;
 
-            object operation = pm.GetType().GetMethod("RemovePackageAsync", new[] { typeof(string) }).Invoke(pm, new object[] { fullName });
+            object operation = manager.GetType()
+                .GetMethod("RemovePackageAsync", new[] { typeof(string) })
+                .Invoke(manager, new object[] { fullName });
             PropertyInfo status = asyncInfo.GetProperty("Status");
 
+            // Bounded wait: a wedged deployment must not hang the UI.
+            DateTime deadline = DateTime.UtcNow.AddMinutes(5);
             string state;
             while ((state = status.GetValue(operation, null).ToString()) == "Started")
             {
+                if (DateTime.UtcNow > deadline)
+                {
+                    Logger.LogError("UWPHelper.RemovePackage",
+                        fullName + ": timed out", string.Empty);
+                    return false;
+                }
                 Thread.Sleep(100);
             }
-
             if (state == "Completed") return true;
 
-            Exception error = asyncInfo.GetProperty("ErrorCode").GetValue(operation, null) as Exception;
-            Logger.LogError("UWPHelper.RemovePackage", fullName + ": " + (error != null ? error.Message : state), string.Empty);
+            Exception error = asyncInfo.GetProperty("ErrorCode")
+                .GetValue(operation, null) as Exception;
+            Logger.LogError("UWPHelper.RemovePackage",
+                fullName + ": " + (error != null ? error.Message : state),
+                string.Empty);
             return false;
         }
 
         static bool RemoveWithPowerShell(string appName)
         {
+            // Single quotes are doubled so a package name can never
+            // break out of the string literal.
+            string quoted = (appName ?? string.Empty).Replace("'", "''");
             using (PowerShell script = PowerShell.Create())
             {
-                script.AddScript(string.Format("Get-AppxPackage -AllUsers '{0}' | Remove-AppxPackage", appName));
+                script.AddScript("Get-AppxPackage -AllUsers '" + quoted +
+                                 "' | Remove-AppxPackage");
                 script.Invoke();
                 return script.Streams.Error.Count > 0;
-
-                // not working on Windows 7 anymore
-                //return script.HadErrors;
             }
         }
 
-        /// <summary>Re-registers every Appx package found for all users.
-        /// Returns the number of per-package errors (0 = no errors reported);
-        /// -1 means the restore could not run at all. Packages whose files were
-        /// deleted cannot be restored this way - they need the Store.</summary>
+        // Re-registers every Appx package found for all users.
+        // Returns the number of per-package errors; -1 means the
+        // restore could not run at all. Packages whose files were
+        // deleted cannot come back this way: they need the Store.
         internal static int RestoreAllUWPApps()
         {
-            string cmd = "Get-AppxPackage -AllUsers | Foreach {Add-AppxPackage -DisableDevelopmentMode -Register \"$($_.InstallLocation)\\AppXManifest.xml\" -ErrorAction Continue}";
-
+            const string command =
+                "Get-AppxPackage -AllUsers | Foreach {Add-AppxPackage " +
+                "-DisableDevelopmentMode -Register " +
+                "\"$($_.InstallLocation)\\AppXManifest.xml\" -ErrorAction Continue}";
             try
             {
                 using (PowerShell script = PowerShell.Create())
                 {
-                    script.AddScript(cmd);
+                    script.AddScript(command);
                     script.Invoke();
                     if (script.Streams.Error.Count > 0)
                         Logger.LogError("UWPHelper.RestoreAllUWPApps",
-                            script.Streams.Error.Count + " package(s) reported errors during re-registration", string.Empty);
+                            script.Streams.Error.Count +
+                            " package(s) reported errors during re-registration",
+                            string.Empty);
                     return script.Streams.Error.Count;
                 }
             }
             catch (Exception ex)
             {
-                Logger.LogError("UWPHelper.RestoreAllUWPApps", ex.Message, ex.StackTrace);
+                Logger.LogError("UWPHelper.RestoreAllUWPApps",
+                    ex.Message, ex.StackTrace);
                 return -1;
             }
         }

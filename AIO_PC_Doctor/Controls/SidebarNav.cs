@@ -5,31 +5,51 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace AIO_PC_Doctor {
+namespace AIO_PC_Doctor
+{
     /// <summary>
-    /// Collapsible Fluent navigation pane that mirrors the pages of a <see cref="TabControl"/>.
-    /// Page titles come from the tab pages themselves, so translations keep working.
+    /// Left-hand navigation rail mirroring a <see cref="TabControl"/>.
+    /// Two presentation modes share one layout engine: a flat list of tab
+    /// pages grouped by module, or a list of hubs (each hub fronts several
+    /// pages and remembers the last one visited). One hub may be pinned to
+    /// the foot of the rail (the About entry); it never scrolls away.
+    /// Captions are read from the pages / hub definitions at paint time, so
+    /// a language switch needs nothing more than a repaint.
     /// </summary>
-    public sealed class SidebarNav : Control, IThemeable {
-        TabControl _tabs;
-        bool _collapsed;
-        int _expandedWidth = 240;
-        int _hover = -2;
-        int _pressed = -2;
-        readonly ToolTip _tip = new ToolTip();
-        readonly List<TabPage> _items = new List<TabPage>();
-        readonly List<NavHub> _hubs = new List<NavHub>();
-        NavHub _pinnedHub;
-        readonly Dictionary<string, Glyph> _glyphs = new Dictionary<string, Glyph>(StringComparer.OrdinalIgnoreCase);
-        readonly Dictionary<string, ModuleKind> _modules = new Dictionary<string, ModuleKind>(StringComparer.OrdinalIgnoreCase);
-        // With 30+ tabs the item list is taller than most windows; without scrolling
-        // the lower modules were unreachable by mouse (final review 1.0.3).
-        int _scrollOffset;
+    public sealed class SidebarNav : Control, IThemeable
+    {
+        // Row indices that are not part of the scrolling list.
+        const int MenuRow = -1;    // hamburger toggle, pinned at the top
+        const int PinnedRow = -3;  // pinned hub (About), pinned at the foot
+        const int NoRow = -2;      // hit-test miss / nothing hovered
 
-        const int MenuIndex = -1;
-        const int PinnedIndex = -3;
+        // Unscaled layout metrics; every value passes through Draw.SI/Draw.S
+        // at the point of use so DPI scaling stays in one place.
+        const int DefaultExpandedWidth = 240;
+        const int MinExpandedWidth = 120;
+        const int CollapsedRailWidth = 56;
+        const int RowHeight = 36;
+        const int RowGap = 2;
+        const int HeaderHeightExpanded = 26;
+        const int HeaderHeightCollapsed = 12;
+        const int RailTopPad = 8;
+        const int RailSidePad = 8;
+        const int MenuClearance = 6;   // gap between hamburger and first group
+        const int ClipClearance = 4;   // scroll clip starts below the hamburger
+        const int FooterClearance = 16;
+        const int ContentTailPad = 14;
+        const int EmptyContentPad = 12;
+        const int IconSize = 15;
+        const int IconInset = 12;
+        const int LabelGap = 10;
+        const int LabelTailPad = 8;
+        const int BadgeReserve = 26;
+        const int BadgeWidth = 20;
+        const int BadgeHeight = 18;
 
-        public sealed class NavHub {
+        /// <summary>One navigation hub: a caption, an icon and its pages.</summary>
+        public sealed class NavHub
+        {
             public string Id;
             public string GroupEn;
             public string GroupVn;
@@ -42,21 +62,47 @@ namespace AIO_PC_Doctor {
             public readonly List<TabPage> Pages = new List<TabPage>();
             public TabPage LastSelectedPage;
 
-            internal string GroupLabel(bool vn) { return vn ? (GroupVn ?? GroupEn ?? string.Empty) : (GroupEn ?? string.Empty); }
-            internal string TitleLabel(bool vn) { return vn ? (TitleVn ?? TitleEn ?? string.Empty) : (TitleEn ?? string.Empty); }
-            internal string DescLabel(bool vn) { return vn ? (DescVn ?? DescEn ?? string.Empty) : (DescEn ?? string.Empty); }
+            internal string GroupLabel(bool vn) { return Pick(vn, GroupEn, GroupVn); }
+            internal string TitleLabel(bool vn) { return Pick(vn, TitleEn, TitleVn); }
+            internal string DescLabel(bool vn) { return Pick(vn, DescEn, DescVn); }
+
+            // Vietnamese falls back to English; English never falls back.
+            static string Pick(bool vn, string en, string vnText)
+            {
+                if (vn) return vnText ?? en ?? string.Empty;
+                return en ?? string.Empty;
+            }
         }
 
-        public enum Glyph {
+        public enum Glyph
+        {
             Default, Shield, Windows, Gear, Apps, Rocket, Download, Broom, Pulse, Globe, Wrench, Chip, Puzzle, Options,
             Refresh, Search, Power, Help, Heart, Code, Chat, Document, Bug, Bulb, User, Lock, Eye, Drive,
             Home, Gauge, Sliders, Checklist, History, Eraser, Bell, Network, Activity, Devices, Database, Key, Book, Toolbox, Send, Cloud
         }
 
+        TabControl _tabs;
+        bool _collapsed;
+        int _expandedWidth = DefaultExpandedWidth;
+        int _hover = NoRow;
+        int _pressed = NoRow;
+        int _scroll; // pixels of list content hidden above the clip region
+        readonly ToolTip _tip = new ToolTip();
+        readonly List<TabPage> _pages = new List<TabPage>();
+        readonly List<NavHub> _hubs = new List<NavHub>();
+        NavHub _pinnedHub;
+        readonly Dictionary<string, Glyph> _pageGlyphs =
+            new Dictionary<string, Glyph>(StringComparer.OrdinalIgnoreCase);
+        readonly Dictionary<string, ModuleKind> _pageModules =
+            new Dictionary<string, ModuleKind>(StringComparer.OrdinalIgnoreCase);
+        Font _groupFont;
+        Font _selectedFont;
+
         public SidebarNav()
         {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
-                     ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+                     ControlStyles.Selectable, true);
             Dock = DockStyle.Left;
             Width = _expandedWidth;
             TabStop = true;
@@ -70,21 +116,28 @@ namespace AIO_PC_Doctor {
             get { return _tabs; }
             set
             {
-                if (_tabs == value) return;
-                if (_tabs != null)
-                {
-                    _tabs.SelectedIndexChanged -= Tabs_Changed;
-                    _tabs.ControlAdded -= Tabs_ControlChanged;
-                    _tabs.ControlRemoved -= Tabs_ControlChanged;
-                }
+                if (ReferenceEquals(_tabs, value)) return;
+                WireTabs(_tabs, false);
                 _tabs = value;
-                if (_tabs != null)
-                {
-                    _tabs.SelectedIndexChanged += Tabs_Changed;
-                    _tabs.ControlAdded += Tabs_ControlChanged;
-                    _tabs.ControlRemoved += Tabs_ControlChanged;
-                }
+                WireTabs(_tabs, true);
                 RefreshItems();
+            }
+        }
+
+        void WireTabs(TabControl tabs, bool attach)
+        {
+            if (tabs == null) return;
+            if (attach)
+            {
+                tabs.SelectedIndexChanged += Tabs_SelectionChanged;
+                tabs.ControlAdded += Tabs_ChildrenChanged;
+                tabs.ControlRemoved += Tabs_ChildrenChanged;
+            }
+            else
+            {
+                tabs.SelectedIndexChanged -= Tabs_SelectionChanged;
+                tabs.ControlAdded -= Tabs_ChildrenChanged;
+                tabs.ControlRemoved -= Tabs_ChildrenChanged;
             }
         }
 
@@ -97,78 +150,105 @@ namespace AIO_PC_Doctor {
             {
                 if (_collapsed == value) return;
                 _collapsed = value;
-                Width = _collapsed ? CollapsedWidth : Draw.SI(_expandedWidth);
+                Width = _collapsed ? Draw.SI(CollapsedRailWidth) : Draw.SI(_expandedWidth);
                 Invalidate();
-                CollapsedChanged?.Invoke(this, EventArgs.Empty);
+                EventHandler handler = CollapsedChanged;
+                if (handler != null) handler(this, EventArgs.Empty);
             }
         }
 
         [Category("Layout")]
-        [DefaultValue(240)]
+        [DefaultValue(DefaultExpandedWidth)]
         public int ExpandedWidth
         {
             get { return _expandedWidth; }
-            set { _expandedWidth = Math.Max(120, value); if (!_collapsed) Width = Draw.SI(_expandedWidth); }
+            set
+            {
+                _expandedWidth = Math.Max(MinExpandedWidth, value);
+                if (!_collapsed) Width = Draw.SI(_expandedWidth);
+            }
         }
 
         public event EventHandler CollapsedChanged;
 
-        int CollapsedWidth { get { return Draw.SI(56); } }
-        int ItemHeight { get { return Draw.SI(36); } }
-        int ItemGap { get { return Draw.SI(2); } }
-        int GroupHeaderHeight { get { return _collapsed ? Draw.SI(12) : Draw.SI(26); } }
-        int TopOffset { get { return Draw.SI(8); } }
+        // ---- scaled metrics -------------------------------------------------
+        int RowH { get { return Draw.SI(RowHeight); } }
+        int HeaderH { get { return Draw.SI(_collapsed ? HeaderHeightCollapsed : HeaderHeightExpanded); } }
+        int TopPad { get { return Draw.SI(RailTopPad); } }
+        bool HubMode { get { return _hubs.Count > 0; } }
+        int RowCount { get { return HubMode ? _hubs.Count : _pages.Count; } }
+        int FooterH { get { return _pinnedHub != null ? RowH + Draw.SI(FooterClearance) : 0; } }
+        int ClipTop { get { return RowBounds(MenuRow).Bottom + Draw.SI(ClipClearance); } }
+        int ClipBottom { get { return Math.Max(ClipTop, Height - FooterH); } }
 
-        Font _groupFont;
         Font GroupFont
         {
             get { return _groupFont ?? (_groupFont = Typography.Get(8.5f, Typography.Weight.Semibold)); }
         }
 
-        static string ModuleGroupLabel(ModuleKind kind)
+        Font SelectedFont
         {
-            // Paint path: a localization failure must never blank
-            // the sidebar (2026-12-19 I18n type-init incident).
-            try { return ModuleGroupLabelCore(kind); }
-            catch { return kind.ToString().ToUpperInvariant(); }
+            get { return _selectedFont ?? (_selectedFont = Typography.Emphasize(Font)); }
         }
 
-        static string ModuleGroupLabelCore(ModuleKind kind)
+        static bool Vietnamese
         {
-            switch (kind)
+            get
             {
-                case ModuleKind.Overview: return I18n.Pick("OVERVIEW", "TỔNG QUAN");
-                case ModuleKind.Hardening: return I18n.Pick("SYSTEM & HARDENING", "HỆ THỐNG & TỐI ƯU");
-                case ModuleKind.Security: return I18n.Pick("SECURITY & AUDIT", "BẢO MẬT & KIỂM TRA");
-                case ModuleKind.Monitoring: return I18n.Pick("NETWORK & HARDWARE", "MẠNG & PHẦN CỨNG");
-                case ModuleKind.Maintenance: return I18n.Pick("APPS & MAINTENANCE", "ỨNG DỤNG & BẢO TRÌ");
-                case ModuleKind.Utilities: return I18n.Pick("UTILITIES & TOOLS", "TIỆN ÍCH & CÔNG CỤ");
-                case ModuleKind.Reporting: return I18n.Pick("REPORTING & CONFIG", "BÁO CÁO & CẤU HÌNH");
-                default: return "SYSTEM";
+                return OptionsHelper.CurrentOptions != null &&
+                       OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.VN;
             }
         }
 
-        bool HubMode { get { return _hubs.Count > 0; } }
-        int NavCount { get { return HubMode ? _hubs.Count : _items.Count; } }
-        int PinnedFooterHeight { get { return _pinnedHub != null ? ItemHeight + Draw.SI(16) : 0; } }
-        int ViewportBottom { get { return Math.Max(ClipTop, Height - PinnedFooterHeight); } }
+        // ---- flat-mode group captions --------------------------------------
+        // EN/VN caption pairs per module. Pick() runs on every paint so a
+        // language change is picked up without rebuilding anything.
+        static readonly Dictionary<ModuleKind, string[]> ModuleCaptions =
+            new Dictionary<ModuleKind, string[]>
+            {
+                { ModuleKind.Overview,    new[] { "OVERVIEW", "TỔNG QUAN" } },
+                { ModuleKind.Hardening,   new[] { "SYSTEM & HARDENING", "HỆ THỐNG & TỐI ƯU" } },
+                { ModuleKind.Security,    new[] { "SECURITY & AUDIT", "BẢO MẬT & KIỂM TRA" } },
+                { ModuleKind.Monitoring,  new[] { "NETWORK & HARDWARE", "MẠNG & PHẦN CỨNG" } },
+                { ModuleKind.Maintenance, new[] { "APPS & MAINTENANCE", "ỨNG DỤNG & BẢO TRÌ" } },
+                { ModuleKind.Utilities,   new[] { "UTILITIES & TOOLS", "TIỆN ÍCH & CÔNG CỤ" } },
+                { ModuleKind.Reporting,   new[] { "REPORTING & CONFIG", "BÁO CÁO & CẤU HÌNH" } },
+            };
 
-        static bool IsVn
+        static string ModuleCaption(ModuleKind kind)
         {
-            get { return OptionsHelper.CurrentOptions != null && OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.VN; }
+            // Paint path: a localization failure must never blank the rail.
+            try
+            {
+                string[] pair;
+                if (!ModuleCaptions.TryGetValue(kind, out pair)) return "SYSTEM";
+                return I18n.Pick(pair[0], pair[1]);
+            }
+            catch
+            {
+                return kind.ToString().ToUpperInvariant();
+            }
         }
 
+        // ---- configuration --------------------------------------------------
+
+        /// <summary>
+        /// Replaces the hub list. A hub flagged <see cref="NavHub.PinnedBottom"/>
+        /// is lifted out of the scrolling list and anchored to the foot of the
+        /// rail; if several are flagged the last one wins. Passing null (or an
+        /// empty list) returns the rail to flat per-page mode.
+        /// </summary>
         public void ConfigureHubs(IList<NavHub> hubs)
         {
             _hubs.Clear();
             _pinnedHub = null;
             if (hubs != null)
             {
-                foreach (NavHub h in hubs)
+                foreach (NavHub hub in hubs)
                 {
-                    if (h == null) continue;
-                    if (h.PinnedBottom) _pinnedHub = h;
-                    else _hubs.Add(h);
+                    if (hub == null) continue;
+                    if (hub.PinnedBottom) _pinnedHub = hub;
+                    else _hubs.Add(hub);
                 }
             }
             ClampScroll();
@@ -179,136 +259,243 @@ namespace AIO_PC_Doctor {
         {
             if (page == null) return null;
             if (_pinnedHub != null && _pinnedHub.Pages.Contains(page)) return _pinnedHub;
-            foreach (NavHub h in _hubs)
-            {
-                if (h.Pages.Contains(page)) return h;
-            }
+            foreach (NavHub hub in _hubs)
+                if (hub.Pages.Contains(page)) return hub;
             return null;
-        }
-
-        int ActiveHubCount(NavHub hub)
-        {
-            if (hub == null || _tabs == null) return 0;
-            int count = 0;
-            foreach (TabPage p in hub.Pages)
-                if (p != null && _tabs.TabPages.Contains(p)) count++;
-            return count;
-        }
-
-        TabPage FirstLivePage(NavHub hub)
-        {
-            if (hub == null || _tabs == null) return null;
-            if (hub.LastSelectedPage != null && _tabs.TabPages.Contains(hub.LastSelectedPage))
-                return hub.LastSelectedPage;
-            foreach (TabPage p in hub.Pages)
-                if (p != null && _tabs.TabPages.Contains(p)) return p;
-            return null;
-        }
-
-        bool StartsNewGroup(int index)
-        {
-            if (HubMode)
-            {
-                if (index < 0 || index >= _hubs.Count) return false;
-                if (index == 0) return true;
-                return !string.Equals(_hubs[index].GroupEn, _hubs[index - 1].GroupEn, StringComparison.OrdinalIgnoreCase);
-            }
-            if (index < 0 || index >= _items.Count) return false;
-            if (index == 0) return true;
-            return ModuleFor(_items[index]) != ModuleFor(_items[index - 1]);
-        }
-
-        string GroupTitleAt(int index)
-        {
-            if (HubMode && index >= 0 && index < _hubs.Count)
-                return _hubs[index].GroupLabel(IsVn);
-            if (index >= 0 && index < _items.Count)
-                return ModuleGroupLabel(ModuleFor(_items[index]));
-            return string.Empty;
-        }
-
-        int ItemTop(int index)
-        {
-            int count = NavCount;
-            int y = TopOffset + ItemHeight + Draw.SI(6); // below pinned menu button
-            for (int i = 0; i < index && i < count; i++)
-            {
-                if (StartsNewGroup(i)) y += GroupHeaderHeight;
-                y += ItemHeight + ItemGap;
-            }
-            if (index >= 0 && index < count && StartsNewGroup(index))
-                y += GroupHeaderHeight;
-            return y;
         }
 
         public void SetGlyph(TabPage page, Glyph glyph)
         {
             if (page == null) return;
-            _glyphs[page.Name] = glyph;
+            _pageGlyphs[page.Name] = glyph;
             Invalidate();
         }
 
         public void SetModule(TabPage page, ModuleKind module)
         {
             if (page == null) return;
-            _modules[page.Name] = module;
+            _pageModules[page.Name] = module;
             Invalidate();
         }
 
-        ModuleKind ModuleFor(TabPage page)
+        public Glyph GetGlyph(TabPage page)
+        {
+            Glyph glyph;
+            if (page != null && _pageGlyphs.TryGetValue(page.Name, out glyph)) return glyph;
+            // Combined hosts are built after the per-tab classification pass,
+            // so they carry their icons by name.
+            if (page != null && page.Name == "cleanupFilesHostTab") return Glyph.Broom;
+            if (page != null && page.Name == "appsHostTab") return Glyph.Apps;
+            return Glyph.Default;
+        }
+
+        ModuleKind ModuleOf(TabPage page)
         {
             ModuleKind module;
-            // Orphan audit (2026-12-19): every known tab is classified
-            // explicitly in MainForm.ModuleForTab; an unknown page falls
-            // back to UTILITIES & TOOLS (last group), never Overview,
-            // so it cannot split the OVERVIEW group header.
-            if (page != null && _modules.TryGetValue(page.Name, out module)) return module;
-            // Combined navigation hosts (UI 1.1) are created after
-            // MainForm.ModuleForTab runs, so classify them here.
+            if (page != null && _pageModules.TryGetValue(page.Name, out module)) return module;
             if (page != null && (page.Name == "cleanupFilesHostTab" ||
-                page.Name == "appsHostTab")) return ModuleKind.Maintenance;
+                                 page.Name == "appsHostTab"))
+                return ModuleKind.Maintenance;
+            // Unclassified pages land in the last group rather than Overview,
+            // so they can never split the first group header.
             return ModuleKind.Utilities;
+        }
+
+        /// <summary>Rebuilds the flat page list from the tab control.</summary>
+        public void RefreshItems()
+        {
+            foreach (TabPage page in _pages) page.TextChanged -= Page_TextChanged;
+            _pages.Clear();
+            if (_tabs != null)
+            {
+                // Controls (not TabPages) is already current when
+                // ControlAdded/ControlRemoved fire.
+                foreach (Control child in _tabs.Controls)
+                {
+                    TabPage page = child as TabPage;
+                    if (page == null) continue;
+                    _pages.Add(page);
+                    page.TextChanged += Page_TextChanged;
+                }
+            }
+            Invalidate();
+        }
+
+        public void ApplyTheme(Palette palette)
+        {
+            _groupFont = null;
+            BackColor = palette.Sidebar;
+            ForeColor = palette.TextPrimary;
+            Invalidate();
+        }
+
+        // ---- layout ---------------------------------------------------------
+
+        bool OpensGroup(int index)
+        {
+            if (index < 0 || index >= RowCount) return false;
+            if (index == 0) return true;
+            if (HubMode)
+                return !string.Equals(_hubs[index].GroupEn, _hubs[index - 1].GroupEn,
+                                      StringComparison.OrdinalIgnoreCase);
+            return ModuleOf(_pages[index]) != ModuleOf(_pages[index - 1]);
+        }
+
+        string GroupCaptionAt(int index)
+        {
+            if (index < 0 || index >= RowCount) return string.Empty;
+            return HubMode ? _hubs[index].GroupLabel(Vietnamese)
+                           : ModuleCaption(ModuleOf(_pages[index]));
+        }
+
+        /// <summary>Unscrolled top edge of a list row, group header included above it.</summary>
+        int RowTop(int index)
+        {
+            int y = TopPad + RowH + Draw.SI(MenuClearance);
+            int count = RowCount;
+            for (int i = 0; i < index && i < count; i++)
+                y += (OpensGroup(i) ? HeaderH : 0) + RowH + Draw.SI(RowGap);
+            if (index >= 0 && index < count && OpensGroup(index)) y += HeaderH;
+            return y;
+        }
+
+        Rectangle RowBounds(int index)
+        {
+            int pad = Draw.SI(RailSidePad);
+            int width = Width - pad * 2;
+            if (index == MenuRow) return new Rectangle(pad, TopPad, width, RowH);
+            if (index == PinnedRow)
+                return new Rectangle(pad, Height - RowH - Draw.SI(RailTopPad), width, RowH);
+            return new Rectangle(pad, RowTop(index) - _scroll, width, RowH);
         }
 
         int ContentHeight
         {
             get
             {
-                int count = NavCount;
-                if (count == 0) return TopOffset + ItemHeight + Draw.SI(12);
-                return ItemTop(count - 1) + ItemHeight + Draw.SI(14);
+                int count = RowCount;
+                if (count == 0) return TopPad + RowH + Draw.SI(EmptyContentPad);
+                return RowTop(count - 1) + RowH + Draw.SI(ContentTailPad);
             }
         }
-        int MaxScroll { get { return Math.Max(0, ContentHeight - ViewportBottom); } }
+
+        int MaxScroll { get { return Math.Max(0, ContentHeight - ClipBottom); } }
 
         void ClampScroll()
         {
-            _scrollOffset = Math.Max(0, Math.Min(_scrollOffset, MaxScroll));
+            _scroll = Math.Max(0, Math.Min(_scroll, MaxScroll));
         }
-
-        int ClipTop { get { return ItemRect(MenuIndex).Bottom + Draw.SI(4); } }
 
         void EnsureVisible(int index)
         {
-            if (index < 0 || index >= NavCount) return;
-            Rectangle r = ItemRect(index);
-            int topEdge = StartsNewGroup(index) ? r.Top - GroupHeaderHeight : r.Top;
-            int clipTop = ClipTop;
-            int bottomLimit = ViewportBottom;
-            if (topEdge < clipTop) _scrollOffset -= clipTop - topEdge;
-            else if (r.Bottom > bottomLimit) _scrollOffset += r.Bottom - bottomLimit;
+            if (index < 0 || index >= RowCount) return;
+            Rectangle row = RowBounds(index);
+            // Keep the group header on screen together with its first row.
+            int topEdge = OpensGroup(index) ? row.Top - HeaderH : row.Top;
+            if (topEdge < ClipTop) _scroll -= ClipTop - topEdge;
+            else if (row.Bottom > ClipBottom) _scroll += row.Bottom - ClipBottom;
             ClampScroll();
         }
+
+        int HitTest(Point point)
+        {
+            if (RowBounds(MenuRow).Contains(point)) return MenuRow;
+            if (_pinnedHub != null && RowBounds(PinnedRow).Contains(point)) return PinnedRow;
+            if (point.Y < ClipTop || point.Y > ClipBottom) return NoRow;
+            for (int i = 0; i < RowCount; i++)
+                if (RowBounds(i).Contains(point)) return i;
+            return NoRow;
+        }
+
+        // ---- hub page resolution -------------------------------------------
+
+        int LivePageCount(NavHub hub)
+        {
+            if (hub == null || _tabs == null) return 0;
+            int count = 0;
+            foreach (TabPage page in hub.Pages)
+                if (page != null && _tabs.TabPages.Contains(page)) count++;
+            return count;
+        }
+
+        /// <summary>Where activating a hub lands: its remembered page if still
+        /// present, otherwise its first page that still exists.</summary>
+        TabPage LandingPage(NavHub hub)
+        {
+            if (hub == null || _tabs == null) return null;
+            if (hub.LastSelectedPage != null && _tabs.TabPages.Contains(hub.LastSelectedPage))
+                return hub.LastSelectedPage;
+            foreach (TabPage page in hub.Pages)
+                if (page != null && _tabs.TabPages.Contains(page)) return page;
+            return null;
+        }
+
+        void Activate(int index)
+        {
+            if (index == MenuRow)
+            {
+                Collapsed = !Collapsed;
+                return;
+            }
+            if (_tabs == null) return;
+            TabPage target = null;
+            if (index == PinnedRow && _pinnedHub != null)
+                target = LandingPage(_pinnedHub);
+            else if (HubMode && index >= 0 && index < _hubs.Count)
+                target = LandingPage(_hubs[index]);
+            else if (!HubMode && index >= 0 && index < _pages.Count)
+                target = _pages[index];
+            if (target != null) _tabs.SelectedTab = target;
+        }
+
+        int SelectedRow
+        {
+            get
+            {
+                if (_tabs == null) return NoRow;
+                return HubMode ? _hubs.IndexOf(FindHubFor(_tabs.SelectedTab))
+                               : _pages.IndexOf(_tabs.SelectedTab);
+            }
+        }
+
+        // ---- tab control notifications --------------------------------------
+
+        void Page_TextChanged(object sender, EventArgs e) { Invalidate(); }
+
+        void Tabs_ChildrenChanged(object sender, ControlEventArgs e) { RefreshItems(); }
+
+        void Tabs_SelectionChanged(object sender, EventArgs e)
+        {
+            if (_tabs != null && _tabs.SelectedTab != null)
+            {
+                if (HubMode)
+                {
+                    NavHub hub = FindHubFor(_tabs.SelectedTab);
+                    if (hub != null)
+                    {
+                        hub.LastSelectedPage = _tabs.SelectedTab;
+                        int index = _hubs.IndexOf(hub);
+                        if (index >= 0) EnsureVisible(index);
+                    }
+                }
+                else
+                {
+                    EnsureVisible(_pages.IndexOf(_tabs.SelectedTab));
+                }
+            }
+            Invalidate();
+        }
+
+        // ---- input ----------------------------------------------------------
 
         protected override void OnMouseWheel(MouseEventArgs e)
         {
             base.OnMouseWheel(e);
             if (MaxScroll <= 0) return;
-            int step = ItemHeight + Draw.SI(2);
-            _scrollOffset -= Math.Sign(e.Delta) * step * Math.Max(1, Math.Abs(e.Delta) / 120);
+            int step = RowH + Draw.SI(RowGap);
+            _scroll -= Math.Sign(e.Delta) * step * Math.Max(1, Math.Abs(e.Delta) / 120);
             ClampScroll();
-            int h = HitTest(e.Location);
-            _hover = h;
+            _hover = HitTest(e.Location);
             Invalidate();
         }
 
@@ -319,17 +506,303 @@ namespace AIO_PC_Doctor {
             Invalidate();
         }
 
-        public Glyph GetGlyph(TabPage page)
+        protected override void OnMouseMove(MouseEventArgs e)
         {
-            Glyph glyph;
-            if (page != null && _glyphs.TryGetValue(page.Name, out glyph)) return glyph;
-            if (page != null && page.Name == "cleanupFilesHostTab") return Glyph.Broom;
-            if (page != null && page.Name == "appsHostTab") return Glyph.Apps;
-            return Glyph.Default;
+            base.OnMouseMove(e);
+            int hit = HitTest(e.Location);
+            if (hit == _hover) return;
+            _hover = hit;
+            Cursor = hit != NoRow ? Cursors.Hand : Cursors.Default;
+            _tip.SetToolTip(this, CollapsedTooltip(hit));
+            Invalidate();
+        }
+
+        // Captions are hidden while collapsed, so rows explain themselves
+        // through a tooltip; expanded rows need none.
+        string CollapsedTooltip(int hit)
+        {
+            if (!_collapsed) return null;
+            if (hit >= 0) return HubMode ? _hubs[hit].TitleLabel(Vietnamese) : _pages[hit].Text;
+            if (hit == PinnedRow && _pinnedHub != null) return _pinnedHub.TitleLabel(Vietnamese);
+            return null;
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            _hover = NoRow;
+            _pressed = NoRow;
+            Invalidate();
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button != MouseButtons.Left) return;
+            _pressed = HitTest(e.Location);
+            Focus();
+            Invalidate();
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            // Activate only when press and release land on the same row.
+            if (e.Button == MouseButtons.Left && HitTest(e.Location) == _pressed)
+                Activate(_pressed);
+            _pressed = NoRow;
+            Invalidate();
+        }
+
+        protected override bool IsInputKey(Keys keyData)
+        {
+            Keys key = keyData & Keys.KeyCode;
+            return key == Keys.Up || key == Keys.Down || base.IsInputKey(keyData);
+        }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            int count = RowCount;
+            if (_tabs == null || count == 0) return;
+            int selected = SelectedRow;
+            int next;
+            if (e.KeyCode == Keys.Down) next = Math.Min(count - 1, selected + 1);
+            else if (e.KeyCode == Keys.Up) next = Math.Max(0, selected - 1);
+            else return;
+            Activate(next);
+            EnsureVisible(next);
+            e.Handled = true;
+        }
+
+        protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+        protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
+
+        protected override void OnFontChanged(EventArgs e)
+        {
+            _selectedFont = null;
+            _groupFont = null;
+            base.OnFontChanged(e);
+        }
+
+        // ---- painting -------------------------------------------------------
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Palette palette = ThemeManager.Current;
+            Graphics g = e.Graphics;
+            g.Clear(palette.Sidebar);
+
+            TabPage selectedPage = _tabs != null ? _tabs.SelectedTab : null;
+            NavHub selectedHub = HubMode ? FindHubFor(selectedPage) : null;
+            int clipTop = ClipTop;
+            int clipBottom = ClipBottom;
+
+            // Scrolling rows pass underneath the hamburger and above the
+            // pinned footer; both stay put.
+            GraphicsState state = g.Save();
+            try
+            {
+                g.SetClip(new Rectangle(0, clipTop, Width, Math.Max(0, clipBottom - clipTop)));
+                for (int i = 0; i < RowCount; i++)
+                    PaintListRow(g, palette, i, selectedPage, selectedHub, clipTop, clipBottom);
+            }
+            finally
+            {
+                g.Restore(state);
+            }
+
+            PaintRow(g, palette, MenuRow, null, Glyph.Default, false, 0, true);
+
+            if (_pinnedHub != null)
+            {
+                using (Pen separator = new Pen(palette.Stroke))
+                    g.DrawLine(separator, 0, clipBottom, Width - 1, clipBottom);
+                PaintRow(g, palette, PinnedRow, _pinnedHub.TitleLabel(Vietnamese),
+                         _pinnedHub.Icon, _pinnedHub == selectedHub, 0, false);
+            }
+
+            PaintScrollThumb(g, palette);
+
+            using (Pen edge = new Pen(palette.Stroke))
+                g.DrawLine(edge, Width - 1, 0, Width - 1, Height);
+        }
+
+        void PaintListRow(Graphics g, Palette palette, int index, TabPage selectedPage,
+                          NavHub selectedHub, int clipTop, int clipBottom)
+        {
+            Rectangle row = RowBounds(index);
+            if (OpensGroup(index))
+                PaintGroupHeader(g, palette, index, row, clipTop, clipBottom);
+            if (row.Bottom < clipTop || row.Top > clipBottom) return;
+
+            if (HubMode)
+            {
+                NavHub hub = _hubs[index];
+                PaintRow(g, palette, index, hub.TitleLabel(Vietnamese), hub.Icon,
+                         hub == selectedHub, LivePageCount(hub), false);
+            }
+            else
+            {
+                TabPage page = _pages[index];
+                Glyph glyph;
+                if (!_pageGlyphs.TryGetValue(page.Name, out glyph)) glyph = Glyph.Default;
+                PaintRow(g, palette, index, page.Text, glyph, page == selectedPage, 0, false);
+            }
+        }
+
+        void PaintGroupHeader(Graphics g, Palette palette, int index, Rectangle row,
+                              int clipTop, int clipBottom)
+        {
+            int headerTop = row.Top - HeaderH;
+            if (row.Top < clipTop || headerTop > clipBottom) return;
+            if (_collapsed)
+            {
+                // No room for a caption: a hairline marks the group break,
+                // except above the very first group.
+                if (index == 0) return;
+                int lineY = headerTop + HeaderH / 2;
+                using (Pen separator = new Pen(palette.Stroke))
+                    g.DrawLine(separator, Draw.SI(14), lineY, Width - Draw.SI(14), lineY);
+                return;
+            }
+            Rectangle caption = new Rectangle(Draw.SI(14), headerTop + Draw.SI(6),
+                                              Width - Draw.SI(24), HeaderH - Draw.SI(6));
+            TextRenderer.DrawText(g, GroupCaptionAt(index), GroupFont, caption, palette.TextDisabled,
+                TextFormatFlags.Left | TextFormatFlags.Bottom | TextFormatFlags.SingleLine |
+                TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        }
+
+        void PaintScrollThumb(Graphics g, Palette palette)
+        {
+            if (MaxScroll <= 0 || Height <= 0) return;
+            int track = Height - Draw.SI(16);
+            int thumbHeight = Math.Max(Draw.SI(36), track * Height / Math.Max(1, ContentHeight));
+            int thumbTop = Draw.SI(8) + (track - thumbHeight) * _scroll / MaxScroll;
+            Rectangle thumb = new Rectangle(Width - Draw.SI(6), thumbTop, Draw.SI(3), thumbHeight);
+            using (GraphicsPath path = Draw.RoundedRect(thumb, Draw.S(1.5f)))
+            using (SolidBrush brush = new SolidBrush(palette.StrokeStrong))
+                g.FillPath(brush, path);
         }
 
         /// <summary>
-        /// Paints a navigation glyph at any size (glyphs are authored on a 16px grid and scaled uniformly).
+        /// The single row renderer behind hub rows, flat page rows, the
+        /// hamburger and the pinned footer. <paramref name="subCount"/> above
+        /// one adds the page-count badge; <paramref name="isMenu"/> swaps the
+        /// glyph for the hamburger mark and suppresses the caption.
+        /// </summary>
+        void PaintRow(Graphics g, Palette palette, int index, string label, Glyph glyph,
+                      bool selected, int subCount, bool isMenu)
+        {
+            Rectangle row = RowBounds(index);
+            bool hover = _hover == index;
+            bool pressed = hover && _pressed == index;
+            Color accent = palette.IsDark ? palette.ToggleOnText : palette.ToggleOn;
+            Color captionColor = selected || hover ? palette.TextPrimary : palette.TextSecondary;
+            Color iconColor = selected ? accent : captionColor;
+
+            if (selected || hover)
+            {
+                Color fill = selected
+                    ? (palette.IsDark ? palette.Selection : palette.Layer1)
+                    : (pressed ? palette.ControlPressed : palette.ControlHover);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                RectangleF pill = new RectangleF(row.X + 0.5f, row.Y + 0.5f,
+                                                 row.Width - 1f, row.Height - 1f);
+                using (GraphicsPath path = Draw.RoundedRect(pill, Draw.S(7)))
+                {
+                    using (SolidBrush brush = new SolidBrush(fill))
+                        g.FillPath(brush, path);
+                    if (selected)
+                    {
+                        using (Pen border = new Pen(palette.IsDark ? palette.StrokeStrong
+                                                                   : palette.Stroke, 1f))
+                            g.DrawPath(border, path);
+                    }
+                }
+            }
+
+            if (selected)
+            {
+                float barHeight = Draw.S(16);
+                RectangleF bar = new RectangleF(row.Left + Draw.S(1),
+                                                row.Top + (row.Height - barHeight) / 2f,
+                                                Draw.S(3), barHeight);
+                using (GraphicsPath path = Draw.RoundedRect(bar, Draw.S(1.5f)))
+                using (SolidBrush brush = new SolidBrush(accent))
+                    g.FillPath(brush, path);
+            }
+
+            if (Focused && selected && ShowFocusCues)
+            {
+                RectangleF outline = new RectangleF(row.X + 0.5f, row.Y + 0.5f,
+                                                    row.Width - 1, row.Height - 1);
+                using (Pen focusPen = new Pen(palette.TextPrimary, 1f))
+                using (GraphicsPath path = Draw.RoundedRect(outline, Draw.S(7)))
+                    g.DrawPath(focusPen, path);
+            }
+
+            int iconSize = Draw.SI(IconSize);
+            int iconX = _collapsed ? row.Left + (row.Width - iconSize) / 2
+                                   : row.Left + Draw.SI(IconInset);
+            Rectangle icon = new Rectangle(iconX, row.Top + (row.Height - iconSize) / 2,
+                                           iconSize, iconSize);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            if (isMenu) PaintHamburger(g, icon, captionColor);
+            else DrawGlyph(g, glyph, icon, iconColor);
+            g.SmoothingMode = SmoothingMode.None;
+
+            if (_collapsed || isMenu || string.IsNullOrEmpty(label)) return;
+
+            int badgeReserve = subCount > 1 ? Draw.SI(BadgeReserve) : 0;
+            int textX = icon.Right + Draw.SI(LabelGap);
+            Rectangle textRect = new Rectangle(textX, row.Top,
+                Math.Max(0, row.Right - textX - Draw.SI(LabelTailPad) - badgeReserve), row.Height);
+            TextRenderer.DrawText(g, label, selected ? SelectedFont : Font, textRect, captionColor,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+
+            if (subCount > 1) PaintBadge(g, palette, row, subCount, selected, accent);
+        }
+
+        void PaintBadge(Graphics g, Palette palette, Rectangle row, int subCount,
+                        bool selected, Color accent)
+        {
+            int badgeW = Draw.SI(BadgeWidth);
+            int badgeH = Draw.SI(BadgeHeight);
+            Rectangle badge = new Rectangle(row.Right - Draw.SI(LabelTailPad) - badgeW,
+                                            row.Top + (row.Height - badgeH) / 2, badgeW, badgeH);
+            if (selected)
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                using (GraphicsPath path = Draw.RoundedRect(
+                           new RectangleF(badge.X, badge.Y, badge.Width, badge.Height), Draw.S(5)))
+                using (SolidBrush brush = new SolidBrush(palette.Selection))
+                    g.FillPath(brush, path);
+                g.SmoothingMode = SmoothingMode.None;
+            }
+            TextRenderer.DrawText(g, subCount.ToString(),
+                Typography.GetMono(8f, FontStyle.Bold), badge,
+                selected ? accent : palette.TextDisabled,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+        }
+
+        static void PaintHamburger(Graphics g, Rectangle bounds, Color color)
+        {
+            using (Pen pen = new Pen(color, Draw.S(1.4f)))
+            {
+                float firstY = bounds.Top + bounds.Height * 0.25f;
+                float step = bounds.Height * 0.25f;
+                for (int i = 0; i < 3; i++)
+                    g.DrawLine(pen, bounds.Left + 1, firstY + i * step,
+                               bounds.Right - 1, firstY + i * step);
+            }
+        }
+
+        /// <summary>
+        /// Paints a navigation glyph at any size. Glyphs are authored on a
+        /// 16px grid and scaled uniformly to fit <paramref name="bounds"/>.
         /// </summary>
         public static void PaintGlyph(Graphics g, Glyph glyph, Rectangle bounds, Color color)
         {
@@ -350,743 +823,508 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        protected override void OnFontChanged(EventArgs e)
+        // Per-glyph identity colors; anything unlisted uses the theme accent.
+        // Every color is contrast-checked against the rail background before
+        // it is handed back, so both themes stay legible.
+        static readonly Dictionary<Glyph, Color> GlyphPalette = new Dictionary<Glyph, Color>
         {
-            _boldFont = null;
-            _groupFont = null;
-            base.OnFontChanged(e);
-        }
+            { Glyph.Home,      Color.FromArgb(37, 99, 235) },
+            { Glyph.Gauge,     Color.FromArgb(220, 38, 38) },
+            { Glyph.Windows,   Color.FromArgb(2, 132, 199) },
+            { Glyph.Sliders,   Color.FromArgb(124, 58, 237) },
+            { Glyph.Eye,       Color.FromArgb(8, 145, 178) },
+            { Glyph.Checklist, Color.FromArgb(22, 163, 74) },
+            { Glyph.History,   Color.FromArgb(217, 119, 6) },
+            { Glyph.Globe,     Color.FromArgb(13, 148, 136) },
+            { Glyph.Bug,       Color.FromArgb(190, 24, 93) },
+            { Glyph.Eraser,    Color.FromArgb(234, 88, 12) },
+            { Glyph.Bell,      Color.FromArgb(202, 138, 4) },
+            { Glyph.Network,   Color.FromArgb(5, 150, 105) },
+            { Glyph.Activity,  Color.FromArgb(79, 70, 229) },
+            { Glyph.Chip,      Color.FromArgb(147, 51, 234) },
+            { Glyph.Devices,   Color.FromArgb(2, 132, 199) },
+            { Glyph.Download,  Color.FromArgb(22, 163, 74) },
+            { Glyph.Apps,      Color.FromArgb(37, 99, 235) },
+            { Glyph.Broom,     Color.FromArgb(217, 119, 6) },
+            { Glyph.Lock,      Color.FromArgb(190, 24, 93) },
+            { Glyph.Database,  Color.FromArgb(8, 145, 178) },
+            { Glyph.Puzzle,    Color.FromArgb(124, 58, 237) },
+            { Glyph.Key,       Color.FromArgb(202, 138, 4) },
+            { Glyph.Book,      Color.FromArgb(13, 148, 136) },
+            { Glyph.Toolbox,   Color.FromArgb(234, 88, 12) },
+            { Glyph.Send,      Color.FromArgb(219, 39, 119) },
+            { Glyph.Cloud,     Color.FromArgb(2, 132, 199) },
+            { Glyph.Options,   Color.FromArgb(100, 116, 139) },
+            { Glyph.Gear,      Color.FromArgb(100, 116, 139) },
+        };
 
-        Font _boldFont;
-        Font SelectedFont
-        {
-            get { return _boldFont ?? (_boldFont = Typography.Emphasize(Font)); }
-        }
-
-        public void RefreshItems()
-        {
-            foreach (TabPage p in _items) p.TextChanged -= Page_TextChanged;
-            _items.Clear();
-            if (_tabs != null)
-            {
-                // Controls (not TabPages) is already current when ControlAdded/ControlRemoved fire.
-                foreach (Control c in _tabs.Controls)
-                {
-                    TabPage p = c as TabPage;
-                    if (p == null) continue;
-                    _items.Add(p);
-                    p.TextChanged += Page_TextChanged;
-                }
-            }
-            Invalidate();
-        }
-
-        void Page_TextChanged(object sender, EventArgs e) { Invalidate(); }
-        void Tabs_Changed(object sender, EventArgs e)
-        {
-            if (_tabs != null && _tabs.SelectedTab != null)
-            {
-                if (HubMode)
-                {
-                    NavHub h = FindHubFor(_tabs.SelectedTab);
-                    if (h != null)
-                    {
-                        h.LastSelectedPage = _tabs.SelectedTab;
-                        int idx = _hubs.IndexOf(h);
-                        if (idx >= 0) EnsureVisible(idx);
-                    }
-                }
-                else
-                {
-                    EnsureVisible(_items.IndexOf(_tabs.SelectedTab));
-                }
-            }
-            Invalidate();
-        }
-        void Tabs_ControlChanged(object sender, ControlEventArgs e)
-        {
-            RefreshItems();
-        }
-
-        public void ApplyTheme(Palette palette)
-        {
-            _groupFont = null;
-            BackColor = palette.Sidebar;
-            ForeColor = palette.TextPrimary;
-            Invalidate();
-        }
-
-        Rectangle ItemRect(int index)
-        {
-            int pad = Draw.SI(8);
-            if (index == MenuIndex)
-                return new Rectangle(pad, TopOffset, Width - pad * 2, ItemHeight);
-            if (index == PinnedIndex)
-                return new Rectangle(pad, Height - ItemHeight - Draw.SI(8), Width - pad * 2, ItemHeight);
-            int y = ItemTop(index) - _scrollOffset;
-            return new Rectangle(pad, y, Width - pad * 2, ItemHeight);
-        }
-
-        int HitTest(Point pt)
-        {
-            if (ItemRect(MenuIndex).Contains(pt)) return MenuIndex;
-            if (_pinnedHub != null && ItemRect(PinnedIndex).Contains(pt)) return PinnedIndex;
-            if (pt.Y < ClipTop || pt.Y > ViewportBottom) return -2;
-            int count = NavCount;
-            for (int i = 0; i < count; i++)
-                if (ItemRect(i).Contains(pt)) return i;
-            return -2;
-        }
-
-        protected override void OnMouseMove(MouseEventArgs e)
-        {
-            base.OnMouseMove(e);
-            int h = HitTest(e.Location);
-            if (h != _hover)
-            {
-                _hover = h;
-                Cursor = h != -2 ? Cursors.Hand : Cursors.Default;
-                if (_collapsed && h >= 0)
-                {
-                    string tip = HubMode ? _hubs[h].TitleLabel(IsVn) : _items[h].Text;
-                    _tip.SetToolTip(this, tip);
-                }
-                else if (_collapsed && h == PinnedIndex && _pinnedHub != null)
-                {
-                    _tip.SetToolTip(this, _pinnedHub.TitleLabel(IsVn));
-                }
-                else _tip.SetToolTip(this, null);
-                Invalidate();
-            }
-        }
-
-        protected override void OnMouseLeave(EventArgs e)
-        {
-            base.OnMouseLeave(e);
-            _hover = -2;
-            _pressed = -2;
-            Invalidate();
-        }
-
-        protected override void OnMouseDown(MouseEventArgs e)
-        {
-            base.OnMouseDown(e);
-            if (e.Button != MouseButtons.Left) return;
-            _pressed = HitTest(e.Location);
-            Focus();
-            Invalidate();
-        }
-
-        protected override void OnMouseUp(MouseEventArgs e)
-        {
-            base.OnMouseUp(e);
-            int h = HitTest(e.Location);
-            if (e.Button == MouseButtons.Left && h == _pressed) Activate(h);
-            _pressed = -2;
-            Invalidate();
-        }
-
-        void Activate(int index)
-        {
-            if (index == MenuIndex) Collapsed = !Collapsed;
-            else if (index == PinnedIndex && _pinnedHub != null && _tabs != null)
-            {
-                TabPage p = FirstLivePage(_pinnedHub);
-                if (p != null) _tabs.SelectedTab = p;
-            }
-            else if (HubMode && index >= 0 && index < _hubs.Count && _tabs != null)
-            {
-                TabPage p = FirstLivePage(_hubs[index]);
-                if (p != null) _tabs.SelectedTab = p;
-            }
-            else if (!HubMode && index >= 0 && _tabs != null && index < _items.Count)
-            {
-                _tabs.SelectedTab = _items[index];
-            }
-        }
-
-        protected override bool IsInputKey(Keys keyData)
-        {
-            Keys k = keyData & Keys.KeyCode;
-            return k == Keys.Up || k == Keys.Down || base.IsInputKey(keyData);
-        }
-
-        protected override void OnKeyDown(KeyEventArgs e)
-        {
-            base.OnKeyDown(e);
-            int count = NavCount;
-            if (_tabs == null || count == 0) return;
-            int sel = HubMode
-                ? _hubs.IndexOf(FindHubFor(_tabs.SelectedTab))
-                : _items.IndexOf(_tabs.SelectedTab);
-            if (e.KeyCode == Keys.Down) { int n = Math.Min(count - 1, sel + 1); Activate(n); EnsureVisible(n); e.Handled = true; }
-            else if (e.KeyCode == Keys.Up) { int n = Math.Max(0, sel - 1); Activate(n); EnsureVisible(n); e.Handled = true; }
-        }
-
-        protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
-        protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            Palette p = ThemeManager.Current;
-            Graphics g = e.Graphics;
-            g.Clear(p.Sidebar);
-
-            TabPage selected = _tabs != null ? _tabs.SelectedTab : null;
-            NavHub selectedHub = HubMode ? FindHubFor(selected) : null;
-            // Items scroll under the pinned menu button and above the pinned footer.
-            int clipTop = ClipTop;
-            int clipBottom = ViewportBottom;
-            System.Drawing.Drawing2D.GraphicsState state = g.Save();
-            g.SetClip(new Rectangle(0, clipTop, Width, Math.Max(0, clipBottom - clipTop)));
-            int count = NavCount;
-            for (int i = 0; i < count; i++)
-            {
-                Rectangle r = ItemRect(i);
-                if (StartsNewGroup(i))
-                {
-                    int headerTop = r.Top - GroupHeaderHeight;
-                    if (r.Top >= clipTop && headerTop <= clipBottom)
-                    {
-                        if (_collapsed)
-                        {
-                            if (i > 0)
-                            {
-                                int lineY = headerTop + GroupHeaderHeight / 2;
-                                using (Pen sep = new Pen(p.Stroke))
-                                    g.DrawLine(sep, Draw.SI(14), lineY, Width - Draw.SI(14), lineY);
-                            }
-                        }
-                        else
-                        {
-                            Rectangle hr = new Rectangle(Draw.SI(14), headerTop + Draw.SI(6), Width - Draw.SI(24), GroupHeaderHeight - Draw.SI(6));
-                            TextRenderer.DrawText(g, GroupTitleAt(i), GroupFont, hr, p.TextDisabled,
-                                TextFormatFlags.Left | TextFormatFlags.Bottom | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-                        }
-                    }
-                }
-                if (r.Bottom < clipTop || r.Top > clipBottom) continue;
-                if (HubMode)
-                {
-                    NavHub hub = _hubs[i];
-                    DrawNavRow(g, p, i, hub.TitleLabel(IsVn), hub.Icon, hub == selectedHub, ActiveHubCount(hub));
-                }
-                else
-                {
-                    DrawItem(g, p, i, _items[i], _items[i] == selected);
-                }
-            }
-            g.Restore(state);
-            DrawItem(g, p, MenuIndex, null, false);
-
-            if (_pinnedHub != null)
-            {
-                int sepY = ViewportBottom;
-                using (Pen sep = new Pen(p.Stroke))
-                    g.DrawLine(sep, 0, sepY, Width - 1, sepY);
-                DrawNavRow(g, p, PinnedIndex, _pinnedHub.TitleLabel(IsVn), _pinnedHub.Icon, _pinnedHub == selectedHub, 0);
-            }
-
-            DrawScrollThumb(g, p);
-
-            using (Pen line = new Pen(p.Stroke))
-                g.DrawLine(line, Width - 1, 0, Width - 1, Height);
-        }
-
-        void DrawScrollThumb(Graphics g, Palette p)
-        {
-            if (MaxScroll <= 0 || Height <= 0) return;
-            int trackH = Height - Draw.SI(16);
-            int thumbH = Math.Max(Draw.SI(36), trackH * Height / Math.Max(1, ContentHeight));
-            int thumbY = Draw.SI(8) + (trackH - thumbH) * _scrollOffset / MaxScroll;
-            Rectangle thumb = new Rectangle(Width - Draw.SI(6), thumbY, Draw.SI(3), thumbH);
-            using (GraphicsPath path = Draw.RoundedRect(thumb, Draw.S(1.5f)))
-            using (SolidBrush b = new SolidBrush(p.StrokeStrong))
-                g.FillPath(b, path);
-        }
-
-        void DrawNavRow(Graphics g, Palette p, int index, string label, Glyph glyph, bool selected, int subCount)
-        {
-            Rectangle r = ItemRect(index);
-            bool hover = _hover == index;
-            bool pressed = _pressed == index && hover;
-            Color accentColor = p.IsDark ? p.ToggleOnText : p.ToggleOn;
-
-            if (selected || hover)
-            {
-                Color fill = selected
-                    ? (p.IsDark ? p.Selection : p.Layer1)
-                    : (pressed ? p.ControlPressed : p.ControlHover);
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                RectangleF pill = new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1f, r.Height - 1f);
-                using (GraphicsPath path = Draw.RoundedRect(pill, Draw.S(7)))
-                {
-                    using (SolidBrush b = new SolidBrush(fill))
-                        g.FillPath(b, path);
-                    if (selected)
-                    {
-                        using (Pen border = new Pen(p.IsDark ? p.StrokeStrong : p.Stroke, 1f))
-                            g.DrawPath(border, path);
-                    }
-                }
-            }
-
-            if (selected)
-            {
-                float barH = Draw.S(16);
-                RectangleF bar = new RectangleF(r.Left + Draw.S(1), r.Top + (r.Height - barH) / 2f, Draw.S(3), barH);
-                using (GraphicsPath path = Draw.RoundedRect(bar, Draw.S(1.5f)))
-                using (SolidBrush b = new SolidBrush(accentColor))
-                    g.FillPath(b, path);
-            }
-
-            if (Focused && selected && ShowFocusCues)
-            {
-                using (Pen fp = new Pen(p.TextPrimary, 1f))
-                using (GraphicsPath path = Draw.RoundedRect(new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1, r.Height - 1), Draw.S(7)))
-                    g.DrawPath(fp, path);
-            }
-
-            int iconSize = Draw.SI(15);
-            int iconX = _collapsed
-                ? r.Left + (r.Width - iconSize) / 2
-                : r.Left + Draw.SI(12);
-            Rectangle icon = new Rectangle(iconX, r.Top + (r.Height - iconSize) / 2, iconSize, iconSize);
-            Color fg = selected ? p.TextPrimary : (hover ? p.TextPrimary : p.TextSecondary);
-            Color iconColor = selected ? accentColor : (hover ? p.TextPrimary : p.TextSecondary);
-
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            DrawGlyph(g, glyph, icon, iconColor);
-            g.SmoothingMode = SmoothingMode.None;
-
-            if (!_collapsed && !string.IsNullOrEmpty(label))
-            {
-                int badgeReserve = subCount > 1 ? Draw.SI(26) : 0;
-                int tx = icon.Right + Draw.SI(10);
-                Rectangle tr = new Rectangle(tx, r.Top, Math.Max(0, r.Right - tx - Draw.SI(8) - badgeReserve), r.Height);
-                TextRenderer.DrawText(g, label, selected ? SelectedFont : Font, tr, fg,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-
-                if (subCount > 1)
-                {
-                    int bw = Draw.SI(20);
-                    int bh = Draw.SI(18);
-                    Rectangle br = new Rectangle(r.Right - Draw.SI(8) - bw, r.Top + (r.Height - bh) / 2, bw, bh);
-                    if (selected)
-                    {
-                        g.SmoothingMode = SmoothingMode.AntiAlias;
-                        using (GraphicsPath bp = Draw.RoundedRect(new RectangleF(br.X, br.Y, br.Width, br.Height), Draw.S(5)))
-                        using (SolidBrush bb = new SolidBrush(p.Selection))
-                            g.FillPath(bb, bp);
-                        g.SmoothingMode = SmoothingMode.None;
-                    }
-                    TextRenderer.DrawText(g, subCount.ToString(), Typography.GetMono(8f, FontStyle.Bold), br,
-                        selected ? accentColor : p.TextDisabled,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
-                }
-            }
-        }
-
-        void DrawItem(Graphics g, Palette p, int index, TabPage page, bool selected)
-        {
-            Rectangle r = ItemRect(index);
-            bool hover = _hover == index;
-            bool pressed = _pressed == index && hover;
-            Color accentColor = p.IsDark ? p.ToggleOnText : p.ToggleOn;
-
-            if (selected || hover)
-            {
-                Color fill = selected
-                    ? (p.IsDark ? p.Selection : p.Layer1)
-                    : (pressed ? p.ControlPressed : p.ControlHover);
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                RectangleF pill = new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1f, r.Height - 1f);
-                using (GraphicsPath path = Draw.RoundedRect(pill, Draw.S(7)))
-                {
-                    using (SolidBrush b = new SolidBrush(fill))
-                        g.FillPath(b, path);
-                    if (selected)
-                    {
-                        using (Pen border = new Pen(p.IsDark ? p.StrokeStrong : p.Stroke, 1f))
-                            g.DrawPath(border, path);
-                    }
-                }
-            }
-
-            if (selected)
-            {
-                float barH = Draw.S(16);
-                RectangleF bar = new RectangleF(r.Left + Draw.S(1), r.Top + (r.Height - barH) / 2f, Draw.S(3), barH);
-                using (GraphicsPath path = Draw.RoundedRect(bar, Draw.S(1.5f)))
-                using (SolidBrush b = new SolidBrush(accentColor))
-                    g.FillPath(b, path);
-            }
-
-            if (Focused && selected && ShowFocusCues)
-            {
-                using (Pen fp = new Pen(p.TextPrimary, 1f))
-                using (GraphicsPath path = Draw.RoundedRect(new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1, r.Height - 1), Draw.S(7)))
-                    g.DrawPath(fp, path);
-            }
-
-            int iconSize = Draw.SI(15);
-            int iconX = _collapsed
-                ? r.Left + (r.Width - iconSize) / 2
-                : r.Left + Draw.SI(12);
-            Rectangle icon = new Rectangle(iconX, r.Top + (r.Height - iconSize) / 2, iconSize, iconSize);
-            Color fg = selected ? p.TextPrimary : (hover ? p.TextPrimary : p.TextSecondary);
-            Color iconColor = selected ? accentColor : (hover ? p.TextPrimary : p.TextSecondary);
-
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            Glyph glyph = Glyph.Default;
-            if (index == MenuIndex) DrawHamburger(g, icon, fg);
-            else
-            {
-                if (page != null && !_glyphs.TryGetValue(page.Name, out glyph)) glyph = Glyph.Default;
-                DrawGlyph(g, glyph, icon, iconColor);
-            }
-            g.SmoothingMode = SmoothingMode.None;
-
-            if (!_collapsed && page != null)
-            {
-                int tx = icon.Right + Draw.SI(10);
-                Rectangle tr = new Rectangle(tx, r.Top, Math.Max(0, r.Right - tx - Draw.SI(8)), r.Height);
-                TextRenderer.DrawText(g, page.Text, selected ? SelectedFont : Font, tr, fg,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-            }
-        }
-
-        static void DrawHamburger(Graphics g, Rectangle r, Color c)
-        {
-            using (Pen pen = new Pen(c, Draw.S(1.4f)))
-            {
-                float y0 = r.Top + r.Height * 0.25f;
-                float step = r.Height * 0.25f;
-                for (int i = 0; i < 3; i++)
-                    g.DrawLine(pen, r.Left + 1, y0 + i * step, r.Right - 1, y0 + i * step);
-            }
-        }
-
-        internal static Color GlyphColor(Glyph glyph, Palette p)
+        internal static Color GlyphColor(Glyph glyph, Palette palette)
         {
             Color raw;
-            switch (glyph)
-            {
-                case Glyph.Home: raw = Color.FromArgb(37, 99, 235); break;
-                case Glyph.Gauge: raw = Color.FromArgb(220, 38, 38); break;
-                case Glyph.Windows: raw = Color.FromArgb(2, 132, 199); break;
-                case Glyph.Sliders: raw = Color.FromArgb(124, 58, 237); break;
-                case Glyph.Eye: raw = Color.FromArgb(8, 145, 178); break;
-                case Glyph.Checklist: raw = Color.FromArgb(22, 163, 74); break;
-                case Glyph.History: raw = Color.FromArgb(217, 119, 6); break;
-                case Glyph.Globe: raw = Color.FromArgb(13, 148, 136); break;
-                case Glyph.Bug: raw = Color.FromArgb(190, 24, 93); break;
-                case Glyph.Eraser: raw = Color.FromArgb(234, 88, 12); break;
-                case Glyph.Bell: raw = Color.FromArgb(202, 138, 4); break;
-                case Glyph.Network: raw = Color.FromArgb(5, 150, 105); break;
-                case Glyph.Activity: raw = Color.FromArgb(79, 70, 229); break;
-                case Glyph.Chip: raw = Color.FromArgb(147, 51, 234); break;
-                case Glyph.Devices: raw = Color.FromArgb(2, 132, 199); break;
-                case Glyph.Download: raw = Color.FromArgb(22, 163, 74); break;
-                case Glyph.Apps: raw = Color.FromArgb(37, 99, 235); break;
-                case Glyph.Broom: raw = Color.FromArgb(217, 119, 6); break;
-                case Glyph.Lock: raw = Color.FromArgb(190, 24, 93); break;
-                case Glyph.Database: raw = Color.FromArgb(8, 145, 178); break;
-                case Glyph.Puzzle: raw = Color.FromArgb(124, 58, 237); break;
-                case Glyph.Key: raw = Color.FromArgb(202, 138, 4); break;
-                case Glyph.Book: raw = Color.FromArgb(13, 148, 136); break;
-                case Glyph.Toolbox: raw = Color.FromArgb(234, 88, 12); break;
-                case Glyph.Send: raw = Color.FromArgb(219, 39, 119); break;
-                case Glyph.Cloud: raw = Color.FromArgb(2, 132, 199); break;
-                case Glyph.Options: case Glyph.Gear: raw = Color.FromArgb(100, 116, 139); break;
-                default: raw = p.Accent; break;
-            }
-            return ColorMath.EnsureContrast(raw, p.Sidebar, 3.0, p.IsDark ? Color.White : Color.Black);
+            if (!GlyphPalette.TryGetValue(glyph, out raw)) raw = palette.Accent;
+            return ColorMath.EnsureContrast(raw, palette.Sidebar, 3.0,
+                                            palette.IsDark ? Color.White : Color.Black);
         }
 
-        static void DrawGlyph(Graphics g, Glyph glyph, Rectangle r, Color c)
+        /// <summary>
+        /// Tiny coordinate helper for glyph authoring. Points are addressed
+        /// as fractions of the icon box, with an optional pixel nudge, so a
+        /// glyph reads as proportions instead of arithmetic. Pixel nudges
+        /// keep the original 1-2px insets exact at every icon size.
+        /// </summary>
+        struct Sketch
         {
-            float w = r.Width, h = r.Height, x = r.X, y = r.Y;
-            using (Pen pen = new Pen(c, Draw.S(1.3f)) { LineJoin = LineJoin.Round, StartCap = LineCap.Round, EndCap = LineCap.Round })
-            using (SolidBrush brush = new SolidBrush(c))
+            readonly Graphics _g;
+            readonly Pen _pen;
+            readonly Brush _fill;
+            readonly float _x, _y, _w, _h;
+
+            public Sketch(Graphics g, Pen pen, Brush fill, Rectangle box)
             {
+                _g = g;
+                _pen = pen;
+                _fill = fill;
+                _x = box.X;
+                _y = box.Y;
+                _w = box.Width;
+                _h = box.Height;
+            }
+
+            public float W { get { return _w; } }
+            public float H { get { return _h; } }
+            public float X(float fraction) { return _x + _w * fraction; }
+            public float Y(float fraction) { return _y + _h * fraction; }
+
+            public PointF P(float fx, float fy) { return new PointF(X(fx), Y(fy)); }
+            public PointF P(float fx, float fy, float dx, float dy)
+            {
+                return new PointF(X(fx) + dx, Y(fy) + dy);
+            }
+
+            public void Seg(PointF a, PointF b) { _g.DrawLine(_pen, a, b); }
+            public void Seg(float fx1, float fy1, float fx2, float fy2)
+            {
+                _g.DrawLine(_pen, P(fx1, fy1), P(fx2, fy2));
+            }
+
+            public void Chain(params PointF[] points) { _g.DrawLines(_pen, points); }
+            public void Poly(params PointF[] points) { _g.DrawPolygon(_pen, points); }
+
+            public void Box(float fx, float fy, float fw, float fh)
+            {
+                _g.DrawRectangle(_pen, X(fx), Y(fy), _w * fw, _h * fh);
+            }
+
+            public void BoxPx(float dx, float dy, float width, float height)
+            {
+                _g.DrawRectangle(_pen, _x + dx, _y + dy, width, height);
+            }
+
+            public void Oval(float fx, float fy, float fw, float fh)
+            {
+                _g.DrawEllipse(_pen, X(fx), Y(fy), _w * fw, _h * fh);
+            }
+
+            public void OvalPx(float dx, float dy, float width, float height)
+            {
+                _g.DrawEllipse(_pen, _x + dx, _y + dy, width, height);
+            }
+
+            public void Arc(float fx, float fy, float fw, float fh, float start, float sweep)
+            {
+                _g.DrawArc(_pen, X(fx), Y(fy), _w * fw, _h * fh, start, sweep);
+            }
+
+            public void ArcPx(float dx, float dy, float width, float height, float start, float sweep)
+            {
+                _g.DrawArc(_pen, _x + dx, _y + dy, width, height, start, sweep);
+            }
+
+            public void FillBoxPx(float dx, float dy, float width, float height)
+            {
+                _g.FillRectangle(_fill, _x + dx, _y + dy, width, height);
+            }
+
+            public void FillOval(float fx, float fy, float fw, float fh)
+            {
+                _g.FillEllipse(_fill, X(fx), Y(fy), _w * fw, _h * fh);
+            }
+
+            public void FillOvalPx(float dx, float dy, float width, float height)
+            {
+                _g.FillEllipse(_fill, _x + dx, _y + dy, width, height);
+            }
+
+            public RectangleF Rect(float fx, float fy, float fw, float fh)
+            {
+                return new RectangleF(X(fx), Y(fy), _w * fw, _h * fh);
+            }
+
+            public void RoundedBoxPx(float dx, float dy, float width, float height, float radius)
+            {
+                RectangleF rect = new RectangleF(_x + dx, _y + dy, width, height);
+                using (GraphicsPath path = Draw.RoundedRect(rect, radius))
+                    _g.DrawPath(_pen, path);
+            }
+        }
+
+        static void DrawGlyph(Graphics g, Glyph glyph, Rectangle box, Color color)
+        {
+            using (Pen pen = new Pen(color, Draw.S(1.3f))
+            {
+                LineJoin = LineJoin.Round,
+                StartCap = LineCap.Round,
+                EndCap = LineCap.Round
+            })
+            using (SolidBrush brush = new SolidBrush(color))
+            {
+                Sketch s = new Sketch(g, pen, brush, box);
                 switch (glyph)
                 {
                     case Glyph.Shield:
-                        using (GraphicsPath gp = new GraphicsPath())
+                        using (GraphicsPath path = new GraphicsPath())
                         {
-                            gp.AddLines(new[] {
-                                new PointF(x + w / 2, y + 1), new PointF(x + w - 2, y + h * 0.22f), new PointF(x + w - 2, y + h * 0.5f) });
-                            gp.AddBezier(new PointF(x + w - 2, y + h * 0.5f), new PointF(x + w - 2, y + h * 0.78f), new PointF(x + w * 0.7f, y + h - 2), new PointF(x + w / 2, y + h - 1));
-                            gp.AddBezier(new PointF(x + w / 2, y + h - 1), new PointF(x + w * 0.3f, y + h - 2), new PointF(x + 2, y + h * 0.78f), new PointF(x + 2, y + h * 0.5f));
-                            gp.AddLines(new[] { new PointF(x + 2, y + h * 0.5f), new PointF(x + 2, y + h * 0.22f) });
-                            gp.CloseFigure();
-                            g.DrawPath(pen, gp);
+                            path.AddLines(new[] { s.P(0.5f, 0, 0, 1), s.P(1, 0.22f, -2, 0), s.P(1, 0.5f, -2, 0) });
+                            path.AddBezier(s.P(1, 0.5f, -2, 0), s.P(1, 0.78f, -2, 0),
+                                           s.P(0.7f, 1, 0, -2), s.P(0.5f, 1, 0, -1));
+                            path.AddBezier(s.P(0.5f, 1, 0, -1), s.P(0.3f, 1, 0, -2),
+                                           s.P(0, 0.78f, 2, 0), s.P(0, 0.5f, 2, 0));
+                            path.AddLines(new[] { s.P(0, 0.5f, 2, 0), s.P(0, 0.22f, 2, 0) });
+                            path.CloseFigure();
+                            g.DrawPath(pen, path);
                         }
                         break;
+
                     case Glyph.Windows:
                         {
                             float gap = Draw.S(1.5f);
-                            float s = (w - 2 - gap) / 2;
-                            g.FillRectangle(brush, x + 1, y + 1, s, s);
-                            g.FillRectangle(brush, x + 1 + s + gap, y + 1, s, s);
-                            g.FillRectangle(brush, x + 1, y + 1 + s + gap, s, s);
-                            g.FillRectangle(brush, x + 1 + s + gap, y + 1 + s + gap, s, s);
+                            float pane = (s.W - 2 - gap) / 2;
+                            for (int col = 0; col < 2; col++)
+                                for (int row = 0; row < 2; row++)
+                                    s.FillBoxPx(1 + col * (pane + gap), 1 + row * (pane + gap), pane, pane);
                         }
                         break;
+
                     case Glyph.Gear:
                     case Glyph.Options:
                         {
-                            float cx = x + w / 2, cy = y + h / 2;
-                            float ro = w / 2 - 1, ri = w * 0.34f;
+                            float outer = s.W / 2 - 1;
+                            float inner = s.W * 0.34f;
                             for (int i = 0; i < 8; i++)
                             {
-                                double a = i * Math.PI / 4;
-                                g.DrawLine(pen, cx + (float)Math.Cos(a) * ri, cy + (float)Math.Sin(a) * ri, cx + (float)Math.Cos(a) * ro, cy + (float)Math.Sin(a) * ro);
+                                double angle = i * Math.PI / 4;
+                                float cos = (float)Math.Cos(angle);
+                                float sin = (float)Math.Sin(angle);
+                                s.Seg(new PointF(s.X(0.5f) + cos * inner, s.Y(0.5f) + sin * inner),
+                                      new PointF(s.X(0.5f) + cos * outer, s.Y(0.5f) + sin * outer));
                             }
-                            g.DrawEllipse(pen, cx - ri, cy - ri, ri * 2, ri * 2);
-                            float rc = w * 0.13f;
-                            g.DrawEllipse(pen, cx - rc, cy - rc, rc * 2, rc * 2);
+                            s.OvalPx(s.W / 2 - inner, s.H / 2 - inner, inner * 2, inner * 2);
+                            float hub = s.W * 0.13f;
+                            s.OvalPx(s.W / 2 - hub, s.H / 2 - hub, hub * 2, hub * 2);
                         }
                         break;
+
                     case Glyph.Apps:
                         {
-                            float s = w * 0.36f;
-                            g.DrawRectangle(pen, x + 1, y + 1, s, s);
-                            g.DrawRectangle(pen, x + w - 1 - s, y + 1, s, s);
-                            g.DrawRectangle(pen, x + 1, y + h - 1 - s, s, s);
-                            g.DrawRectangle(pen, x + w - 1 - s, y + h - 1 - s, s, s);
+                            float cell = s.W * 0.36f;
+                            s.BoxPx(1, 1, cell, cell);
+                            s.BoxPx(s.W - 1 - cell, 1, cell, cell);
+                            s.BoxPx(1, s.H - 1 - cell, cell, cell);
+                            s.BoxPx(s.W - 1 - cell, s.H - 1 - cell, cell, cell);
                         }
                         break;
+
                     case Glyph.Rocket:
-                        {
-                            g.DrawPolygon(pen, new[] { new PointF(x + w / 2, y + 1), new PointF(x + w * 0.75f, y + h * 0.55f), new PointF(x + w / 2, y + h * 0.7f), new PointF(x + w * 0.25f, y + h * 0.55f) });
-                            g.DrawLine(pen, x + w * 0.3f, y + h * 0.65f, x + w * 0.18f, y + h - 1);
-                            g.DrawLine(pen, x + w * 0.7f, y + h * 0.65f, x + w * 0.82f, y + h - 1);
-                            g.DrawLine(pen, x + w / 2, y + h * 0.78f, x + w / 2, y + h - 1);
-                        }
+                        s.Poly(s.P(0.5f, 0, 0, 1), s.P(0.75f, 0.55f), s.P(0.5f, 0.7f), s.P(0.25f, 0.55f));
+                        s.Seg(s.P(0.3f, 0.65f), s.P(0.18f, 1, 0, -1));
+                        s.Seg(s.P(0.7f, 0.65f), s.P(0.82f, 1, 0, -1));
+                        s.Seg(s.P(0.5f, 0.78f), s.P(0.5f, 1, 0, -1));
                         break;
+
                     case Glyph.Download:
-                        g.DrawLine(pen, x + w / 2, y + 1, x + w / 2, y + h * 0.68f);
-                        g.DrawLines(pen, new[] { new PointF(x + w * 0.22f, y + h * 0.42f), new PointF(x + w / 2, y + h * 0.7f), new PointF(x + w * 0.78f, y + h * 0.42f) });
-                        g.DrawLine(pen, x + 1, y + h - 1, x + w - 1, y + h - 1);
+                        s.Seg(s.P(0.5f, 0, 0, 1), s.P(0.5f, 0.68f));
+                        s.Chain(s.P(0.22f, 0.42f), s.P(0.5f, 0.7f), s.P(0.78f, 0.42f));
+                        s.Seg(s.P(0, 1, 1, -1), s.P(1, 1, -1, -1));
                         break;
+
                     case Glyph.Broom:
-                        g.DrawLine(pen, x + w - 2, y + 1, x + w * 0.45f, y + h * 0.55f);
-                        g.DrawPolygon(pen, new[] { new PointF(x + w * 0.3f, y + h * 0.42f), new PointF(x + w * 0.6f, y + h * 0.72f), new PointF(x + w * 0.35f, y + h - 1), new PointF(x + 1, y + h * 0.7f) });
+                        s.Seg(s.P(1, 0, -2, 1), s.P(0.45f, 0.55f));
+                        s.Poly(s.P(0.3f, 0.42f), s.P(0.6f, 0.72f),
+                               s.P(0.35f, 1, 0, -1), s.P(0, 0.7f, 1, 0));
                         break;
+
                     case Glyph.Pulse:
-                        g.DrawLines(pen, new[] {
-                            new PointF(x + 1, y + h / 2), new PointF(x + w * 0.3f, y + h / 2), new PointF(x + w * 0.42f, y + 2),
-                            new PointF(x + w * 0.58f, y + h - 2), new PointF(x + w * 0.7f, y + h / 2), new PointF(x + w - 1, y + h / 2) });
+                        s.Chain(s.P(0, 0.5f, 1, 0), s.P(0.3f, 0.5f), s.P(0.42f, 0, 0, 2),
+                                s.P(0.58f, 1, 0, -2), s.P(0.7f, 0.5f), s.P(1, 0.5f, -1, 0));
                         break;
+
                     case Glyph.Globe:
-                        g.DrawEllipse(pen, x + 1, y + 1, w - 2, h - 2);
-                        g.DrawEllipse(pen, x + w * 0.3f, y + 1, w * 0.4f, h - 2);
-                        g.DrawLine(pen, x + 1, y + h / 2, x + w - 1, y + h / 2);
+                        s.OvalPx(1, 1, s.W - 2, s.H - 2);
+                        s.OvalPx(s.W * 0.3f, 1, s.W * 0.4f, s.H - 2);
+                        s.Seg(s.P(0, 0.5f, 1, 0), s.P(1, 0.5f, -1, 0));
                         break;
+
                     case Glyph.Lock:
                         {
-                            RectangleF body = new RectangleF(x + w * 0.16f, y + h * 0.44f, w * 0.68f, h * 0.52f);
-                            using (GraphicsPath bp = Draw.RoundedRect(body, Draw.S(2f))) g.DrawPath(pen, bp);
-                            float sw = w * 0.44f;
-                            using (GraphicsPath sp = new GraphicsPath())
+                            RectangleF body = s.Rect(0.16f, 0.44f, 0.68f, 0.52f);
+                            using (GraphicsPath bodyPath = Draw.RoundedRect(body, Draw.S(2f)))
+                                g.DrawPath(pen, bodyPath);
+                            float shackleW = s.W * 0.44f;
+                            using (GraphicsPath shackle = new GraphicsPath())
                             {
-                                sp.AddLine(x + (w - sw) / 2, body.Top, x + (w - sw) / 2, y + h * 0.3f);
-                                sp.AddArc(x + (w - sw) / 2, y + 1, sw, sw, 180, 180);
-                                sp.AddLine(x + (w + sw) / 2, y + h * 0.3f, x + (w + sw) / 2, body.Top);
-                                g.DrawPath(pen, sp);
+                                shackle.AddLine(s.P(0.5f, 0.44f, -shackleW / 2, 0),
+                                                s.P(0.5f, 0.3f, -shackleW / 2, 0));
+                                shackle.AddArc(s.X(0.5f) - shackleW / 2, s.Y(0) + 1,
+                                               shackleW, shackleW, 180, 180);
+                                shackle.AddLine(s.P(0.5f, 0.3f, shackleW / 2, 0),
+                                                s.P(0.5f, 0.44f, shackleW / 2, 0));
+                                g.DrawPath(pen, shackle);
                             }
-                            float kd = Draw.S(2.2f);
-                            g.FillEllipse(brush, x + w / 2 - kd / 2, body.Top + body.Height * 0.38f, kd, kd);
+                            float keyhole = Draw.S(2.2f);
+                            s.FillOvalPx(s.W / 2 - keyhole / 2,
+                                         s.H * 0.44f + body.Height * 0.38f, keyhole, keyhole);
                         }
                         break;
+
                     case Glyph.Wrench:
-                        g.DrawLine(pen, x + 2, y + h - 2, x + w * 0.6f, y + h * 0.4f);
-                        g.DrawArc(pen, x + w * 0.45f, y + 1, w * 0.5f, h * 0.5f, 120, 270);
+                        s.Seg(s.P(0, 1, 2, -2), s.P(0.6f, 0.4f));
+                        s.ArcPx(s.W * 0.45f, 1, s.W * 0.5f, s.H * 0.5f, 120, 270);
                         break;
+
                     case Glyph.Chip:
-                        g.DrawRectangle(pen, x + w * 0.22f, y + h * 0.22f, w * 0.56f, h * 0.56f);
+                        s.Box(0.22f, 0.22f, 0.56f, 0.56f);
                         for (int i = 0; i < 3; i++)
                         {
-                            float o = w * (0.33f + i * 0.17f);
-                            g.DrawLine(pen, x + o, y + 1, x + o, y + h * 0.22f);
-                            g.DrawLine(pen, x + o, y + h * 0.78f, x + o, y + h - 1);
-                            g.DrawLine(pen, x + 1, y + o, x + w * 0.22f, y + o);
-                            g.DrawLine(pen, x + w * 0.78f, y + o, x + w - 1, y + o);
+                            float offset = 0.33f + i * 0.17f;
+                            s.Seg(s.P(offset, 0, 0, 1), s.P(offset, 0.22f));
+                            s.Seg(s.P(offset, 0.78f), s.P(offset, 1, 0, -1));
+                            // Side pins reuse the width-based offset vertically.
+                            s.Seg(s.P(0, 0, 1, s.W * offset), s.P(0.22f, 0, 0, s.W * offset));
+                            s.Seg(s.P(0.78f, 0, 0, s.W * offset), s.P(1, 0, -1, s.W * offset));
                         }
                         break;
+
                     case Glyph.Puzzle:
-                        g.DrawRectangle(pen, x + 1, y + h * 0.3f, w * 0.7f, h * 0.68f);
-                        g.DrawEllipse(pen, x + w * 0.24f, y + 1, w * 0.24f, h * 0.29f);
-                        g.DrawEllipse(pen, x + w * 0.71f, y + h * 0.52f, w * 0.27f, h * 0.24f);
+                        s.BoxPx(1, s.H * 0.3f, s.W * 0.7f, s.H * 0.68f);
+                        s.Oval(0.24f, 0, 0.24f, 0.29f);
+                        s.Oval(0.71f, 0.52f, 0.27f, 0.24f);
                         break;
+
                     case Glyph.Refresh:
                         {
-                            RectangleF rr = new RectangleF(x + 2, y + 2, w - 4, h - 4);
-                            g.DrawArc(pen, rr, -60, 300);
-                            float ax = x + w / 2 + (float)Math.Cos(-Math.PI / 3) * rr.Width / 2;
-                            float ay = y + h / 2 + (float)Math.Sin(-Math.PI / 3) * rr.Height / 2;
-                            g.DrawLines(pen, new[] { new PointF(ax - w * 0.3f, ay - h * 0.08f), new PointF(ax, ay), new PointF(ax + w * 0.02f, ay - h * 0.3f) });
+                            s.ArcPx(2, 2, s.W - 4, s.H - 4, -60, 300);
+                            float tipX = s.X(0.5f) + (float)Math.Cos(-Math.PI / 3) * (s.W - 4) / 2;
+                            float tipY = s.Y(0.5f) + (float)Math.Sin(-Math.PI / 3) * (s.H - 4) / 2;
+                            s.Chain(new PointF(tipX - s.W * 0.3f, tipY - s.H * 0.08f),
+                                    new PointF(tipX, tipY),
+                                    new PointF(tipX + s.W * 0.02f, tipY - s.H * 0.3f));
                         }
                         break;
+
                     case Glyph.Search:
-                        g.DrawEllipse(pen, x + 1, y + 1, w * 0.62f, h * 0.62f);
-                        g.DrawLine(pen, x + w * 0.56f, y + h * 0.56f, x + w - 1.5f, y + h - 1.5f);
+                        s.OvalPx(1, 1, s.W * 0.62f, s.H * 0.62f);
+                        s.Seg(s.P(0.56f, 0.56f), s.P(1, 1, -1.5f, -1.5f));
                         break;
+
                     case Glyph.Power:
-                        g.DrawArc(pen, x + 1.5f, y + 2.5f, w - 3, h - 3, -50, 280);
-                        g.DrawLine(pen, x + w / 2, y + 1, x + w / 2, y + h * 0.45f);
+                        s.ArcPx(1.5f, 2.5f, s.W - 3, s.H - 3, -50, 280);
+                        s.Seg(s.P(0.5f, 0, 0, 1), s.P(0.5f, 0.45f));
                         break;
+
                     case Glyph.Help:
-                        g.DrawEllipse(pen, x + 1, y + 1, w - 2, h - 2);
-                        g.DrawArc(pen, x + w * 0.36f, y + h * 0.24f, w * 0.28f, h * 0.26f, 180, 230);
-                        g.DrawLine(pen, x + w / 2, y + h * 0.5f, x + w / 2, y + h * 0.6f);
-                        g.FillEllipse(brush, x + w / 2 - w * 0.06f, y + h * 0.7f, w * 0.12f, h * 0.12f);
+                        s.OvalPx(1, 1, s.W - 2, s.H - 2);
+                        s.Arc(0.36f, 0.24f, 0.28f, 0.26f, 180, 230);
+                        s.Seg(0.5f, 0.5f, 0.5f, 0.6f);
+                        s.FillOval(0.44f, 0.7f, 0.12f, 0.12f);
                         break;
+
                     case Glyph.Heart:
-                        using (GraphicsPath gp = new GraphicsPath())
+                        using (GraphicsPath path = new GraphicsPath())
                         {
-                            PointF bottom = new PointF(x + w / 2, y + h - 2);
-                            PointF mid = new PointF(x + w / 2, y + h * 0.3f);
-                            gp.AddBezier(bottom, new PointF(x - w * 0.05f, y + h * 0.5f), new PointF(x + w * 0.15f, y - h * 0.05f), mid);
-                            gp.AddBezier(mid, new PointF(x + w * 0.85f, y - h * 0.05f), new PointF(x + w * 1.05f, y + h * 0.5f), bottom);
-                            gp.CloseFigure();
-                            g.DrawPath(pen, gp);
+                            PointF bottom = s.P(0.5f, 1, 0, -2);
+                            PointF notch = s.P(0.5f, 0.3f);
+                            path.AddBezier(bottom, s.P(-0.05f, 0.5f), s.P(0.15f, -0.05f), notch);
+                            path.AddBezier(notch, s.P(0.85f, -0.05f), s.P(1.05f, 0.5f), bottom);
+                            path.CloseFigure();
+                            g.DrawPath(pen, path);
                         }
                         break;
+
                     case Glyph.Code:
-                        g.DrawLines(pen, new[] { new PointF(x + w * 0.3f, y + h * 0.25f), new PointF(x + 1, y + h / 2), new PointF(x + w * 0.3f, y + h * 0.75f) });
-                        g.DrawLines(pen, new[] { new PointF(x + w * 0.7f, y + h * 0.25f), new PointF(x + w - 1, y + h / 2), new PointF(x + w * 0.7f, y + h * 0.75f) });
-                        g.DrawLine(pen, x + w * 0.58f, y + h * 0.15f, x + w * 0.42f, y + h * 0.85f);
+                        s.Chain(s.P(0.3f, 0.25f), s.P(0, 0.5f, 1, 0), s.P(0.3f, 0.75f));
+                        s.Chain(s.P(0.7f, 0.25f), s.P(1, 0.5f, -1, 0), s.P(0.7f, 0.75f));
+                        s.Seg(0.58f, 0.15f, 0.42f, 0.85f);
                         break;
+
                     case Glyph.Chat:
-                        using (GraphicsPath gp = Draw.RoundedRect(new RectangleF(x + 1, y + 2, w - 2, h * 0.62f), w * 0.15f))
-                        {
-                            g.DrawPath(pen, gp);
-                        }
-                        g.DrawLines(pen, new[] { new PointF(x + w * 0.3f, y + 2 + h * 0.62f), new PointF(x + w * 0.25f, y + h - 1.5f), new PointF(x + w * 0.5f, y + 2 + h * 0.62f) });
+                        s.RoundedBoxPx(1, 2, s.W - 2, s.H * 0.62f, s.W * 0.15f);
+                        s.Chain(s.P(0.3f, 0.62f, 0, 2), s.P(0.25f, 1, 0, -1.5f), s.P(0.5f, 0.62f, 0, 2));
                         break;
+
                     case Glyph.Document:
-                        g.DrawLines(pen, new[] {
-                            new PointF(x + w * 0.62f, y + 1), new PointF(x + w * 0.18f, y + 1), new PointF(x + w * 0.18f, y + h - 1),
-                            new PointF(x + w * 0.82f, y + h - 1), new PointF(x + w * 0.82f, y + h * 0.3f), new PointF(x + w * 0.62f, y + 1),
-                            new PointF(x + w * 0.62f, y + h * 0.3f), new PointF(x + w * 0.82f, y + h * 0.3f) });
-                        g.DrawLine(pen, x + w * 0.33f, y + h * 0.55f, x + w * 0.67f, y + h * 0.55f);
-                        g.DrawLine(pen, x + w * 0.33f, y + h * 0.75f, x + w * 0.67f, y + h * 0.75f);
+                        s.Chain(s.P(0.62f, 0, 0, 1), s.P(0.18f, 0, 0, 1), s.P(0.18f, 1, 0, -1),
+                                s.P(0.82f, 1, 0, -1), s.P(0.82f, 0.3f), s.P(0.62f, 0, 0, 1),
+                                s.P(0.62f, 0.3f), s.P(0.82f, 0.3f));
+                        s.Seg(0.33f, 0.55f, 0.67f, 0.55f);
+                        s.Seg(0.33f, 0.75f, 0.67f, 0.75f);
                         break;
+
                     case Glyph.Bug:
-                        g.DrawEllipse(pen, x + w * 0.28f, y + h * 0.3f, w * 0.44f, h * 0.62f);
-                        g.DrawArc(pen, x + w * 0.35f, y + h * 0.12f, w * 0.3f, h * 0.3f, 180, 180);
-                        g.DrawLine(pen, x + w / 2, y + h * 0.45f, x + w / 2, y + h * 0.88f);
-                        g.DrawLine(pen, x + 1, y + h * 0.45f, x + w * 0.28f, y + h * 0.52f);
-                        g.DrawLine(pen, x + w - 1, y + h * 0.45f, x + w * 0.72f, y + h * 0.52f);
-                        g.DrawLine(pen, x + 1, y + h * 0.85f, x + w * 0.3f, y + h * 0.75f);
-                        g.DrawLine(pen, x + w - 1, y + h * 0.85f, x + w * 0.7f, y + h * 0.75f);
+                        s.Oval(0.28f, 0.3f, 0.44f, 0.62f);
+                        s.Arc(0.35f, 0.12f, 0.3f, 0.3f, 180, 180);
+                        s.Seg(0.5f, 0.45f, 0.5f, 0.88f);
+                        s.Seg(s.P(0, 0.45f, 1, 0), s.P(0.28f, 0.52f));
+                        s.Seg(s.P(1, 0.45f, -1, 0), s.P(0.72f, 0.52f));
+                        s.Seg(s.P(0, 0.85f, 1, 0), s.P(0.3f, 0.75f));
+                        s.Seg(s.P(1, 0.85f, -1, 0), s.P(0.7f, 0.75f));
                         break;
+
                     case Glyph.Bulb:
-                        g.DrawArc(pen, x + w * 0.2f, y + 1, w * 0.6f, h * 0.6f, 135, 270);
-                        g.DrawLine(pen, x + w * 0.29f, y + h * 0.52f, x + w * 0.38f, y + h * 0.72f);
-                        g.DrawLine(pen, x + w * 0.71f, y + h * 0.52f, x + w * 0.62f, y + h * 0.72f);
-                        g.DrawLine(pen, x + w * 0.38f, y + h * 0.75f, x + w * 0.62f, y + h * 0.75f);
-                        g.DrawLine(pen, x + w * 0.42f, y + h - 1.5f, x + w * 0.58f, y + h - 1.5f);
+                        s.ArcPx(s.W * 0.2f, 1, s.W * 0.6f, s.H * 0.6f, 135, 270);
+                        s.Seg(0.29f, 0.52f, 0.38f, 0.72f);
+                        s.Seg(0.71f, 0.52f, 0.62f, 0.72f);
+                        s.Seg(0.38f, 0.75f, 0.62f, 0.75f);
+                        s.Seg(s.P(0.42f, 1, 0, -1.5f), s.P(0.58f, 1, 0, -1.5f));
                         break;
+
                     case Glyph.Eye:
-                        using (GraphicsPath ep = new GraphicsPath())
+                        using (GraphicsPath path = new GraphicsPath())
                         {
-                            PointF el = new PointF(x + 0.5f, y + h / 2), er = new PointF(x + w - 0.5f, y + h / 2);
-                            ep.AddBezier(el, new PointF(x + w * 0.25f, y + h * 0.1f), new PointF(x + w * 0.75f, y + h * 0.1f), er);
-                            ep.AddBezier(er, new PointF(x + w * 0.75f, y + h * 0.9f), new PointF(x + w * 0.25f, y + h * 0.9f), el);
-                            ep.CloseFigure();
-                            g.DrawPath(pen, ep);
+                            PointF left = s.P(0, 0.5f, 0.5f, 0);
+                            PointF right = s.P(1, 0.5f, -0.5f, 0);
+                            path.AddBezier(left, s.P(0.25f, 0.1f), s.P(0.75f, 0.1f), right);
+                            path.AddBezier(right, s.P(0.75f, 0.9f), s.P(0.25f, 0.9f), left);
+                            path.CloseFigure();
+                            g.DrawPath(pen, path);
                         }
-                        g.DrawEllipse(pen, x + w * 0.35f, y + h * 0.35f, w * 0.3f, h * 0.3f);
+                        s.Oval(0.35f, 0.35f, 0.3f, 0.3f);
                         break;
+
                     case Glyph.Drive:
-                        using (GraphicsPath dp = Draw.RoundedRect(new RectangleF(x + 1, y + h * 0.2f, w - 2, h * 0.6f), w * 0.14f))
-                        {
-                            g.DrawPath(pen, dp);
-                        }
-                        g.DrawLine(pen, x + 1, y + h * 0.52f, x + w - 1, y + h * 0.52f);
-                        g.DrawLine(pen, x + w * 0.18f, y + h * 0.66f, x + w * 0.42f, y + h * 0.66f);
-                        g.FillEllipse(brush, x + w * 0.68f, y + h * 0.6f, w * 0.13f, h * 0.13f);
+                        s.RoundedBoxPx(1, s.H * 0.2f, s.W - 2, s.H * 0.6f, s.W * 0.14f);
+                        s.Seg(s.P(0, 0.52f, 1, 0), s.P(1, 0.52f, -1, 0));
+                        s.Seg(0.18f, 0.66f, 0.42f, 0.66f);
+                        s.FillOval(0.68f, 0.6f, 0.13f, 0.13f);
                         break;
+
                     case Glyph.User:
-                        g.DrawEllipse(pen, x + w * 0.32f, y + 1, w * 0.36f, h * 0.38f);
-                        g.DrawArc(pen, x + w * 0.12f, y + h * 0.5f, w * 0.76f, h * 0.9f, 180, 180);
+                        s.OvalPx(s.W * 0.32f, 1, s.W * 0.36f, s.H * 0.38f);
+                        s.Arc(0.12f, 0.5f, 0.76f, 0.9f, 180, 180);
                         break;
 
                     case Glyph.Home:
-                        g.DrawLines(pen, new[] { new PointF(x+1,y+h*0.5f), new PointF(x+w/2,y+1), new PointF(x+w-1,y+h*0.5f), new PointF(x+w*0.78f,y+h*0.5f), new PointF(x+w*0.78f,y+h-1), new PointF(x+w*0.22f,y+h-1), new PointF(x+w*0.22f,y+h*0.5f), new PointF(x+1,y+h*0.5f) });
+                        s.Chain(s.P(0, 0.5f, 1, 0), s.P(0.5f, 0, 0, 1), s.P(1, 0.5f, -1, 0),
+                                s.P(0.78f, 0.5f), s.P(0.78f, 1, 0, -1), s.P(0.22f, 1, 0, -1),
+                                s.P(0.22f, 0.5f), s.P(0, 0.5f, 1, 0));
                         break;
+
                     case Glyph.Gauge:
-                        g.DrawArc(pen, x+1, y+2, w-2, h-3, 180, 180);
-                        g.DrawLine(pen, x+w/2, y+h*0.72f, x+w*0.72f, y+h*0.38f);
-                        g.FillEllipse(brush, x+w/2-1.5f, y+h*0.72f-1.5f, 3, 3);
-                        g.DrawLine(pen, x+1, y+h-1, x+w-1, y+h-1);
+                        s.ArcPx(1, 2, s.W - 2, s.H - 3, 180, 180);
+                        s.Seg(0.5f, 0.72f, 0.72f, 0.38f);
+                        s.FillOvalPx(s.W / 2 - 1.5f, s.H * 0.72f - 1.5f, 3, 3);
+                        s.Seg(s.P(0, 1, 1, -1), s.P(1, 1, -1, -1));
                         break;
+
                     case Glyph.Sliders:
-                        for (int i=0;i<3;i++){ float yy=y+h*(0.25f+i*0.25f); g.DrawLine(pen,x+1,yy,x+w-1,yy); float xx=x+w*(i==1?0.3f:0.68f); g.FillEllipse(brush,xx-2,yy-2,4,4); }
+                        for (int i = 0; i < 3; i++)
+                        {
+                            float trackY = 0.25f + i * 0.25f;
+                            s.Seg(s.P(0, trackY, 1, 0), s.P(1, trackY, -1, 0));
+                            float knobX = i == 1 ? 0.3f : 0.68f;
+                            s.FillOvalPx(s.W * knobX - 2, s.H * trackY - 2, 4, 4);
+                        }
                         break;
+
                     case Glyph.Checklist:
-                        g.DrawRectangle(pen,x+w*0.22f,y+1,w*0.62f,h-2);
-                        g.DrawLines(pen,new[]{new PointF(x+w*0.36f,y+h*0.38f),new PointF(x+w*0.48f,y+h*0.5f),new PointF(x+w*0.7f,y+h*0.24f)});
-                        g.DrawLine(pen,x+w*0.36f,y+h*0.72f,x+w*0.7f,y+h*0.72f);
+                        s.BoxPx(s.W * 0.22f, 1, s.W * 0.62f, s.H - 2);
+                        s.Chain(s.P(0.36f, 0.38f), s.P(0.48f, 0.5f), s.P(0.7f, 0.24f));
+                        s.Seg(0.36f, 0.72f, 0.7f, 0.72f);
                         break;
+
                     case Glyph.History:
-                        g.DrawArc(pen,x+2,y+2,w-4,h-4,60,300);
-                        g.DrawLines(pen,new[]{new PointF(x+w*0.18f,y+1),new PointF(x+w*0.2f,y+h*0.3f),new PointF(x+w*0.48f,y+h*0.24f)});
-                        g.DrawLine(pen,x+w/2,y+h*0.3f,x+w/2,y+h/2); g.DrawLine(pen,x+w/2,y+h/2,x+w*0.68f,y+h*0.62f);
+                        s.ArcPx(2, 2, s.W - 4, s.H - 4, 60, 300);
+                        s.Chain(s.P(0.18f, 0, 0, 1), s.P(0.2f, 0.3f), s.P(0.48f, 0.24f));
+                        s.Seg(0.5f, 0.3f, 0.5f, 0.5f);
+                        s.Seg(0.5f, 0.5f, 0.68f, 0.62f);
                         break;
+
                     case Glyph.Eraser:
-                        g.DrawPolygon(pen,new[]{new PointF(x+w*0.3f,y+h*0.2f),new PointF(x+w-1,y+h*0.55f),new PointF(x+w*0.68f,y+h-1),new PointF(x+1,y+h-1),new PointF(x+w*0.3f,y+h*0.2f)});
-                        g.DrawLine(pen,x+w*0.3f,y+h*0.72f,x+w*0.68f,y+h-1);
+                        s.Poly(s.P(0.3f, 0.2f), s.P(1, 0.55f, -1, 0), s.P(0.68f, 1, 0, -1),
+                               s.P(0, 1, 1, -1), s.P(0.3f, 0.2f));
+                        s.Seg(s.P(0.3f, 0.72f), s.P(0.68f, 1, 0, -1));
                         break;
+
                     case Glyph.Bell:
-                        g.DrawArc(pen,x+w*0.2f,y+1,w*0.6f,h*0.72f,180,180);
-                        g.DrawLine(pen,x+w*0.2f,y+h*0.45f,x+w*0.14f,y+h*0.78f); g.DrawLine(pen,x+w*0.8f,y+h*0.45f,x+w*0.86f,y+h*0.78f);
-                        g.DrawLine(pen,x+w*0.14f,y+h*0.78f,x+w*0.86f,y+h*0.78f); g.FillEllipse(brush,x+w/2-2,y+h*0.84f,4,4);
+                        s.ArcPx(s.W * 0.2f, 1, s.W * 0.6f, s.H * 0.72f, 180, 180);
+                        s.Seg(0.2f, 0.45f, 0.14f, 0.78f);
+                        s.Seg(0.8f, 0.45f, 0.86f, 0.78f);
+                        s.Seg(0.14f, 0.78f, 0.86f, 0.78f);
+                        s.FillOvalPx(s.W / 2 - 2, s.H * 0.84f, 4, 4);
                         break;
+
                     case Glyph.Network:
-                        g.DrawEllipse(pen,x+w*0.38f,y+1,w*0.24f,h*0.24f); g.DrawEllipse(pen,x+1,y+h*0.72f,w*0.24f,h*0.24f); g.DrawEllipse(pen,x+w*0.75f,y+h*0.72f,w*0.24f,h*0.24f);
-                        g.DrawLine(pen,x+w/2,y+h*0.25f,x+w*0.14f,y+h*0.72f); g.DrawLine(pen,x+w/2,y+h*0.25f,x+w*0.86f,y+h*0.72f); g.DrawLine(pen,x+w*0.25f,y+h*0.84f,x+w*0.75f,y+h*0.84f);
+                        s.OvalPx(s.W * 0.38f, 1, s.W * 0.24f, s.H * 0.24f);
+                        s.OvalPx(1, s.H * 0.72f, s.W * 0.24f, s.H * 0.24f);
+                        s.Oval(0.75f, 0.72f, 0.24f, 0.24f);
+                        s.Seg(s.P(0.5f, 0.25f), s.P(0.14f, 0.72f));
+                        s.Seg(s.P(0.5f, 0.25f), s.P(0.86f, 0.72f));
+                        s.Seg(0.25f, 0.84f, 0.75f, 0.84f);
                         break;
+
                     case Glyph.Activity:
-                        g.DrawLines(pen,new[]{new PointF(x+1,y+h*0.75f),new PointF(x+w*0.3f,y+h*0.75f),new PointF(x+w*0.42f,y+h*0.25f),new PointF(x+w*0.58f,y+h-1),new PointF(x+w*0.7f,y+h*0.55f),new PointF(x+w-1,y+h*0.55f)});
+                        s.Chain(s.P(0, 0.75f, 1, 0), s.P(0.3f, 0.75f), s.P(0.42f, 0.25f),
+                                s.P(0.58f, 1, 0, -1), s.P(0.7f, 0.55f), s.P(1, 0.55f, -1, 0));
                         break;
+
                     case Glyph.Devices:
-                        g.DrawRectangle(pen,x+1,y+h*0.18f,w*0.62f,h*0.5f); g.DrawLine(pen,x+w*0.2f,y+h-1,x+w*0.45f,y+h-1);
-                        g.DrawRectangle(pen,x+w*0.68f,y+h*0.38f,w*0.28f,h*0.58f);
+                        s.BoxPx(1, s.H * 0.18f, s.W * 0.62f, s.H * 0.5f);
+                        s.Seg(s.P(0.2f, 1, 0, -1), s.P(0.45f, 1, 0, -1));
+                        s.Box(0.68f, 0.38f, 0.28f, 0.58f);
                         break;
+
                     case Glyph.Database:
-                        g.DrawEllipse(pen,x+w*0.18f,y+1,w*0.64f,h*0.28f);
-                        g.DrawLines(pen,new[]{new PointF(x+w*0.18f,y+h*0.15f),new PointF(x+w*0.18f,y+h*0.85f),new PointF(x+w*0.82f,y+h*0.85f),new PointF(x+w*0.82f,y+h*0.15f)});
-                        g.DrawArc(pen,x+w*0.18f,y+h*0.36f,w*0.64f,h*0.28f,0,180);
+                        s.OvalPx(s.W * 0.18f, 1, s.W * 0.64f, s.H * 0.28f);
+                        s.Chain(s.P(0.18f, 0.15f), s.P(0.18f, 0.85f),
+                                s.P(0.82f, 0.85f), s.P(0.82f, 0.15f));
+                        s.Arc(0.18f, 0.36f, 0.64f, 0.28f, 0, 180);
                         break;
+
                     case Glyph.Key:
-                        g.DrawEllipse(pen,x+1,y+h*0.28f,w*0.44f,h*0.44f);
-                        g.DrawLine(pen,x+w*0.42f,y+h*0.5f,x+w-1,y+h*0.5f); g.DrawLine(pen,x+w*0.72f,y+h*0.5f,x+w*0.72f,y+h*0.72f); g.DrawLine(pen,x+w-1,y+h*0.5f,x+w-1,y+h*0.78f);
+                        s.OvalPx(1, s.H * 0.28f, s.W * 0.44f, s.H * 0.44f);
+                        s.Seg(s.P(0.42f, 0.5f), s.P(1, 0.5f, -1, 0));
+                        s.Seg(0.72f, 0.5f, 0.72f, 0.72f);
+                        s.Seg(s.P(1, 0.5f, -1, 0), s.P(1, 0.78f, -1, 0));
                         break;
+
                     case Glyph.Book:
-                        g.DrawLines(pen,new[]{new PointF(x+w/2,y+h*0.2f),new PointF(x+w*0.2f,y+1),new PointF(x+w*0.2f,y+h-1),new PointF(x+w/2,y+h*0.82f),new PointF(x+w*0.8f,y+h-1),new PointF(x+w*0.8f,y+1),new PointF(x+w/2,y+h*0.2f)});
-                        g.DrawLine(pen,x+w/2,y+h*0.2f,x+w/2,y+h*0.82f);
+                        s.Chain(s.P(0.5f, 0.2f), s.P(0.2f, 0, 0, 1), s.P(0.2f, 1, 0, -1),
+                                s.P(0.5f, 0.82f), s.P(0.8f, 1, 0, -1), s.P(0.8f, 0, 0, 1),
+                                s.P(0.5f, 0.2f));
+                        s.Seg(0.5f, 0.2f, 0.5f, 0.82f);
                         break;
+
                     case Glyph.Toolbox:
-                        g.DrawRectangle(pen,x+1,y+h*0.34f,w-2,h*0.58f); g.DrawArc(pen,x+w*0.3f,y+h*0.12f,w*0.4f,h*0.34f,180,180);
-                        g.DrawLine(pen,x+1,y+h*0.58f,x+w-1,y+h*0.58f); g.DrawRectangle(pen,x+w*0.42f,y+h*0.52f,w*0.16f,h*0.16f);
+                        s.BoxPx(1, s.H * 0.34f, s.W - 2, s.H * 0.58f);
+                        s.Arc(0.3f, 0.12f, 0.4f, 0.34f, 180, 180);
+                        s.Seg(s.P(0, 0.58f, 1, 0), s.P(1, 0.58f, -1, 0));
+                        s.Box(0.42f, 0.52f, 0.16f, 0.16f);
                         break;
+
                     case Glyph.Send:
-                        g.DrawPolygon(pen,new[]{new PointF(x+1,y+h*0.5f),new PointF(x+w-1,y+1),new PointF(x+w*0.68f,y+h-1),new PointF(x+w*0.48f,y+h*0.62f),new PointF(x+1,y+h*0.5f)});
-                        g.DrawLine(pen,x+w*0.48f,y+h*0.62f,x+w-1,y+1);
+                        s.Poly(s.P(0, 0.5f, 1, 0), s.P(1, 0, -1, 1), s.P(0.68f, 1, 0, -1),
+                               s.P(0.48f, 0.62f), s.P(0, 0.5f, 1, 0));
+                        s.Seg(s.P(0.48f, 0.62f), s.P(1, 0, -1, 1));
                         break;
+
                     case Glyph.Cloud:
-                        g.DrawArc(pen,x+w*0.08f,y+h*0.38f,w*0.42f,h*0.42f,90,180);
-                        g.DrawArc(pen,x+w*0.3f,y+h*0.16f,w*0.46f,h*0.52f,180,180);
-                        g.DrawArc(pen,x+w*0.58f,y+h*0.4f,w*0.36f,h*0.4f,270,180);
-                        g.DrawLine(pen,x+w*0.28f,y+h*0.8f,x+w*0.76f,y+h*0.8f);
+                        s.Arc(0.08f, 0.38f, 0.42f, 0.42f, 90, 180);
+                        s.Arc(0.3f, 0.16f, 0.46f, 0.52f, 180, 180);
+                        s.Arc(0.58f, 0.4f, 0.36f, 0.4f, 270, 180);
+                        s.Seg(0.28f, 0.8f, 0.76f, 0.8f);
                         break;
+
                     default:
-                        g.DrawEllipse(pen, x + 2, y + 2, w - 4, h - 4);
+                        s.OvalPx(2, 2, s.W - 4, s.H - 4);
                         break;
                 }
             }

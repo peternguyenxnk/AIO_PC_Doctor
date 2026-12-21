@@ -1,67 +1,45 @@
-﻿using System;
+// AIO PC Doctor - independently written dialog code. GPL-3.0 until proven clean.
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
+    /// <summary>Plain-text editor for the Windows hosts file. Saving is
+    /// disabled while the file is read-only.</summary>
     public sealed partial class HostsEditorForm : Form {
-        string[] _toSave = null;
-
-        public HostsEditorForm()
-        {
+        public HostsEditorForm() {
             InitializeComponent();
             OptionsHelper.ApplyTheme(this);
-
-            if (HostsHelper.GetReadOnly())
-            {
-                savebtn.Enabled = false;
-            }
-
-            // translate UI elements
+            if (HostsHelper.GetReadOnly()) savebtn.Enabled = false;
             if (OptionsHelper.CurrentOptions.LanguageCode != LanguageCode.EN) Translate();
         }
 
-        private void HostsEditor_Load(object sender, EventArgs e)
-        {
-            //foreach (string line in HostsHelper.ReadHosts())
-            //{
-            //    textBox1.Text += line + HostsHelper.NewLine;
-            //}
-
+        private void HostsEditor_Load(object sender, EventArgs e) {
             textBox1.Text = HostsHelper.ReadHostsFast();
-
             textBox1.Focus();
         }
 
-        private void Translate()
-        {
-            this.Text = OptionsHelper.TranslationList["HostsEditorForm"];
-            Dictionary<string, string> translationList = OptionsHelper.TranslationList.ToObject<Dictionary<string, string>>();
+        private void button1_Click(object sender, EventArgs e) {
+            Close();
+        }
 
-            Control element;
+        private void button7_Click(object sender, EventArgs e) {
+            HostsHelper.SaveHosts(textBox1.Lines);
+            Close();
+        }
 
-            foreach (var x in translationList)
-            {
-                if (x.Key == null || x.Key == string.Empty) continue;
-                element = this.Controls.Find(x.Key, true).FirstOrDefault();
-
-                if (element == null) continue;
-
-                element.Text = x.Value;
+        // Control names double as translation keys; the form title has
+        // its own key.
+        private void Translate() {
+            Text = OptionsHelper.TranslationList["HostsEditorForm"];
+            Dictionary<string, string> texts =
+                OptionsHelper.TranslationList.ToObject<Dictionary<string, string>>();
+            foreach (KeyValuePair<string, string> entry in texts) {
+                if (string.IsNullOrEmpty(entry.Key)) continue;
+                Control match = Controls.Find(entry.Key, true).FirstOrDefault();
+                if (match != null) match.Text = entry.Value;
             }
-        }
-
-        private void button1_Click(object sender, EventArgs e)
-        {
-            this.Close();
-        }
-
-        private void button7_Click(object sender, EventArgs e)
-        {
-            _toSave = textBox1.Lines;
-            HostsHelper.SaveHosts(_toSave);
-
-            this.Close();
         }
     }
 }

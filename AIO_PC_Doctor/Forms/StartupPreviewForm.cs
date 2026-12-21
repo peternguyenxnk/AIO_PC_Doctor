@@ -1,77 +1,52 @@
-﻿using System;
+// AIO PC Doctor - independently written dialog code. GPL-3.0 until proven clean.
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
+    /// <summary>Lists the entries inside one startup backup, marking
+    /// whether each target executable still exists on disk.</summary>
     public sealed partial class StartupPreviewForm : Form {
-        string _token = string.Empty;
-
-        public StartupPreviewForm(List<BackupStartupItem> items)
-        {
+        public StartupPreviewForm(List<BackupStartupItem> items) {
             InitializeComponent();
-
             CheckForIllegalCrossThreadCalls = false;
             OptionsHelper.ApplyTheme(this);
-
-            // translate UI elements
             if (OptionsHelper.CurrentOptions.LanguageCode != LanguageCode.EN) Translate();
-
-            foreach (BackupStartupItem x in items)
-            {
-                if (File.Exists(SanitizePath(x.FileLocation)))
-                {
-                    _token = "[✓] ";
-                }
-                else
-                {
-                    _token = "[⚠] ";
-                }
-
-                listPreview.Items.Add(_token + x.Name + " - " + x.FileLocation);
+            foreach (BackupStartupItem item in items) {
+                string mark = File.Exists(ExecutablePath(item.FileLocation))
+                    ? "[\u2713] " : "[\u26A0] ";
+                listPreview.Items.Add(mark + item.Name + " - " + item.FileLocation);
             }
         }
 
-        private void Translate()
-        {
-            this.Text = OptionsHelper.TranslationList["StartupPreviewForm"];
-
-            Dictionary<string, string> translationList = OptionsHelper.TranslationList.ToObject<Dictionary<string, string>>();
-
-            Control element;
-
-            foreach (var x in translationList)
-            {
-                if (x.Key == null || x.Key == string.Empty) continue;
-                element = this.Controls.Find(x.Key, true).FirstOrDefault();
-
-                if (element == null) continue;
-
-                element.Text = x.Value;
-            }
+        private void StartupPreviewForm_Load(object sender, EventArgs e) {
+            Focus();
         }
 
-        private void StartupPreviewForm_Load(object sender, EventArgs e)
-        {
-            this.Focus();
+        // Backup commands may carry quotes and arguments; keep only the
+        // part up to and including ".exe" for the existence check.
+        private static string ExecutablePath(string command) {
+            string path = command.Replace("\"", string.Empty);
+            int slash;
+            while ((slash = path.LastIndexOf("/")) >= 0)
+                path = path.Substring(0, slash);
+            int exe = path.IndexOf(".exe");
+            return path.Substring(0, exe + 4).Trim();
         }
 
-        private string SanitizePath(string s)
-        {
-            s = s.Replace("\"", string.Empty);
-            int i;
-
-            while (s.Contains("/"))
-            {
-                i = s.LastIndexOf("/");
-                s = s.Substring(0, i);
+        // Control names double as translation keys; the form title has
+        // its own key.
+        private void Translate() {
+            Text = OptionsHelper.TranslationList["StartupPreviewForm"];
+            Dictionary<string, string> texts =
+                OptionsHelper.TranslationList.ToObject<Dictionary<string, string>>();
+            foreach (KeyValuePair<string, string> entry in texts) {
+                if (string.IsNullOrEmpty(entry.Key)) continue;
+                Control match = Controls.Find(entry.Key, true).FirstOrDefault();
+                if (match != null) match.Text = entry.Value;
             }
-
-            i = s.IndexOf(".exe");
-            s = s.Substring(0, i + 4);
-
-            return s.Trim();
         }
     }
 }

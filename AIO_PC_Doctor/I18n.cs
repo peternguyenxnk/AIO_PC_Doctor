@@ -7,7 +7,9 @@ namespace AIO_PC_Doctor {
     /// <summary>
     /// Central panel-string localization (full i18n batch, 2026-12-19).
     /// Legacy designer controls keep using the JSON resources
-    /// (AIO_PC_Doctor/Resources/i18n/*.json, key = control name, 28 languages).
+    /// (AIO_PC_Doctor/Resources/i18n/EN.json, VN.json, CN.json;
+    /// key = control name). English, Vietnamese and Simplified Chinese
+    /// are the only supported UI languages.
     /// Code-built panels historically used inline L(en, vn) pairs and
     /// hardcoded English labels, snapshot at construction time, so a
     /// language switch (or a Chinese UI) left them in the old language.
@@ -20,11 +22,9 @@ namespace AIO_PC_Doctor {
     ///    (EN/VN/CN) and writing the target language. OverviewPanel
     ///    subtree, ToggleCard, text inputs, combo items and list/tree
     ///    data rows are never touched.
-    /// Fallback policy (documented): TW and the other 24 UI languages
-    /// use their translated JSON for legacy controls and English for
-    /// code-built panel strings until those catalogs are translated;
-    /// a switch to any of them resets panel text to English instead of
-    /// leaving the previous language behind (no random mixing).
+    /// Fallback policy (documented): any saved language value other
+    /// than EN/VN/CN is normalized to English by the translation
+    /// loader, so panel text is never left in a removed language.
     /// </summary>
     internal static class I18n {
         static LanguageCode Lang {
@@ -954,6 +954,11 @@ namespace AIO_PC_Doctor {
             { "Mark All Read", new string[] { "Đánh dấu tất cả đã đọc", "全部标为已读" } },
             { "Mark Read", new string[] { "Đánh dấu đã đọc", "标为已读" } },
             { "Mark Step Done", new string[] { "Đánh dấu bước xong", "标记步骤完成" } },
+            { "Mask IP addresses (NIC DNS servers, HOSTS entries)", new string[] { "Che địa chỉ IP (DNS của card mạng, mục HOSTS)", "掩码 IP 地址（网卡 DNS 服务器、HOSTS 条目）" } },
+            { "Mask device serial numbers if present in report text", new string[] { "Che số sê-ri thiết bị nếu có trong báo cáo", "掩码报告文本中的设备序列号（如有）" } },
+            { "Mask usernames (operator account, C:\\Users\\... paths)", new string[] { "Che tên người dùng (tài khoản vận hành, đường dẫn C:\\Users\\...)", "掩码用户名（操作员账户、C:\\Users\\... 路径）" } },
+            { "Mask webhook URLs / bot tokens / secrets if present in report text", new string[] { "Che URL webhook / token bot / bí mật nếu có trong báo cáo", "掩码报告文本中的 webhook URL / 机器人令牌 / 秘密（如有）" } },
+            { "Mask Wi-Fi SSID / passwords if present in report text", new string[] { "Che SSID / mật khẩu Wi-Fi nếu có trong báo cáo", "掩码报告文本中的 Wi-Fi SSID / 密码（如有）" } },
             { "Master switch defaults OFF - no checks, no balloons, no nagging until you opt in. When on: check at app start + every interval while the app runs (no background service, nothing while closed). Tray balloon is a separate opt-in and needs the tray icon enabled.", new string[] { "Công tắc chính mặc định TẮT - không kiểm tra, không bong bóng, không làm phiền cho đến khi bạn bật. Khi bật: kiểm tra lúc mở ứng dụng + mỗi khoảng thời gian khi ứng dụng đang chạy (không dịch vụ nền, không gì khi đã đóng). Bong bóng khay là lựa chọn riêng và cần biểu tượng khay được bật.", "主开关默认关闭 - 选择加入前无检查、无气球、无打扰。开启时：应用启动时 + 应用运行期间每间隔检查（无后台服务，关闭时无）。托盘气球是单独选择加入，需要启用托盘图标。" } },
             { "Matched Target", new string[] { "Mục tiêu khớp", "匹配目标" } },
             { "Matched files moved here cannot run (renamed .quarantine). Restore puts a file back exactly where it was; permanent delete cannot be undone. A match is an indicator, not proof.", new string[] { "File khớp chuyển tại đây không thể chạy (đổi tên .quarantine). Khôi phục đặt file về đúng chỗ cũ; xóa vĩnh viễn không thể hoàn tác. Khớp là chỉ báo, không phải bằng chứng.", "移到此处的匹配文件不能运行（重命名 .quarantine）。还原将文件放回原处；永久删除不可撤销。匹配是指标，不是证明。" } },
@@ -1208,8 +1213,6 @@ namespace AIO_PC_Doctor {
             { "Adding note did not complete.", new string[] { "Thêm ghi chú chưa hoàn thành.", "添加便签未完成。" } },
             { "Signature stamped. Open it once to verify before sending.", new string[] { "Đã đóng dấu chữ ký xong. Mở một lần để xác minh trước khi gửi.", "签名已盖章。发送前打开一次验证。" } },
             { "Stamping did not complete.", new string[] { "Đóng dấu chưa hoàn thành.", "盖章未完成。" } },
-            { "PDF Tools", new string[] { "Công cụ PDF", "PDF 工具" } },
-            { "PDF Tools - what works now (fully offline):\r\n- Merge PDFs: two or more files into one new PDF, in order.\r\n- Page tools: extract, split, delete, rotate, reorder pages\r\n  (ranges such as 1-3,5,8-) and edit metadata.\r\n- Protect (AES-256 passwords + permissions) and unlock\r\n  with a password you know. Watermark and page numbers.\r\n- Compress: embedded JPEG images downscaled/re-encoded\r\n  (Balanced/Strong/Maximum, optional target size). Images\r\n  with transparency or non-JPEG formats stay untouched.\r\n- Write: add text (Vietnamese OK), highlight area,\r\n  underline/strikethrough, shapes, sticky notes,\r\n  signature image stamp.\r\n- PDF Info, Images to PDF, Extract JPEG, drag and drop.\r\n\r\nOriginals are never modified and existing files are\r\nnever overwritten.", new string[] { "Công cụ PDF - hiện hoạt động (hoàn toàn ngoại tuyến):\r\n- Gộp PDF: hai hoặc nhiều tệp thành một PDF mới, theo thứ tự.\r\n- Công cụ trang: trích xuất, tách, xóa, xoay, sắp xếp lại trang\r\n  (khoảng như 1-3,5,8-) và sửa siêu dữ liệu.\r\n- Bảo vệ (mật khẩu AES-256 + quyền) và mở khóa bằng\r\n  mật khẩu bạn biết. Watermark và số trang.\r\n- Nén: ảnh JPEG nhúng được giảm/mã hóa lại (Balanced/\r\n  Strong/Maximum, kích thước mục tiêu tùy chọn). Ảnh có\r\n  trong suốt hoặc không phải JPEG giữ nguyên.\r\n- Viết: thêm chữ (tiếng Việt được), tô sáng vùng,\r\n  gạch chân/gạch ngang, hình vẽ, ghi chú dính,\r\n  đóng dấu ảnh chữ ký.\r\n- Thông tin PDF, Ảnh thành PDF, Trích JPEG, kéo thả.\r\n\r\nTệp gốc không bị sửa và không ghi đè tệp đã có.", "PDF 工具 - 当前可用（完全离线）：\r\n- 合并 PDF：将两个或多个文件按顺序合并为一个新 PDF。\r\n- 页面工具：提取、拆分、删除、旋转、重排页面\r\n  （范围如 1-3,5,8-）和编辑元数据。\r\n- 保护（AES-256 密码 + 权限）并用已知密码解锁。\r\n  水印和页码。\r\n- 压缩：内嵌 JPEG 图像缩小/重新编码（Balanced/\r\n  Strong/Maximum，可选目标大小）。带透明或非 JPEG\r\n  格式的图像保持不变。\r\n- 写入：添加文本（支持越南语）、高亮区域、\r\n  下划线/删除线、形状、便签、签名图片印章。\r\n- PDF 信息、图像转 PDF、提取 JPEG、拖放。\r\n\r\n不会修改原文件，也不会覆盖已有文件。" } },
             { "PDF created. Open it once to verify before sending.", new string[] { "Đã tạo PDF. Mở một lần để xác minh trước khi gửi.", "PDF 已创建。发送前打开一次验证。" } },
             { "PDF creation did not complete.", new string[] { "Tạo PDF chưa hoàn thành.", "PDF 创建未完成。" } },
             { "PDF creation failed.", new string[] { "Tạo PDF thất bại.", "PDF 创建失败。" } },
@@ -1290,7 +1293,6 @@ namespace AIO_PC_Doctor {
             { "Ready. No drivers are bundled (size/licence unverified): use official vendor links or Microsoft Catalog search, verify the downloaded installer signature here, and only then run it. Backup first; a restore-point prompt appears before install/remove.", new string[] { "Sẵn sàng. Không driver nào đóng gói (dung lượng/giấy phép chưa xác minh): dùng liên kết hãng chính thức hoặc tìm kiếm danh mục Microsoft, xác minh chữ ký trình cài đặt đã tải tại đây, rồi mới chạy. Sao lưu trước; nhắc điểm khôi phục hiện trước cài/gỡ.", "就绪。未捆绑驱动（大小/许可证未验证）：使用官方厂商链接或 Microsoft 目录搜索，在此验证下载安装程序签名，然后才运行。先备份；安装/移除前出现还原点提示。" } },
             { "Ready. Open this tab to collect (read-only).", new string[] { "Sẵn sàng. Mở tab này để thu thập (chỉ đọc).", "就绪。打开此选项卡收集（只读）。" } },
             { "Ready. Originals are never modified or overwritten.", new string[] { "Sẵn sàng. Bản gốc không bao giờ bị sửa hoặc ghi đè.", "就绪。原图绝不修改或覆盖。" } },
-            { "Ready. PDF compression: not available without a PDF library (images inside a PDF cannot be recompressed yet) - workaround: PDF Tools > Extract JPEG Images, compress them here, then Images to PDF. See WAITING_LIST 1.11.", new string[] { "Sẵn sàng. Nén PDF: không khả dụng nếu không có thư viện PDF (ảnh trong PDF chưa thể nén lại) - cách vòng: Công cụ PDF > Trích xuất ảnh JPEG, nén tại đây, rồi Ảnh thành PDF. Xem WAITING_LIST 1.11.", "就绪。PDF 压缩：无 PDF 库不可用（PDF 内图像尚不能重新压缩）- 变通：PDF 工具 > 提取 JPEG 图像，在此压缩，然后图像转 PDF。见 WAITING_LIST 1.11。" } },
             { "Ready. Start with Collect Inventory (takes a few seconds; the window stays responsive).", new string[] { "Sẵn sàng. Bắt đầu bằng Thu thập kiểm kê (vài giây; cửa sổ vẫn phản hồi).", "就绪。从收集清单开始（几秒；窗口保持响应）。" } },
             { "Ready. Start with tab 1 (Decide). Nothing is erased without preview + typed confirmation.", new string[] { "Sẵn sàng. Bắt đầu bằng tab 1 (Quyết định). Không gì bị xóa nếu không xem trước + xác nhận gõ.", "就绪。从选项卡 1（决定）开始。无预览 + 输入确认不擦除任何内容。" } },
             { "Recommend", new string[] { "Đề xuất", "推荐" } },
@@ -1636,7 +1638,7 @@ namespace AIO_PC_Doctor {
             { "yara64.exe not found. Download the official release, then place yara64.exe next to the AIO_PC_Doctor executable (or in tools\\) and press Auto-Locate.", new string[] { "Không tìm thấy yara64.exe. Tải bản phát hành chính thức, rồi đặt yara64.exe cạnh file thực thi AIO_PC_Doctor (hoặc trong tools\\) và bấm Tự định vị.", "未找到 yara64.exe。下载官方发布版，然后将 yara64.exe 放在 AIO_PC_Doctor 可执行文件旁（或 tools\\ 中）并按自动定位。" } },
             { "{0:0.0}% of the app score if PASS (equal weight; scored/not-scored not recorded in current data)", new string[] { "{0:0.0}% điểm ứng dụng nếu ĐẠT (trọng số bằng nhau; scored/not-scored không được ghi trong dữ liệu hiện tại)", "如果通过，占应用分数 {0:0.0}%（等权重；当前数据未记录计分/未计分）" } },
             { "{0} / {1} applicable passed ({2}%)  |  FAIL {3}  |  {4}", new string[] { "{0} / {1} mục áp dụng được đã đạt ({2}%)  |  KHÔNG ĐẠT {3}  |  {4}", "{0} / {1} 适用通过 ({2}%)  |  失败 {3}  |  {4}" } },
-            { "{0} history entr{1}, {2} undoable. History file: {3}", new string[] { "{0} mục lịch sử, {2} mục hoàn tác được. File lịch sử: {3}", "{0} 条历史，{2} 可撤销。历史文件：{3}" } },
+            { "{0} history entr{1}, {2} undoable. History file: {3}", new string[] { "{0} mục lịch sử{1}, {2} mục hoàn tác được. File lịch sử: {3}", "{0} 条历史{1}，{2} 可撤销。历史文件：{3}" } },
             { "{0} restore point(s), newest first. Preflight updated.", new string[] { "{0} điểm khôi phục, mới nhất trước. Kiểm tra trước đã cập nhật.", "{0} 个还原点，最新在前。预检已更新。" } },
             { "{0} tweak switch(es) are ON and would be turned OFF (Windows default):\r\n- {1}{2}", new string[] { "{0} công tắc tinh chỉnh đang BẬT và sẽ bị TẮT (mặc định Windows):\r\n- {1}{2}", "{0} 个调整开关开启且将被关闭（Windows 默认值）：\r\n- {1}{2}" } },
             { "{0} tweak switch(es) will be turned OFF", new string[] { "{0} công tắc tinh chỉnh sẽ bị TẮT", "{0} 个调整开关将被关闭" } },
@@ -2051,6 +2053,28 @@ namespace AIO_PC_Doctor {
             { "Only restore packages from a backup you trust, matching this Windows version and architecture. Old drivers can break newer Windows.", new string[] { "Chỉ khôi phục gói từ bản sao lưu bạn tin cậy, khớp phiên bản Windows và kiến trúc này. Driver cũ có thể làm hỏng Windows mới hơn.", "只还原你信任的备份中的包，并匹配此 Windows 版本和架构。旧驱动可能损坏较新的 Windows。" } },
             { "Confirm Driver Restore", new string[] { "Xác nhận khôi phục driver", "确认驱动还原" } },
             { "Installing .inf drivers from ", new string[] { "Đang cài driver .inf từ ", "正在从以下位置安装 .inf 驱动：" } },
+            // Batch A: status prefixes formerly hardcoded in panels.
+            { "Test Send ", new string[] { "Gửi thử ", "测试发送 " } },
+            { "Test Send FAILED: ", new string[] { "Gửi thử THẤT BẠI: ", "测试发送失败：" } },
+            { "Report send ", new string[] { "Gửi báo cáo ", "报告发送 " } },
+            { "Secret storage: ", new string[] { "Lưu trữ bí mật: ", "秘密存储：" } },
+            { "Status query failed: ", new string[] { "Truy vấn trạng thái thất bại: ", "状态查询失败：" } },
+            { "History failed: ", new string[] { "Lịch sử thất bại: ", "历史记录失败：" } },
+            { "Opened Microsoft Update Catalog search", new string[] { "Đã mở tìm kiếm Microsoft Update Catalog", "已打开 Microsoft Update Catalog 搜索" } },
+            { "Opened official vendor page: ", new string[] { "Đã mở trang chính thức của hãng: ", "已打开厂商官方页面：" } },
+            { "Could not start installer: ", new string[] { "Không chạy được trình cài đặt: ", "无法启动安装程序：" } },
+            { "Compression failed: ", new string[] { "Nén thất bại: ", "压缩失败：" } },
+            { "Hardware inventory failed: ", new string[] { "Kiểm kê phần cứng thất bại: ", "硬件清单失败：" } },
+            { "Scan error: ", new string[] { "Lỗi quét: ", "扫描错误：" } },
+            { "History could not be loaded: ", new string[] { "Không nạp được lịch sử: ", "无法加载历史记录：" } },
+            { "Could not save: ", new string[] { "Không lưu được: ", "无法保存：" } },
+            { "Could not remove: ", new string[] { "Không gỡ được: ", "无法移除：" } },
+            { "Clear failed: ", new string[] { "Xóa thất bại: ", "清除失败：" } },
+            { "Capture failed: ", new string[] { "Chụp thất bại: ", "截图失败：" } },
+            { "Clipboard copy failed: ", new string[] { "Sao chép vào bộ nhớ tạm thất bại: ", "复制到剪贴板失败：" } },
+            { "Could not open history image: ", new string[] { "Không mở được ảnh lịch sử: ", "无法打开历史图片：" } },
+            { "REFUSED / NOT READY: ", new string[] { "TỪ CHỐI / CHƯA SẴN SÀNG: ", "拒绝 / 未就绪：" } },
+            { "Engine ready: ", new string[] { "Engine sẵn sàng: ", "引擎就绪：" } },
         };
     }
 }

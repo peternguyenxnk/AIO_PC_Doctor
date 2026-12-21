@@ -1,6 +1,6 @@
 # Kiểm kê giao diện AIO_PC_Doctor
 
-**154 mục nghiệp vụ trong 12 mục điều hướng** · gồm Nâng cao và phần chuẩn bị Cloud cục bộ. Ba trang Ctrl+K được ghi riêng.
+**152 mục nghiệp vụ trong 12 mục điều hướng** · gồm Nâng cao và phần chuẩn bị Cloud cục bộ. Ba trang Ctrl+K được ghi riêng.
 
 Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có quy trình riêng. Các nút, tiêu chí CIS, lệnh, mã lỗi và tùy chọn trong màn hình được liệt kê bên dưới. Các lối tắt dùng chung được ghi riêng. Tên rút gọn trong demo có thể khác nhãn gốc. Phạm vi là mã nguồn, chưa kiểm tra runtime Windows.
 
@@ -1194,11 +1194,13 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Hủy · [471](../AIO_PC_Doctor/Controls/NetworkMonitorPanel.cs#L471)
 - Refresh Now · [246](../AIO_PC_Doctor/Controls/NetworkMonitorPanel.cs#L246)
 
-### 078 ·  Phân tích Wi-Fi
+### 078 · Wi-Fi Optimizer (chỉ đọc)
 
-[AIO_PC_Doctor/Controls/SuppCPanels.cs](../AIO_PC_Doctor/Controls/SuppCPanels.cs#L350)
+[AIO_PC_Doctor/Controls/WifiOptimizerPanel.cs](../AIO_PC_Doctor/Controls/WifiOptimizerPanel.cs#L1)
 
-- Quét lại · [389](../AIO_PC_Doctor/Controls/SuppCPanels.cs#L389)
+- Giới thiệu · Tổng quan · Chỉ số · Môi trường sóng · Kênh · Công suất & Phủ sóng
+- Quét lại, theo dõi tín hiệu, khuyến nghị kênh và xuất HTML/CSV
+- Ctrl+K mở trực tiếp từng tab con; dữ liệu bộ điều khiển không đọc được ghi N/A
 
 ## Phần cứng & Ổ đĩa · 31
 
@@ -1887,7 +1889,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Sao chép đường dẫn (dịch / gom thủ công)
 - Loại trừ thư mục (dịch / gom thủ công)
 
-## Dọn dẹp & Tiện ích · 21
+## Dọn dẹp & Tiện ích · 19
 
 ### 110 ·  Dọn dẹp
 
@@ -2006,58 +2008,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Mở vị trí · [574](../AIO_PC_Doctor/Controls/SuppCPanels.cs#L574)
 - Sao chép đường dẫn · [576](../AIO_PC_Doctor/Controls/SuppCPanels.cs#L576)
 
-### 120 ·  Công cụ PDF
-
-[AIO_PC_Doctor/Controls/PdfToolsPanel.cs](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L1)
-
-- Thông tin PDF... · [69](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L69)
-- Gộp PDF... · [71](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L71)
-- Trình chỉnh sửa trực quan... · [72](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L72)
-- Trích xuất trang... · [73](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L73)
-- Tách PDF... · [74](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L74)
-- Xóa trang... · [75](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L75)
-- Xoay trang... · [76](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L76)
-- Thêm ảnh... · [80](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L80)
-- Images to PDF... · [83](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L83)
-- Bảo vệ PDF... · [85](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L85)
-- Mở khóa PDF... · [86](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L86)
-- Watermark... · [87](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L87)
-- Hủy · [97](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L97)
-- Nén dung lượng PDF... · [145](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L145)
-- Trích xuất ảnh JPEG từ PDF... · [146](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L146)
-- Sắp xếp lại thứ tự trang... · [148](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L148)
-- Đánh số trang... · [149](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L149)
-- Sửa Metadata PDF... · [150](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L150)
-- Đóng dấu ảnh chữ ký... · [152](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L152)
-- Chèn chữ vào trang... · [153](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L153)
-- Tô sáng vùng trang... · [154](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L154)
-- Vẽ hình đánh dấu... · [155](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L155)
-- Thêm ghi chú dính... · [156](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L156)
-- Xóa ảnh đang chọn khỏi danh sách · [158](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L158)
-- Xóa toàn bộ danh sách ảnh · [159](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L159)
-- Thêm công cụ ▾ · [161](../AIO_PC_Doctor/Controls/PdfToolsPanel.cs#L161)
-
-### 121 ·  Trình sửa PDF
-
-[AIO_PC_Doctor/Controls/PdfVisualForm.cs](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L1)
-
-- Mở PDF... · [119](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L119)
-- Trang trước · [123](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L123)
-- Trang sau · [126](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L126)
-- Vừa chiều rộng · [138](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L138)
-- Vừa trang · [141](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L141)
-- 100% · [144](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L144)
-- Thu nhỏ - · [147](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L147)
-- Phóng to + · [150](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L150)
-- Xoay trái · [153](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L153)
-- Xoay phải · [157](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L157)
-- Xóa trang đã chọn · [161](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L161)
-- Trích trang đã chọn... · [165](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L165)
-- Tách trang đã chọn... · [169](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L169)
-- Đặt lại · [173](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L173)
-- Lưu bản sao... · [177](../AIO_PC_Doctor/Controls/PdfVisualForm.cs#L177)
-
-### 122 ·  Chụp màn hình
+### 120 ·  Chụp màn hình
 
 [AIO_PC_Doctor/Controls/ScreenshotPanel.cs](../AIO_PC_Doctor/Controls/ScreenshotPanel.cs#L1)
 
@@ -2070,7 +2021,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Lưu JPG... · [122](../AIO_PC_Doctor/Controls/ScreenshotPanel.cs#L122)
 - Xóa lịch sử · [148](../AIO_PC_Doctor/Controls/ScreenshotPanel.cs#L148)
 
-### 123 ·  Nén tệp, ảnh & PDF
+### 121 ·  Nén tệp, ảnh & PDF
 
 [AIO_PC_Doctor/Controls/FileCompressorPanel.cs](../AIO_PC_Doctor/Controls/FileCompressorPanel.cs#L1)
 
@@ -2082,7 +2033,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Nén hàng đợi · [132](../AIO_PC_Doctor/Controls/FileCompressorPanel.cs#L132)
 - Hủy · [134](../AIO_PC_Doctor/Controls/FileCompressorPanel.cs#L134)
 
-### 124 · Kiểm tra tệp Mã băm
+### 122 · Kiểm tra tệp Mã băm
 
 [AIO_PC_Doctor/Controls/FileHashPanel.cs](../AIO_PC_Doctor/Controls/FileHashPanel.cs#L60)
 
@@ -2090,7 +2041,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Chọn tệp... · [90](../AIO_PC_Doctor/Controls/FileHashPanel.cs#L90)
 - Tính hash · [101](../AIO_PC_Doctor/Controls/FileHashPanel.cs#L101)
 
-### 125 · Kiểm tra tệp Tệp trùng
+### 123 · Kiểm tra tệp Tệp trùng
 
 [AIO_PC_Doctor/Controls/FileHashPanel.cs](../AIO_PC_Doctor/Controls/FileHashPanel.cs#L125)
 
@@ -2098,14 +2049,14 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Tìm tệp trùng · [143](../AIO_PC_Doctor/Controls/FileHashPanel.cs#L143)
 - Hủy · [145](../AIO_PC_Doctor/Controls/FileHashPanel.cs#L145)
 
-### 126 ·  Lịch sử USB
+### 124 ·  Lịch sử USB
 
 [AIO_PC_Doctor/Controls/UsbHistoryPanel.cs](../AIO_PC_Doctor/Controls/UsbHistoryPanel.cs#L1)
 
 - Làm mới · [65](../AIO_PC_Doctor/Controls/UsbHistoryPanel.cs#L65)
 - Xuất CSV... · [85](../AIO_PC_Doctor/Controls/UsbHistoryPanel.cs#L85)
 
-### 127 · Sao chép Hàng chờ
+### 125 · Sao chép Hàng chờ
 
 [AIO_PC_Doctor/Controls/CopyQueuePanel.cs](../AIO_PC_Doctor/Controls/CopyQueuePanel.cs#L220)
 
@@ -2130,7 +2081,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Lưu mật khẩu (DPAPI) · [447](../AIO_PC_Doctor/Controls/CopyQueuePanel.cs#L447)
 - Xóa mật khẩu · [449](../AIO_PC_Doctor/Controls/CopyQueuePanel.cs#L449)
 
-### 128 · Sao chép Lịch sao chép
+### 126 · Sao chép Lịch sao chép
 
 [AIO_PC_Doctor/Controls/CopyQueuePanel.cs](../AIO_PC_Doctor/Controls/CopyQueuePanel.cs#L600)
 
@@ -2143,7 +2094,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Chạy ngay · [681](../AIO_PC_Doctor/Controls/CopyQueuePanel.cs#L681)
 - Xem nhật ký gần nhất · [683](../AIO_PC_Doctor/Controls/CopyQueuePanel.cs#L683)
 
-### 129 ·  Gắn & ghi ISO
+### 127 ·  Gắn & ghi ISO
 
 [AIO_PC_Doctor/Controls/IsoToolsPanel.cs](../AIO_PC_Doctor/Controls/IsoToolsPanel.cs#L1)
 
@@ -2155,7 +2106,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Kiểm chứng SHA-256 · [133](../AIO_PC_Doctor/Controls/IsoToolsPanel.cs#L133)
 - Hủy · [140](../AIO_PC_Doctor/Controls/IsoToolsPanel.cs#L140)
 
-### 130 ·  Xem Hex
+### 128 ·  Xem Hex
 
 [AIO_PC_Doctor/Controls/HexViewerPanel.cs](../AIO_PC_Doctor/Controls/HexViewerPanel.cs#L1)
 
@@ -2168,7 +2119,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 
 ## Báo cáo & Kiểm toán · 17
 
-### 131 ·  Xuất & gửi báo cáo
+### 129 ·  Xuất & gửi báo cáo
 
 [AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L300)
 
@@ -2179,43 +2130,44 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Xuất báo cáo nhanh · [313](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L313)
 - Xuất CMDB · [314](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L314)
 - Send Audit Report · [339](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L339)
+- Che webhook/token, email/UPN và đường dẫn UNC trong báo cáo (mặc định bật) · [ReportRedactionHelper.cs](../AIO_PC_Doctor/ReportRedactionHelper.cs)
 
-### 132 · Kênh gửi Teams
+### 130 · Kênh gửi Teams
 
 [AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L355)
 
 - Validate (no send) · [365](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L365)
 - Test Send · [366](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L366)
 
-### 133 · Kênh gửi Slack
+### 131 · Kênh gửi Slack
 
 [AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L382)
 
 - Validate (no send) · [396](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L396)
 - Test Send · [397](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L397)
 
-### 134 · Kênh gửi Discord
+### 132 · Kênh gửi Discord
 
 [AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L415)
 
 - Validate (no send) · [427](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L427)
 - Test Send · [428](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L428)
 
-### 135 · Kênh gửi Telegram
+### 133 · Kênh gửi Telegram
 
 [AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L445)
 
 - Validate (no send) · [457](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L457)
 - Test Send · [458](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L458)
 
-### 136 · Kênh gửi Email SMTP
+### 134 · Kênh gửi Email SMTP
 
 [AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L475)
 
 - Validate (no send) · [513](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L513)
 - Test Send · [514](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L514)
 
-### 137 · Kênh gửi Nhật ký gửi & thử lại
+### 135 · Kênh gửi Nhật ký gửi & thử lại
 
 [AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L535)
 
@@ -2224,14 +2176,14 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Clear finished · [562](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L562)
 - Clear all · [563](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L563)
 
-### 138 · Kênh gửi Quyền riêng tư & bí mật
+### 136 · Kênh gửi Quyền riêng tư & bí mật
 
 [AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L582)
 
 - Protect secrets now (DPAPI) · [634](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L634)
 - Restore plaintext to config.js · [635](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L635)
 
-### 139 · Tài sản Kiểm kê
+### 137 · Tài sản Kiểm kê
 
 [AIO_PC_Doctor/Controls/AssetSchedulePanel.cs](../AIO_PC_Doctor/Controls/AssetSchedulePanel.cs#L106)
 
@@ -2241,14 +2193,14 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Xuất CSV… · [154](../AIO_PC_Doctor/Controls/AssetSchedulePanel.cs#L154)
 - Save as Baseline Snapshot · [156](../AIO_PC_Doctor/Controls/AssetSchedulePanel.cs#L156)
 
-### 140 · Tài sản So sánh thay đổi
+### 138 · Tài sản So sánh thay đổi
 
 [AIO_PC_Doctor/Controls/AssetSchedulePanel.cs](../AIO_PC_Doctor/Controls/AssetSchedulePanel.cs#L184)
 
 - Collect & Compare · [194](../AIO_PC_Doctor/Controls/AssetSchedulePanel.cs#L194)
 - Export Diff (.txt)… · [196](../AIO_PC_Doctor/Controls/AssetSchedulePanel.cs#L196)
 
-### 141 · Tài sản Lịch tuần
+### 139 · Tài sản Lịch tuần
 
 [AIO_PC_Doctor/Controls/AssetSchedulePanel.cs](../AIO_PC_Doctor/Controls/AssetSchedulePanel.cs#L218)
 
@@ -2256,7 +2208,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Remove Weekly Task · [256](../AIO_PC_Doctor/Controls/AssetSchedulePanel.cs#L256)
 - Refresh Status · [258](../AIO_PC_Doctor/Controls/AssetSchedulePanel.cs#L258)
 
-### 142 · Cảnh báo Trung tâm thông báo
+### 140 · Cảnh báo Trung tâm thông báo
 
 [AIO_PC_Doctor/Controls/NotificationAuditPanel.cs](../AIO_PC_Doctor/Controls/NotificationAuditPanel.cs#L121)
 
@@ -2266,14 +2218,14 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Bỏ qua · [140](../AIO_PC_Doctor/Controls/NotificationAuditPanel.cs#L140)
 - Đánh dấu tất cả đã đọc · [143](../AIO_PC_Doctor/Controls/NotificationAuditPanel.cs#L143)
 
-### 143 · Cảnh báo Ngưỡng cảnh báo
+### 141 · Cảnh báo Ngưỡng cảnh báo
 
 [AIO_PC_Doctor/Controls/NotificationAuditPanel.cs](../AIO_PC_Doctor/Controls/NotificationAuditPanel.cs#L261)
 
 - Lưu cài đặt · [319](../AIO_PC_Doctor/Controls/NotificationAuditPanel.cs#L319)
 - Chấp nhận khởi động hiện tại làm mốc · [321](../AIO_PC_Doctor/Controls/NotificationAuditPanel.cs#L321)
 
-### 144 · Cảnh báo Nhật ký kiểm toán
+### 142 · Cảnh báo Nhật ký kiểm toán
 
 [AIO_PC_Doctor/Controls/NotificationAuditPanel.cs](../AIO_PC_Doctor/Controls/NotificationAuditPanel.cs#L443)
 
@@ -2281,14 +2233,14 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Xuất bản sao nhật ký... · [457](../AIO_PC_Doctor/Controls/NotificationAuditPanel.cs#L457)
 - Làm mới · [459](../AIO_PC_Doctor/Controls/NotificationAuditPanel.cs#L459)
 
-### 145 · Bằng chứng Gói chẩn đoán
+### 143 · Bằng chứng Gói chẩn đoán
 
 [AIO_PC_Doctor/Controls/DiagnosticSnapshotPanel.cs](../AIO_PC_Doctor/Controls/DiagnosticSnapshotPanel.cs#L98)
 
 - Tạo gói chẩn đoán... · [143](../AIO_PC_Doctor/Controls/DiagnosticSnapshotPanel.cs#L143)
 - Hủy · [145](../AIO_PC_Doctor/Controls/DiagnosticSnapshotPanel.cs#L145)
 
-### 146 · Bằng chứng Snapshot trước & sau
+### 144 · Bằng chứng Snapshot trước & sau
 
 [AIO_PC_Doctor/Controls/DiagnosticSnapshotPanel.cs](../AIO_PC_Doctor/Controls/DiagnosticSnapshotPanel.cs#L231)
 
@@ -2299,7 +2251,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Xuất diff... · [282](../AIO_PC_Doctor/Controls/DiagnosticSnapshotPanel.cs#L282)
 - Xóa snapshot · [285](../AIO_PC_Doctor/Controls/DiagnosticSnapshotPanel.cs#L285)
 
-### 147 ·  Cloud Readiness · cục bộ
+### 145 ·  Cloud Readiness · cục bộ
 
 [AIO_PC_Doctor/Controls/CloudReadinessPanel.cs](../AIO_PC_Doctor/Controls/CloudReadinessPanel.cs#L1)
 
@@ -2313,7 +2265,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 
 ## Cài đặt · 7
 
-### 148 ·  Hành vi
+### 146 ·  Hành vi
 
 [AIO_PC_Doctor/Forms/MainForm.Options.cs](../AIO_PC_Doctor/Forms/MainForm.Options.cs#L176)
 
@@ -2321,14 +2273,14 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Khởi động cùng Windows · [176](../AIO_PC_Doctor/Forms/MainForm.Options.cs#L176)
 - Nhận biết DPI · [176](../AIO_PC_Doctor/Forms/MainForm.Options.cs#L176)
 
-### 149 ·  Giao diện
+### 147 ·  Giao diện
 
 [AIO_PC_Doctor/Forms/MainForm.Options.cs](../AIO_PC_Doctor/Forms/MainForm.Options.cs#L178)
 
 - Sáng / tối (dịch / gom thủ công)
 - Màu nhấn (dịch / gom thủ công)
 
-### 150 ·  Ngôn ngữ
+### 148 ·  Ngôn ngữ
 
 [AIO_PC_Doctor/Forms/MainForm.Options.cs](../AIO_PC_Doctor/Forms/MainForm.Options.cs#L180)
 
@@ -2336,7 +2288,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - English (dịch / gom thủ công)
 - 简体中文 (dịch / gom thủ công)
 
-### 151 ·  Cập nhật
+### 149 ·  Cập nhật
 
 [AIO_PC_Doctor/Forms/MainForm.Options.cs](../AIO_PC_Doctor/Forms/MainForm.Options.cs#L182)
 
@@ -2344,14 +2296,14 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Kiểm tra cập nhật (dịch / gom thủ công)
 - Mở GitHub Releases (dịch / gom thủ công)
 
-### 152 ·  Sao lưu cài đặt
+### 150 ·  Sao lưu cài đặt
 
 [AIO_PC_Doctor/Forms/MainForm.Options.cs](../AIO_PC_Doctor/Forms/MainForm.Options.cs#L184)
 
 - Xuất cài đặt (dịch / gom thủ công)
 - Nhập cài đặt (dịch / gom thủ công)
 
-### 153 ·  Khắc phục sự cố
+### 151 ·  Khắc phục sự cố
 
 [AIO_PC_Doctor/Forms/MainForm.Options.cs](../AIO_PC_Doctor/Forms/MainForm.Options.cs#L186)
 
@@ -2362,7 +2314,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Sửa chữa (dịch / gom thủ công)
 - Củng cố chính sách (dịch / gom thủ công)
 
-### 154 ·  Giới thiệu
+### 152 ·  Giới thiệu
 
 [AIO_PC_Doctor/Forms/MainForm.Options.cs](../AIO_PC_Doctor/Forms/MainForm.Options.cs#L188)
 

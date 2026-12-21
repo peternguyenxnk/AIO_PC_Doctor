@@ -219,7 +219,7 @@ namespace AIO_PC_Doctor {
                     PanelUi.Ui(this, delegate
                     {
                         _loading = false;
-                        _status.Text = "Hardware inventory failed: " + ex.Message +
+                        _status.Text = I18n.T("Hardware inventory failed: ") + ex.Message +
                             " Press Refresh to retry.";
                         AppLog.Warn("hardware", "Collect failed: " + ex.Message);
                     });
@@ -1010,7 +1010,7 @@ namespace AIO_PC_Doctor {
                 Clipboard.SetText(BuildTextReport());
                 _status.Text = I18n.T("Hardware inventory copied to clipboard.");
             }
-            catch (Exception ex) { _status.Text = "Clipboard failed: " + ex.Message; }
+            catch (Exception ex) { _status.Text = I18n.T("Clipboard failed: ") + ex.Message; }
         }
     }
 }

@@ -127,6 +127,7 @@ namespace AIO_PC_Doctor {
         CheckBox _maskUsernamesChk;
         CheckBox _maskWifiChk;
         CheckBox _maskSerialsChk;
+        CheckBox _maskSecretsChk;
         Label _secretStatusLbl;
         FluentButton _protectSecretsBtn;
         FluentButton _restorePlaintextBtn;
@@ -589,7 +590,7 @@ namespace AIO_PC_Doctor {
             };
             g.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             g.RowStyles.Add(new RowStyle(SizeType.Absolute, Draw.SI(36)));
-            g.RowStyles.Add(new RowStyle(SizeType.Absolute, Draw.SI(150)));
+            g.RowStyles.Add(new RowStyle(SizeType.Absolute, Draw.SI(190))); // 5 redaction checks
             g.RowStyles.Add(new RowStyle(SizeType.Absolute, Draw.SI(36)));
             g.RowStyles.Add(new RowStyle(SizeType.Absolute, Draw.SI(44)));
             g.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // secret actions wrap, never clipped
@@ -604,19 +605,22 @@ namespace AIO_PC_Doctor {
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false
             };
-            _maskIpsChk = MakeCheck("Mask IP addresses (NIC DNS servers, HOSTS entries)", true);
-            _maskUsernamesChk = MakeCheck("Mask usernames (operator account, C:\\Users\\... paths)", true);
-            _maskWifiChk = MakeCheck("Mask Wi-Fi SSID / passwords if present in report text", true);
-            _maskSerialsChk = MakeCheck("Mask device serial numbers if present in report text", true);
+            _maskIpsChk = MakeCheck(I18n.T("Mask IP addresses (NIC DNS servers, HOSTS entries)"), true);
+            _maskUsernamesChk = MakeCheck(I18n.T("Mask usernames (operator account, C:\\Users\\... paths)"), true);
+            _maskWifiChk = MakeCheck(I18n.T("Mask Wi-Fi SSID / passwords if present in report text"), true);
+            _maskSerialsChk = MakeCheck(I18n.T("Mask device serial numbers if present in report text"), true);
+            _maskSecretsChk = MakeCheck(I18n.T("Mask webhook URLs / bot tokens / secrets if present in report text"), true);
             SetTip(_maskIpsChk, "Beginner tip: keep ON when sending to chat channels. Turn OFF only for a full internal network audit.");
             SetTip(_maskUsernamesChk, "Beginner tip: hides who ran the audit and profile paths. Keep ON for external sharing.");
             SetTip(_maskWifiChk, "Beginner tip: Wi-Fi names/passwords should never travel in a chat report. Keep ON.");
             SetTip(_maskSerialsChk, "Beginner tip: serials identify a specific machine. Keep ON unless asset tracking needs them.");
+            SetTip(_maskSecretsChk, "Beginner tip: a webhook URL or bot token lets anyone post as your reporting system. Keep ON, especially for chat channels.");
             _maskIpsChk.CheckedChanged += (s, e) => OnRedactionChanged();
             _maskUsernamesChk.CheckedChanged += (s, e) => OnRedactionChanged();
             _maskWifiChk.CheckedChanged += (s, e) => OnRedactionChanged();
             _maskSerialsChk.CheckedChanged += (s, e) => OnRedactionChanged();
-            checks.Controls.AddRange(new Control[] { _maskIpsChk, _maskUsernamesChk, _maskWifiChk, _maskSerialsChk });
+            _maskSecretsChk.CheckedChanged += (s, e) => OnRedactionChanged();
+            checks.Controls.AddRange(new Control[] { _maskIpsChk, _maskUsernamesChk, _maskWifiChk, _maskSerialsChk, _maskSecretsChk });
             g.Controls.Add(checks, 0, 1);
 
             Label secretTitle = MakeLabel("Channel secret protection (Windows DPAPI, current user only)", true);
@@ -1277,7 +1281,7 @@ namespace AIO_PC_Doctor {
                 string line = (res.Success ? "[OK] " : "[FAIL] ") + res.ChannelName + " test: " + res.Message;
                 AppendLog(line);
                 if (resultLbl != null && !resultLbl.IsDisposed)
-                    resultLbl.Text = "Test Send " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) +
+                    resultLbl.Text = I18n.T("Test Send ") + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) +
                                      ": " + (res.Success ? "OK - " : "FAILED - ") + res.Message;
                 RefreshDeliveryList();
             }
@@ -1285,7 +1289,7 @@ namespace AIO_PC_Doctor {
             {
                 AppendLog("[FAIL] Test send error (" + channelKey + "): " + ex.GetType().Name);
                 if (resultLbl != null && !resultLbl.IsDisposed)
-                    resultLbl.Text = "Test Send FAILED: " + ex.GetType().Name;
+                    resultLbl.Text = I18n.T("Test Send FAILED: ") + ex.GetType().Name;
             }
             finally
             {
@@ -1334,7 +1338,7 @@ namespace AIO_PC_Doctor {
                     AppendLog(line);
                     Label resultLbl = ResultLabelFor(channelKey);
                     if (resultLbl != null && !resultLbl.IsDisposed)
-                        resultLbl.Text = "Report send " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) +
+                        resultLbl.Text = I18n.T("Report send ") + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) +
                                          ": " + (res.Success ? "OK - " : "FAILED (queued) - ") + res.Message;
                 }
                 RefreshDeliveryList();
@@ -1487,6 +1491,7 @@ namespace AIO_PC_Doctor {
                 if (_maskUsernamesChk != null) _maskUsernamesChk.Checked = _redaction.MaskUsernames;
                 if (_maskWifiChk != null) _maskWifiChk.Checked = _redaction.MaskWifi;
                 if (_maskSerialsChk != null) _maskSerialsChk.Checked = _redaction.MaskSerials;
+                if (_maskSecretsChk != null) _maskSecretsChk.Checked = _redaction.MaskSecrets;
             }
             finally
             {
@@ -1501,6 +1506,7 @@ namespace AIO_PC_Doctor {
             _redaction.MaskUsernames = _maskUsernamesChk.Checked;
             _redaction.MaskWifi = _maskWifiChk.Checked;
             _redaction.MaskSerials = _maskSerialsChk.Checked;
+            _redaction.MaskSecrets = _maskSecretsChk.Checked;
             ReportRedactionHelper.Save(_redaction);
             AppendLog("[INFO] Report redaction updated: " + _redaction.Describe() +
                       " (applies to the next generated report, before its SHA-256 digest).");
@@ -1513,7 +1519,7 @@ namespace AIO_PC_Doctor {
             bool plaintextInEditor = SecretProtectionHelper.HasPlaintextSecrets(_config);
             if (protectedCount > 0)
             {
-                _secretStatusLbl.Text = "Secret storage: " + protectedCount +
+                _secretStatusLbl.Text = I18n.T("Secret storage: ") + protectedCount +
                     " secret(s) DPAPI-protected for this Windows user; config.js secret fields are blank. " +
                     "Values stay masked in this panel.";
             }

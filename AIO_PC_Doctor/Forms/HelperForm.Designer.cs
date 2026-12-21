@@ -1,105 +1,84 @@
-namespace AIO_PC_Doctor
-{
-    partial class HelperForm
-    {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
-        private System.ComponentModel.IContainer components = null;
+// AIO PC Doctor - independently written dialog code. GPL-3.0 until proven clean.
+using System;
+using System.ComponentModel;
+using System.Drawing;
+using System.Windows.Forms;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing && (components != null))
-            {
-                components.Dispose();
-            }
+namespace AIO_PC_Doctor {
+    partial class HelperForm {
+        private IContainer components = null;
+
+        protected override void Dispose(bool disposing) {
+            if (disposing && components != null) components.Dispose();
             base.Dispose(disposing);
         }
 
-        #region Windows Form Designer generated code
+        // Layout, control names, texts and event wiring are the
+        // approved dialog layout; only the code shape is new.
+        private void InitializeComponent() {
+            lblMessage = new Label();
+            btnYes = new FluentButton();
+            btnNo = new FluentButton();
+            SuspendLayout();
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
-        private void InitializeComponent()
-        {
-            this.lblMessage = new System.Windows.Forms.Label();
-            this.btnYes = new AIO_PC_Doctor.FluentButton();
-            this.btnNo = new AIO_PC_Doctor.FluentButton();
-            this.SuspendLayout();
-            // 
-            // lblMessage
-            // 
-            this.lblMessage.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(161)));
-            this.lblMessage.Location = new System.Drawing.Point(10, 7);
-            this.lblMessage.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.lblMessage.Name = "lblMessage";
-            this.lblMessage.Size = new System.Drawing.Size(432, 69);
-            this.lblMessage.TabIndex = 0;
-            this.lblMessage.Text = "Restart to apply changes?";
-            // 
-            // btnYes
-            // 
-            this.btnYes.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnYes.DialogResult = System.Windows.Forms.DialogResult.Yes;
-            this.btnYes.Location = new System.Drawing.Point(309, 136);
-            this.btnYes.Margin = new System.Windows.Forms.Padding(2);
-            this.btnYes.Name = "btnYes";
-            this.btnYes.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.btnYes.Size = new System.Drawing.Size(145, 31);
-            this.btnYes.TabIndex = 31;
-            this.btnYes.Tag = "themeable";
-            this.btnYes.Text = "Yes";
-            this.btnYes.Click += new System.EventHandler(this.btnYes_Click);
-            // 
-            // btnNo
-            // 
-            this.btnNo.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnNo.DialogResult = System.Windows.Forms.DialogResult.No;
-            this.btnNo.Location = new System.Drawing.Point(160, 136);
-            this.btnNo.Margin = new System.Windows.Forms.Padding(2);
-            this.btnNo.Name = "btnNo";
-            this.btnNo.Size = new System.Drawing.Size(145, 31);
-            this.btnNo.TabIndex = 32;
-            this.btnNo.Tag = "themeable";
-            this.btnNo.Text = "No";
-            this.btnNo.Click += new System.EventHandler(this.btnNo_Click);
-            // 
-            // HelperForm
-            // 
-            this.AcceptButton = this.btnYes;
-            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.CancelButton = this.btnNo;
-            this.ClientSize = new System.Drawing.Size(463, 177);
-            this.Controls.Add(this.btnNo);
-            this.Controls.Add(this.btnYes);
-            this.Controls.Add(this.lblMessage);
-            this.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(161)));
-            this.ForeColor = System.Drawing.Color.White;
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
-            this.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
-            this.MaximizeBox = false;
-            this.MinimizeBox = false;
-            this.Name = "HelperForm";
-            this.ShowIcon = false;
-            this.ShowInTaskbar = false;
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Load += new System.EventHandler(this.Messager_Load);
-            this.ResumeLayout(false);
+            lblMessage.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)161);
+            lblMessage.Location = new Point(10, 7);
+            lblMessage.Margin = new Padding(2, 0, 2, 0);
+            lblMessage.Name = "lblMessage";
+            lblMessage.Size = new Size(432, 69);
+            lblMessage.TabIndex = 0;
+            lblMessage.Text = "Restart to apply changes?";
 
+            btnYes.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnYes.DialogResult = DialogResult.Yes;
+            btnYes.Location = new Point(309, 136);
+            btnYes.Margin = new Padding(2);
+            btnYes.Name = "btnYes";
+            btnYes.Kind = ButtonKind.Primary;
+            btnYes.Size = new Size(145, 31);
+            btnYes.TabIndex = 31;
+            btnYes.Tag = "themeable";
+            btnYes.Text = "Yes";
+            btnYes.Click += new EventHandler(btnYes_Click);
+
+            btnNo.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnNo.DialogResult = DialogResult.No;
+            btnNo.Location = new Point(160, 136);
+            btnNo.Margin = new Padding(2);
+            btnNo.Name = "btnNo";
+            btnNo.Size = new Size(145, 31);
+            btnNo.TabIndex = 32;
+            btnNo.Tag = "themeable";
+            btnNo.Text = "No";
+            btnNo.Click += new EventHandler(btnNo_Click);
+
+            AcceptButton = btnYes;
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = Color.FromArgb(20, 20, 20);
+            CancelButton = btnNo;
+            ClientSize = new Size(463, 177);
+
+            Controls.Add(btnNo);
+            Controls.Add(btnYes);
+            Controls.Add(lblMessage);
+
+            Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, (byte)161);
+            ForeColor = Color.White;
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            Margin = new Padding(2, 3, 2, 3);
+            MaximizeBox = false;
+            MinimizeBox = false;
+            Name = "HelperForm";
+            ShowIcon = false;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterScreen;
+            Load += new EventHandler(Messager_Load);
+            ResumeLayout(false);
         }
 
-        #endregion
-
-        private System.Windows.Forms.Label lblMessage;
-        private AIO_PC_Doctor.FluentButton btnYes;
-        private AIO_PC_Doctor.FluentButton btnNo;
+        private Label lblMessage;
+        private FluentButton btnYes;
+        private FluentButton btnNo;
     }
 }

@@ -1,0 +1,32 @@
+ByteSize attribution
+====================
+
+The files
+
+  AIO_PC_Doctor/ByteSize/ByteSize.cs
+  AIO_PC_Doctor/ByteSize/BinaryByteSize.cs
+  AIO_PC_Doctor/ByteSize/DecimalByteSize.cs
+
+implement a bits/bytes size type (decimal KB/MB/... and binary
+KiB/MiB/... views) under the name ByteSize. A ByteSize library was
+credited as a third-party component in the upstream project this
+codebase derives from, and this attribution is retained for that
+origin: the concept, name, and API shape of a ByteSize type come from
+that third-party library, not from this project.
+
+Status in this tree: the three files above were rewritten in the
+clean-room core rewrite and are classified
+"rewritten-pending-ci-vm-screenshot" in
+docs/provenance/PROVENANCE_MANIFEST.csv. They carry no third-party
+copyright header.
+
+Unresolved: this repository does not record the original ByteSize
+library's author or license, and no license for it exists in this
+tree. No license is assumed here. If the final similarity audit finds
+any original ByteSize expression remaining in the rewritten files,
+this project must either (a) verify the original source and restore
+its exact copyright notice and license text in this file, or
+(b) rewrite the affected code again until no original expression
+remains. Until that audit, this file is an attribution record, not a
+license grant, and ByteSize provenance remains an open item (see
+docs/THIRD_PARTY_NOTICES.md).

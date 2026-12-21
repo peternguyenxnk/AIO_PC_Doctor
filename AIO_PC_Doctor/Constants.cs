@@ -1,6 +1,10 @@
-﻿namespace AIO_PC_Doctor {
-    internal static class Constants {
-        // ===== BRANDING (AIO_PC_Doctor) =====
+namespace AIO_PC_Doctor
+{
+    // Central names, links and labels shared across the application.
+    // Values are part of the public behaviour (support links, tool
+    // switches, language and DNS picker labels) and must stay stable.
+    internal static class Constants
+    {
         internal static string APP_NAME = "AIO_PC_Doctor";
         internal static string AUTHOR = "Nguyen The Phuong";
         internal static readonly bool ReleaseSourceVerified = false;
@@ -8,19 +12,14 @@
         internal static string CONTACT_EMAIL = "phuong.nguyenxnk@gmail.com";
         internal static string CONTACT_WHATSAPP = "0968677889";
         internal static string CONTACT_TELEGRAM = "0968677889";
-        // International form of the numbers above (Vietnam +84, leading
-        // 0 dropped) for wa.me / t.me deep links on the support page.
+        // International form (Vietnam +84, leading 0 dropped) for deep links.
         internal static string CONTACT_PHONE_INTL = "84968677889";
         internal static string SUPPORT_WHATSAPP_URL = "https://wa.me/" + CONTACT_PHONE_INTL;
         internal static string SUPPORT_TELEGRAM_URL = "https://t.me/+" + CONTACT_PHONE_INTL;
         internal static string SUPPORT_EMAIL_URL = "mailto:" + CONTACT_EMAIL;
 
-        // Bundled YARA Forge Core rule pack (offline out of the box).
-        // Pinned release tag; scripts/package-release.ps1 must use the
-        // same tag (it fails packaging on drift) and verifies the
-        // downloaded asset against the SHA-256 digest GitHub publishes
-        // for that exact release before staging it. In-app catalog
-        // update to a newer weekly release stays available.
+        // Bundled YARA Forge Core rule pack. The packaging script pins
+        // the same tag and verifies the published SHA-256 digest.
         internal static string YARA_FORGE_BUNDLED_TAG = "20261213";
         internal static string YARA_FORGE_BUNDLED_ASSET = "yara-forge-rules-core.zip";
         internal static string YARA_FORGE_SOURCE_URL = "https://github.com/YARAHQ/yara-forge";
@@ -30,8 +29,9 @@
         internal static string THEME_FLAG = "themeable";
         internal static int CONTRAST_THRESHOLD = 149;
 
+        // Names accepted by the /disable switch.
         internal static string INDICIUM_TOOL = "indicium";
-        internal static string UWP_TOOL = "uwp"; // legacy /disable alias
+        internal static string UWP_TOOL = "uwp";
         internal static string UNINSTALL_TOOL = "uninstall";
         internal static string APPS_TOOL = "apps";
         internal static string HOSTS_EDITOR = "hosts";
@@ -40,6 +40,7 @@
         internal static string INTEGRATOR_TOOL = "integrator";
         internal static string PINGER_TOOL = "pinger";
 
+        // Native language names shown in the language picker.
         internal static string ENGLISH = "English";
         internal static string RUSSIAN = "Русский";
         internal static string TURKISH = "Türkçe";
@@ -69,6 +70,7 @@
         internal static string INDONESIAN = "Bahasa Indonesia";
         internal static string CROATIAN = "Hrvat";
 
+        // DNS provider labels shown in the DNS picker.
         internal static string CloudflareDNS = "Cloudflare";
         internal static string OpenDNS = "OpenDNS";
         internal static string Quad9DNS = "Quad9";

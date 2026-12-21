@@ -7,224 +7,311 @@ using System.Drawing.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace AIO_PC_Doctor {
+namespace AIO_PC_Doctor
+{
     /// <summary>
-    /// Fluent teaching-tip style callout. A non-activating layered popup with per-pixel alpha
-    /// (soft shadow, anti-aliased corners and a caret that points at the anchor control).
+    /// A teaching-tip callout shown as a non-activating layered overlay: it
+    /// floats above the window (never taking part in layout, so nothing
+    /// underneath moves), carries a soft shadow and anti-aliased corners,
+    /// and points a caret at the control it explains. One instance is
+    /// shared; hover tips dismiss on mouse-leave, clicked tips stay pinned
+    /// until dismissed.
     /// </summary>
-    internal sealed class TipBubble : Form, IMessageFilter {
-        static TipBubble _instance;
+    internal sealed class TipBubble : Form, IMessageFilter
+    {
+        private static TipBubble _current;
 
-        Control _anchor;
-        Form _owner;
-        string _title = string.Empty, _text = string.Empty;
-        Bitmap _surface;
-        Point _origin;
-        byte _alpha;
-        readonly Timer _fade = new Timer { Interval = 15 };
-        bool _filtering;
-        bool _pinned; // click-opened tips stay until dismissed; hover tips hide on mouse-leave
+        private Control _target;
+        private Form _hostForm;
+        private string _heading = string.Empty;
+        private string _body = string.Empty;
+        private Bitmap _surface;
+        private Point _screenOrigin;
+        private byte _opacity;
+        private readonly Timer _fadeTimer = new Timer { Interval = 15 };
+        private bool _filterAttached;
+        private bool _sticky;
 
-        const int WS_EX_LAYERED = 0x80000;
-        const int WS_EX_TOOLWINDOW = 0x80;
-        const int WS_EX_NOACTIVATE = 0x8000000;
-        const int WM_MOUSEACTIVATE = 0x21;
-        const int MA_NOACTIVATE = 3;
+        private const int LayeredStyle = 0x80000;       // WS_EX_LAYERED
+        private const int ToolWindowStyle = 0x80;       // WS_EX_TOOLWINDOW
+        private const int NoActivateStyle = 0x8000000;  // WS_EX_NOACTIVATE
+        private const int MouseActivateMessage = 0x21;  // WM_MOUSEACTIVATE
+        private const int NoActivateResult = 3;         // MA_NOACTIVATE
 
-        TipBubble()
+        private TipBubble()
         {
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.Manual;
             AccessibleRole = AccessibleRole.ToolTip;
-            _fade.Tick += Fade_Tick;
+            _fadeTimer.Tick += OnFadeTick;
         }
 
-        /// <summary>Opens the tip for <paramref name="anchor"/>, or closes it when it is already open for it.</summary>
+        /// <summary>Opens a pinned tip for <paramref name="anchor"/>, or closes it if already open there.</summary>
         internal static void Toggle(Control anchor, string title, string text)
         {
-            if (anchor == null || string.IsNullOrWhiteSpace(text)) return;
-            if (_instance != null && !_instance.IsDisposed && _instance.Visible && _instance._anchor == anchor)
+            if (anchor == null || string.IsNullOrWhiteSpace(text))
+                return;
+            if (IsOpenFor(anchor))
             {
-                _instance.Dismiss();
+                _current.CloseTip();
                 return;
             }
-            if (_instance == null || _instance.IsDisposed) _instance = new TipBubble();
-            _instance._pinned = true;
-            _instance.Open(anchor, title, text);
+            EnsureInstance();
+            _current._sticky = true;
+            _current.Present(anchor, title, text);
         }
 
-        /// <summary>Shows the tip on hover (not pinned); hides again on mouse-leave.</summary>
+        /// <summary>Shows an unpinned tip while the pointer hovers the anchor.</summary>
         internal static void ShowHover(Control anchor, string title, string text)
         {
-            if (anchor == null || string.IsNullOrWhiteSpace(text)) return;
-            if (_instance != null && !_instance.IsDisposed && _instance.Visible && _instance._anchor == anchor) return;
-            if (_instance == null || _instance.IsDisposed) _instance = new TipBubble();
-            _instance._pinned = false;
-            _instance.Open(anchor, title, text);
+            if (anchor == null || string.IsNullOrWhiteSpace(text))
+                return;
+            if (IsOpenFor(anchor))
+                return;
+            EnsureInstance();
+            _current._sticky = false;
+            _current.Present(anchor, title, text);
         }
 
         internal static void HideHover(Control anchor)
         {
-            if (_instance != null && !_instance.IsDisposed && _instance.Visible && !_instance._pinned && _instance._anchor == anchor)
-                _instance.Dismiss();
+            if (_current != null && !_current.IsDisposed && _current.Visible
+                && !_current._sticky && _current._target == anchor)
+            {
+                _current.CloseTip();
+            }
         }
 
         internal static bool IsOpenFor(Control anchor)
         {
-            return _instance != null && !_instance.IsDisposed && _instance.Visible && _instance._anchor == anchor;
+            return _current != null && !_current.IsDisposed
+                && _current.Visible && _current._target == anchor;
         }
 
         internal static void CloseAll()
         {
-            if (_instance != null && !_instance.IsDisposed && _instance.Visible) _instance.Dismiss();
+            if (_current != null && !_current.IsDisposed && _current.Visible)
+                _current.CloseTip();
         }
 
-        protected override bool ShowWithoutActivation { get { return true; } }
+        private static void EnsureInstance()
+        {
+            if (_current == null || _current.IsDisposed)
+                _current = new TipBubble();
+        }
+
+        protected override bool ShowWithoutActivation
+        {
+            get { return true; }
+        }
 
         protected override CreateParams CreateParams
         {
             get
             {
-                CreateParams cp = base.CreateParams;
-                cp.ExStyle |= WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
-                return cp;
+                CreateParams parameters = base.CreateParams;
+                parameters.ExStyle |= LayeredStyle | ToolWindowStyle | NoActivateStyle;
+                return parameters;
             }
         }
 
         protected override void WndProc(ref Message m)
         {
-            if (m.Msg == WM_MOUSEACTIVATE)
+            if (m.Msg == MouseActivateMessage)
             {
-                m.Result = (IntPtr)MA_NOACTIVATE;
+                m.Result = (IntPtr)NoActivateResult;
                 return;
             }
             base.WndProc(ref m);
         }
 
+        // The layered surface is pushed directly to the window; the usual
+        // paint cycle has nothing to draw.
         protected override void OnPaintBackground(PaintEventArgs e) { }
         protected override void OnPaint(PaintEventArgs e) { }
 
-        // geometry (device pixels)
-        static int Shadow { get { return Draw.SI(14); } }
-        static int Caret { get { return Draw.SI(8); } }
-        static int Pad { get { return Draw.SI(14); } }
-        static int GlyphSize { get { return Draw.SI(20); } }
+        // ---- geometry and type (device pixels, scaled by Draw) -------------
 
-        static Font TitleFont { get { return Typography.Get(11f, Typography.Weight.Semibold); } }
-        static Font BodyFont { get { return Typography.Get(10f, Typography.Weight.Regular); } }
-        static Font SectionFont { get { return Typography.Get(10f, Typography.Weight.Semibold); } }
+        private static int ShadowInset { get { return Draw.SI(14); } }
+        private static int CaretSize { get { return Draw.SI(8); } }
+        private static int PaddingInset { get { return Draw.SI(14); } }
+        private static int BadgeSize { get { return Draw.SI(20); } }
 
-        static bool IsSectionHeader(string head)
+        private static Font HeadingFont { get { return Typography.Get(11f, Typography.Weight.Semibold); } }
+        private static Font BodyFont { get { return Typography.Get(10f, Typography.Weight.Regular); } }
+        private static Font SectionFont { get { return Typography.Get(10f, Typography.Weight.Semibold); } }
+
+        // Paragraphs may open with one of these labels; they are rendered as
+        // an accent-coloured section heading on their own line.
+        private static readonly string[] SectionHeadings =
         {
-            return head == "What it does:" || head == "When ON:" || head == "When OFF:" || head == "Caution:"
-                || head == "Là gì:" || head == "Khi BẬT:" || head == "Khi TẮT:" || head == "Lưu ý:";
+            "What it does:", "When ON:", "When OFF:", "Caution:",
+            "Là gì:", "Khi BẬT:", "Khi TẮT:", "Lưu ý:"
+        };
+
+        private sealed class Paragraph
+        {
+            internal string Heading; // null when the paragraph has no section label
+            internal string Text;
         }
 
-        void Open(Control anchor, string title, string text)
+        private static Paragraph[] SplitParagraphs(string text)
         {
-            Form owner = anchor.FindForm();
-            if (owner == null || !anchor.IsHandleCreated) return;
+            string[] blocks = text.Split(new string[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
+            Paragraph[] paragraphs = new Paragraph[blocks.Length];
+            for (int i = 0; i < blocks.Length; i++)
+            {
+                Paragraph paragraph = new Paragraph { Text = blocks[i] };
+                int colon = blocks[i].IndexOf(':');
+                if (colon > 0 && colon < 24)
+                {
+                    string candidate = blocks[i].Substring(0, colon + 1);
+                    foreach (string heading in SectionHeadings)
+                    {
+                        if (candidate == heading)
+                        {
+                            paragraph.Heading = candidate;
+                            paragraph.Text = blocks[i].Substring(colon + 1).TrimStart();
+                            break;
+                        }
+                    }
+                }
+                paragraphs[i] = paragraph;
+            }
+            return paragraphs;
+        }
 
-            Detach();
-            _anchor = anchor;
-            _owner = owner;
-            _title = title == null ? string.Empty : title.Trim();
-            _text = text.Trim();
-            AccessibleName = _title.Length > 0 ? _title : _text;
-            AccessibleDescription = _text;
+        private static StringFormat CreateFormat(bool rightToLeft)
+        {
+            StringFormat format = new StringFormat(StringFormat.GenericDefault);
+            format.Trimming = StringTrimming.Word;
+            if (rightToLeft)
+                format.FormatFlags |= StringFormatFlags.DirectionRightToLeft;
+            return format;
+        }
 
-            bool rtl = owner.RightToLeft == RightToLeft.Yes;
+        // ---- presentation ----------------------------------------------------
+
+        private void Present(Control anchor, string title, string text)
+        {
+            Form host = anchor.FindForm();
+            if (host == null || !anchor.IsHandleCreated)
+                return;
+
+            Unhook();
+            _target = anchor;
+            _hostForm = host;
+            _heading = title == null ? string.Empty : title.Trim();
+            _body = text.Trim();
+            AccessibleName = _heading.Length > 0 ? _heading : _body;
+            AccessibleDescription = _body;
+
+            bool rightToLeft = host.RightToLeft == RightToLeft.Yes;
             Rectangle anchorRect = anchor.RectangleToScreen(anchor.ClientRectangle);
             Rectangle work = Screen.FromControl(anchor).WorkingArea;
 
-            // point at the middle of the visible text rather than the whole (possibly wide) label
-            int textW = Math.Min(anchorRect.Width, TextRenderer.MeasureText(anchor.Text, anchor.Font, Size.Empty, TextFormatFlags.NoPrefix).Width);
-            int tipX = rtl ? anchorRect.Right - Math.Max(Draw.SI(12), textW / 2) : anchorRect.Left + Math.Max(Draw.SI(12), textW / 2);
-            tipX = Math.Max(work.Left + Draw.SI(24), Math.Min(work.Right - Draw.SI(24), tipX));
+            // Aim the caret at the middle of the anchor's visible text
+            // rather than the middle of a possibly much wider label.
+            int textWidth = Math.Min(
+                anchorRect.Width,
+                TextRenderer.MeasureText(anchor.Text, anchor.Font, Size.Empty, TextFormatFlags.NoPrefix).Width);
+            int caretTargetX = rightToLeft
+                ? anchorRect.Right - Math.Max(Draw.SI(12), textWidth / 2)
+                : anchorRect.Left + Math.Max(Draw.SI(12), textWidth / 2);
+            caretTargetX = Math.Max(work.Left + Draw.SI(24), Math.Min(work.Right - Draw.SI(24), caretTargetX));
 
-            int bodyW = Math.Min(Draw.SI(460), work.Width - Draw.SI(16));
-            // Wide anchors (a tweak label) sit left of their toggle:
-            // cap the bubble to that column so the overlay never
-            // covers the toggle of this or the rows below.
+            int maxBodyWidth = Math.Min(Draw.SI(460), work.Width - Draw.SI(16));
+            // A wide anchor sits left of its toggle; capping the bubble to
+            // that column keeps the overlay off the toggle beside it and
+            // the toggles in the rows below.
             if (anchorRect.Width > Draw.SI(200))
-                bodyW = Math.Min(bodyW, Math.Max(Draw.SI(240), anchorRect.Width));
-            Size body = Measure(bodyW);
+                maxBodyWidth = Math.Min(maxBodyWidth, Math.Max(Draw.SI(240), anchorRect.Width));
+            Size bodySize = MeasureBody(maxBodyWidth);
 
             int gap = Draw.SI(2);
-            bool below = anchorRect.Bottom + gap + Caret + body.Height <= work.Bottom || anchorRect.Top - gap - Caret - body.Height < work.Top;
-            int bodyTop = below ? anchorRect.Bottom + gap + Caret : anchorRect.Top - gap - Caret - body.Height;
+            bool below = anchorRect.Bottom + gap + CaretSize + bodySize.Height <= work.Bottom
+                || anchorRect.Top - gap - CaretSize - bodySize.Height < work.Top;
+            int bodyTop = below
+                ? anchorRect.Bottom + gap + CaretSize
+                : anchorRect.Top - gap - CaretSize - bodySize.Height;
 
             int lead = Draw.SI(30);
-            int bodyLeft = rtl ? tipX + lead - body.Width : tipX - lead;
-            int maxRight = anchorRect.Width > Draw.SI(200) && !rtl
+            int bodyLeft = rightToLeft ? caretTargetX + lead - bodySize.Width : caretTargetX - lead;
+            int maxRight = anchorRect.Width > Draw.SI(200) && !rightToLeft
                 ? Math.Min(work.Right - Draw.SI(8), anchorRect.Right)
                 : work.Right - Draw.SI(8);
-            bodyLeft = Math.Max(work.Left + Draw.SI(8), Math.Min(maxRight - body.Width, bodyLeft));
+            bodyLeft = Math.Max(work.Left + Draw.SI(8), Math.Min(maxRight - bodySize.Width, bodyLeft));
 
-            Rectangle bodyRect = new Rectangle(bodyLeft, bodyTop, body.Width, body.Height);
-            Rectangle bounds = Rectangle.Inflate(bodyRect, Shadow, Shadow);
+            Rectangle bodyRect = new Rectangle(bodyLeft, bodyTop, bodySize.Width, bodySize.Height);
+            Rectangle bounds = Rectangle.Inflate(bodyRect, ShadowInset, ShadowInset);
 
-            Render(bounds.Size, new Rectangle(Shadow, Shadow, body.Width, body.Height), tipX - bounds.Left, below, rtl);
-            _origin = bounds.Location;
+            DrawSurface(
+                bounds.Size,
+                new Rectangle(ShadowInset, ShadowInset, bodySize.Width, bodySize.Height),
+                caretTargetX - bounds.Left,
+                below,
+                rightToLeft);
+            _screenOrigin = bounds.Location;
 
-            if (Owner != owner) Owner = owner;
+            if (Owner != host)
+                Owner = host;
             Bounds = bounds;
-            Attach();
+            Hook();
 
-            _alpha = 0;
-            Commit();
-            if (!Visible) Show();
-            _fade.Start();
+            _opacity = 0;
+            PushToWindow();
+            if (!Visible)
+                Show();
+            _fadeTimer.Start();
         }
 
-        Size Measure(int maxW)
+        private Size MeasureBody(int maxWidth)
         {
-            int textLeft = Pad + GlyphSize + Draw.SI(10);
-            int textW = maxW - textLeft - Pad;
+            int textLeft = PaddingInset + BadgeSize + Draw.SI(10);
+            int textWidth = maxWidth - textLeft - PaddingInset;
+
             using (Bitmap probe = new Bitmap(1, 1))
             using (Graphics g = Graphics.FromImage(probe))
-            using (StringFormat sf = NewFormat(false))
+            using (StringFormat format = CreateFormat(false))
             {
                 g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-                SizeF t = _title.Length > 0 ? g.MeasureString(_title, TitleFont, textW, sf) : SizeF.Empty;
-                float bodyH = 0;
-                float bodyWMax = 0;
-                string[] paragraphs = _text.Split(new string[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
+
+                SizeF headingSize = _heading.Length > 0
+                    ? g.MeasureString(_heading, HeadingFont, textWidth, format)
+                    : SizeF.Empty;
+
+                float paragraphsHeight = 0;
+                float widestParagraph = 0;
+                Paragraph[] paragraphs = SplitParagraphs(_body);
                 for (int i = 0; i < paragraphs.Length; i++)
                 {
-                    string para = paragraphs[i];
-                    int colon = para.IndexOf(':');
-                    string head = colon > 0 && colon < 24 ? para.Substring(0, colon + 1) : null;
-                    if (head != null && IsSectionHeader(head))
+                    if (paragraphs[i].Heading != null)
                     {
-                        bodyH += (float)Math.Ceiling(g.MeasureString(head, SectionFont, textW, sf).Height) + Draw.SI(2);
-                        para = para.Substring(colon + 1).TrimStart();
+                        paragraphsHeight += (float)Math.Ceiling(
+                            g.MeasureString(paragraphs[i].Heading, SectionFont, textWidth, format).Height) + Draw.SI(2);
                     }
-                    SizeF b = g.MeasureString(para, BodyFont, textW, sf);
-                    bodyH += (float)Math.Ceiling(b.Height) + (i > 0 ? Draw.SI(6) : 0);
-                    bodyWMax = Math.Max(bodyWMax, b.Width);
+                    SizeF measured = g.MeasureString(paragraphs[i].Text, BodyFont, textWidth, format);
+                    paragraphsHeight += (float)Math.Ceiling(measured.Height) + (i > 0 ? Draw.SI(6) : 0);
+                    widestParagraph = Math.Max(widestParagraph, measured.Width);
                 }
-                int contentW = (int)Math.Ceiling(Math.Max(t.Width, bodyWMax));
-                int contentH = (int)Math.Ceiling(t.Height) + (_title.Length > 0 ? Draw.SI(6) : 0) + (int)Math.Ceiling(bodyH);
-                int w = Math.Max(Draw.SI(200), Math.Min(maxW, textLeft + contentW + Pad + Draw.SI(2)));
-                int h = Math.Max(GlyphSize, contentH) + Pad * 2;
-                return new Size(w, h);
+
+                int contentWidth = (int)Math.Ceiling(Math.Max(headingSize.Width, widestParagraph));
+                int contentHeight = (int)Math.Ceiling(headingSize.Height)
+                    + (_heading.Length > 0 ? Draw.SI(6) : 0)
+                    + (int)Math.Ceiling(paragraphsHeight);
+
+                int width = Math.Max(Draw.SI(200), Math.Min(maxWidth, textLeft + contentWidth + PaddingInset + Draw.SI(2)));
+                int height = Math.Max(BadgeSize, contentHeight) + PaddingInset * 2;
+                return new Size(width, height);
             }
         }
 
-        static StringFormat NewFormat(bool rtl)
+        private void DrawSurface(Size size, Rectangle body, int caretX, bool caretOnTop, bool rightToLeft)
         {
-            StringFormat sf = new StringFormat(StringFormat.GenericDefault);
-            sf.Trimming = StringTrimming.Word;
-            if (rtl) sf.FormatFlags |= StringFormatFlags.DirectionRightToLeft;
-            return sf;
-        }
-
-        void Render(Size size, Rectangle body, int caretX, bool caretOnTop, bool rtl)
-        {
-            Palette p = ThemeManager.Current;
-            if (_surface != null) _surface.Dispose();
+            Palette palette = ThemeManager.Current;
+            if (_surface != null)
+                _surface.Dispose();
             _surface = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppArgb);
 
             using (Graphics g = Graphics.FromImage(_surface))
@@ -234,126 +321,163 @@ namespace AIO_PC_Doctor {
                 g.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
                 caretX = Math.Max(body.Left + Draw.SI(16), Math.Min(body.Right - Draw.SI(16), caretX));
-                using (GraphicsPath shape = Shape(body, caretX, caretOnTop))
+                using (GraphicsPath outline = BuildOutline(body, caretX, caretOnTop))
                 {
-                    PaintShadow(g, shape, p);
+                    DrawShadow(g, outline, palette);
 
-                    Color fill = p.IsDark ? ColorMath.Blend(p.Layer2, Color.White, 0.04) : p.Layer2;
-                    using (SolidBrush b = new SolidBrush(fill)) g.FillPath(b, shape);
-                    using (Pen pen = new Pen(p.IsDark ? Color.FromArgb(70, 255, 255, 255) : Color.FromArgb(40, 0, 0, 0), 1f))
+                    Color fill = palette.IsDark
+                        ? ColorMath.Blend(palette.Layer2, Color.White, 0.04)
+                        : palette.Layer2;
+                    using (SolidBrush brush = new SolidBrush(fill))
+                        g.FillPath(brush, outline);
+                    using (Pen border = new Pen(
+                        palette.IsDark ? Color.FromArgb(70, 255, 255, 255) : Color.FromArgb(40, 0, 0, 0), 1f))
                     {
-                        g.DrawPath(pen, shape);
+                        g.DrawPath(border, outline);
                     }
                 }
 
-                // accent "info" badge
-                int gy = body.Top + Pad;
-                Rectangle glyph = rtl
-                    ? new Rectangle(body.Right - Pad - GlyphSize, gy, GlyphSize, GlyphSize)
-                    : new Rectangle(body.Left + Pad, gy, GlyphSize, GlyphSize);
-                using (SolidBrush b = new SolidBrush(p.Accent)) g.FillEllipse(b, glyph);
-                using (SolidBrush b = new SolidBrush(p.OnAccent))
-                {
-                    float cx = glyph.Left + glyph.Width / 2f;
-                    float dot = GlyphSize * 0.14f;
-                    g.FillEllipse(b, cx - dot / 2f, glyph.Top + GlyphSize * 0.2f, dot, dot);
-                    float stemW = GlyphSize * 0.12f;
-                    g.FillRectangle(b, cx - stemW / 2f, glyph.Top + GlyphSize * 0.42f, stemW, GlyphSize * 0.38f);
-                }
+                Rectangle badge = DrawBadge(g, palette, body, rightToLeft);
 
-                int textLeft = rtl ? body.Left + Pad : glyph.Right + Draw.SI(10);
-                int textRight = rtl ? glyph.Left - Draw.SI(10) : body.Right - Pad;
-                RectangleF area = new RectangleF(textLeft, gy, textRight - textLeft, body.Bottom - Pad - gy);
+                int textLeft = rightToLeft ? body.Left + PaddingInset : badge.Right + Draw.SI(10);
+                int textRight = rightToLeft ? badge.Left - Draw.SI(10) : body.Right - PaddingInset;
+                RectangleF area = new RectangleF(
+                    textLeft,
+                    body.Top + PaddingInset,
+                    textRight - textLeft,
+                    body.Bottom - PaddingInset - (body.Top + PaddingInset));
 
                 g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
-                using (StringFormat sf = NewFormat(rtl))
+                using (StringFormat format = CreateFormat(rightToLeft))
                 {
-                    if (_title.Length > 0)
+                    if (_heading.Length > 0)
                     {
-                        SizeF t = g.MeasureString(_title, TitleFont, (int)area.Width, sf);
-                        using (SolidBrush b = new SolidBrush(p.TextPrimary)) g.DrawString(_title, TitleFont, b, area, sf);
-                        float dy = (float)Math.Ceiling(t.Height) + Draw.SI(4);
-                        area.Y += dy;
-                        area.Height -= dy;
+                        SizeF headingSize = g.MeasureString(_heading, HeadingFont, (int)area.Width, format);
+                        using (SolidBrush brush = new SolidBrush(palette.TextPrimary))
+                            g.DrawString(_heading, HeadingFont, brush, area, format);
+                        float advance = (float)Math.Ceiling(headingSize.Height) + Draw.SI(4);
+                        area.Y += advance;
+                        area.Height -= advance;
                     }
                     else
                     {
-                        // single-block tips line up with the badge's center
-                        float lineH = BodyFont.GetHeight(g);
-                        area.Y += Math.Max(0, (GlyphSize - lineH) / 2f);
+                        // A lone block of text centres against the badge.
+                        float lineHeight = BodyFont.GetHeight(g);
+                        area.Y += Math.Max(0, (BadgeSize - lineHeight) / 2f);
                     }
-                    // Structured sections: "What it does:" / "When ON:" / "When OFF:" /
-                    // "Caution:" (and VN equivalents) get an accent semibold header.
-                    string[] paragraphs = _text.Split(new string[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
+
+                    Paragraph[] paragraphs = SplitParagraphs(_body);
                     float y = area.Y;
                     for (int i = 0; i < paragraphs.Length; i++)
                     {
-                        if (i > 0) y += Draw.SI(6);
-                        string para = paragraphs[i];
-                        int colon = para.IndexOf(':');
-                        string head = colon > 0 && colon < 24 ? para.Substring(0, colon + 1) : null;
-                        if (head != null && IsSectionHeader(head))
+                        if (i > 0)
+                            y += Draw.SI(6);
+
+                        if (paragraphs[i].Heading != null)
                         {
-                            using (SolidBrush hb = new SolidBrush(p.AccentText))
-                                g.DrawString(head, SectionFont, hb, new RectangleF(area.X, y, area.Width, area.Bottom - y), sf);
-                            y += (float)Math.Ceiling(g.MeasureString(head, SectionFont, (int)area.Width, sf).Height) + Draw.SI(2);
-                            string rest = para.Substring(colon + 1).TrimStart();
-                            using (SolidBrush b = new SolidBrush(p.TextSecondary))
-                                g.DrawString(rest, BodyFont, b, new RectangleF(area.X, y, area.Width, area.Bottom - y), sf);
-                            y += (float)Math.Ceiling(g.MeasureString(rest, BodyFont, (int)area.Width, sf).Height);
+                            using (SolidBrush brush = new SolidBrush(palette.AccentText))
+                            {
+                                g.DrawString(paragraphs[i].Heading, SectionFont, brush,
+                                    new RectangleF(area.X, y, area.Width, area.Bottom - y), format);
+                            }
+                            y += (float)Math.Ceiling(g.MeasureString(
+                                paragraphs[i].Heading, SectionFont, (int)area.Width, format).Height) + Draw.SI(2);
+
+                            using (SolidBrush brush = new SolidBrush(palette.TextSecondary))
+                            {
+                                g.DrawString(paragraphs[i].Text, BodyFont, brush,
+                                    new RectangleF(area.X, y, area.Width, area.Bottom - y), format);
+                            }
+                            y += (float)Math.Ceiling(g.MeasureString(
+                                paragraphs[i].Text, BodyFont, (int)area.Width, format).Height);
                         }
                         else
                         {
-                            using (SolidBrush b = new SolidBrush(_title.Length > 0 ? p.TextSecondary : p.TextPrimary))
-                                g.DrawString(para, BodyFont, b, new RectangleF(area.X, y, area.Width, area.Bottom - y), sf);
-                            y += (float)Math.Ceiling(g.MeasureString(para, BodyFont, (int)area.Width, sf).Height);
+                            Color colour = _heading.Length > 0 ? palette.TextSecondary : palette.TextPrimary;
+                            using (SolidBrush brush = new SolidBrush(colour))
+                            {
+                                g.DrawString(paragraphs[i].Text, BodyFont, brush,
+                                    new RectangleF(area.X, y, area.Width, area.Bottom - y), format);
+                            }
+                            y += (float)Math.Ceiling(g.MeasureString(
+                                paragraphs[i].Text, BodyFont, (int)area.Width, format).Height);
                         }
                     }
                 }
             }
         }
 
-        static GraphicsPath Shape(Rectangle body, int caretX, bool caretOnTop)
+        private Rectangle DrawBadge(Graphics g, Palette palette, Rectangle body, bool rightToLeft)
         {
-            float r = Draw.S(8);
-            float d = r * 2;
-            float cw = Caret;
-            RectangleF b = new RectangleF(body.X + 0.5f, body.Y + 0.5f, body.Width - 1f, body.Height - 1f);
-            GraphicsPath path = new GraphicsPath();
+            int top = body.Top + PaddingInset;
+            Rectangle badge = rightToLeft
+                ? new Rectangle(body.Right - PaddingInset - BadgeSize, top, BadgeSize, BadgeSize)
+                : new Rectangle(body.Left + PaddingInset, top, BadgeSize, BadgeSize);
 
-            path.AddArc(b.Left, b.Top, d, d, 180, 90);
+            using (SolidBrush brush = new SolidBrush(palette.Accent))
+                g.FillEllipse(brush, badge);
+
+            // The "i": a dot over a short stem, centred in the disc.
+            using (SolidBrush brush = new SolidBrush(palette.OnAccent))
+            {
+                float centreX = badge.Left + badge.Width / 2f;
+                float dot = BadgeSize * 0.14f;
+                g.FillEllipse(brush, centreX - dot / 2f, badge.Top + BadgeSize * 0.2f, dot, dot);
+
+                float stemWidth = BadgeSize * 0.12f;
+                g.FillRectangle(brush, centreX - stemWidth / 2f, badge.Top + BadgeSize * 0.42f,
+                    stemWidth, BadgeSize * 0.38f);
+            }
+
+            return badge;
+        }
+
+        private static GraphicsPath BuildOutline(Rectangle body, int caretX, bool caretOnTop)
+        {
+            float radius = Draw.S(8);
+            float diameter = radius * 2;
+            float caretHalfWidth = CaretSize;
+            RectangleF box = new RectangleF(body.X + 0.5f, body.Y + 0.5f, body.Width - 1f, body.Height - 1f);
+
+            GraphicsPath path = new GraphicsPath();
+            path.AddArc(box.Left, box.Top, diameter, diameter, 180, 90);
             if (caretOnTop)
             {
-                path.AddLine(caretX - cw, b.Top, caretX, b.Top - Caret);
-                path.AddLine(caretX, b.Top - Caret, caretX + cw, b.Top);
+                path.AddLine(caretX - caretHalfWidth, box.Top, caretX, box.Top - CaretSize);
+                path.AddLine(caretX, box.Top - CaretSize, caretX + caretHalfWidth, box.Top);
             }
-            path.AddArc(b.Right - d, b.Top, d, d, 270, 90);
-            path.AddArc(b.Right - d, b.Bottom - d, d, d, 0, 90);
+            path.AddArc(box.Right - diameter, box.Top, diameter, diameter, 270, 90);
+            path.AddArc(box.Right - diameter, box.Bottom - diameter, diameter, diameter, 0, 90);
             if (!caretOnTop)
             {
-                path.AddLine(caretX + cw, b.Bottom, caretX, b.Bottom + Caret);
-                path.AddLine(caretX, b.Bottom + Caret, caretX - cw, b.Bottom);
+                path.AddLine(caretX + caretHalfWidth, box.Bottom, caretX, box.Bottom + CaretSize);
+                path.AddLine(caretX, box.Bottom + CaretSize, caretX - caretHalfWidth, box.Bottom);
             }
-            path.AddArc(b.Left, b.Bottom - d, d, d, 90, 90);
+            path.AddArc(box.Left, box.Bottom - diameter, diameter, diameter, 90, 90);
             path.CloseFigure();
             return path;
         }
 
-        static void PaintShadow(Graphics g, GraphicsPath shape, Palette p)
+        private static void DrawShadow(Graphics g, GraphicsPath outline, Palette palette)
         {
-            int steps = Shadow;
-            int peak = p.IsDark ? 9 : 6;
-            using (GraphicsPath shadow = (GraphicsPath)shape.Clone())
-            using (Matrix down = new Matrix())
+            int steps = ShadowInset;
+            int peakAlpha = palette.IsDark ? 9 : 6;
+
+            using (GraphicsPath shadow = (GraphicsPath)outline.Clone())
+            using (Matrix shift = new Matrix())
             {
-                down.Translate(0, Draw.S(3));
-                shadow.Transform(down);
+                shift.Translate(0, Draw.S(3));
+                shadow.Transform(shift);
+
+                // Concentric strokes of growing width and fading alpha fake
+                // a blurred drop shadow under the bubble.
                 for (int i = steps; i >= 1; i--)
                 {
                     float t = 1f - i / (float)(steps + 1);
-                    int a = (int)Math.Round(peak * t * t);
-                    if (a <= 0) continue;
-                    using (Pen pen = new Pen(Color.FromArgb(a, 0, 0, 0), i * 2f) { LineJoin = LineJoin.Round })
+                    int alpha = (int)Math.Round(peakAlpha * t * t);
+                    if (alpha <= 0)
+                        continue;
+                    using (Pen pen = new Pen(Color.FromArgb(alpha, 0, 0, 0), i * 2f) { LineJoin = LineJoin.Round })
                     {
                         g.DrawPath(pen, shadow);
                     }
@@ -361,59 +485,74 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        void Fade_Tick(object sender, EventArgs e)
+        // ---- layered window --------------------------------------------------
+
+        private void OnFadeTick(object sender, EventArgs e)
         {
-            int next = Math.Min(255, _alpha + 48);
-            _alpha = (byte)next;
-            Commit();
-            if (next >= 255) _fade.Stop();
+            int next = Math.Min(255, _opacity + 48);
+            _opacity = (byte)next;
+            PushToWindow();
+            if (next >= 255)
+                _fadeTimer.Stop();
         }
 
-        void Commit()
+        private void PushToWindow()
         {
-            if (_surface == null || !IsHandleCreated && !CreateHandleSafe()) return;
+            if (_surface == null || !IsHandleCreated && !EnsureHandle())
+                return;
 
-            IntPtr screenDc = NativeMethods.GetDC(IntPtr.Zero);
-            IntPtr memDc = NativeMethods.CreateCompatibleDC(screenDc);
-            IntPtr hBitmap = IntPtr.Zero, old = IntPtr.Zero;
+            IntPtr screenDc = Win32.GetDC(IntPtr.Zero);
+            IntPtr memoryDc = Win32.CreateCompatibleDC(screenDc);
+            IntPtr bitmapHandle = IntPtr.Zero;
+            IntPtr previous = IntPtr.Zero;
             try
             {
-                hBitmap = _surface.GetHbitmap(Color.FromArgb(0));
-                old = NativeMethods.SelectObject(memDc, hBitmap);
+                bitmapHandle = _surface.GetHbitmap(Color.FromArgb(0));
+                previous = Win32.SelectObject(memoryDc, bitmapHandle);
 
-                NativeMethods.SIZE size = new NativeMethods.SIZE { cx = _surface.Width, cy = _surface.Height };
-                NativeMethods.POINT src = new NativeMethods.POINT();
-                NativeMethods.POINT dst = new NativeMethods.POINT { x = _origin.X, y = _origin.Y };
-                NativeMethods.BLENDFUNCTION blend = new NativeMethods.BLENDFUNCTION
+                Win32.SIZE size = new Win32.SIZE { cx = _surface.Width, cy = _surface.Height };
+                Win32.POINT source = new Win32.POINT();
+                Win32.POINT destination = new Win32.POINT { x = _screenOrigin.X, y = _screenOrigin.Y };
+                Win32.BLENDFUNCTION blend = new Win32.BLENDFUNCTION
                 {
                     BlendOp = 0,
                     BlendFlags = 0,
-                    SourceConstantAlpha = _alpha,
+                    SourceConstantAlpha = _opacity,
                     AlphaFormat = 1
                 };
-                NativeMethods.UpdateLayeredWindow(Handle, screenDc, ref dst, ref size, memDc, ref src, 0, ref blend, 2);
+                Win32.UpdateLayeredWindow(Handle, screenDc, ref destination, ref size,
+                    memoryDc, ref source, 0, ref blend, 2);
             }
             finally
             {
-                if (old != IntPtr.Zero) NativeMethods.SelectObject(memDc, old);
-                if (hBitmap != IntPtr.Zero) NativeMethods.DeleteObject(hBitmap);
-                NativeMethods.DeleteDC(memDc);
-                NativeMethods.ReleaseDC(IntPtr.Zero, screenDc);
+                if (previous != IntPtr.Zero)
+                    Win32.SelectObject(memoryDc, previous);
+                if (bitmapHandle != IntPtr.Zero)
+                    Win32.DeleteObject(bitmapHandle);
+                Win32.DeleteDC(memoryDc);
+                Win32.ReleaseDC(IntPtr.Zero, screenDc);
             }
         }
 
-        bool CreateHandleSafe()
+        private bool EnsureHandle()
         {
-            try { CreateControl(); return IsHandleCreated; }
-            catch (Win32Exception) { return false; }
+            try
+            {
+                CreateControl();
+                return IsHandleCreated;
+            }
+            catch (Win32Exception)
+            {
+                return false;
+            }
         }
 
-        void Dismiss()
+        private void CloseTip()
         {
-            _fade.Stop();
-            Detach();
+            _fadeTimer.Stop();
+            Unhook();
             Hide();
-            _anchor = null;
+            _target = null;
             if (_surface != null)
             {
                 _surface.Dispose();
@@ -421,76 +560,95 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        void Attach()
+        // ---- dismissal hooks -------------------------------------------------
+        // Moving, resizing, deactivating or closing the host (or hiding the
+        // anchor) closes the tip; clicks, wheel and Escape are caught by the
+        // message filter so the overlay never steals focus to do it.
+
+        private void Hook()
         {
-            if (!_filtering)
+            if (!_filterAttached)
             {
                 Application.AddMessageFilter(this);
-                _filtering = true;
+                _filterAttached = true;
             }
-            _owner.Deactivate += Owner_Changed;
-            _owner.Move += Owner_Changed;
-            _owner.Resize += Owner_Changed;
-            _owner.FormClosing += Owner_Changed;
-            _anchor.VisibleChanged += Owner_Changed;
-            _anchor.Disposed += Owner_Changed;
+            _hostForm.Deactivate += OnContextChanged;
+            _hostForm.Move += OnContextChanged;
+            _hostForm.Resize += OnContextChanged;
+            _hostForm.FormClosing += OnContextChanged;
+            _target.VisibleChanged += OnContextChanged;
+            _target.Disposed += OnContextChanged;
         }
 
-        void Detach()
+        private void Unhook()
         {
-            if (_filtering)
+            if (_filterAttached)
             {
                 Application.RemoveMessageFilter(this);
-                _filtering = false;
+                _filterAttached = false;
             }
-            if (_owner != null)
+            if (_hostForm != null)
             {
-                _owner.Deactivate -= Owner_Changed;
-                _owner.Move -= Owner_Changed;
-                _owner.Resize -= Owner_Changed;
-                _owner.FormClosing -= Owner_Changed;
+                _hostForm.Deactivate -= OnContextChanged;
+                _hostForm.Move -= OnContextChanged;
+                _hostForm.Resize -= OnContextChanged;
+                _hostForm.FormClosing -= OnContextChanged;
             }
-            if (_anchor != null)
+            if (_target != null)
             {
-                _anchor.VisibleChanged -= Owner_Changed;
-                _anchor.Disposed -= Owner_Changed;
+                _target.VisibleChanged -= OnContextChanged;
+                _target.Disposed -= OnContextChanged;
             }
         }
 
-        void Owner_Changed(object sender, EventArgs e)
+        private void OnContextChanged(object sender, EventArgs e)
         {
-            if (Visible) Dismiss();
+            if (Visible)
+                CloseTip();
         }
 
-        const int WM_KEYDOWN = 0x100, WM_SYSKEYDOWN = 0x104;
-        const int WM_LBUTTONDOWN = 0x201, WM_RBUTTONDOWN = 0x204, WM_MBUTTONDOWN = 0x207;
-        const int WM_NCLBUTTONDOWN = 0xA1, WM_NCRBUTTONDOWN = 0xA4;
-        const int WM_MOUSEWHEEL = 0x20A, WM_MOUSEHWHEEL = 0x20E;
+        private const int KeyDownMessage = 0x100;        // WM_KEYDOWN
+        private const int SysKeyDownMessage = 0x104;     // WM_SYSKEYDOWN
+        private const int LeftButtonDownMessage = 0x201; // WM_LBUTTONDOWN
+        private const int RightButtonDownMessage = 0x204;
+        private const int MiddleButtonDownMessage = 0x207;
+        private const int NcLeftButtonDownMessage = 0xA1;
+        private const int NcRightButtonDownMessage = 0xA4;
+        private const int MouseWheelMessage = 0x20A;
+        private const int MouseHorizontalWheelMessage = 0x20E;
 
         bool IMessageFilter.PreFilterMessage(ref Message m)
         {
-            if (!Visible) return false;
+            if (!Visible)
+                return false;
+
             switch (m.Msg)
             {
-                case WM_LBUTTONDOWN:
-                case WM_RBUTTONDOWN:
-                case WM_MBUTTONDOWN:
-                case WM_NCLBUTTONDOWN:
-                case WM_NCRBUTTONDOWN:
-                    // a click on the anchor itself is handled by Toggle (closes the tip)
-                    if (_anchor != null && _anchor.IsHandleCreated && m.HWnd == _anchor.Handle) return false;
-                    BeginInvoke((Action)Dismiss);
+                case LeftButtonDownMessage:
+                case RightButtonDownMessage:
+                case MiddleButtonDownMessage:
+                case NcLeftButtonDownMessage:
+                case NcRightButtonDownMessage:
+                    // A click on the anchor itself goes to Toggle, which
+                    // closes the tip; other clicks dismiss it here and are
+                    // only swallowed when they land on the tip itself.
+                    if (_target != null && _target.IsHandleCreated && m.HWnd == _target.Handle)
+                        return false;
+                    BeginInvoke((Action)CloseTip);
                     return m.HWnd == Handle;
-                case WM_MOUSEWHEEL:
-                case WM_MOUSEHWHEEL:
-                    BeginInvoke((Action)Dismiss);
+
+                case MouseWheelMessage:
+                case MouseHorizontalWheelMessage:
+                    BeginInvoke((Action)CloseTip);
                     return false;
-                case WM_KEYDOWN:
-                case WM_SYSKEYDOWN:
-                    // Esc only: other keys (Tab/Space on the toggle)
-                    // must keep working while a tip is shown.
-                    if (((int)m.WParam & 0xFFFF) != (int)Keys.Escape) return false;
-                    BeginInvoke((Action)Dismiss);
+
+                case KeyDownMessage:
+                case SysKeyDownMessage:
+                    // Escape only: Tab, Space and friends must keep working
+                    // on the underlying control while a tip is shown.
+                    if (((int)m.WParam & 0xFFFF) != (int)Keys.Escape)
+                        return false;
+                    BeginInvoke((Action)CloseTip);
                     return true;
             }
             return false;
@@ -500,27 +658,44 @@ namespace AIO_PC_Doctor {
         {
             if (disposing)
             {
-                Detach();
-                _fade.Dispose();
-                if (_surface != null) _surface.Dispose();
+                Unhook();
+                _fadeTimer.Dispose();
+                if (_surface != null)
+                    _surface.Dispose();
             }
             base.Dispose(disposing);
         }
 
-        static class NativeMethods {
+        private static class Win32
+        {
             [StructLayout(LayoutKind.Sequential)]
-            internal struct POINT { public int x, y; }
+            internal struct POINT
+            {
+                public int x;
+                public int y;
+            }
 
             [StructLayout(LayoutKind.Sequential)]
-            internal struct SIZE { public int cx, cy; }
+            internal struct SIZE
+            {
+                public int cx;
+                public int cy;
+            }
 
             [StructLayout(LayoutKind.Sequential, Pack = 1)]
-            internal struct BLENDFUNCTION {
-                public byte BlendOp, BlendFlags, SourceConstantAlpha, AlphaFormat;
+            internal struct BLENDFUNCTION
+            {
+                public byte BlendOp;
+                public byte BlendFlags;
+                public byte SourceConstantAlpha;
+                public byte AlphaFormat;
             }
 
             [DllImport("user32.dll", SetLastError = true)]
-            internal static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr hdcDst, ref POINT pptDst, ref SIZE psize, IntPtr hdcSrc, ref POINT pprSrc, int crKey, ref BLENDFUNCTION pblend, int dwFlags);
+            internal static extern bool UpdateLayeredWindow(
+                IntPtr hwnd, IntPtr hdcDst, ref POINT pptDst, ref SIZE psize,
+                IntPtr hdcSrc, ref POINT pprSrc, int crKey,
+                ref BLENDFUNCTION pblend, int dwFlags);
 
             [DllImport("user32.dll")]
             internal static extern IntPtr GetDC(IntPtr hWnd);

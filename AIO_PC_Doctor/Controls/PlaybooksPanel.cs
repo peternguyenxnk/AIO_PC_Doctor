@@ -68,11 +68,14 @@ namespace AIO_PC_Doctor {
         {
             Padding = new Padding(Draw.SI(14), Draw.SI(10), Draw.SI(14), Draw.SI(10));
             TableLayoutPanel root = PanelUi.Rows(74, 42, 0, 0, 118, 30);
+            // I18n.T (not L): the banner must follow all three app
+            // languages; L() is EN/VI only and left zh-Hans users
+            // with the English banner. All three keys already exist
+            // in I18n with the same EN/VI text plus zh-Hans.
             root.Controls.Add(PanelUi.Header(
-                L("GUIDED REMEDIATION", "KHẮC PHỤC CÓ HƯỚNG DẪN"),
-                L("Remediation Playbooks", "Playbook khắc phục"),
-                L("Read-only checks first, confirm before any change, then verify and collect evidence.",
-                  "Kiểm tra chỉ đọc trước, xác nhận trước mọi thay đổi, rồi kiểm chứng và thu thập bằng chứng.")), 0, 0);
+                I18n.T("GUIDED REMEDIATION"),
+                I18n.T("Remediation Playbooks"),
+                I18n.T("Read-only checks first, confirm before any change, then verify and collect evidence.")), 0, 0);
 
             FlowLayoutPanel bar = PanelUi.Toolbar();
             _startBtn = PanelUi.Button(I18n.T("Start Playbook (read-only checks first)"), 340,

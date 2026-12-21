@@ -1,76 +1,61 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
-namespace AIO_PC_Doctor {
-    internal static class HostsHelper {
+namespace AIO_PC_Doctor
+{
+    // Reads and edits the Windows hosts file. Every write goes to a
+    // temporary file in the same folder and is swapped in atomically,
+    // so a crash mid-write cannot leave a truncated hosts file.
+    internal static class HostsHelper
+    {
         internal static string NewLine = Environment.NewLine;
-        internal static readonly string HostsFile = CleanHelper.System32Folder + "\\drivers\\etc\\hosts";
+        internal static readonly string HostsFile =
+            CleanHelper.System32Folder + @"\drivers\etc\hosts";
 
-        /// <summary>Timestamped backup of the current hosts file beside it.
-        /// Returns the backup path, or null when there was nothing to back
-        /// up. Throws when the backup cannot be written, so callers must not
-        /// overwrite hosts without a backup.</summary>
+        // Timestamped backup beside the hosts file. Returns the backup
+        // path, or null when there was nothing to back up. Throws when
+        // the backup cannot be written, so callers must not overwrite
+        // hosts without one.
         internal static string BackupHosts()
         {
             if (!File.Exists(HostsFile)) return null;
-            string backup = HostsFile + ".backup-" +
-                DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture);
+            string backup = HostsFile + ".backup-" + DateTime.Now.ToString(
+                "yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
             File.Copy(HostsFile, backup, false);
             return backup;
         }
 
-        /// <summary>Restores the default hosts content after writing a
-        /// timestamped backup. Returns the backup path (null = no prior
-        /// file). Throws on failure; the caller reports honestly.</summary>
+        // Restores the bundled default hosts content after a backup.
+        // Returns the backup path (null = no prior file).
         internal static string RestoreDefaultHosts()
         {
             string backup = BackupHosts();
-            WriteHostsAtomically(Properties.Resources.hosts);
+            WriteAtomically(Properties.Resources.hosts);
             return backup;
         }
 
         internal static string[] ReadHosts()
         {
-            StringBuilder sb = new StringBuilder();
-
-            try
-            {
-                using (StreamReader sr = File.OpenText(HostsFile))
-                {
-                    sb.Append(sr.ReadToEnd());
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("HostsHelper.ReadHosts", ex.Message, ex.StackTrace);
-            }
-
-            return sb.ToString().Split(Environment.NewLine.ToCharArray());
-            //return File.ReadAllLines(HostsFile);
+            return ReadHostsFast().Split(Environment.NewLine.ToCharArray());
         }
 
         internal static string ReadHostsFast()
         {
-            StringBuilder sb = new StringBuilder();
-
             try
             {
-                using (StreamReader sr = File.OpenText(HostsFile))
-                {
-                    sb.Append(sr.ReadToEnd());
-                }
+                return File.Exists(HostsFile) ? File.ReadAllText(HostsFile) : string.Empty;
             }
             catch (Exception ex)
             {
                 Logger.LogError("HostsHelper.ReadHostsFast", ex.Message, ex.StackTrace);
+                return string.Empty;
             }
-
-            return sb.ToString();
         }
 
         internal static void LocateHosts()
@@ -82,33 +67,30 @@ namespace AIO_PC_Doctor {
         {
             try
             {
-                string[] sanitized = (lines ?? new string[0])
-                    .Select(line => string.IsNullOrEmpty(line) || line.StartsWith("#", StringComparison.Ordinal) ? line ?? string.Empty : SanitizeEntry(line))
+                string[] cleaned = (lines ?? new string[0])
+                    .Select(line => string.IsNullOrEmpty(line) ||
+                                    line.StartsWith("#", StringComparison.Ordinal)
+                        ? line ?? string.Empty
+                        : SanitizeEntry(line))
                     .ToArray();
-                WriteHostsLinesAtomically(sanitized);
+                WriteLines(cleaned);
             }
             catch (Exception ex)
             {
                 Logger.LogError("HostsHelper.SaveHosts", ex.Message, ex.StackTrace);
-                FluentMessageBox.Show(OptionsHelper.TranslationList("dnsCacheM").ToString(), Constants.APP_NAME, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowDnsCacheMessage(Constants.APP_NAME);
             }
         }
 
         internal static List<string> GetHostsEntries()
         {
             List<string> entries = new List<string>();
-
-            //string[] lines = File.ReadAllLines(HostsFile);
-            string[] lines = ReadHosts();
-
-            foreach (string line in lines)
+            foreach (string line in ReadHosts())
             {
-                if (!line.StartsWith("#") && (!string.IsNullOrEmpty(line)))
-                {
+                if (!string.IsNullOrEmpty(line) &&
+                    !line.StartsWith("#", StringComparison.Ordinal))
                     entries.Add(line.Replace(" ", " : "));
-                }
             }
-
             return entries;
         }
 
@@ -116,13 +98,14 @@ namespace AIO_PC_Doctor {
         {
             try
             {
-                string current = File.Exists(HostsFile) ? File.ReadAllText(HostsFile) : string.Empty;
-                WriteHostsTextAtomically(current + NewLine + entry);
+                string current = File.Exists(HostsFile)
+                    ? File.ReadAllText(HostsFile) : string.Empty;
+                WriteText(current + NewLine + entry);
             }
             catch (Exception ex)
             {
                 Logger.LogError("HostsHelper.AddEntry", ex.Message, ex.StackTrace);
-                FluentMessageBox.Show(OptionsHelper.TranslationList("dnsCacheM").ToString(), "DNS Cache is running", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowDnsCacheMessage("DNS Cache is running");
             }
         }
 
@@ -130,34 +113,37 @@ namespace AIO_PC_Doctor {
         {
             try
             {
-                WriteHostsLinesAtomically(File.ReadAllLines(HostsFile).Where(line => !string.Equals(line, entry, StringComparison.Ordinal)));
+                WriteLines(File.ReadAllLines(HostsFile)
+                    .Where(line => !string.Equals(line, entry, StringComparison.Ordinal)));
             }
             catch (Exception ex)
             {
                 Logger.LogError("HostsHelper.RemoveEntry", ex.Message, ex.StackTrace);
-                FluentMessageBox.Show(OptionsHelper.TranslationList("dnsCacheM").ToString(), "DNS Cache is running", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowDnsCacheMessage("DNS Cache is running");
             }
         }
 
+        // Removes one host name wherever it appears, keeping other
+        // names that share the same line (and any trailing comment).
         internal static void RemoveEntryFromTemplate(string domain)
         {
             try
             {
-                string normalizedDomain = NormalizeHostName(domain);
-                if (normalizedDomain.Length == 0) return;
+                string wanted = NormalizeHostName(domain);
+                if (wanted.Length == 0) return;
 
-                List<string> lines = new List<string>();
+                List<string> kept = new List<string>();
                 foreach (string line in File.ReadAllLines(HostsFile))
                 {
-                    string updatedLine = RemoveHostName(line, normalizedDomain);
-                    if (updatedLine != null) lines.Add(updatedLine);
+                    string updated = WithoutHostName(line, wanted);
+                    if (updated != null) kept.Add(updated);
                 }
-
-                WriteHostsLinesAtomically(lines);
+                WriteLines(kept);
             }
             catch (Exception ex)
             {
-                Logger.LogError("HostsHelper.RemoveEntryFromTemplate", ex.Message, ex.StackTrace);
+                Logger.LogError("HostsHelper.RemoveEntryFromTemplate",
+                    ex.Message, ex.StackTrace);
             }
         }
 
@@ -166,96 +152,71 @@ namespace AIO_PC_Doctor {
             try
             {
                 if (collection == null || collection.Count == 0) return;
-
-                HashSet<string> entries = new HashSet<string>(collection, StringComparer.Ordinal);
-                WriteHostsLinesAtomically(File.ReadAllLines(HostsFile).Where(line => !entries.Contains(line)));
+                HashSet<string> unwanted = new HashSet<string>(collection, StringComparer.Ordinal);
+                WriteLines(File.ReadAllLines(HostsFile)
+                    .Where(line => !unwanted.Contains(line)));
             }
             catch (Exception ex)
             {
                 Logger.LogError("HostsHelper.RemoveAllEntries", ex.Message, ex.StackTrace);
-                FluentMessageBox.Show(OptionsHelper.TranslationList("dnsCacheM").ToString(), "DNS Cache is running", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowDnsCacheMessage("DNS Cache is running");
             }
+        }
+
+        static void ShowDnsCacheMessage(string title)
+        {
+            FluentMessageBox.Show(
+                OptionsHelper.TranslationList("dnsCacheM").ToString(),
+                title, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         static string NormalizeHostName(string hostName)
         {
-            return string.IsNullOrWhiteSpace(hostName) ? string.Empty : hostName.Trim().TrimEnd('.');
+            return string.IsNullOrWhiteSpace(hostName)
+                ? string.Empty : hostName.Trim().TrimEnd('.');
         }
 
-        static string RemoveHostName(string line, string domain)
+        // Returns the line without the given host name, the original
+        // line when it does not mention it, or null to drop the line.
+        static string WithoutHostName(string line, string domain)
         {
-            if (string.IsNullOrWhiteSpace(line) || line.TrimStart().StartsWith("#", StringComparison.Ordinal)) return line;
+            if (string.IsNullOrWhiteSpace(line) ||
+                line.TrimStart().StartsWith("#", StringComparison.Ordinal))
+                return line;
 
-            int commentIndex = line.IndexOf('#');
-            string mapping = commentIndex >= 0 ? line.Substring(0, commentIndex) : line;
-            string comment = commentIndex >= 0 ? line.Substring(commentIndex) : string.Empty;
+            int commentAt = line.IndexOf('#');
+            string mapping = commentAt >= 0 ? line.Substring(0, commentAt) : line;
+            string comment = commentAt >= 0 ? line.Substring(commentAt) : string.Empty;
+
             string[] tokens = mapping.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             if (tokens.Length < 2) return line;
 
-            List<string> hostNames = new List<string>();
+            List<string> names = new List<string>();
             bool removed = false;
             for (int i = 1; i < tokens.Length; i++)
             {
-                if (string.Equals(NormalizeHostName(tokens[i]), domain, StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(NormalizeHostName(tokens[i]), domain,
+                        StringComparison.OrdinalIgnoreCase))
                     removed = true;
                 else
-                    hostNames.Add(tokens[i]);
+                    names.Add(tokens[i]);
             }
-
             if (!removed) return line;
-            if (hostNames.Count == 0) return null;
+            if (names.Count == 0) return null;
 
-            string updated = tokens[0] + " " + string.Join(" ", hostNames);
+            string updated = tokens[0] + " " + string.Join(" ", names.ToArray());
             return comment.Length == 0 ? updated : updated + " " + comment;
-        }
-
-        static void WriteHostsLinesAtomically(IEnumerable<string> lines)
-        {
-            string[] values = lines == null ? new string[0] : lines.ToArray();
-            string content = values.Length == 0 ? string.Empty : string.Join(Environment.NewLine, values) + Environment.NewLine;
-            WriteHostsTextAtomically(content);
-        }
-
-        static void WriteHostsTextAtomically(string content)
-        {
-            WriteHostsAtomically(new System.Text.UTF8Encoding(false).GetBytes(content ?? string.Empty));
-        }
-
-        static void WriteHostsAtomically(byte[] contents)
-        {
-            string directory = Path.GetDirectoryName(HostsFile);
-            string temporaryFile = Path.Combine(directory, ".hosts." + Guid.NewGuid().ToString("N") + ".tmp");
-            try
-            {
-                using (FileStream stream = new FileStream(temporaryFile, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
-                {
-                    stream.Write(contents, 0, contents.Length);
-                    stream.Flush(true);
-                }
-
-                if (File.Exists(HostsFile))
-                    File.Replace(temporaryFile, HostsFile, null);
-                else
-                    File.Move(temporaryFile, HostsFile);
-            }
-            finally
-            {
-                if (File.Exists(temporaryFile)) File.Delete(temporaryFile);
-            }
         }
 
         internal static string SanitizeEntry(string entry)
         {
-            // remove multiple white spaces and keep only one
-            return Regex.Replace(entry, @"\s{2,}", " ");
+            // Collapse runs of whitespace to a single space.
+            return Regex.Replace(entry ?? string.Empty, @"\s{2,}", " ");
         }
 
         internal static bool GetReadOnly()
         {
-            try
-            {
-                return new FileInfo(HostsFile).IsReadOnly;
-            }
+            try { return new FileInfo(HostsFile).IsReadOnly; }
             catch (Exception ex)
             {
                 Logger.LogError("HostsHelper.ReadOnly", ex.Message, ex.StackTrace);
@@ -265,14 +226,45 @@ namespace AIO_PC_Doctor {
 
         internal static void ReadOnly(bool enable)
         {
-            try
-            {
-                FileInfo fi = new FileInfo(HostsFile);
-                fi.IsReadOnly = enable;
-            }
+            try { new FileInfo(HostsFile).IsReadOnly = enable; }
             catch (Exception ex)
             {
                 Logger.LogError("HostsHelper.ReadOnly", ex.Message, ex.StackTrace);
+            }
+        }
+
+        static void WriteLines(IEnumerable<string> lines)
+        {
+            string[] values = lines == null ? new string[0] : lines.ToArray();
+            WriteText(values.Length == 0
+                ? string.Empty
+                : string.Join(Environment.NewLine, values) + Environment.NewLine);
+        }
+
+        static void WriteText(string content)
+        {
+            WriteAtomically(new UTF8Encoding(false).GetBytes(content ?? string.Empty));
+        }
+
+        static void WriteAtomically(byte[] contents)
+        {
+            string directory = Path.GetDirectoryName(HostsFile);
+            string temporary = Path.Combine(directory,
+                ".hosts." + Guid.NewGuid().ToString("N") + ".tmp");
+            try
+            {
+                using (FileStream stream = new FileStream(temporary, FileMode.CreateNew,
+                    FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
+                {
+                    stream.Write(contents, 0, contents.Length);
+                    stream.Flush(true);
+                }
+                if (File.Exists(HostsFile)) File.Replace(temporary, HostsFile, null);
+                else File.Move(temporary, HostsFile);
+            }
+            finally
+            {
+                if (File.Exists(temporary)) File.Delete(temporary);
             }
         }
     }

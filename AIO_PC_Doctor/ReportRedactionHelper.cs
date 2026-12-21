@@ -32,6 +32,13 @@ namespace AIO_PC_Doctor {
         [JsonProperty("maskSerials")]
         public bool MaskSerials { get; set; } = true;
 
+        // Webhook URLs and tokens are credentials: anyone holding a
+        // Teams/Slack/Discord webhook URL or a Telegram bot token can
+        // post as the app. Masked by default like every other category.
+        // Older settings files without this field keep the default.
+        [JsonProperty("maskSecrets")]
+        public bool MaskSecrets { get; set; } = true;
+
         internal string Describe()
         {
             return Describe(false);
@@ -44,11 +51,13 @@ namespace AIO_PC_Doctor {
                        ", tên người dùng " + OnOff(MaskUsernames, true) +
                        ", SSID/mật khẩu Wi-Fi " + OnOff(MaskWifi, true) +
                        ", số sê-ri/MAC " + OnOff(MaskSerials, true) +
+                       ", webhook/token " + OnOff(MaskSecrets, true) +
                        ", tên máy theo tên người dùng (che = ẩn)";
             return "IPs " + OnOff(MaskIpAddresses, false) +
                    ", usernames " + OnOff(MaskUsernames, false) +
                    ", Wi-Fi SSID/passwords " + OnOff(MaskWifi, false) +
-                   ", serials/MACs " + OnOff(MaskSerials, false) + ", hostname with usernames (masked = hidden)";
+                   ", serials/MACs " + OnOff(MaskSerials, false) +
+                   ", webhooks/tokens " + OnOff(MaskSecrets, false) + ", hostname with usernames (masked = hidden)";
         }
 
         static string OnOff(bool masked, bool vietnamese)
@@ -110,6 +119,31 @@ namespace AIO_PC_Doctor {
             if (string.IsNullOrEmpty(text) || options == null) return text ?? string.Empty;
             string result = text;
 
+            if (options.MaskSecrets)
+            {
+                // Delivery-channel webhook URLs are posting credentials,
+                // so the whole URL goes, not just the token part.
+                result = Regex.Replace(result,
+                    @"https?://hooks\.slack\.com/\S+",
+                    "[webhook redacted]");
+                result = Regex.Replace(result,
+                    @"https?://(?:discord\.com|discordapp\.com)/api/webhooks/\S+",
+                    "[webhook redacted]");
+                result = Regex.Replace(result,
+                    @"https?://outlook\.office\.com/webhook/\S+",
+                    "[webhook redacted]");
+                result = Regex.Replace(result,
+                    @"https?://api\.telegram\.org/bot[0-9]+:[A-Za-z0-9_\-]+",
+                    "[webhook redacted]");
+                // Bearer tokens and labeled secret assignments.
+                result = Regex.Replace(result,
+                    @"(?i)\bBearer\s+[A-Za-z0-9._\-]+",
+                    "Bearer [secret redacted]");
+                result = Regex.Replace(result,
+                    @"(?i)\b(api[_-]?key|access[_-]?token|auth[_-]?token|bot[_-]?token|client[_-]?secret|webhook[_-]?url)\b(\s*[:=]\s*)\S+",
+                    "$1$2[secret redacted]");
+            }
+
             if (options.MaskWifi)
             {
                 // Labeled Wi-Fi values first (SSID / password / WPA key).
@@ -139,6 +173,14 @@ namespace AIO_PC_Doctor {
 
             if (options.MaskUsernames)
             {
+                // Email addresses and UPNs identify a person directly.
+                result = Regex.Replace(result,
+                    @"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b",
+                    "[email redacted]");
+                // UNC paths expose internal server and share names.
+                result = Regex.Replace(result,
+                    @"\\\\[^\\/\s""<>]+(?:\\[^\\/\s""<>]+)+",
+                    "[path redacted]");
                 // Profile paths: C:\Users\<name>\ and /home/<name>/
                 result = Regex.Replace(result,
                     @"(?i)([A-Za-z]:\\Users\\)[^\\/\s""<>]+",

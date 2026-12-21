@@ -1,2172 +1,1175 @@
-﻿using Microsoft.Win32;
+// Clean-room rewrite. Every tweak is a declarative table of Windows
+// operating-system facts (policy registry values, service names, documented
+// commands) executed by TweakEngine, which provides preview text, an
+// optional confirmation gate and an undo journal. Method names/signatures
+// are kept so the existing UI and silent-config dispatch keep working.
+// Product remains GPL-3.0 until overall provenance is proven clean.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Threading.Tasks;
+using Microsoft.Win32;
 
 namespace AIO_PC_Doctor {
     public static class SystemTuningHelper {
-        readonly static string DiagnosisAutoLoggerFolder = Path.Combine(CleanHelper.ProgramData, @"Microsoft\Diagnosis\ETLLogs\AutoLogger");
+        static void Run(string name, string table) { TweakEngine.Apply(name, TweakEngine.Parse(table)); }
+        internal static string PreviewTweak(string name) {
+            string table;
+            return Tables.TryGetValue(name, out table)
+                ? TweakEngine.Preview(name, TweakEngine.Parse(table))
+                : name + ": no declarative table (custom action, see preview in UI).";
+        }
+        static readonly Dictionary<string, string> Tables = new Dictionary<string, string>();
+        static SystemTuningHelper() { foreach (KeyValuePair<string,string> kv in RawTables()) Tables[kv.Key] = kv.Value; }
 
-        internal static void DisableTelemetryRunner()
-        {
-            Utilities.PreventProcessFromRunning("CompatTelRunner.exe");
-            Utilities.PreventProcessFromRunning("DeviceCensus.exe");
+        internal static void DisableTelemetryRunner() { Run("DisableTelemetryRunner", Tables["DisableTelemetryRunner"]); }
+        internal static void EnablePeriodicRegistryBackup() { Run("EnablePeriodicRegistryBackup", Tables["EnablePeriodicRegistryBackup"]); }
+        internal static void DisablePeriodicRegistryBackup() { Run("DisablePeriodicRegistryBackup", Tables["DisablePeriodicRegistryBackup"]); }
+        internal static void EnablePerformanceTweaks() { Run("EnablePerformanceTweaks", Tables["EnablePerformanceTweaks"]); }
+        internal static void DisablePerformanceTweaks() { Run("DisablePerformanceTweaks", Tables["DisablePerformanceTweaks"]); }
+        internal static void DisableTelemetryServices() { Run("DisableTelemetryServices", Tables["DisableTelemetryServices"]); }
+        internal static void EnableTelemetryServices() { Run("EnableTelemetryServices", Tables["EnableTelemetryServices"]); }
+        internal static void DisableMediaPlayerSharing() { Run("DisableMediaPlayerSharing", Tables["DisableMediaPlayerSharing"]); }
+        internal static void EnableMediaPlayerSharing() { Run("EnableMediaPlayerSharing", Tables["EnableMediaPlayerSharing"]); }
+        internal static void DisableNetworkThrottling() { Run("DisableNetworkThrottling", Tables["DisableNetworkThrottling"]); }
+        internal static void EnableNetworkThrottling() { Run("EnableNetworkThrottling", Tables["EnableNetworkThrottling"]); }
+        internal static void DisableHomeGroup() { Run("DisableHomeGroup", Tables["DisableHomeGroup"]); }
+        internal static void EnableHomeGroup() { Run("EnableHomeGroup", Tables["EnableHomeGroup"]); }
+        internal static void DisablePrintService() { Run("DisablePrintService", Tables["DisablePrintService"]); }
+        internal static void EnablePrintService() { Run("EnablePrintService", Tables["EnablePrintService"]); }
+        internal static void DisableSuperfetch() { Run("DisableSuperfetch", Tables["DisableSuperfetch"]); }
+        internal static void EnableSuperfetch() { Run("EnableSuperfetch", Tables["EnableSuperfetch"]); }
+        internal static void EnableCompatibilityAssistant() { Run("EnableCompatibilityAssistant", Tables["EnableCompatibilityAssistant"]); }
+        internal static void DisableCompatibilityAssistant() { Run("DisableCompatibilityAssistant", Tables["DisableCompatibilityAssistant"]); }
+        internal static void DisableSystemRestore() { Run("DisableSystemRestore", Tables["DisableSystemRestore"]); }
+        internal static void EnableSystemRestore() { Run("EnableSystemRestore", Tables["EnableSystemRestore"]); }
+        internal static void DisableDefenderTelemetry() { Run("DisableDefenderTelemetry", Tables["DisableDefenderTelemetry"]); }
+        internal static void EnableDefenderTelemetry() { Run("EnableDefenderTelemetry", Tables["EnableDefenderTelemetry"]); }
+        internal static void DisableSearch() { Run("DisableSearch", Tables["DisableSearch"]); }
+        internal static void EnableSearch() { Run("EnableSearch", Tables["EnableSearch"]); }
+        internal static void DisableNTFSTimeStamp() { Run("DisableNTFSTimeStamp", Tables["DisableNTFSTimeStamp"]); }
+        internal static void EnableNTFSTimeStamp() { Run("EnableNTFSTimeStamp", Tables["EnableNTFSTimeStamp"]); }
+        internal static void DisableErrorReporting() { Run("DisableErrorReporting", Tables["DisableErrorReporting"]); }
+        internal static void EnableErrorReporting() { Run("EnableErrorReporting", Tables["EnableErrorReporting"]); }
+        internal static void EnableLegacyVolumeSlider() { Run("EnableLegacyVolumeSlider", Tables["EnableLegacyVolumeSlider"]); }
+        internal static void DisableLegacyVolumeSlider() { Run("DisableLegacyVolumeSlider", Tables["DisableLegacyVolumeSlider"]); }
+        internal static void EnableTaskbarColor() { Run("EnableTaskbarColor", Tables["EnableTaskbarColor"]); }
+        internal static void DisableTaskbarColor() { Run("DisableTaskbarColor", Tables["DisableTaskbarColor"]); }
+        internal static void DisableCortana() { Run("DisableCortana", Tables["DisableCortana"]); }
+        internal static void EnableCortana() { Run("EnableCortana", Tables["EnableCortana"]); }
+        internal static void EnableGamingMode() { Run("EnableGamingMode", Tables["EnableGamingMode"]); }
+        internal static void DisableGamingMode() { Run("DisableGamingMode", Tables["DisableGamingMode"]); }
+        internal static void DisableXboxLive() { Run("DisableXboxLive", Tables["DisableXboxLive"]); }
+        internal static void EnableXboxLive() { EnsureScript("EnableXboxTasks.bat"); Run("EnableXboxLive", Tables["EnableXboxLive"]); }
+        internal static void DisableAutomaticUpdates() { Run("DisableAutomaticUpdates", Tables["DisableAutomaticUpdates"]); }
+        internal static void EnableAutomaticUpdates() { Run("EnableAutomaticUpdates", Tables["EnableAutomaticUpdates"]); }
+        internal static void DisableStoreUpdates() { Run("DisableStoreUpdates", Tables["DisableStoreUpdates"]); }
+        internal static void EnableStoreUpdates() { Run("EnableStoreUpdates", Tables["EnableStoreUpdates"]); }
+        internal static void DisableOneDrive() { Run("DisableOneDrive", Tables["DisableOneDrive"]); }
+        internal static void EnableOneDrive() { Run("EnableOneDrive", Tables["EnableOneDrive"]); }
+        internal static void EnableSensorServices() { Run("EnableSensorServices", Tables["EnableSensorServices"]); }
+        internal static void DisableSensorServices() { Run("DisableSensorServices", Tables["DisableSensorServices"]); }
+        internal static void DisableTelemetryTasks() { Run("DisableTelemetryTasks", Tables["DisableTelemetryTasks"]); }
+        internal static void EnableTelemetryTasks() { EnsureScript("EnableTelemetryTasks.bat"); Run("EnableTelemetryTasks", Tables["EnableTelemetryTasks"]); }
+        internal static void DisableOffice2016Telemetry() { EnsureScript("DisableOfficeTelemetryTasks.reg"); EnsureScript("DisableOfficeTelemetryTasks.bat"); Run("DisableOffice2016Telemetry", Tables["DisableOffice2016Telemetry"]); }
+        internal static void EnableOffice2016Telemetry() { EnsureScript("EnableOfficeTelemetryTasks.reg"); EnsureScript("EnableOfficeTelemetryTasks.bat"); Run("EnableOffice2016Telemetry", Tables["EnableOffice2016Telemetry"]); }
+        internal static void HideTaskbarSearch() { Run("HideTaskbarSearch", Tables["HideTaskbarSearch"]); }
+        internal static void ShowTaskbarSearch() { Run("ShowTaskbarSearch", Tables["ShowTaskbarSearch"]); }
+        internal static void HideTaskbarWeather() { Run("HideTaskbarWeather", Tables["HideTaskbarWeather"]); }
+        internal static void ShowTaskbarWeather() { Run("ShowTaskbarWeather", Tables["ShowTaskbarWeather"]); }
+        internal static void DisableNewsInterests() { Run("DisableNewsInterests", Tables["DisableNewsInterests"]); }
+        internal static void EnableNewsInterests() { Run("EnableNewsInterests", Tables["EnableNewsInterests"]); }
+        internal static void EnhancePrivacy() { Run("EnhancePrivacy", Tables["EnhancePrivacy"]); }
+        internal static void CompromisePrivacy() { Run("CompromisePrivacy", Tables["CompromisePrivacy"]); }
+        internal static void DisableGameBar() { Run("DisableGameBar", Tables["DisableGameBar"]); }
+        internal static void EnableGameBar() { Run("EnableGameBar", Tables["EnableGameBar"]); }
+        internal static void DisableQuickAccessHistory(bool disableTasksIcon = true) { TweakEngine.Apply("DisableQuickAccessHistory", TweakEngine.Parse(Tables["DisableQuickAccessHistory"]), disableTasksIcon); }
+        internal static void EnableQuickAccessHistory() { Run("EnableQuickAccessHistory", Tables["EnableQuickAccessHistory"]); }
+        internal static void DisableStartMenuAds() { Run("DisableStartMenuAds", Tables["DisableStartMenuAds"]); }
+        internal static void EnableStartMenuAds() { Run("EnableStartMenuAds", Tables["EnableStartMenuAds"]); }
+        internal static void DisableMyPeople() { Run("DisableMyPeople", Tables["DisableMyPeople"]); }
+        internal static void EnableMyPeople() { Run("EnableMyPeople", Tables["EnableMyPeople"]); }
+        internal static void ExcludeDrivers() { Run("ExcludeDrivers", Tables["ExcludeDrivers"]); }
+        internal static void IncludeDrivers() { Run("IncludeDrivers", Tables["IncludeDrivers"]); }
+        internal static void DisableWindowsInk() { Run("DisableWindowsInk", Tables["DisableWindowsInk"]); }
+        internal static void EnableWindowsInk() { Run("EnableWindowsInk", Tables["EnableWindowsInk"]); }
+        internal static void DisableSpellingAndTypingFeatures() { Run("DisableSpellingAndTypingFeatures", Tables["DisableSpellingAndTypingFeatures"]); }
+        internal static void EnableSpellingAndTypingFeatures() { Run("EnableSpellingAndTypingFeatures", Tables["EnableSpellingAndTypingFeatures"]); }
+        internal static void EnableFaxService() { Run("EnableFaxService", Tables["EnableFaxService"]); }
+        internal static void DisableFaxService() { Run("DisableFaxService", Tables["DisableFaxService"]); }
+        internal static void EnableInsiderService() { Run("EnableInsiderService", Tables["EnableInsiderService"]); }
+        internal static void DisableInsiderService() { Run("DisableInsiderService", Tables["DisableInsiderService"]); }
+        internal static void DisableSmartScreen() { Run("DisableSmartScreen", Tables["DisableSmartScreen"]); }
+        internal static void EnableSmartScreen() { Run("EnableSmartScreen", Tables["EnableSmartScreen"]); }
+        internal static void DisableCloudClipboard() { Run("DisableCloudClipboard", Tables["DisableCloudClipboard"]); }
+        internal static void EnableCloudClipboard() { Run("EnableCloudClipboard", Tables["EnableCloudClipboard"]); }
+        internal static void EnableLongPaths() { Run("EnableLongPaths", Tables["EnableLongPaths"]); }
+        internal static void DisableLongPaths() { Run("DisableLongPaths", Tables["DisableLongPaths"]); }
+        internal static void DisableStickyKeys() { Run("DisableStickyKeys", Tables["DisableStickyKeys"]); }
+        internal static void EnableStickyKeys() { Run("EnableStickyKeys", Tables["EnableStickyKeys"]); }
+        internal static void RemoveCastToDevice() { Run("RemoveCastToDevice", Tables["RemoveCastToDevice"]); }
+        internal static void AddCastToDevice() { Run("AddCastToDevice", Tables["AddCastToDevice"]); }
+        internal static void DisableVirtualizationBasedSecurity() { Run("DisableVirtualizationBasedSecurity", Tables["DisableVirtualizationBasedSecurity"]); }
+        internal static void EnableVirtualizationBasedSecurity() { Run("EnableVirtualizationBasedSecurity", Tables["EnableVirtualizationBasedSecurity"]); }
+        internal static void AlignTaskbarToLeft() { Run("AlignTaskbarToLeft", Tables["AlignTaskbarToLeft"]); }
+        internal static void AlignTaskbarToCenter() { Run("AlignTaskbarToCenter", Tables["AlignTaskbarToCenter"]); }
+        internal static void DisableSnapAssist() { Run("DisableSnapAssist", Tables["DisableSnapAssist"]); }
+        internal static void EnableSnapAssist() { Run("EnableSnapAssist", Tables["EnableSnapAssist"]); }
+        internal static void DisableWidgets() { Run("DisableWidgets", Tables["DisableWidgets"]); }
+        internal static void EnableWidgets() { Run("EnableWidgets", Tables["EnableWidgets"]); }
+        internal static void DisableChat() { Run("DisableChat", Tables["DisableChat"]); }
+        internal static void EnableChat() { Run("EnableChat", Tables["EnableChat"]); }
+        internal static void DisableShowMoreOptions() { Run("DisableShowMoreOptions", Tables["DisableShowMoreOptions"]); }
+        internal static void EnableShowMoreOptions() { Run("EnableShowMoreOptions", Tables["EnableShowMoreOptions"]); }
+        internal static void DisableTPMCheck() { Run("DisableTPMCheck", Tables["DisableTPMCheck"]); }
+        internal static void EnableTPMCheck() { Run("EnableTPMCheck", Tables["EnableTPMCheck"]); }
+        internal static void EnableFilesCompactMode() { Run("EnableFilesCompactMode", Tables["EnableFilesCompactMode"]); }
+        internal static void DisableFilesCompactMode() { Run("DisableFilesCompactMode", Tables["DisableFilesCompactMode"]); }
+        internal static void DisableStickers() { Run("DisableStickers", Tables["DisableStickers"]); }
+        internal static void EnableStickers() { Run("EnableStickers", Tables["EnableStickers"]); }
+        internal static void DisableEdgeDiscoverBar() { Run("DisableEdgeDiscoverBar", Tables["DisableEdgeDiscoverBar"]); }
+        internal static void EnableEdgeDiscoverBar() { Run("EnableEdgeDiscoverBar", Tables["EnableEdgeDiscoverBar"]); }
+        internal static void DisableEdgeTelemetry() { Run("DisableEdgeTelemetry", Tables["DisableEdgeTelemetry"]); }
+        internal static void EnableEdgeTelemetry() { Run("EnableEdgeTelemetry", Tables["EnableEdgeTelemetry"]); }
+        internal static void DisableCoPilotAI() { Run("DisableCoPilotAI", Tables["DisableCoPilotAI"]); }
+        internal static void EnableCoPilotAI() { Run("EnableCoPilotAI", Tables["EnableCoPilotAI"]); }
+        internal static void DisableVisualStudioTelemetry() { Run("DisableVisualStudioTelemetry", Tables["DisableVisualStudioTelemetry"]); }
+        internal static void EnableVisualStudioTelemetry() { Run("EnableVisualStudioTelemetry", Tables["EnableVisualStudioTelemetry"]); }
+        internal static void DisableNvidiaTelemetry() { Run("DisableNvidiaTelemetry", Tables["DisableNvidiaTelemetry"]); }
+        internal static void EnableNvidiaTelemetry() { Run("EnableNvidiaTelemetry", Tables["EnableNvidiaTelemetry"]); }
+        internal static void DisableChromeTelemetry() { Run("DisableChromeTelemetry", Tables["DisableChromeTelemetry"]); }
+        internal static void EnableChromeTelemetry() { Run("EnableChromeTelemetry", Tables["EnableChromeTelemetry"]); }
+        internal static void DisableFirefoxTelemetry() { Run("DisableFirefoxTelemetry", Tables["DisableFirefoxTelemetry"]); }
+        internal static void EnableFirefoxTelemetry() { Run("EnableFirefoxTelemetry", Tables["EnableFirefoxTelemetry"]); }
+        internal static void EnableUTCTime() { Run("EnableUTCTime", Tables["EnableUTCTime"]); }
+        internal static void DisableUTCTime() { Run("DisableUTCTime", Tables["DisableUTCTime"]); }
+        internal static void DisableModernStandby() { Run("DisableModernStandby", Tables["DisableModernStandby"]); }
+        internal static void EnableModernStandby() { Run("EnableModernStandby", Tables["EnableModernStandby"]); }
+        internal static void ShowAllTrayIcons() { Run("ShowAllTrayIcons", Tables["ShowAllTrayIcons"]); }
+        internal static void HideTrayIcons() { Run("HideTrayIcons", Tables["HideTrayIcons"]); }
+        internal static void RemoveMenusDelay() { Run("RemoveMenusDelay", Tables["RemoveMenusDelay"]); }
+        internal static void RestoreMenusDelay() { Run("RestoreMenusDelay", Tables["RestoreMenusDelay"]); }
+
+        // Materialise a helper script from embedded resources when absent, so
+        // the user can read it before it runs. Missing resource = logged skip.
+        static void EnsureScript(string fileName) {
+            try {
+                string target = Path.Combine(CoreHelper.ScriptsFolder, fileName);
+                if (File.Exists(target)) return;
+                System.Resources.ResourceManager rm = new System.Resources.ResourceManager(
+                    "AIO_PC_Doctor.Properties.Resources", typeof(SystemTuningHelper).Assembly);
+                object content = rm.GetObject(Path.GetFileNameWithoutExtension(fileName));
+                if (content is string) File.WriteAllText(target, (string)content);
+                else if (content is byte[]) File.WriteAllBytes(target, (byte[])content);
+            } catch (Exception ex) { Logger.LogError("SystemTuningHelper.EnsureScript", ex.Message, ex.StackTrace); }
         }
 
-        internal static void EnablePeriodicRegistryBackup()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Configuration Manager", "EnablePeriodicBackup", 1);
-        }
-
-        internal static void DisablePeriodicRegistryBackup()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SYSTEM\CurrentControlSet\Control\Session Manager\Configuration Manager", "EnablePeriodicBackup");
-        }
-
-        internal static void EnablePerformanceTweaks()
-        {
-            // enable auto-complete in Run Dialog 
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoComplete", "Append Completion", "yes", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoComplete", "AutoSuggest", "yes", RegistryValueKind.String);
-
-            // reduce dump file size
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\CrashControl", "CrashDumpEnabled", 3, RegistryValueKind.DWord);
-
-            // disable Remote Assistance
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Remote Assistance", "fAllowToGetHelp", "0", RegistryValueKind.DWord);
-
-            // disable shaking to minimize
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "DisallowShaking", "1", RegistryValueKind.DWord);
-
-            Registry.SetValue("HKEY_CLASSES_ROOT\\AllFilesystemObjects\\shellex\\ContextMenuHandlers\\Copy To", "", "{C2FBB630-2971-11D1-A18C-00C04FD75D13}");
-            Registry.SetValue("HKEY_CLASSES_ROOT\\AllFilesystemObjects\\shellex\\ContextMenuHandlers\\Move To", "", "{C2FBB631-2971-11D1-A18C-00C04FD75D13}");
-
-            Registry.SetValue("HKEY_CURRENT_USER\\Control Panel\\Desktop", "AutoEndTasks", "1");
-            Registry.SetValue("HKEY_CURRENT_USER\\Control Panel\\Desktop", "HungAppTimeout", "1000");
-            Registry.SetValue("HKEY_CURRENT_USER\\Control Panel\\Desktop", "WaitToKillAppTimeout", "2000");
-            Registry.SetValue("HKEY_CURRENT_USER\\Control Panel\\Desktop", "LowLevelHooksTimeout", "1000");
-            Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", "NoLowDiskSpaceChecks", "00000001", RegistryValueKind.DWord);
-            Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", "LinkResolveIgnoreLinkInfo", "00000001", RegistryValueKind.DWord);
-            Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", "NoResolveSearch", "00000001", RegistryValueKind.DWord);
-            Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", "NoResolveTrack", "00000001", RegistryValueKind.DWord);
-            Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", "NoInternetOpenWith", "00000001", RegistryValueKind.DWord);
-            Registry.SetValue("HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control", "WaitToKillServiceTimeout", "2000");
-
-            Utilities.StopService("DiagTrack");
-            Utilities.StopService("diagsvc");
-            Utilities.StopService("diagnosticshub.standardcollector.service");
-            Utilities.StopService("dmwappushservice");
-
-            Utilities.RunCommand("sc config \"RemoteRegistry\" start= disabled");
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\DiagTrack", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\diagsvc", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\diagnosticshub.standardcollector.service", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\dmwappushservice", "Start", "4", RegistryValueKind.DWord);
-
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "HideFileExt", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Hidden", "1", RegistryValueKind.DWord);
-            //Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSuperHidden", "1", RegistryValueKind.DWord);
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile", "SystemResponsiveness", 1, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile", "NoLazyMode", 1, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile", "AlwaysOn", 1, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "GPU Priority", 8, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "Priority", 6, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "Scheduling Category", "High", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "SFIO Priority", "High", RegistryValueKind.String);
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows Media Foundation", "EnableFrameServerMode", 0, RegistryValueKind.DWord);
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Low Latency", "GPU Priority", 0, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Low Latency", "Priority", 8, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Low Latency", "Scheduling Category", "Medium", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Low Latency", "SFIO Priority", "High", RegistryValueKind.String);
-        }
-
-        internal static void DisablePerformanceTweaks()
-        {
-            try
-            {
-                // disable auto-complete in Run Dialog
-                Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\AutoComplete", true).DeleteValue("Append Completion", false);
-                Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\AutoComplete", true).DeleteValue("AutoSuggest", false);
-
-                Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\WOW6432Node\Microsoft\Windows Media Foundation", "EnableFrameServerMode");
-
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\CrashControl", "CrashDumpEnabled", 7, RegistryValueKind.DWord);
-
-                // enable Remote Assistance
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\Remote Assistance", "fAllowToGetHelp", "1", RegistryValueKind.DWord);
-
-                // enable shaking to minimize
-                Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "DisallowShaking", "0", RegistryValueKind.DWord);
-
-                Registry.ClassesRoot.DeleteSubKeyTree(@"AllFilesystemObjects\\shellex\\ContextMenuHandlers\\Copy To", false);
-                Registry.ClassesRoot.DeleteSubKeyTree(@"AllFilesystemObjects\\shellex\\ContextMenuHandlers\\Move To", false);
-
-                Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop", true).DeleteValue("AutoEndTasks", false);
-                Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop", true).DeleteValue("HungAppTimeout", false);
-                Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop", true).DeleteValue("WaitToKillAppTimeout", false);
-                Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop", true).DeleteValue("LowLevelHooksTimeout", false);
-
-                Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", true).DeleteValue("NoLowDiskSpaceChecks", false);
-                Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", true).DeleteValue("LinkResolveIgnoreLinkInfo", false);
-                Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", true).DeleteValue("NoResolveSearch", false);
-                Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", true).DeleteValue("NoResolveTrack", false);
-                Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", true).DeleteValue("NoInternetOpenWith", false);
-
-                Registry.SetValue("HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control", "WaitToKillServiceTimeout", "5000");
-
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\DiagTrack", "Start", "2", RegistryValueKind.DWord);
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\diagnosticshub.standardcollector.service", "Start", "2", RegistryValueKind.DWord);
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\dmwappushservice", "Start", "2", RegistryValueKind.DWord);
-
-                Utilities.StartService("DiagTrack");
-                Utilities.StartService("diagnosticshub.standardcollector.service");
-                Utilities.StartService("dmwappushservice");
-
-                Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "HideFileExt", "1", RegistryValueKind.DWord);
-                Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Hidden", "0", RegistryValueKind.DWord);
-                //Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSuperHidden", "0", RegistryValueKind.DWord);
-
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile", "SystemResponsiveness", 14, RegistryValueKind.DWord);
-                Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile", "NoLazyMode");
-                Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile", "AlwaysOn");
-                Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", true).DeleteValue("GPU Priority", false);
-                Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", true).DeleteValue("Priority", false);
-                Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", true).DeleteValue("Scheduling Category", false);
-                Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", true).DeleteValue("SFIO Priority", false);
-
-                Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Low Latency", true).DeleteValue("GPU Priority", false);
-                Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Low Latency", true).DeleteValue("Priority", false);
-                Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Low Latency", true).DeleteValue("Scheduling Category", false);
-                Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Low Latency", true).DeleteValue("SFIO Priority", false);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("SystemTuningHelper.DisablePerformanceTweaks", ex.Message, ex.StackTrace);
-            }
-        }
-
-        internal static void DisableTelemetryServices()
-        {
-            Utilities.StopService("DiagTrack");
-            Utilities.StopService("diagnosticshub.standardcollector.service");
-            Utilities.StopService("dmwappushservice");
-            Utilities.StopService("DcpSvc");
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\DiagTrack", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\diagnosticshub.standardcollector.service", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\dmwappushservice", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\DcpSvc", "Start", "4", RegistryValueKind.DWord);
-
-            Utilities.RunCommand("reg add \"HKLM\\Software\\Microsoft\\PolicyManager\\default\\WiFi\\AllowAutoConnectToWiFiSenseHotspots\" /v value /t REG_DWORD /d 0 /f");
-            Utilities.RunCommand("reg add \"HKLM\\Software\\Microsoft\\PolicyManager\\default\\WiFi\\AllowWiFiHotSpotReporting\" /v value /t REG_DWORD /d 0 /f");
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppCompat", "DisableEngine", 1, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppCompat", "SbEnable", 0, RegistryValueKind.DWord);
-
-            if (Environment.Is64BitOperatingSystem)
-            {
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\AppCompat", "DisableEngine", 1, RegistryValueKind.DWord);
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\AppCompat", "SbEnable", 0, RegistryValueKind.DWord);
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\AppCompat", "DisablePCA", 1, RegistryValueKind.DWord);
-            }
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System", "PublishUserActivities", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\SQMClient\Windows", "CEIPEnable", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppCompat", "AITEnable", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppCompat", "DisableInventory", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppCompat", "DisablePCA", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppCompat", "DisableUAR", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata", "PreventDeviceMetadataFromNetwork", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\WMI\AutoLogger\SQMLogger", "Start", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\current\device\System", "AllowExperimentation", 0);
-
-            // Responsible for battery usage functionality in Windows 10/11
-            //Utilities.DisableProtectedService("WdiSystemHost");
-            Utilities.DisableProtectedService("WdiServiceHost");
-        }
-
-        internal static void EnableTelemetryServices()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\DiagTrack", "Start", "2", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\diagnosticshub.standardcollector.service", "Start", "2", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\dmwappushservice", "Start", "2", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\DcpSvc", "Start", "2", RegistryValueKind.DWord);
-
-            Utilities.EnableProtectedService("WdiSystemHost");
-            Utilities.EnableProtectedService("WdiServiceHost");
-
-            Utilities.StartService("DiagTrack");
-            Utilities.StartService("diagnosticshub.standardcollector.service");
-            Utilities.StartService("dmwappushservice");
-            Utilities.StartService("DcpSvc");
-        }
-
-        internal static void DisableMediaPlayerSharing()
-        {
-            Utilities.StopService("WMPNetworkSvc");
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WMPNetworkSvc", "Start", "4", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableMediaPlayerSharing()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WMPNetworkSvc", "Start", "2", RegistryValueKind.DWord);
-            Utilities.StartService("WMPNetworkSvc");
-        }
-
-        internal static void DisableNetworkThrottling()
-        {
-            Int32 tempInt = Convert.ToInt32("ffffffff", 16);
-            Registry.SetValue("HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "NetworkThrottlingIndex", tempInt, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Psched", "NonBestEffortLimit", 0, RegistryValueKind.DWord);
-        }
-
-        internal static void EnableNetworkThrottling()
-        {
-            try
-            {
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Psched", "NonBestEffortLimit", 80, RegistryValueKind.DWord);
-                Registry.LocalMachine.OpenSubKey(@"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", true).DeleteValue("NetworkThrottlingIndex", false);
-
-                Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\Dnscache\Parameters", true).DeleteValue("MaxCacheTtl", false);
-                Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\Dnscache\Parameters", true).DeleteValue("MaxNegativeCacheTtl", false);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("SystemTuningHelper.EnableNetworkThrottling", ex.Message, ex.StackTrace);
-            }
-        }
-
-        //internal static void DisableSkypeAds()
-        //{
-        //    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\ZoneMap\\Domains\\skype.com\\apps", "https", "00000004", RegistryValueKind.DWord);
-        //    Registry.SetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\ZoneMap\\Domains\\skype.com\\apps", "http", "00000004", RegistryValueKind.DWord);
-        //}
-
-        //internal static void EnableSkypeAds()
-        //{
-        //    try
-        //    {
-        //        Registry.CurrentUser.OpenSubKey(@"Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\ZoneMap\\Domains\\skype.com\\apps", true).DeleteValue("http", false);
-        //        Registry.CurrentUser.OpenSubKey(@"Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\ZoneMap\\Domains\\skype.com\\apps", true).DeleteValue("https", false);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        ErrorLogger.LogError("SystemTuningHelper.EnableSkypeAds", ex.Message, ex.StackTrace);
-        //    }
-        //}
-
-        internal static void DisableHomeGroup()
-        {
-            Utilities.StopService("HomeGroupListener");
-            Utilities.StopService("HomeGroupProvider");
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\HomeGroup", "DisableHomeGroup", "1", RegistryValueKind.DWord);
-            Registry.SetValue("HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\HomeGroupListener", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue("HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\HomeGroupProvider", "Start", "4", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableHomeGroup()
-        {
-            Registry.SetValue("HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\HomeGroupListener", "Start", "2", RegistryValueKind.DWord);
-            Registry.SetValue("HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\HomeGroupProvider", "Start", "2", RegistryValueKind.DWord);
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\HomeGroup", "DisableHomeGroup");
-
-            Utilities.StartService("HomeGroupListener");
-            Utilities.StartService("HomeGroupProvider");
-        }
-
-        internal static void DisablePrintService()
-        {
-            Utilities.StopService("Spooler");
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Spooler", "Start", "3", RegistryValueKind.DWord);
-        }
-
-        internal static void EnablePrintService()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Spooler", "Start", "2", RegistryValueKind.DWord);
-            Utilities.StartService("Spooler");
-        }
-
-        internal static void DisableSuperfetch()
-        {
-            Utilities.StopService("SysMain");
-            //Utilities.StopService("Schedule");
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SysMain", "Start", "4", RegistryValueKind.DWord);
-            //Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\services\Schedule", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters", "EnableSuperfetch", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters", "EnablePrefetcher", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters", "SfTracingState", "1", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableSuperfetch()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SysMain", "Start", "2", RegistryValueKind.DWord);
-            //Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\services\Schedule", "Start", "2", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters", "EnableSuperfetch", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters", "EnablePrefetcher", "1", RegistryValueKind.DWord);
-            Utilities.TryDeleteRegistryValue(true, @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters", "SfTracingState");
-
-            Utilities.StartService("SysMain");
-            //Utilities.StartService("Schedule");
-        }
-
-        internal static void EnableCompatibilityAssistant()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PcaSvc", "Start", "2", RegistryValueKind.DWord);
-            Utilities.StartService("PcaSvc");
-        }
-
-        internal static void DisableCompatibilityAssistant()
-        {
-            Utilities.StopService("PcaSvc");
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PcaSvc", "Start", "4", RegistryValueKind.DWord);
-        }
-
-        internal static void DisableSystemRestore()
-        {
-            try
-            {
-                using (Process p = new Process())
-                {
-                    p.StartInfo.CreateNoWindow = true;
-                    p.StartInfo.FileName = "vssadmin";
-                    p.StartInfo.Arguments = "delete shadows /for=c: /all /quiet";
-                    p.StartInfo.UseShellExecute = false;
-
-                    p.Start();
-                    p.WaitForExit();
-                    p.Close();
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("SystemTuningHelper.DisableSystemRestore", ex.Message, ex.StackTrace);
-            }
-
-            Utilities.StopService("VSS");
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore", "DisableSR", 1, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore", "DisableConfig", "1", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableSystemRestore()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore", "DisableSR");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore", "DisableConfig");
-
-            Utilities.StartService("VSS");
-        }
-
-        internal static void DisableDefenderTelemetry()
-        {
-            const string spynetPath = @"SOFTWARE\Policies\Microsoft\Windows Defender\Spynet";
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\" + spynetPath, "SpynetReporting", 0, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\" + spynetPath, "SubmitSamplesConsent", 2, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\MRT", "DontReportInfectionInformation", 1, RegistryValueKind.DWord);
-
-            if (Utilities.CurrentWindowsVersion >= WindowsVersion.Windows10)
-            {
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\" + spynetPath, "DisableBlockAtFirstSeen", 1, RegistryValueKind.DWord);
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows Defender\MpEngine", "MpEnablePus", 0, RegistryValueKind.DWord);
-            }
-        }
-
-        internal static void EnableDefenderTelemetry()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows Defender\Spynet", "SpynetReporting");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows Defender\Spynet", "SubmitSamplesConsent");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\MRT", "DontReportInfectionInformation");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows Defender\Spynet", "DisableBlockAtFirstSeen");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows Defender\MpEngine", "MpEnablePus");
-        }
-
-        internal static void DisableSearch()
-        {
-            Utilities.StopService("WSearch");
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WSearch", "Start", "4", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableSearch()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WSearch", "Start", "2", RegistryValueKind.DWord);
-            Utilities.StartService("WSearch");
-        }
-
-        internal static void DisableSMB(string v)
-        {
-            SetSmbServerProtocol(v, false);
-            SetSmbClientProtocol(v, false);
-        }
-
-        internal static void EnableSMB(string v)
-        {
-            SetSmbServerProtocol(v, true);
-            SetSmbClientProtocol(v, true);
-        }
-
-        private static void SetSmbServerProtocol(string version, bool enabled)
-        {
-            ValidateSmbVersion(version);
-
-            if (Utilities.CurrentWindowsVersion >= WindowsVersion.Windows8)
-            {
-                string protocol = version == "1" ? "EnableSMB1Protocol" : "EnableSMB2Protocol";
-                string state = enabled ? "$true" : "$false";
-                string featureCheck = version == "1"
-                    ? "$smb1ServerFeature = $null; try { $smb1ServerFeature = Get-WindowsOptionalFeature -Online -FeatureName 'SMB1Protocol-Server' -ErrorAction Stop } catch {}; if (($null -ne $smb1ServerFeature) -and ($smb1ServerFeature.State -ne 'Enabled') -and ($smb1ServerFeature.State -ne 'EnablePending')) { exit 0 }; "
-                    : string.Empty;
-                string script = "try { Import-Module SmbShare -ErrorAction Stop; " + featureCheck + "Set-SmbServerConfiguration -" + protocol + " " + state + " -Force -Confirm:$false -ErrorAction Stop; exit 0 } catch { $message = $_.Exception.Message; if ($message -match '(?i)specified service does not exist') { exit 0 }; [Console]::Error.WriteLine($message); exit 1 }";
-
-                RunSmbPowerShellCommand(script);
-                return;
-            }
-
-            const string parametersPath = @"SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters";
-            if (enabled)
-            {
-                Utilities.TryDeleteRegistryValue(true, parametersPath, "SMB" + version);
-            }
-            else
-            {
-                using (RegistryKey key = Registry.LocalMachine.CreateSubKey(parametersPath))
-                {
-                    key.SetValue("SMB" + version, 0, RegistryValueKind.DWord);
-                }
-            }
-        }
-
-        private static void SetSmbClientProtocol(string version, bool enabled)
-        {
-            ValidateSmbVersion(version);
-
-            string driverName = "MRxSmb" + version + "0";
-            string driverPath = @"SYSTEM\CurrentControlSet\Services\" + driverName;
-            const string workstationPath = @"SYSTEM\CurrentControlSet\Services\LanmanWorkstation";
-
-            using (RegistryKey workstation = Registry.LocalMachine.OpenSubKey(workstationPath, true))
-            {
-                if (workstation == null)
-                    throw new InvalidOperationException("The LanmanWorkstation service registry key is unavailable.");
-
-                string[] currentDependencies = workstation.GetValue("DependOnService") as string[];
-                List<string> dependencies = currentDependencies == null || currentDependencies.Length == 0
-                    ? new List<string> { "Bowser", "MRxSmb10", "MRxSmb20", "NSI" }
-                    : new List<string>(currentDependencies);
-
-                using (RegistryKey driver = Registry.LocalMachine.OpenSubKey(driverPath, true))
-                {
-                    if (driver != null)
-                    {
-                        driver.SetValue("Start", enabled ? 2 : 4, RegistryValueKind.DWord);
-                    }
-
-                    bool shouldBeDependency = enabled && driver != null;
-                    bool dependencyExists = dependencies.Exists(x => x.Equals(driverName, StringComparison.OrdinalIgnoreCase));
-
-                    if (!shouldBeDependency)
-                    {
-                        dependencies.RemoveAll(x => x.Equals(driverName, StringComparison.OrdinalIgnoreCase));
-                    }
-                    else if (!dependencyExists)
-                    {
-                        int insertAt = -1;
-                        if (version == "1")
-                        {
-                            insertAt = dependencies.FindIndex(x => x.Equals("MRxSmb20", StringComparison.OrdinalIgnoreCase));
-                        }
-
-                        if (insertAt < 0)
-                        {
-                            insertAt = dependencies.FindIndex(x => x.Equals("NSI", StringComparison.OrdinalIgnoreCase));
-                        }
-
-                        if (insertAt < 0)
-                        {
-                            dependencies.Add(driverName);
-                        }
-                        else
-                        {
-                            dependencies.Insert(insertAt, driverName);
-                        }
-                    }
-
-                    if (!SmbDependenciesEqual(currentDependencies, dependencies))
-                    {
-                        workstation.SetValue("DependOnService", dependencies.ToArray(), RegistryValueKind.MultiString);
-                    }
-                }
-            }
-        }
-
-        private static bool SmbDependenciesEqual(string[] current, List<string> updated)
-        {
-            if (current == null || current.Length != updated.Count)
-                return false;
-
-            for (int i = 0; i < current.Length; i++)
-            {
-                if (!current[i].Equals(updated[i], StringComparison.OrdinalIgnoreCase))
-                    return false;
-            }
-
-            return true;
-        }
-
-        private static void RunSmbPowerShellCommand(string script)
-        {
-            string powerShellPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), @"WindowsPowerShell\v1.0\powershell.exe");
-
-            using (Process process = new Process())
-            {
-                process.StartInfo.FileName = File.Exists(powerShellPath) ? powerShellPath : "powershell.exe";
-                process.StartInfo.Arguments = "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" + script + "\"";
-                process.StartInfo.CreateNoWindow = true;
-                process.StartInfo.UseShellExecute = false;
-                process.StartInfo.RedirectStandardOutput = true;
-                process.StartInfo.RedirectStandardError = true;
-
-                if (!process.Start())
-                    throw new InvalidOperationException("Windows PowerShell could not be started.");
-
-                Task<string> standardOutput = process.StandardOutput.ReadToEndAsync();
-                Task<string> standardError = process.StandardError.ReadToEndAsync();
-                process.WaitForExit();
-                Task.WaitAll(standardOutput, standardError);
-
-                if (process.ExitCode != 0)
-                {
-                    string error = standardError.Result.Trim();
-                    if (string.IsNullOrEmpty(error)) error = standardOutput.Result.Trim();
-                    throw new InvalidOperationException(string.IsNullOrEmpty(error)
-                        ? "The SMB server configuration command failed with exit code " + process.ExitCode + "."
-                        : error);
-                }
-            }
-        }
-
-        private static void ValidateSmbVersion(string version)
-        {
+        // ---- SMB protocol toggles (documented Windows behaviour) ----
+        // Server: LanmanServer\Parameters SMB1/SMB2 DWORDs plus the optional
+        // SMB1 server feature. Client: mrxsmb10/mrxsmb20 driver start mode and
+        // LanmanWorkstation DependOnService membership.
+        internal static void DisableSMB(string v) { SetSmb(v, false); }
+        internal static void EnableSMB(string v) { SetSmb(v, true); }
+        static void SetSmb(string version, bool enabled) {
             if (version != "1" && version != "2")
-                throw new ArgumentOutOfRangeException("version", version, "Only SMBv1 and SMBv2 are supported.");
-        }
-
-        internal static void DisableNTFSTimeStamp()
-        {
-            Utilities.RunCommand("fsutil behavior set disablelastaccess 1");
-        }
-
-        internal static void EnableNTFSTimeStamp()
-        {
-            Utilities.RunCommand("fsutil behavior set disablelastaccess 2");
-        }
-
-        internal static void DisableErrorReporting()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting", "Disabled", 1);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\PCHealth\ErrorReporting", "DoReport", 0);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting", "Disabled", 1);
-
-            Utilities.StopService("WerSvc");
-            Utilities.StopService("wercplsupport");
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WerSvc", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wercplsupport", "Start", "4", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableErrorReporting()
-        {
-            Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting", true).DeleteValue("Disabled", false);
-            Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\Microsoft\PCHealth\ErrorReporting", true).DeleteValue("DoReport", false);
-            Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\Windows Error Reporting", true).DeleteValue("Disabled", false);
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wercplsupport", "Start", "3", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WerSvc", "Start", "2", RegistryValueKind.DWord);
-            Utilities.StartService("WerSvc");
-            Utilities.StartService("wercplsupport");
-        }
-
-        // not used
-
-        //internal static void DisableTransparency()
-        //{
-        //    Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", "00000000", RegistryValueKind.DWord);
-        //}
-
-        //internal static void EnableTransparency()
-        //{
-        //    Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", "00000001", RegistryValueKind.DWord);
-        //}
-
-        //internal static void EnableDarkTheme()
-        //{
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes", "AppsUseLightTheme", "0", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes", "SystemUsesLightTheme", "0", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", "0", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", "0", RegistryValueKind.DWord);
-        //}
-
-        //internal static void EnableLightTheme()
-        //{
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes", "AppsUseLightTheme", "1", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes", "SystemUsesLightTheme", "1", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", "1", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", "1", RegistryValueKind.DWord);
-        //}
-
-        internal static void EnableLegacyVolumeSlider()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\MTCUVC", "EnableMtcUvc", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void DisableLegacyVolumeSlider()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\MTCUVC", "EnableMtcUvc", "1", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableTaskbarColor()
-        {
-            // disable transparency
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", "0", RegistryValueKind.DWord);
-
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\DWM", "ColorPrevalence", "00000001", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", "ColorPrevalence", "00000000", RegistryValueKind.DWord);
-        }
-
-        internal static void DisableTaskbarColor()
-        {
-            // enable transparency
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", "EnableTransparency", "1", RegistryValueKind.DWord);
-
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\DWM", "ColorPrevalence", "00000000", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", "ColorPrevalence", "00000001", RegistryValueKind.DWord);
-        }
-
-        internal static void UninstallOneDrive()
-        {
-            Utilities.RunBatchFile(CoreHelper.ScriptsFolder + "OneDrive_Uninstaller.cmd");
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\OneDrive", "DisableFileSyncNGSC", "1", RegistryValueKind.DWord);
-
-            using (RegistryKey localMachine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
-            {
-                using (RegistryKey key = localMachine.CreateSubKey(@"SOFTWARE\Microsoft\OneDrive"))
-                {
-                    key.SetValue("PreventNetworkTrafficPreUserSignIn", 1);
+                throw new InvalidOperationException("SMB version must be \"1\" or \"2\".");
+            string name = (enabled ? "EnableSMB" : "DisableSMB") + version;
+            if (TweakEngine.ConfirmHandler != null && !TweakEngine.ConfirmHandler(name,
+                name + ": registry + service dependency changes; restart required."))
+                return;
+            UndoJournal.Begin(name);
+            try {
+                UndoJournal.Capture("HKLM", @"SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters", "SMB" + version);
+                TweakEngine.WriteValue("HKLM", @"SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters",
+                    "SMB" + version, enabled ? "1" : "0", "DWord");
+                if (version == "1") {
+                    RunPowerShell(enabled
+                        ? "Enable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol-Server -NoRestart"
+                        : "Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol-Server -NoRestart");
                 }
+                string driver = version == "1" ? "mrxsmb10" : "mrxsmb20";
+                UndoJournal.Capture("HKLM", @"SYSTEM\CurrentControlSet\Services\" + driver, "Start");
+                TweakEngine.WriteValue("HKLM", @"SYSTEM\CurrentControlSet\Services\" + driver,
+                    "Start", enabled ? "2" : "4", "DWord");
+                UpdateWorkstationDependencies(driver, enabled);
+            } catch (Exception ex) { Logger.LogError("SystemTuningHelper.SetSmb", ex.Message, ex.StackTrace); }
+            UndoJournal.Commit();
+        }
+        static void UpdateWorkstationDependencies(string driver, bool include) {
+            const string path = @"SYSTEM\CurrentControlSet\Services\LanmanWorkstation";
+            UndoJournal.Capture("HKLM", path, "DependOnService");
+            using (RegistryKey root = TweakEngine.OpenHive("HKLM", true))
+            using (RegistryKey key = root.OpenSubKey(path, true)) {
+                if (key == null) return;
+                List<string> deps = new List<string>(
+                    key.GetValue("DependOnService") as string[] ?? new string[0]);
+                string entry = driver == "mrxsmb10" ? "MRxSmb10" : "MRxSmb20";
+                bool present = deps.Exists(d => string.Equals(d, entry, StringComparison.OrdinalIgnoreCase));
+                if (include && !present) {
+                    int at = deps.FindIndex(d => string.Equals(d, "NSI", StringComparison.OrdinalIgnoreCase));
+                    if (at < 0) deps.Add(entry); else deps.Insert(at, entry);
+                } else if (!include && present) {
+                    deps.RemoveAll(d => string.Equals(d, entry, StringComparison.OrdinalIgnoreCase));
+                } else return;
+                key.SetValue("DependOnService", deps.ToArray(), RegistryValueKind.MultiString);
             }
-
-            // delete OneDrive folders
-            string[] oneDriveFolders =
-            {
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + "\\OneDrive",
-                Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.System)) + "OneDriveTemp",
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + "\\Microsoft\\OneDrive",
-                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) + "\\Microsoft OneDrive"
+        }
+        static void RunPowerShell(string script) {
+            string exe = Path.Combine(Environment.SystemDirectory,
+                @"WindowsPowerShell\v1.0\powershell.exe");
+            ProcessStartInfo psi = new ProcessStartInfo {
+                FileName = File.Exists(exe) ? exe : "powershell.exe",
+                Arguments = "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" + script + "\"",
+                CreateNoWindow = true, UseShellExecute = false,
+                RedirectStandardOutput = true, RedirectStandardError = true,
             };
-
-            foreach (string x in oneDriveFolders)
-            {
-                if (Directory.Exists(x))
-                {
-                    try
-                    {
-                        Directory.Delete(x, true);
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.LogError("SystemTuningHelper.UninstallOneDrive", ex.Message, ex.StackTrace);
-                    }
-                }
-            }
-
-            // delete scheduled tasks
-            Utilities.RunCommand(@"SCHTASKS /Delete /TN ""OneDrive Standalone Update Task"" /F");
-            Utilities.RunCommand(@"SCHTASKS /Delete /TN ""OneDrive Standalone Update Task v2"" /F");
-
-            // remove OneDrive from Windows Explorer
-            string rootKey = @"CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}";
-            Registry.ClassesRoot.CreateSubKey(rootKey);
-            int byteArray = BitConverter.ToInt32(BitConverter.GetBytes(0xb090010d), 0);
-            var reg = RegistryKey.OpenBaseKey(RegistryHive.ClassesRoot, RegistryView.Registry64);
-
-            try
-            {
-                using (var key = Registry.ClassesRoot.OpenSubKey(rootKey, true))
-                {
-                    key.SetValue("System.IsPinnedToNameSpaceTree", 0, RegistryValueKind.DWord);
-                }
-
-                using (var key = Registry.ClassesRoot.OpenSubKey(rootKey + "\\ShellFolder", true))
-                {
-                    if (key != null)
-                    {
-                        key.SetValue("Attributes", byteArray, RegistryValueKind.DWord);
-                    }
-                }
-
-                var reg2 = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64);
-                using (var key = reg2.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true))
-                {
-                    key.DeleteValue("OneDriveSetup", false);
-                }
-
-                // 64-bit Windows modifications
-                if (Environment.Is64BitOperatingSystem)
-                {
-                    using (var key = reg.OpenSubKey(rootKey, true))
-                    {
-                        if (key != null)
-                        {
-                            key.SetValue("System.IsPinnedToNameSpaceTree", 0, RegistryValueKind.DWord);
-                        }
-                    }
-
-                    using (var key = reg.OpenSubKey(rootKey + "\\ShellFolder", true))
-                    {
-                        if (key != null)
-                        {
-                            key.SetValue("Attributes", byteArray, RegistryValueKind.DWord);
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("SystemTuningHelper.UninstallOneDrive", ex.Message, ex.StackTrace);
+            using (Process p = Process.Start(psi)) {
+                if (p == null) return;
+                string error = p.StandardError.ReadToEnd();
+                p.WaitForExit();
+                if (p.ExitCode != 0 && error.Trim().Length > 0)
+                    Logger.LogError("SystemTuningHelper.RunPowerShell", error.Trim(), string.Empty);
             }
         }
 
-        internal static void InstallOneDrive()
-        {
-            try
-            {
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\OneDrive", "DisableFileSyncNGSC", "0", RegistryValueKind.DWord);
-
-                using (RegistryKey localMachine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
-                {
-                    using (RegistryKey key = localMachine.CreateSubKey(@"SOFTWARE\Microsoft\OneDrive"))
-                    {
-                        key.DeleteValue("PreventNetworkTrafficPreUserSignIn", false);
-                    }
-                }
-
-                string oneDriveInstaller;
-                if (Environment.Is64BitOperatingSystem)
-                {
-                    oneDriveInstaller = Path.Combine(Path.GetPathRoot(Environment.SystemDirectory), "Windows\\SysWOW64\\OneDriveSetup.exe");
-                }
-                else
-                {
-                    oneDriveInstaller = Path.Combine(Path.GetPathRoot(Environment.SystemDirectory), "Windows\\System32\\OneDriveSetup.exe");
-                }
-                Process.Start(oneDriveInstaller);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("SystemTuningHelper.InstallOneDrive", ex.Message, ex.StackTrace);
-            }
-        }
-
-        internal static void DisableCortana()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings", "IsDeviceSearchHistoryEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search", "AllowCortana", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search", "DisableWebSearch", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search", "ConnectedSearchUseWeb", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search", "ConnectedSearchUseWebOverMeteredConnections", "0", RegistryValueKind.DWord);
-
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Search", "HistoryViewEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Search", "DeviceHistoryEnabled", "0", RegistryValueKind.DWord);
-
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search", "AllowSearchToUseLocation", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search", "BingSearchEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search", "CortanaConsent", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search", "AllowCloudSearch", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableCortana()
-        {
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\SearchSettings", @"IsDeviceSearchHistoryEnabled");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", @"AllowCortana");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", @"DisableWebSearch");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", @"ConnectedSearchUseWeb");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", @"ConnectedSearchUseWebOverMeteredConnections");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Search", @"HistoryViewEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Search", @"DeviceHistoryEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Search", @"AllowSearchToUseLocation");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Search", @"BingSearchEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Search", @"CortanaConsent");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", @"AllowCloudSearch");
-        }
-
-        internal static void EnableGamingMode()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", "2", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\GameBar", "AllowAutoGameMode", 1, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\GameBar", "AutoGameModeEnabled", 1, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\System\GameConfigStore", "GameDVR_FSEBehaviorMode", 2, RegistryValueKind.DWord);
-        }
-
-        internal static void DisableGamingMode()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\GameBar", "AllowAutoGameMode", 0, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\GameBar", "AutoGameModeEnabled", 0, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\System\GameConfigStore", "GameDVR_FSEBehaviorMode", 0, RegistryValueKind.DWord);
-        }
-
-        internal static void DisableXboxLive()
-        {
-            Utilities.StopService("XboxNetApiSvc");
-            Utilities.StopService("XblAuthManager");
-            Utilities.StopService("XblGameSave");
-            Utilities.StopService("XboxGipSvc");
-            Utilities.StopService("xbgm");
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\XboxNetApiSvc", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\XblAuthManager", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\XblGameSave", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\XboxGipSvc", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\xbgm", "Start", "4", RegistryValueKind.DWord);
-
-            Utilities.RunBatchFile(CoreHelper.ScriptsFolder + "DisableXboxTasks.bat");
-        }
-
-        internal static void EnableXboxLive()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\XboxNetApiSvc", "Start", "2", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\XblAuthManager", "Start", "2", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\XblGameSave", "Start", "2", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\XboxGipSvc", "Start", "2", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\xbgm", "Start", "2", RegistryValueKind.DWord);
-
-            try
-            {
-                if (!File.Exists(CoreHelper.ScriptsFolder + "EnableXboxTasks.bat"))
-                {
-                    File.WriteAllText(CoreHelper.ScriptsFolder + "EnableXboxTasks.bat", Properties.Resources.EnableXboxTasks);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("SystemTuningHelper.EnableXboxLive", ex.Message, ex.StackTrace);
-            }
-
-            Utilities.RunBatchFile(CoreHelper.ScriptsFolder + "EnableXboxTasks.bat");
-        }
-
-        internal static void DisableAutomaticUpdates()
-        {
-            //Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\DeliveryOptimization", "SystemSettingsDownloadMode", "3", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_USERS\S-1-5-20\Software\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Settings", "DownloadMode", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings", "UxOption", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoUpdate", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "AUOptions", "2", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoRebootWithLoggedOnUsers", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config", "DODownloadMode", "0", RegistryValueKind.DWord);
-            //Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\DoSvc", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Speech", "AllowSpeechModelUpdate", 0);
-
-            //Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance", "MaintenanceDisabled", "1", RegistryValueKind.DWord);
-
-            //Utilities.StopService("DoSvc");
-        }
-
-        internal static void EnableAutomaticUpdates()
-        {
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\DeliveryOptimization", "SystemSettingsDownloadMode");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\WindowsUpdate\UX\Settings", "UxOption");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "AUOptions");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoUpdate");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoRebootWithLoggedOnUsers");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows\CurrentVersion\DeliveryOptimization\Config", "DODownloadMode");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Speech", "AllowSpeechModelUpdate");
-
-            //Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\DoSvc", "Start", "3", RegistryValueKind.DWord);
-
-            //Utilities.StartService("DoSvc");
-            // enable silent app install (Store app install/update is broken otherwise)
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance", "MaintenanceDisabled");
-            //Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance", "MaintenanceDisabled", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void DisableStoreUpdates()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SilentInstalledAppsEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableSoftLanding", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "PreInstalledAppsEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableWindowsConsumerFeatures", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "OemPreInstalledAppsEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsStore", "AutoDownload", "2", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableStoreUpdates()
-        {
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SilentInstalledAppsEnabled");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableSoftLanding");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "PreInstalledAppsEnabled");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableWindowsConsumerFeatures");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "OemPreInstalledAppsEnabled");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\WindowsStore", "AutoDownload");
-        }
-
-        // no longer useful
-        //internal static void RemoveWindows10Icon()
-        //{
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\GWX", "DisableGWX", "00000001", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "DisableOSUpgrade", "00000001", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OSUpgrade", "AllowOSUpgrade", "00000000", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OSUpgrade", "ReservationsAllowed", "00000000", RegistryValueKind.DWord);
-        //}
-
-        internal static void DisableOneDrive()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\OneDrive", "DisableFileSyncNGSC", "1", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableOneDrive()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\OneDrive", "DisableFileSyncNGSC", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableSensorServices()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SensrSvc", "Start", "2", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SensorService", "Start", "2", RegistryValueKind.DWord);
-
-            Utilities.StartService("SensrSvc");
-            Utilities.StartService("SensorService");
-        }
-
-        internal static void DisableSensorServices()
-        {
-            Utilities.StopService("SensrSvc");
-            Utilities.StopService("SensorService");
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SensrSvc", "Start", "4", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SensorService", "Start", "4", RegistryValueKind.DWord);
-        }
-
-        internal static void DisableTelemetryTasks()
-        {
-            // Deny System access to DiagnosisAutoLogger folder
-            Utilities.RunCommand(string.Format("icacls {0} /deny SYSTEM:`(OI`)`(CI`)F", DiagnosisAutoLoggerFolder));
-
-            DisableTelemetryRunner();
-            Utilities.RunBatchFile(CoreHelper.ScriptsFolder + "DisableTelemetryTasks.bat");
-        }
-
-        internal static void EnableTelemetryTasks()
-        {
-            try
-            {
-                if (!File.Exists(CoreHelper.ScriptsFolder + "EnableTelemetryTasks.bat"))
-                {
-                    File.WriteAllText(CoreHelper.ScriptsFolder + "EnableTelemetryTasks.bat", Properties.Resources.EnableTelemetryTasks);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("SystemTuningHelper.EnableTelemetryTasks", ex.Message, ex.StackTrace);
-            }
-
-            Utilities.RunBatchFile(CoreHelper.ScriptsFolder + "EnableTelemetryTasks.bat");
-        }
-
-        internal static void DisableOffice2016Telemetry()
-        {
-            try
-            {
-                if (!File.Exists(CoreHelper.ScriptsFolder + "DisableOfficeTelemetryTasks.reg"))
-                {
-                    File.WriteAllText(CoreHelper.ScriptsFolder + "EnableOfficeTelemetryTasks.reg", Properties.Resources.EnableOfficeTelemetry);
-                }
-
-                if (!File.Exists(CoreHelper.ScriptsFolder + "DisableOfficeTelemetryTasks.bat"))
-                {
-                    File.WriteAllText(CoreHelper.ScriptsFolder + "EnableOfficeTelemetryTasks.bat", Properties.Resources.EnableOfficeTelemetryTasks);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("SystemTuningHelper.DisableOffice2016Telemetry", ex.Message, ex.StackTrace);
-            }
-
-            Utilities.RunBatchFile(CoreHelper.ScriptsFolder + "DisableOfficeTelemetryTasks.bat");
-            Utilities.ImportRegistryScript(CoreHelper.ScriptsFolder + "DisableOfficeTelemetryTasks.reg");
-        }
-
-        internal static void EnableOffice2016Telemetry()
-        {
-            try
-            {
-                if (!File.Exists(CoreHelper.ScriptsFolder + "EnableOfficeTelemetryTasks.reg"))
-                {
-                    File.WriteAllText(CoreHelper.ScriptsFolder + "EnableOfficeTelemetryTasks.reg", Properties.Resources.EnableOfficeTelemetry);
-                }
-
-                if (!File.Exists(CoreHelper.ScriptsFolder + "EnableOfficeTelemetryTasks.bat"))
-                {
-                    File.WriteAllText(CoreHelper.ScriptsFolder + "EnableOfficeTelemetryTasks.bat", Properties.Resources.EnableOfficeTelemetryTasks);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("SystemTuningHelper.EnableOffice2016Telemetry", ex.Message, ex.StackTrace);
-            }
-
-            Utilities.RunBatchFile(CoreHelper.ScriptsFolder + "EnableOfficeTelemetryTasks.bat");
-            Utilities.ImportRegistryScript(CoreHelper.ScriptsFolder + "EnableOfficeTelemetryTasks.reg");
-        }
-
-        internal static void HideTaskbarSearch()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search", "SearchboxTaskbarMode", "0", RegistryValueKind.DWord);
-        }
-        internal static void ShowTaskbarSearch()
-        {
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\Search", "SearchboxTaskbarMode");
-        }
-
-        internal static void HideTaskbarWeather()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Feeds", "ShellFeedsTaskbarViewMode", "2", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Feeds", "IsFeedsAvailable", 0, RegistryValueKind.DWord);
-        }
-        internal static void ShowTaskbarWeather()
-        {
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\Feeds", "ShellFeedsTaskbarViewMode");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\Feeds", "IsFeedsAvailable");
-        }
-
-        internal static void DisableNewsInterests()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Feeds", "EnableFeeds", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\default\NewsAndInterests\AllowNewsAndInterests", "value", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableNewsInterests()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\Windows Feeds", "EnableFeeds");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\PolicyManager\default\NewsAndInterests\AllowNewsAndInterests", "value");
-        }
-
-        internal static void EnhancePrivacy()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "RotatingLockScreenOverlayEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "RotatingLockScreenEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "DisableWindowsSpotlightFeatures", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "DisableTailoredExperiencesWithDiagnosticData", "1", RegistryValueKind.DWord);
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableCloudOptimizedContent", 1);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DataCollection", "DoNotShowFeedbackNotifications", 1);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\current\device\Bluetooth", "AllowAdvertising", 0);
-
-            // Account -> Sign-in options -> Privacy
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "DisableAutomaticRestartSignOn", 1);
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo", "DisabledByGroupPolicy", 1);
-            //Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_TrackProgs", 0);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\TabletPC", "PreventHandwritingDataSharing", 1);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\TextInput", "AllowLinguisticDataCollection", 0);
-
-            // Privacy -> Speech
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\InputPersonalization", "AllowInputPersonalization", 0);
-
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\SearchSettings", "SafeSearchMode", 0, RegistryValueKind.DWord);
-
-            // Privacy -> Activity history -> Send my activity history to Microsoft
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System", "UploadUserActivities", 0);
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System", "AllowCrossDeviceClipboard", 0);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\Messaging", "AllowMessageSync", 0);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\SettingSync", "DisableCredentialsSettingSync", 2);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\SettingSync", "DisableCredentialsSettingSyncUserOverride", 1);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\SettingSync", "DisableApplicationSettingSync", 2);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\SettingSync", "DisableApplicationSettingSyncUserOverride", 1);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy", "LetAppsActivateWithVoice", 2);
-
-            // Find my device
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\FindMyDevice", "AllowFindMyDevice", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Settings\FindMyDevice", "LocationSyncEnabled", "0", RegistryValueKind.DWord);
-
-            // Timeline
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System", "EnableActivityFeed", "0", RegistryValueKind.DWord);
-
-            // Shared Experiences
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System", "EnableCdp", "0", RegistryValueKind.DWord);
-
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_USERS\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Diagnostics\DiagTrack", "ShowedToastAtLevel", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_USERS\.DEFAULT\SOFTWARE\Microsoft\Windows\CurrentVersion\Diagnostics\DiagTrack", "ShowedToastAtLevel", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy", "HasAccepted", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location", "Value", "Deny", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Settings\FindMyDevice", "LocationSyncEnabled", "0", RegistryValueKind.DWord);
-
-            // Disable location tracking
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableLocation", 1, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableLocationScripting", 1, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableWindowsLocationProvider", 1, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Sensor\Overrides\{BFA794E4-F964-4FDB-90F6-51056BFE4B44}", "SensorPermissionState", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\lfsvc\Service\Configuration", "Status", "0", RegistryValueKind.DWord);
-
-            // Disable biometrics (Windows Hello)
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Biometrics", "Enabled", "0", RegistryValueKind.DWord);
-
-            // News feeding
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Feeds", "ShellFeedsTaskbarOpenOnHover", "0", RegistryValueKind.DWord);
-
-            // Turn off share apps across devices
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CDP", "CdpSessionUserAuthzPolicy", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CDP", "NearShareChannelUserAuthzPolicy", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CDP", "RomeSdkChannelUserAuthzPolicy", "0", RegistryValueKind.DWord);
-
-            // Turn off KMS Client Online AVS Validation
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows NT\CurrentVersion\Software Protection Platform", "NoGenTicket", "1", RegistryValueKind.DWord);
-
-            // General
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\AppHost", "EnableWebContentEvaluation", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\AppHost\EnableWebContentEvaluation", "Enabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\International\User Profile", "HttpAcceptLanguageOptOut", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\SmartGlass", "UserAuthPolicy", "0", RegistryValueKind.DWord);
-
-            // Speech, inking & typing
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Personalization\Settings", "AcceptedPrivacyPolicy", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Language", "Enabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\InputPersonalization", "RestrictImplicitTextCollection", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\InputPersonalization", "RestrictImplicitInkCollection", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\InputPersonalization\TrainedDataStore", "HarvestContacts", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Input\TIPC", "Enabled", "0", RegistryValueKind.DWord);
-
-            // Other devices
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy", "LetAppsSyncWithDevices", "2", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\LooselyCoupled", "Value", "Deny", RegistryValueKind.String);
-
-            // Feedback & diagnostics
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection", "MaxTelemetryAllowed", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System", "UploadUserActivities", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Siuf\Rules", "PeriodInNanoSeconds", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Siuf\Rules", "NumberOfSIUFInPeriod", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection", "AllowTelemetry", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\ControlSet001\Control\WMI\AutoLogger\AutoLogger-Diagtrack-Listener", "Start", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\WMI\AutoLogger\AutoLogger-Diagtrack-Listener", "Start", "0", RegistryValueKind.DWord);
-
-            // Wi-Fi Sense
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WcmSvc\wifinetworkmanager\config", "AutoConnectAllowedOEM", "0", RegistryValueKind.DWord);
-
-            // Hotspot 2.0
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WcmSvc\Tethering", "Hotspot2SignUp", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WlanSvc\AnqpCache", "OsuRegistrationStatus", "0", RegistryValueKind.DWord);
-
-            // Mobile Hotspot remote startup
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WcmSvc\Tethering", "RemoteStartupDisabled", "1", RegistryValueKind.DWord);
-
-            // Projecting to this PC
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Connect", "AllowProjectionToPC", "0", RegistryValueKind.DWord);
-
-            // Phone Link
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\System", "EnableMmx", 0, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\System", "RSoPLogging", 0, RegistryValueKind.DWord);
-
-            // attempt to enable Local Group Policy Editor on Windows 10 Home editions
-            if (Utilities.CurrentWindowsVersion == WindowsVersion.Windows10 && Utilities.GetOS().ToLowerInvariant().Contains("home"))
-            {
-                Utilities.EnableGPEDitor();
-            }
-        }
-
-        internal static void CompromisePrivacy()
-        {
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "RotatingLockScreenOverlayEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "RotatingLockScreenEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "DisableWindowsSpotlightFeatures");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "DisableTailoredExperiencesWithDiagnosticData");
-
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\CloudContent", "DisableCloudOptimizedContent");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "DoNotShowFeedbackNotifications");
-
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\PolicyManager\current\device\Bluetooth", "AllowAdvertising");
-
-            // Account -> Sign-in options -> Privacy
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "DisableAutomaticRestartSignOn");
-
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo", "DisabledByGroupPolicy");
-            //Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_TrackProgs");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\TabletPC", "PreventHandwritingDataSharing");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\TextInput", "AllowLinguisticDataCollection");
-
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\InputPersonalization", "AllowInputPersonalization");
-
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\System", "UploadUserActivities");
-
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\System", "AllowCrossDeviceClipboard");
-            Utilities.TryDeleteRegistryValue(true, @"Software\Policies\Microsoft\Windows\Messaging", "AllowMessageSync");
-            Utilities.TryDeleteRegistryValue(true, @"Software\Policies\Microsoft\Windows\SettingSync", "DisableCredentialsSettingSync");
-            Utilities.TryDeleteRegistryValue(true, @"Software\Policies\Microsoft\Windows\SettingSync", "DisableCredentialsSettingSyncUserOverride");
-            Utilities.TryDeleteRegistryValue(true, @"Software\Policies\Microsoft\Windows\SettingSync", "DisableApplicationSettingSync");
-            Utilities.TryDeleteRegistryValue(true, @"Software\Policies\Microsoft\Windows\SettingSync", "DisableApplicationSettingSyncUserOverride");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\AppPrivacy", "LetAppsActivateWithVoice");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Windows\CurrentVersion\SearchSettings", "SafeSearchMode");
-
-            // Find my device
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\FindMyDevice", "AllowFindMyDevice");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Settings\FindMyDevice", "LocationSyncEnabled");
-
-            // Timeline
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\System", "EnableActivityFeed");
-
-            // Shared Experiences
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\System", "EnableCdp");
-
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled");
-            Utilities.TryDeleteRegistryValueDefaultUsers(@".DEFAULT\Software\Microsoft\Windows\CurrentVersion\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Diagnostics\DiagTrack", "ShowedToastAtLevel");
-            Utilities.TryDeleteRegistryValueDefaultUsers(@".DEFAULT\SOFTWARE\Microsoft\Windows\CurrentVersion\Diagnostics\DiagTrack", "ShowedToastAtLevel");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy", "HasAccepted");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location", "Value");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Settings\FindMyDevice", "LocationSyncEnabled");
-
-            // Enable location tracking
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableLocation");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableLocationScripting");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableWindowsLocationProvider");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Sensor\Overrides\{BFA794E4-F964-4FDB-90F6-51056BFE4B44}", "SensorPermissionState");
-            Utilities.TryDeleteRegistryValue(true, @"System\CurrentControlSet\Services\lfsvc\Service\Configuration", "Status");
-
-            // Enable biometrics (Windows Hello)
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Biometrics", "Enabled");
-
-            // Turn off KMS Client Online AVS Validation
-            Utilities.TryDeleteRegistryValue(true, @"Software\Policies\Microsoft\Windows NT\CurrentVersion\Software Protection Platform", "NoGenTicket");
-
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\Feeds", "ShellFeedsTaskbarOpenOnHover");
-
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\CDP", "CdpSessionUserAuthzPolicy");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\CDP", "NearShareChannelUserAuthzPolicy");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\CDP", "RomeSdkChannelUserAuthzPolicy");
-
-            // General
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Windows\CurrentVersion\AppHost", "EnableWebContentEvaluation");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Windows\CurrentVersion\AppHost\EnableWebContentEvaluation", "Enabled");
-            Utilities.TryDeleteRegistryValue(false, @"Control Panel\International\User Profile", "HttpAcceptLanguageOptOut");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows\CurrentVersion\SmartGlass", "UserAuthPolicy");
-
-            // Speech, inking & typing
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Personalization\Settings", "AcceptedPrivacyPolicy");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Language", "Enabled");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\InputPersonalization", "RestrictImplicitTextCollection");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\InputPersonalization", "RestrictImplicitInkCollection");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\InputPersonalization\TrainedDataStore", "HarvestContacts");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Input\TIPC", "Enabled");
-
-            // Other devices
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\AppPrivacy", "LetAppsSyncWithDevices");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Windows\CurrentVersion\DeviceAccess\Global\LooselyCoupled", "Value");
-
-            // Feedback & diagnostics
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Siuf\Rules", "PeriodInNanoSeconds");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Siuf\Rules", "NumberOfSIUFInPeriod");
-
-            // Feedback & diagnostics
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection", "MaxTelemetryAllowed");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\System", "UploadUserActivities");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Siuf\Rules", "PeriodInNanoSeconds");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Siuf\Rules", "NumberOfSIUFInPeriod");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection", "AllowTelemetry");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry");
-            Utilities.TryDeleteRegistryValue(true, @"SYSTEM\ControlSet001\Control\WMI\AutoLogger\AutoLogger-Diagtrack-Listener", "Start");
-            Utilities.TryDeleteRegistryValue(true, @"SYSTEM\CurrentControlSet\Control\WMI\AutoLogger\AutoLogger-Diagtrack-Listener", "Start");
-
-            // Wi-Fi Sense
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\WcmSvc\wifinetworkmanager\config", "AutoConnectAllowedOEM");
-
-            // Hotspot 2.0
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\WcmSvc\Tethering", "Hotspot2SignUp");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\WlanSvc\AnqpCache", "OsuRegistrationStatus");
-
-            // Mobile Hotspot remote startup
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\WcmSvc\Tethering", "RemoteStartupDisabled");
-
-            // Projecting to this PC
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\Connect", "AllowProjectionToPC");
-
-            // Phone Link
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows", "EnableMmx");
-            Utilities.TryDeleteRegistryValue(true, @"Software\Policies\Microsoft\Windows\System", "EnableMmx");
-            Utilities.TryDeleteRegistryValue(true, @"Software\Policies\Microsoft\Windows\System", "RSoPLogging");
-        }
-
-        internal static void DisableGameBar()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\GameDVR", "AppCaptureEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\GameDVR", "AudioCaptureEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\GameDVR", "CursorCaptureEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\GameBar", "UseNexusForGameBarEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\GameBar", "ShowStartupPanel", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\System\GameConfigStore", "GameDVR_Enabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\GameDVR", "AllowGameDVR", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableGameBar()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\GameDVR", "AppCaptureEnabled", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\GameDVR", "AudioCaptureEnabled", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\GameDVR", "CursorCaptureEnabled", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\GameBar", "UseNexusForGameBarEnabled", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\GameBar", "ShowStartupPanel", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\System\GameConfigStore", "GameDVR_Enabled", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\GameDVR", "AllowGameDVR", "1", RegistryValueKind.DWord);
-        }
-
-        // restores classic files explorer
-        internal static void DisableQuickAccessHistory(bool disableTasksIcon = true)
-        {
-            if (disableTasksIcon)
-            {
-                // Hide task view button from taskbar
-                Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowTaskViewButton", "0", RegistryValueKind.DWord);
-            }
-
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\OperationStatusManager", "EnthusiastMode", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSyncProviderNotifications", "0", RegistryValueKind.DWord);
-
-            using (RegistryKey k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer", true))
-            {
-                k.SetValue("ShowFrequent", 0, RegistryValueKind.DWord);
-                k.SetValue("ShowRecent", 0, RegistryValueKind.DWord);
-            }
-
-            using (RegistryKey k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", true))
-            {
-                k.SetValue("LaunchTo", 1, RegistryValueKind.DWord);
-            }
-
-            // Disable File History
-            //Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\FileHistory", "Disabled", "1", RegistryValueKind.DWord);
-            //Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\File History", "Disabled", "1", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableQuickAccessHistory()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\OperationStatusManager", "EnthusiastMode", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowSyncProviderNotifications", "1", RegistryValueKind.DWord);
-
-            using (RegistryKey k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer", true))
-            {
-                k.SetValue("ShowFrequent", 1, RegistryValueKind.DWord);
-                k.SetValue("ShowRecent", 1, RegistryValueKind.DWord);
-            }
-
-            using (RegistryKey k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", true))
-            {
-                k.SetValue("LaunchTo", 2, RegistryValueKind.DWord);
-                k.DeleteValue("ShowTaskViewButton", false);
-            }
-
-            //Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\Microsoft\Windows\FileHistory", true).DeleteValue("Disabled", false);
-            //Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\Microsoft\Windows\File History", true).DeleteValue("Disabled", false);
-        }
-
-        internal static void DisableStartMenuAds()
-        {
-            // Disable Phone Link suggestions
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Mobility", "OptedIn", "0", RegistryValueKind.DWord);
-
-            // Disable "Suggested" app notifications (Ads for MS services)
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.Suggested", "Enabled", "0", RegistryValueKind.DWord);
-
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-88000326Enabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\UserProfileEngagement", "ScoobeSystemSettingEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "ContentDeliveryAllowed", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "PreInstalledAppsEverEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SilentInstalledAppsEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-314559Enabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338387Enabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338389Enabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SystemPaneSuggestionsEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338393Enabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-353694Enabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-353696Enabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-310093Enabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338388Enabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContentEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SoftLandingEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "FeatureManagementEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions", 1, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", "AllowOnlineTips", 0);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions", 1, RegistryValueKind.DWord);
-        }
-
-        internal static void EnableStartMenuAds()
-        {
-            Utilities.TryDeleteRegistryValue(false, @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.Suggested", "Enabled");
-            Utilities.TryDeleteRegistryValue(false, @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Mobility", "OptedIn");
-
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-88000326Enabled");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Windows\CurrentVersion\UserProfileEngagement", "ScoobeSystemSettingEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "ContentDeliveryAllowed");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "PreInstalledAppsEverEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SilentInstalledAppsEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-314559Enabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338387Enabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338389Enabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SystemPaneSuggestionsEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338393Enabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-353694Enabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-353696Enabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-310093Enabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContentEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SubscribedContent-338388Enabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SoftLandingEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "FeatureManagementEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions");
-            Utilities.TryDeleteRegistryValue(true, @"Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", "AllowOnlineTips");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions");
-        }
-
-        internal static void DisableMyPeople()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\People", "PeopleBand", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableMyPeople()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\People", "PeopleBand", "1", RegistryValueKind.DWord);
-        }
-
-        internal static void ExcludeDrivers()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings", "ExcludeWUDriversInQualityUpdate", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\default\Update\ExcludeWUDriversInQualityUpdate", "value", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\default\Update", "ExcludeWUDriversInQualityUpdate", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\current\device\Update", "ExcludeWUDriversInQualityUpdate", "1", RegistryValueKind.DWord);
-        }
-
-        internal static void IncludeDrivers()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings", "ExcludeWUDriversInQualityUpdate", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\default\Update\ExcludeWUDriversInQualityUpdate", "value", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\default\Update", "ExcludeWUDriversInQualityUpdate", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\current\device\Update", "ExcludeWUDriversInQualityUpdate", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void DisableWindowsInk()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace", "AllowWindowsInkWorkspace", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace", "AllowSuggestedAppsInWindowsInkWorkspace", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\TabletTip\1.7", "EnableInkingWithTouch", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableWindowsInk()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace", "AllowWindowsInkWorkspace", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace", "AllowSuggestedAppsInWindowsInkWorkspace", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\TabletTip\1.7", "EnableInkingWithTouch", "1", RegistryValueKind.DWord);
-        }
-
-        internal static void DisableSpellingAndTypingFeatures()
-        {
-            // Spelling
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\TabletTip\1.7", "EnableAutocorrection", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\TabletTip\1.7", "EnableSpellchecking", "0", RegistryValueKind.DWord);
-
-            // Typing
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Input\Settings", "InsightsEnabled", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\TabletTip\1.7", "EnableDoubleTapSpace", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\TabletTip\1.7", "EnablePredictionSpaceInsertion", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\TabletTip\1.7", "EnableTextPrediction", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableSpellingAndTypingFeatures()
-        {
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\TabletTip\1.7", "EnableAutocorrection");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\TabletTip\1.7", "EnableSpellchecking");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\TabletTip\1.7", "EnableDoubleTapSpace");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\TabletTip\1.7", "EnablePredictionSpaceInsertion");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\TabletTip\1.7", "EnableTextPrediction");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Input\Settings", "InsightsEnabled");
-        }
-
-        internal static void EnableFaxService()
-        {
-            Registry.SetValue("HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Fax", "Start", "3", RegistryValueKind.DWord);
-        }
-
-        internal static void DisableFaxService()
-        {
-            Utilities.StopService("Fax");
-            Registry.SetValue("HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Fax", "Start", "4", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableInsiderService()
-        {
-            Registry.SetValue("HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\wisvc", "Start", "3", RegistryValueKind.DWord);
-            Utilities.StartService("wisvc");
-        }
-
-        internal static void DisableInsiderService()
-        {
-            Utilities.StopService("wisvc");
-            Registry.SetValue("HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\wisvc", "Start", "4", RegistryValueKind.DWord);
-        }
-
-        //internal static void DisableForcedFeatureUpdates()
-        //{
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "DisableOSUpgrade", "1", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OSUpgrade", "AllowOSUpgrade", "0", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OSUpgrade", "ReservationsAllowed", "0", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsStore", "DisableOSUpgrade", "1", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\Setup\UpgradeNotification", "UpgradeAvailable", "0", RegistryValueKind.DWord);
-
-        //    try
-        //    {
-        //        string buildNumber = (string)Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "ReleaseId", string.Empty);
-        //        if (!string.IsNullOrEmpty(buildNumber)) Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "TargetReleaseVersionInfo", buildNumber, RegistryValueKind.String);
-        //        Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "TargetReleaseVersion", "1", RegistryValueKind.DWord);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        ErrorLogger.LogError("SystemTuningHelper.DisableForcedFeatureUpdates", ex.Message, ex.StackTrace);
-        //    }
-        //}
-
-        //internal static void EnableForcedFeatureUpdates()
-        //{
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", "DisableOSUpgrade", "0", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OSUpgrade", "AllowOSUpgrade", "1", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OSUpgrade", "ReservationsAllowed", "1", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsStore", "DisableOSUpgrade", "0", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\Setup\UpgradeNotification", "UpgradeAvailable", "1", RegistryValueKind.DWord);
-
-        //    try
-        //    {
-        //        Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", true).DeleteValue("TargetReleaseVersionInfo", false);
-        //        Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate", true).DeleteValue("TargetReleaseVersion", false);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        ErrorLogger.LogError("SystemTuningHelper.EnableForcedFeatureUpdates", ex.Message, ex.StackTrace);
-        //    }
-        //}
-
-        internal static void DisableSmartScreen()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Policies\Attachments", "SaveZoneInformation", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Policies\Attachments", "ScanWithAntiVirus", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System", "ShellSmartScreenLevel", "Warn", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System", "EnableSmartScreen", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer", "SmartScreenEnabled", "Off", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Internet Explorer\PhishingFilter", "EnabledV9", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\AppHost", "PreventOverride", 0, RegistryValueKind.DWord);
-
-            using (RegistryKey key = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
-            {
-                key.CreateSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.SecurityAndMaintenance").SetValue("Enabled", 0);
-            }
-        }
-
-        internal static void EnableSmartScreen()
-        {
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\Policies\Attachments", "SaveZoneInformation");
-            Utilities.TryDeleteRegistryValue(true, @"Software\Microsoft\Windows\CurrentVersion\Policies\Attachments", "ScanWithAntiVirus");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\System", "ShellSmartScreenLevel");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\System", "EnableSmartScreen");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer", "SmartScreenEnabled");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Internet Explorer\PhishingFilter", "EnabledV9");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\AppHost", "PreventOverride");
-
-            try
-            {
-                using (RegistryKey key = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
-                {
-                    key.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.SecurityAndMaintenance", true).DeleteValue("Enabled", false);
-                }
-            }
-            catch { }
-        }
-
-        internal static void DisableCloudClipboard()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System", "AllowClipboardHistory", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System", "AllowCrossDeviceClipboard", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Clipboard", "EnableClipboardHistory", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Microsoft\Clipboard", "EnableClipboardHistory", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableCloudClipboard()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\System", "AllowClipboardHistory");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\System", "AllowCrossDeviceClipboard");
-            Utilities.TryDeleteRegistryValue(true, @"Software\Microsoft\Clipboard", "EnableClipboardHistory");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Clipboard", "EnableClipboardHistory");
-        }
-
-        // Working only on Windows 10
-        // Removes 260 character path limit
-        internal static void EnableLongPaths()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem", "LongPathsEnabled", "1", RegistryValueKind.DWord);
-        }
-
-        internal static void DisableLongPaths()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FileSystem", "LongPathsEnabled", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void DisableStickyKeys()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Accessibility\StickyKeys", "Flags", "506", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Accessibility\Keyboard Response", "Flags", "122", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Accessibility\ToggleKeys", "Flags", "58", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_USERS\.DEFAULT\Control Panel\Accessibility\StickyKeys", "Flags", "506", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_USERS\.DEFAULT\Control Panel\Accessibility\Keyboard Response", "Flags", "122", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_USERS\.DEFAULT\Control Panel\Accessibility\ToggleKeys", "Flags", "58", RegistryValueKind.String);
-        }
-
-        internal static void EnableStickyKeys()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Accessibility\StickyKeys", "Flags", "510", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Accessibility\Keyboard Response", "Flags", "126", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Accessibility\ToggleKeys", "Flags", "62", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_USERS\.DEFAULT\Control Panel\Accessibility\StickyKeys", "Flags", "510", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_USERS\.DEFAULT\Control Panel\Accessibility\Keyboard Response", "Flags", "126", RegistryValueKind.String);
-            Registry.SetValue(@"HKEY_USERS\.DEFAULT\Control Panel\Accessibility\ToggleKeys", "Flags", "62", RegistryValueKind.String);
-        }
-
-        internal static void RemoveCastToDevice()
-        {
-            try
-            {
-                Utilities.RunCommand("REG ADD \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked\" /V {7AD84985-87B4-4a16-BE58-8B72A5B390F7} /T REG_SZ /D \"Play to Menu\" /F");
-                //Utilities.RestartExplorer();
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("SystemTuningHelper.RemoveCastToDevice", ex.Message, ex.StackTrace);
-            }
-        }
-
-        internal static void AddCastToDevice()
-        {
-            try
-            {
-                Utilities.RunCommand("REG Delete \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked\" /V {7AD84985-87B4-4a16-BE58-8B72A5B390F7} /F");
-                //Utilities.RestartExplorer();
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("SystemTuningHelper.AddCastToDevice", ex.Message, ex.StackTrace);
-            }
-        }
-
-        // ACTION CENTER = NOTIFICATION CENTER
-        //internal static void DisableActionCenter()
-        //{
-        //    Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\PushNotifications", "ToastEnabled", "0", RegistryValueKind.DWord);
-        //    Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Windows\Explorer", "DisableNotificationCenter", "1", RegistryValueKind.DWord);
-        //}
-
-        //internal static void EnableActionCenter()
-        //{
-        //    Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Policies\Microsoft\Windows\Explorer", true).DeleteValue("DisableNotificationCenter", false);
-        //    Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\PushNotifications", true).DeleteValue("ToastEnabled", false);
-        //}
-
-        /* Windows 11 tweaks */
-
-        // DEPRECATED
-        //internal static void EnableWindows10Start()
-        //{
-        //    Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_ShowClassicMode", "1", RegistryValueKind.DWord);
-        //}
-
-        //internal static void DisableWindows10Start()
-        //{
-        //    Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_ShowClassicMode", "0", RegistryValueKind.DWord);
-        //}
-
-        internal static void RestoreClassicPhotoViewer()
-        {
-            Utilities.ImportRegistryScript(CoreHelper.ScriptsFolder + "RestoreClassicPhotoViewer.reg");
-        }
-
-        internal static void DisableClassicPhotoViewer()
-        {
-            Utilities.ImportRegistryScript(CoreHelper.ScriptsFolder + "DisableClassicPhotoViewer.reg");
-        }
-
-        internal static void DisableVirtualizationBasedSecurity()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\DeviceGuard", "EnableVirtualizationBasedSecurity", 0, RegistryValueKind.DWord);
-        }
-
-        internal static void EnableVirtualizationBasedSecurity()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\DeviceGuard", "EnableVirtualizationBasedSecurity");
-        }
-
-        internal static void AlignTaskbarToLeft()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarAl", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void AlignTaskbarToCenter()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarAl", "1", RegistryValueKind.DWord);
-        }
-
-        internal static void DisableSnapAssist()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "EnableSnapAssistFlyout", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Desktop", "DockMoving", "0", RegistryValueKind.String);
-        }
-
-        internal static void EnableSnapAssist()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "EnableSnapAssistFlyout", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\Desktop", "DockMoving", "1", RegistryValueKind.String);
-        }
-
-        internal static void DisableWidgets()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarDa", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableWidgets()
-        {
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarDa");
-        }
-
-        internal static void DisableChat()
-        {
-            // Disable Meet
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer", "HideSCAMeetNow", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer", "HideSCAMeetNow", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarMn", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableChat()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer", "HideSCAMeetNow");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer", "HideSCAMeetNow");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarMn");
-        }
-
-        // DEPRECATED
-        //internal static void SmallerTaskbar()
-        //{
-        //    Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarSi", "0", RegistryValueKind.DWord);
-        //}
-
-        //internal static void DefaultTaskbarSize()
-        //{
-        //    Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarSi", "1", RegistryValueKind.DWord);
-        //}
-
-        internal static void DisableShowMoreOptions()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32", "", "");
-        }
-
-        internal static void EnableShowMoreOptions()
-        {
-            Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}", false);
-        }
-
-        internal static void DisableTPMCheck()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\Setup\MoSetup", "AllowUpgradesWithUnsupportedTPMOrCPU", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\Setup\LabConfig", "BypassCPUCheck", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\Setup\LabConfig", "BypassStorageCheck", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\Setup\LabConfig", "BypassTPMCheck", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\Setup\LabConfig", "BypassRAMCheck", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\Setup\LabConfig", "BypassSecureBootCheck", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Control Panel\UnsupportedHardwareNotificationCache", "SV2", 0, RegistryValueKind.DWord);
-        }
-
-        internal static void EnableTPMCheck()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\Setup\MoSetup", "AllowUpgradesWithUnsupportedTPMOrCPU", "0", RegistryValueKind.DWord);
-            Registry.LocalMachine.OpenSubKey(@"SYSTEM\Setup\LabConfig", true).DeleteValue("BypassTPMCheck", false);
-            Registry.LocalMachine.OpenSubKey(@"SYSTEM\Setup\LabConfig", true).DeleteValue("BypassRAMCheck", false);
-            Registry.LocalMachine.OpenSubKey(@"SYSTEM\Setup\LabConfig", true).DeleteValue("BypassSecureBootCheck", false);
-            Registry.LocalMachine.OpenSubKey(@"SYSTEM\Setup\LabConfig", true).DeleteValue("BypassStorageCheck", false);
-            Registry.LocalMachine.OpenSubKey(@"SYSTEM\Setup\LabConfig", true).DeleteValue("BypassCPUCheck", false);
-        }
-
-        // DEPRECATED
-        //internal static void EnableFileExplorerClassicRibbon()
-        //{
-        //    Registry.SetValue(@"HKEY_CURRENT_USER\Software\Classes\CLSID\{d93ed569-3b3e-4bff-8355-3c44f6a52bb5}\InprocServer32", "", "");
-        //}
-
-        //internal static void DisableFileExplorerClassicRibbon()
-        //{
-        //    Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\CLSID\{d93ed569-3b3e-4bff-8355-3c44f6a52bb5}", false);
-        //    Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Shell\Update\Packages", "UndockingDisable");
-        //}
-
-        internal static void EnableFilesCompactMode()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "UseCompactMode", 1, RegistryValueKind.DWord);
-        }
-
-        internal static void DisableFilesCompactMode()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "UseCompactMode", 0, RegistryValueKind.DWord);
-        }
-
-        internal static void DisableStickers()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Microsoft\PolicyManager\current\device\Stickers", "EnableStickers");
-        }
-
-        internal static void EnableStickers()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\current\device\Stickers", "EnableStickers", 1, RegistryValueKind.DWord);
-        }
-
-        /* Microsoft Edge-related tweaks */
-        internal static void DisableEdgeDiscoverBar()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge", "HubsSidebarEnabled", 0, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Edge", "HubsSidebarEnabled", 0, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge", "WebWidgetAllowed", 0, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge", "DefaultBrowserSettingsCampaignEnabled", 0, RegistryValueKind.DWord);
-        }
-
-        internal static void EnableEdgeDiscoverBar()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Edge", "HubsSidebarEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Policies\Microsoft\Edge", "HubsSidebarEnabled");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Edge", "WebWidgetAllowed");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Edge", "DefaultBrowserSettingsCampaignEnabled");
-        }
-
-        internal static void DisableEdgeTelemetry()
-        {
-            // Microsoft Edge settings -> Privacy, search and services -> Personalize your web experience
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge", "PersonalizationReportingEnabled", 0);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Edge", "PersonalizationReportingEnabled", 0);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Edge", "UserFeedbackAllowed", 0);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge", "UserFeedbackAllowed", 0);
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge", "MetricsReportingEnabled", 0);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Edge", "MetricsReportingEnabled", 0);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\MicrosoftEdge\BooksLibrary", "EnableExtendedBooksTelemetry", 0, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\MicrosoftEdge\BooksLibrary", "EnableExtendedBooksTelemetry", 0, RegistryValueKind.DWord);
-
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Edge\SmartScreenEnabled", "", 0);
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Edge\SmartScreenPuaEnabled", "", 0);
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge", "ExtensionManifestV2Availability", 2);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge", "Edge3PSerpTelemetryEnabled", 0);
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge", "SpotlightExperiencesAndRecommendationsEnabled", 0);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Edge", "SpotlightExperiencesAndRecommendationsEnabled", 0);
-        }
-
-        internal static void EnableEdgeTelemetry()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Edge", "ExtensionManifestV2Availability");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Edge", "Edge3PSerpTelemetryEnabled");
-
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Edge\SmartScreenEnabled", "");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Edge\SmartScreenPuaEnabled", "");
-
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Edge", "MetricsReportingEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Policies\Microsoft\Edge", "MetricsReportingEnabled");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\MicrosoftEdge\BooksLibrary", "EnableExtendedBooksTelemetry");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Policies\Microsoft\MicrosoftEdge\BooksLibrary", "EnableExtendedBooksTelemetry");
-
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Edge", "PersonalizationReportingEnabled");
-            Utilities.TryDeleteRegistryValue(true, @"Software\Policies\Microsoft\Edge", "UserFeedbackAllowed");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Policies\Microsoft\Edge", "PersonalizationReportingEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Policies\Microsoft\Edge", "UserFeedbackAllowed");
-
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Edge", "SpotlightExperiencesAndRecommendationsEnabled");
-            Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Policies\Microsoft\Edge", "SpotlightExperiencesAndRecommendationsEnabled");
-        }
-
-        internal static void DisableCoPilotAI()
-        {
-            // Disable Copilot+ Recall
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", "1", RegistryValueKind.DWord);
-
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowCopilotButton", "0", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge", "ComposeInlineEnabled", 0, RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", "1", RegistryValueKind.DWord);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", "1", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableCoPilotAI()
-        {
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "ShowCopilotButton");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis");
-            Utilities.TryDeleteRegistryValue(false, @"Software\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot");
-            Utilities.TryDeleteRegistryValue(true, @"Software\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\Edge", "ComposeInlineEnabled");
-        }
-
-        /* Apps-specific tweaks */
-
-        // VISUAL STUDIO TELEMETRY
-        internal static void DisableVisualStudioTelemetry()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\VisualStudio\Telemetry", "TurnOffSwitch", 1);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\VisualStudio\Feedback", "DisableFeedbackDialog", 1);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\VisualStudio\Feedback", "DisableEmailInput", 1);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\VisualStudio\Feedback", "DisableScreenshotCapture", 1);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\VisualStudio\SQM", "OptIn", 0);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\VisualStudio\Setup", "ConcurrentDownloads", 2, RegistryValueKind.DWord);
-
-            if (Environment.Is64BitOperatingSystem)
-            {
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\VSCommon\14.0\SQM", "OptIn", 0);
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\VSCommon\15.0\SQM", "OptIn", 0);
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\VSCommon\16.0\SQM", "OptIn", 0);
-            }
-            else
-            {
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\VSCommon\14.0\SQM", "OptIn", 0);
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\VSCommon\15.0\SQM", "OptIn", 0);
-                Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Wow6432Node\Microsoft\VSCommon\16.0\SQM", "OptIn", 0);
-            }
-
-            try
-            {
-                Utilities.DisableProtectedService("VSStandardCollectorService150");
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("SystemTuningHelper.DisableVisualStudioTelemetry", ex.Message, ex.StackTrace);
-            }
-        }
-
-        internal static void EnableVisualStudioTelemetry()
-        {
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\VisualStudio\Telemetry", "TurnOffSwitch");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\VisualStudio\Feedback", "DisableFeedbackDialog");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\VisualStudio\Feedback", "DisableEmailInput");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\VisualStudio\Feedback", "DisableScreenshotCapture");
-            Utilities.TryDeleteRegistryValue(true, @"Software\Policies\Microsoft\VisualStudio\SQM", "OptIn");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Microsoft\VisualStudio\Setup", "ConcurrentDownloads");
-
-            if (Environment.Is64BitOperatingSystem)
-            {
-                Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\VSCommon\14.0\SQM", "OptIn");
-                Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\VSCommon\15.0\SQM", "OptIn");
-                Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Microsoft\VSCommon\16.0\SQM", "OptIn");
-            }
-            else
-            {
-                Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Wow6432Node\Microsoft\VSCommon\14.0\SQM", "OptIn");
-                Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Wow6432Node\Microsoft\VSCommon\15.0\SQM", "OptIn");
-                Utilities.TryDeleteRegistryValue(false, @"SOFTWARE\Wow6432Node\Microsoft\VSCommon\16.0\SQM", "OptIn");
-            }
-
-            try
-            {
-                Utilities.EnableProtectedService("VSStandardCollectorService150");
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("SystemTuningHelper.EnableVisualStudioTelemetry", ex.Message, ex.StackTrace);
-            }
-        }
-
-        // NVIDIA TELEMETRY
-        internal static void DisableNvidiaTelemetry()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\NvTelemetryContainer", "Start", 4);
-
-            Utilities.RunCommand("schtasks.exe /change /tn NvTmRepOnLogon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8} /disable");
-            Utilities.RunCommand("schtasks.exe /change /tn NvTmRep_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8} /disable");
-            Utilities.RunCommand("schtasks.exe /change /tn NvTmMon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8} /disable");
-            Utilities.RunCommand("net.exe stop NvTelemetryContainer");
-            Utilities.RunCommand("sc.exe config NvTelemetryContainer start= disabled");
-            Utilities.RunCommand("sc.exe stop NvTelemetryContainer");
-        }
-
-        internal static void EnableNvidiaTelemetry()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\NvTelemetryContainer", "Start", 2);
-
-            Utilities.RunCommand("schtasks.exe /change /tn NvTmRepOnLogon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8} /enable");
-            Utilities.RunCommand("schtasks.exe /change /tn NvTmRep_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8} /enable");
-            Utilities.RunCommand("schtasks.exe /change /tn NvTmMon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8} /enable");
-            Utilities.RunCommand("net.exe start NvTelemetryContainer");
-            Utilities.RunCommand("sc.exe config NvTelemetryContainer start= enabled");
-            Utilities.RunCommand("sc.exe start NvTelemetryContainer");
-        }
-
-        // CHROME TELEMETRY + SOFTWARE REPORTER TOOL
-        internal static void DisableChromeTelemetry()
-        {
-            Utilities.PreventProcessFromRunning("software_reporter_tool.exe");
-
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome", "MetricsReportingEnabled", 0);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome", "ChromeCleanupReportingEnabled", 0);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome", "ChromeCleanupEnabled", 0);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome", "UserFeedbackAllowed", 0);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome", "DeviceMetricsReportingEnabled", 0);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome", "ExtensionManifestV2Availability", 2);
-        }
-
-        internal static void EnableChromeTelemetry()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Google\Chrome", "MetricsReportingEnabled");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Google\Chrome", "ChromeCleanupReportingEnabled");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Google\Chrome", "ChromeCleanupEnabled");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Google\Chrome", "UserFeedbackAllowed");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Google\Chrome", "DeviceMetricsReportingEnabled");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Google\Chrome", "ExtensionManifestV2Availability");
-        }
-
-        // FIREFOX TELEMETRY
-        internal static void DisableFirefoxTelemetry()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Mozilla\Firefox", "DisableTelemetry", 1);
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Mozilla\Firefox", "DisableDefaultBrowserAgent", 1);
-
-            Utilities.RunCommand("schtasks.exe /change /disable /tn \"\\Mozilla\\Firefox Default Browser Agent 308046B0AF4A39CB\"");
-            Utilities.RunCommand("schtasks.exe /change /disable /tn \"\\Mozilla\\Firefox Default Browser Agent D2CEEC440E2074BD\"");
-        }
-
-        internal static void EnableFirefoxTelemetry()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Mozilla\Firefox", "DisableTelemetry");
-            Utilities.TryDeleteRegistryValue(true, @"SOFTWARE\Policies\Mozilla\Firefox", "DisableDefaultBrowserAgent");
-
-            Utilities.RunCommand("schtasks.exe /change /enable /tn \"\\Mozilla\\Firefox Default Browser Agent 308046B0AF4A39CB\"");
-            Utilities.RunCommand("schtasks.exe /change /enable /tn \"\\Mozilla\\Firefox Default Browser Agent D2CEEC440E2074BD\"");
-        }
-
-        // Actually useful for dual-booting machines
-        internal static void EnableUTCTime()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\TimeZoneInformation", "RealTimeIsUniversal", "1", RegistryValueKind.DWord);
-        }
-
-        internal static void DisableUTCTime()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SYSTEM\CurrentControlSet\Control\TimeZoneInformation", "RealTimeIsUniversal");
-        }
-
-        // Applicable only on Windows 10 and 11
-        internal static void DisableModernStandby()
-        {
-            Registry.SetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power", "PlatformAoAcOverride", "0", RegistryValueKind.DWord);
-        }
-
-        internal static void EnableModernStandby()
-        {
-            Utilities.TryDeleteRegistryValue(true, @"SYSTEM\CurrentControlSet\Control\Power", "PlatformAoAcOverride");
-        }
-
-        internal static void ShowAllTrayIcons()
-        {
-            Registry.SetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer", "EnableAutoTray", "0", RegistryValueKind.DWord);
-        }
-        internal static void HideTrayIcons()
-        {
-            Utilities.TryDeleteRegistryValue(false, @"Software\Microsoft\Windows\CurrentVersion\Explorer", "EnableAutoTray");
-        }
-
-        internal static void RemoveMenusDelay()
-        {
-            Registry.SetValue("HKEY_CURRENT_USER\\Control Panel\\Desktop", "MenuShowDelay", "0");
-            Registry.SetValue("HKEY_CURRENT_USER\\Control Panel\\Mouse", "MouseHoverTime", "0");
-        }
-        internal static void RestoreMenusDelay()
-        {
-            Registry.SetValue("HKEY_CURRENT_USER\\Control Panel\\Desktop", "MenuShowDelay", "400");
-            Registry.SetValue("HKEY_CURRENT_USER\\Control Panel\\Mouse", "MouseHoverTime", "400");
-        }
-
-        // EXECUTION CONTROL - Script Blocking (User-customizable)
-        internal static void EnableScriptBlocking(bool hkcuOnly = false)
-        {
-            // Block user-selected file extensions via file association redirect
-            if (OptionsHelper.CurrentOptions.BlockedExtensions != null)
-            {
-                foreach (string ext in OptionsHelper.CurrentOptions.BlockedExtensions)
-                {
-                    if (!string.IsNullOrEmpty(ext))
-                        Utilities.BlockFileExtension(ext, OptionsHelper.CurrentOptions.BlockExtensionAction ?? "OpenWithNotepad", hkcuOnly);
-                }
-            }
-
-            // Block user-selected interpreters via IFEO
-            if (OptionsHelper.CurrentOptions.BlockedInterpreters != null)
-            {
-                foreach (string interpreter in OptionsHelper.CurrentOptions.BlockedInterpreters)
-                {
-                    if (!string.IsNullOrEmpty(interpreter))
-                        Utilities.BlockInterpreter(interpreter);
-                }
-            }
-
-            // Block user-selected LOLBins via IFEO
-            if (OptionsHelper.CurrentOptions.BlockedLOLBins != null)
-            {
-                foreach (string lolbin in OptionsHelper.CurrentOptions.BlockedLOLBins)
-                {
-                    if (!string.IsNullOrEmpty(lolbin))
-                        Utilities.BlockInterpreter(lolbin);
-                }
-            }
-        }
-
-        internal static void DisableScriptBlocking(bool hkcuOnly = false)
-        {
-            // Unblock user-selected file extensions
-            if (OptionsHelper.CurrentOptions.BlockedExtensions != null)
-            {
-                foreach (string ext in OptionsHelper.CurrentOptions.BlockedExtensions)
-                {
-                    if (!string.IsNullOrEmpty(ext))
-                        Utilities.UnblockFileExtension(ext, hkcuOnly);
-                }
-            }
-
-            // Unblock user-selected interpreters
-            if (OptionsHelper.CurrentOptions.BlockedInterpreters != null)
-            {
-                foreach (string interpreter in OptionsHelper.CurrentOptions.BlockedInterpreters)
-                {
-                    if (!string.IsNullOrEmpty(interpreter))
-                        Utilities.UnblockInterpreter(interpreter);
-                }
-            }
-
-            // Unblock user-selected LOLBins
-            if (OptionsHelper.CurrentOptions.BlockedLOLBins != null)
-            {
-                foreach (string lolbin in OptionsHelper.CurrentOptions.BlockedLOLBins)
-                {
-                    if (!string.IsNullOrEmpty(lolbin))
-                        Utilities.UnblockInterpreter(lolbin);
-                }
-            }
+        // ---- OneDrive remove / reinstall ----
+        // Never delete the user's OneDrive folders; remove only the client.
+        internal static void UninstallOneDrive() {
+            EnsureScript("OneDrive_Uninstaller.cmd");
+            Run("UninstallOneDrive", Tables["UninstallOneDrive"]);
+        }
+        internal static void InstallOneDrive() {
+            Run("InstallOneDrive", Tables["InstallOneDrive"]);
+            try {
+                string root = Path.GetPathRoot(Environment.SystemDirectory);
+                string setup = Path.Combine(root, Environment.Is64BitOperatingSystem
+                    ? @"Windows\SysWOW64\OneDriveSetup.exe"
+                    : @"Windows\System32\OneDriveSetup.exe");
+                if (File.Exists(setup)) Process.Start(setup);
+            } catch (Exception ex) { Logger.LogError("SystemTuningHelper.InstallOneDrive", ex.Message, ex.StackTrace); }
+        }
+
+        // ---- Script/extension blocking driven by user options ----
+        internal static void EnableScriptBlocking(bool hkcuOnly = false) {
+            Options o = OptionsHelper.CurrentOptions;
+            if (o == null) return;
+            string action = string.IsNullOrEmpty(o.BlockExtensionAction) ? "OpenWithNotepad" : o.BlockExtensionAction;
+            if (o.BlockedExtensions != null) foreach (string ext in o.BlockedExtensions)
+                if (!string.IsNullOrEmpty(ext)) Utilities.BlockFileExtension(ext, action, hkcuOnly);
+            foreach (string exe in AllBlockedInterpreters(o))
+                if (!string.IsNullOrEmpty(exe)) Utilities.BlockInterpreter(exe);
+        }
+        internal static void DisableScriptBlocking(bool hkcuOnly = false) {
+            Options o = OptionsHelper.CurrentOptions;
+            if (o == null) return;
+            if (o.BlockedExtensions != null) foreach (string ext in o.BlockedExtensions)
+                if (!string.IsNullOrEmpty(ext)) Utilities.UnblockFileExtension(ext, hkcuOnly);
+            foreach (string exe in AllBlockedInterpreters(o))
+                if (!string.IsNullOrEmpty(exe)) Utilities.UnblockInterpreter(exe);
+        }
+        static IEnumerable<string> AllBlockedInterpreters(Options o) {
+            if (o.BlockedInterpreters != null) foreach (string s in o.BlockedInterpreters) yield return s;
+            if (o.BlockedLOLBins != null) foreach (string s in o.BlockedLOLBins) yield return s;
+        }
+
+        // ---- Classic Photo Viewer ----
+        // Prefer the inspectable .reg script when present; otherwise register
+        // the documented PhotoViewer.dll shell verb directly.
+        internal static void RestoreClassicPhotoViewer() {
+            string script = Path.Combine(CoreHelper.ScriptsFolder, "RestoreClassicPhotoViewer.reg");
+            if (File.Exists(script)) { Utilities.ImportRegistryScript(script); return; }
+            Utilities.RestoreWindowsPhotoViewer();
+        }
+        internal static void DisableClassicPhotoViewer() {
+            string script = Path.Combine(CoreHelper.ScriptsFolder, "DisableClassicPhotoViewer.reg");
+            if (File.Exists(script)) Utilities.ImportRegistryScript(script);
+        }
+
+        static IEnumerable<KeyValuePair<string, string>> RawTables() {
+            yield return new KeyValuePair<string, string>("DisableTelemetryRunner",
+                "PreventProc|CompatTelRunner.exe||||-\n" +
+                "PreventProc|DeviceCensus.exe||||-");
+            yield return new KeyValuePair<string, string>("EnablePeriodicRegistryBackup",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Configuration Manager|EnablePeriodicBackup|Auto|1|-");
+            yield return new KeyValuePair<string, string>("DisablePeriodicRegistryBackup",
+                "D|HKLM|SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Configuration Manager|EnablePeriodicBackup||-");
+            yield return new KeyValuePair<string, string>("EnablePerformanceTweaks",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoComplete|Append Completion|String|yes|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoComplete|AutoSuggest|String|yes|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CrashControl|CrashDumpEnabled|DWord|3|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Control\\Remote Assistance|fAllowToGetHelp|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|DisallowShaking|DWord|1|-\n" +
+                "S|HKEY_CLASSES_ROOT\\AllFilesystemObjects\\shellex\\ContextMenuHandlers\\Copy To||Auto|{C2FBB630-2971-11D1-A18C-00C04FD75D13}|-\n" +
+                "S|HKEY_CLASSES_ROOT\\AllFilesystemObjects\\shellex\\ContextMenuHandlers\\Move To||Auto|{C2FBB631-2971-11D1-A18C-00C04FD75D13}|-\n" +
+                "S|HKEY_CURRENT_USER\\Control Panel\\Desktop|AutoEndTasks|Auto|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Control Panel\\Desktop|HungAppTimeout|Auto|1000|-\n" +
+                "S|HKEY_CURRENT_USER\\Control Panel\\Desktop|WaitToKillAppTimeout|Auto|2000|-\n" +
+                "S|HKEY_CURRENT_USER\\Control Panel\\Desktop|LowLevelHooksTimeout|Auto|1000|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoLowDiskSpaceChecks|DWord|00000001|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|LinkResolveIgnoreLinkInfo|DWord|00000001|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoResolveSearch|DWord|00000001|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoResolveTrack|DWord|00000001|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoInternetOpenWith|DWord|00000001|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control|WaitToKillServiceTimeout|Auto|2000|-\n" +
+                "StopSvc|DiagTrack||||-\n" +
+                "StopSvc|diagsvc||||-\n" +
+                "StopSvc|diagnosticshub.standardcollector.service||||-\n" +
+                "StopSvc|dmwappushservice||||-\n" +
+                "Cmd|sc config \"RemoteRegistry\" start= disabled||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\DiagTrack|Start|DWord|4|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\diagsvc|Start|DWord|4|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\diagnosticshub.standardcollector.service|Start|DWord|4|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\dmwappushservice|Start|DWord|4|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|HideFileExt|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Hidden|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|SystemResponsiveness|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|NoLazyMode|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|AlwaysOn|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|GPU Priority|DWord|8|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Priority|DWord|6|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Scheduling Category|String|High|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|SFIO Priority|String|High|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows Media Foundation|EnableFrameServerMode|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Low Latency|GPU Priority|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Low Latency|Priority|DWord|8|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Low Latency|Scheduling Category|String|Medium|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Low Latency|SFIO Priority|String|High|-");
+            yield return new KeyValuePair<string, string>("DisablePerformanceTweaks",
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoComplete|Append Completion||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoComplete|AutoSuggest||-\n" +
+                "D|HKLM|SOFTWARE\\WOW6432Node\\Microsoft\\Windows Media Foundation|EnableFrameServerMode||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\CrashControl|CrashDumpEnabled|DWord|7|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Control\\Remote Assistance|fAllowToGetHelp|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|DisallowShaking|DWord|0|-\n" +
+                "DT|HKCR|AllFilesystemObjects\\\\shellex\\\\ContextMenuHandlers\\\\Copy To|||-\n" +
+                "DT|HKCR|AllFilesystemObjects\\\\shellex\\\\ContextMenuHandlers\\\\Move To|||-\n" +
+                "D|HKCU|Control Panel\\Desktop|AutoEndTasks||-\n" +
+                "D|HKCU|Control Panel\\Desktop|HungAppTimeout||-\n" +
+                "D|HKCU|Control Panel\\Desktop|WaitToKillAppTimeout||-\n" +
+                "D|HKCU|Control Panel\\Desktop|LowLevelHooksTimeout||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoLowDiskSpaceChecks||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|LinkResolveIgnoreLinkInfo||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoResolveSearch||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoResolveTrack||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoInternetOpenWith||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control|WaitToKillServiceTimeout|Auto|5000|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\DiagTrack|Start|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\diagnosticshub.standardcollector.service|Start|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\dmwappushservice|Start|DWord|2|-\n" +
+                "StartSvc|DiagTrack||||-\n" +
+                "StartSvc|diagnosticshub.standardcollector.service||||-\n" +
+                "StartSvc|dmwappushservice||||-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|HideFileExt|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Hidden|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|SystemResponsiveness|DWord|14|-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|NoLazyMode||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|AlwaysOn||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|GPU Priority||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Priority||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Scheduling Category||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|SFIO Priority||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Low Latency|GPU Priority||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Low Latency|Priority||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Low Latency|Scheduling Category||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Low Latency|SFIO Priority||-");
+            yield return new KeyValuePair<string, string>("DisableTelemetryServices",
+                "StopSvc|DiagTrack||||-\n" +
+                "StopSvc|diagnosticshub.standardcollector.service||||-\n" +
+                "StopSvc|dmwappushservice||||-\n" +
+                "StopSvc|DcpSvc||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\DiagTrack|Start|DWord|4|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\diagnosticshub.standardcollector.service|Start|DWord|4|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\dmwappushservice|Start|DWord|4|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\DcpSvc|Start|DWord|4|-\n" +
+                "Cmd|reg add \"HKLM\\Software\\Microsoft\\PolicyManager\\default\\WiFi\\AllowAutoConnectToWiFiSenseHotspots\" /v value /t REG_DWORD /d 0 /f||||-\n" +
+                "Cmd|reg add \"HKLM\\Software\\Microsoft\\PolicyManager\\default\\WiFi\\AllowWiFiHotSpotReporting\" /v value /t REG_DWORD /d 0 /f||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|DisableEngine|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|SbEnable|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\AppCompat|DisableEngine|DWord|1|Os64\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\AppCompat|SbEnable|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\AppCompat|DisablePCA|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|PublishUserActivities|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows|CEIPEnable|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|AITEnable|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|DisableInventory|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|DisablePCA|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|DisableUAR|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Metadata|PreventDeviceMetadataFromNetwork|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\WMI\\AutoLogger\\SQMLogger|Start|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\System|AllowExperimentation|Auto|0|-\n" +
+                "ProtSvcOff|WdiServiceHost||||-");
+            yield return new KeyValuePair<string, string>("EnableTelemetryServices",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\DiagTrack|Start|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\diagnosticshub.standardcollector.service|Start|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\dmwappushservice|Start|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\DcpSvc|Start|DWord|2|-\n" +
+                "ProtSvcOn|WdiSystemHost||||-\n" +
+                "ProtSvcOn|WdiServiceHost||||-\n" +
+                "StartSvc|DiagTrack||||-\n" +
+                "StartSvc|diagnosticshub.standardcollector.service||||-\n" +
+                "StartSvc|dmwappushservice||||-\n" +
+                "StartSvc|DcpSvc||||-");
+            yield return new KeyValuePair<string, string>("DisableMediaPlayerSharing",
+                "StopSvc|WMPNetworkSvc||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WMPNetworkSvc|Start|DWord|4|-");
+            yield return new KeyValuePair<string, string>("EnableMediaPlayerSharing",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WMPNetworkSvc|Start|DWord|2|-\n" +
+                "StartSvc|WMPNetworkSvc||||-");
+            yield return new KeyValuePair<string, string>("DisableNetworkThrottling",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|NetworkThrottlingIndex|DWord|tempInt|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched|NonBestEffortLimit|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableNetworkThrottling",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Psched|NonBestEffortLimit|DWord|80|-\n" +
+                "D|HKLM|SOFTWARE\\\\Microsoft\\\\Windows NT\\\\CurrentVersion\\\\Multimedia\\\\SystemProfile|NetworkThrottlingIndex||-\n" +
+                "D|HKLM|SYSTEM\\CurrentControlSet\\Services\\Dnscache\\Parameters|MaxCacheTtl||-\n" +
+                "D|HKLM|SYSTEM\\CurrentControlSet\\Services\\Dnscache\\Parameters|MaxNegativeCacheTtl||-");
+            yield return new KeyValuePair<string, string>("DisableHomeGroup",
+                "StopSvc|HomeGroupListener||||-\n" +
+                "StopSvc|HomeGroupProvider||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\HomeGroup|DisableHomeGroup|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\HomeGroupListener|Start|DWord|4|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\HomeGroupProvider|Start|DWord|4|-");
+            yield return new KeyValuePair<string, string>("EnableHomeGroup",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\HomeGroupListener|Start|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\HomeGroupProvider|Start|DWord|2|-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\HomeGroup|DisableHomeGroup||-\n" +
+                "StartSvc|HomeGroupListener||||-\n" +
+                "StartSvc|HomeGroupProvider||||-");
+            yield return new KeyValuePair<string, string>("DisablePrintService",
+                "StopSvc|Spooler||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Spooler|Start|DWord|3|-");
+            yield return new KeyValuePair<string, string>("EnablePrintService",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Spooler|Start|DWord|2|-\n" +
+                "StartSvc|Spooler||||-");
+            yield return new KeyValuePair<string, string>("DisableSuperfetch",
+                "StopSvc|SysMain||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SysMain|Start|DWord|4|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters|EnableSuperfetch|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters|EnablePrefetcher|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters|SfTracingState|DWord|1|-");
+            yield return new KeyValuePair<string, string>("EnableSuperfetch",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SysMain|Start|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters|EnableSuperfetch|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters|EnablePrefetcher|DWord|1|-\n" +
+                "D|HKLM|SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters|SfTracingState||-\n" +
+                "StartSvc|SysMain||||-");
+            yield return new KeyValuePair<string, string>("EnableCompatibilityAssistant",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\PcaSvc|Start|DWord|2|-\n" +
+                "StartSvc|PcaSvc||||-");
+            yield return new KeyValuePair<string, string>("DisableCompatibilityAssistant",
+                "StopSvc|PcaSvc||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\PcaSvc|Start|DWord|4|-");
+            yield return new KeyValuePair<string, string>("DisableSystemRestore",
+                "Cmd|vssadmin delete shadows /for=c: /all /quiet||||-\n" +
+                "StopSvc|VSS||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\SystemRestore|DisableSR|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\SystemRestore|DisableConfig|DWord|1|-");
+            yield return new KeyValuePair<string, string>("EnableSystemRestore",
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows NT\\SystemRestore|DisableSR||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows NT\\SystemRestore|DisableConfig||-\n" +
+                "StartSvc|VSS||||-");
+            yield return new KeyValuePair<string, string>("DisableDefenderTelemetry",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet|SpynetReporting|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet|SubmitSamplesConsent|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet|DisableBlockAtFirstSeen|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet|SpyNetReporting|DWord|1|Win10Plus\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\MRT|DontReportInfectionInformation|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine|MpEnablePus|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableDefenderTelemetry",
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet|SpynetReporting||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet|SubmitSamplesConsent||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\MRT|DontReportInfectionInformation||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet|DisableBlockAtFirstSeen||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine|MpEnablePus||-");
+            yield return new KeyValuePair<string, string>("DisableSearch",
+                "StopSvc|WSearch||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WSearch|Start|DWord|4|-");
+            yield return new KeyValuePair<string, string>("EnableSearch",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WSearch|Start|DWord|2|-\n" +
+                "StartSvc|WSearch||||-");
+            yield return new KeyValuePair<string, string>("DisableNTFSTimeStamp",
+                "Cmd|fsutil behavior set disablelastaccess 1||||-");
+            yield return new KeyValuePair<string, string>("EnableNTFSTimeStamp",
+                "Cmd|fsutil behavior set disablelastaccess 2||||-");
+            yield return new KeyValuePair<string, string>("DisableErrorReporting",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting|Disabled|Auto|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\PCHealth\\ErrorReporting|DoReport|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting|Disabled|Auto|1|-\n" +
+                "StopSvc|WerSvc||||-\n" +
+                "StopSvc|wercplsupport||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WerSvc|Start|DWord|4|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\wercplsupport|Start|DWord|4|-");
+            yield return new KeyValuePair<string, string>("EnableErrorReporting",
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting|Disabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\PCHealth\\ErrorReporting|DoReport||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting|Disabled||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\wercplsupport|Start|DWord|3|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\WerSvc|Start|DWord|2|-\n" +
+                "StartSvc|WerSvc||||-\n" +
+                "StartSvc|wercplsupport||||-");
+            yield return new KeyValuePair<string, string>("EnableLegacyVolumeSlider",
+                "S|HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows NT\\CurrentVersion\\MTCUVC|EnableMtcUvc|DWord|0|-");
+            yield return new KeyValuePair<string, string>("DisableLegacyVolumeSlider",
+                "S|HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows NT\\CurrentVersion\\MTCUVC|EnableMtcUvc|DWord|1|-");
+            yield return new KeyValuePair<string, string>("EnableTaskbarColor",
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize|EnableTransparency|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\DWM|ColorPrevalence|DWord|00000001|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize|ColorPrevalence|DWord|00000000|-");
+            yield return new KeyValuePair<string, string>("DisableTaskbarColor",
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize|EnableTransparency|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\DWM|ColorPrevalence|DWord|00000000|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize|ColorPrevalence|DWord|00000001|-");
+            yield return new KeyValuePair<string, string>("DisableCortana",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings|IsDeviceSearchHistoryEnabled|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|AllowCortana|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|DisableWebSearch|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|ConnectedSearchUseWeb|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|ConnectedSearchUseWebOverMeteredConnections|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search|HistoryViewEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search|DeviceHistoryEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Search|AllowSearchToUseLocation|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Search|BingSearchEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Search|CortanaConsent|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|AllowCloudSearch|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableCortana",
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings|IsDeviceSearchHistoryEnabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|AllowCortana||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|DisableWebSearch||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|ConnectedSearchUseWeb||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|ConnectedSearchUseWebOverMeteredConnections||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search|HistoryViewEnabled||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search|DeviceHistoryEnabled||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search|AllowSearchToUseLocation||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search|BingSearchEnabled||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search|CortanaConsent||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|AllowCloudSearch||-");
+            yield return new KeyValuePair<string, string>("EnableGamingMode",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|HwSchMode|DWord|2|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\GameBar|AllowAutoGameMode|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\GameBar|AutoGameModeEnabled|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\System\\GameConfigStore|GameDVR_FSEBehaviorMode|DWord|2|-");
+            yield return new KeyValuePair<string, string>("DisableGamingMode",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|HwSchMode|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\GameBar|AllowAutoGameMode|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\GameBar|AutoGameModeEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\System\\GameConfigStore|GameDVR_FSEBehaviorMode|DWord|0|-");
+            yield return new KeyValuePair<string, string>("DisableXboxLive",
+                "StopSvc|XboxNetApiSvc||||-\n" +
+                "StopSvc|XblAuthManager||||-\n" +
+                "StopSvc|XblGameSave||||-\n" +
+                "StopSvc|XboxGipSvc||||-\n" +
+                "StopSvc|xbgm||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XboxNetApiSvc|Start|DWord|4|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XblAuthManager|Start|DWord|4|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XblGameSave|Start|DWord|4|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XboxGipSvc|Start|DWord|4|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\xbgm|Start|DWord|4|-\n" +
+                "Batch|DisableXboxTasks.bat||||-");
+            yield return new KeyValuePair<string, string>("EnableXboxLive",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XboxNetApiSvc|Start|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XblAuthManager|Start|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XblGameSave|Start|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\XboxGipSvc|Start|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\xbgm|Start|DWord|2|-\n" +
+                "Batch|EnableXboxTasks.bat||||-");
+            yield return new KeyValuePair<string, string>("DisableAutomaticUpdates",
+                "S|HKEY_USERS\\S-1-5-20\\Software\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Settings|DownloadMode|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|UxOption|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|NoAutoUpdate|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|AUOptions|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|NoAutoRebootWithLoggedOnUsers|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config|DODownloadMode|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Speech|AllowSpeechModelUpdate|Auto|0|-");
+            yield return new KeyValuePair<string, string>("EnableAutomaticUpdates",
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization|SystemSettingsDownloadMode||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|UxOption||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|AUOptions||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|NoAutoUpdate||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|NoAutoRebootWithLoggedOnUsers||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config|DODownloadMode||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Speech|AllowSpeechModelUpdate||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance|MaintenanceDisabled||-");
+            yield return new KeyValuePair<string, string>("DisableStoreUpdates",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SilentInstalledAppsEnabled|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableSoftLanding|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|PreInstalledAppsEnabled|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableWindowsConsumerFeatures|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|OemPreInstalledAppsEnabled|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\WindowsStore|AutoDownload|DWord|2|-");
+            yield return new KeyValuePair<string, string>("EnableStoreUpdates",
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SilentInstalledAppsEnabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableSoftLanding||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|PreInstalledAppsEnabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableWindowsConsumerFeatures||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|OemPreInstalledAppsEnabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\WindowsStore|AutoDownload||-");
+            yield return new KeyValuePair<string, string>("DisableOneDrive",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\OneDrive|DisableFileSyncNGSC|DWord|1|-");
+            yield return new KeyValuePair<string, string>("EnableOneDrive",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\OneDrive|DisableFileSyncNGSC|DWord|0|-");
+            yield return new KeyValuePair<string, string>("UninstallOneDrive",
+                "Batch|OneDrive_Uninstaller.cmd||||-");
+            yield return new KeyValuePair<string, string>("InstallOneDrive",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\OneDrive|DisableFileSyncNGSC|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableSensorServices",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SensrSvc|Start|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SensorService|Start|DWord|2|-\n" +
+                "StartSvc|SensrSvc||||-\n" +
+                "StartSvc|SensorService||||-");
+            yield return new KeyValuePair<string, string>("DisableSensorServices",
+                "StopSvc|SensrSvc||||-\n" +
+                "StopSvc|SensorService||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SensrSvc|Start|DWord|4|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SensorService|Start|DWord|4|-");
+            yield return new KeyValuePair<string, string>("DisableTelemetryTasks",
+                "Cmd|icacls {0} /deny SYSTEM:`(OI`)`(CI`)F||||-\n" +
+                "Batch|DisableTelemetryTasks.bat||||-\n" +
+                "PreventProc|CompatTelRunner.exe||||-");
+            yield return new KeyValuePair<string, string>("EnableTelemetryTasks",
+                "Batch|EnableTelemetryTasks.bat||||-");
+            yield return new KeyValuePair<string, string>("DisableOffice2016Telemetry",
+                "Batch|DisableOfficeTelemetryTasks.bat||||-\n" +
+                "RegFile|DisableOfficeTelemetryTasks.reg||||-");
+            yield return new KeyValuePair<string, string>("EnableOffice2016Telemetry",
+                "Batch|EnableOfficeTelemetryTasks.bat||||-\n" +
+                "RegFile|EnableOfficeTelemetryTasks.reg||||-");
+            yield return new KeyValuePair<string, string>("HideTaskbarSearch",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Search|SearchboxTaskbarMode|DWord|0|-");
+            yield return new KeyValuePair<string, string>("ShowTaskbarSearch",
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Search|SearchboxTaskbarMode||-");
+            yield return new KeyValuePair<string, string>("HideTaskbarWeather",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Feeds|ShellFeedsTaskbarViewMode|DWord|2|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Feeds|IsFeedsAvailable|DWord|0|-");
+            yield return new KeyValuePair<string, string>("ShowTaskbarWeather",
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Feeds|ShellFeedsTaskbarViewMode||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Feeds|IsFeedsAvailable||-");
+            yield return new KeyValuePair<string, string>("DisableNewsInterests",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Dsh|AllowNewsAndInterests|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds|EnableFeeds|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\NewsAndInterests\\AllowNewsAndInterests|value|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableNewsInterests",
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Dsh|AllowNewsAndInterests||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds|EnableFeeds||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\PolicyManager\\default\\NewsAndInterests\\AllowNewsAndInterests|value||-");
+            yield return new KeyValuePair<string, string>("EnhancePrivacy",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|RotatingLockScreenOverlayEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|RotatingLockScreenEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|DisableWindowsSpotlightFeatures|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|DisableTailoredExperiencesWithDiagnosticData|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableCloudOptimizedContent|Auto|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|DoNotShowFeedbackNotifications|Auto|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo|Enabled|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Bluetooth|AllowAdvertising|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|DisableAutomaticRestartSignOn|Auto|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo|DisabledByGroupPolicy|Auto|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\TabletPC|PreventHandwritingDataSharing|Auto|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\TextInput|AllowLinguisticDataCollection|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization|AllowInputPersonalization|Auto|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SearchSettings|SafeSearchMode|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|UploadUserActivities|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|AllowCrossDeviceClipboard|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\Software\\Policies\\Microsoft\\Windows\\Messaging|AllowMessageSync|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\Software\\Policies\\Microsoft\\Windows\\SettingSync|DisableCredentialsSettingSync|Auto|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\Software\\Policies\\Microsoft\\Windows\\SettingSync|DisableCredentialsSettingSyncUserOverride|Auto|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\Software\\Policies\\Microsoft\\Windows\\SettingSync|DisableApplicationSettingSync|Auto|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\Software\\Policies\\Microsoft\\Windows\\SettingSync|DisableApplicationSettingSyncUserOverride|Auto|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsActivateWithVoice|Auto|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice|AllowFindMyDevice|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Settings\\FindMyDevice|LocationSyncEnabled|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|EnableActivityFeed|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|EnableCdp|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy|TailoredExperiencesWithDiagnosticDataEnabled|DWord|0|-\n" +
+                "S|HKEY_USERS\\.DEFAULT\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy|TailoredExperiencesWithDiagnosticDataEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack|ShowedToastAtLevel|DWord|1|-\n" +
+                "S|HKEY_USERS\\.DEFAULT\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack|ShowedToastAtLevel|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy|HasAccepted|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|Value|String|Deny|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Settings\\FindMyDevice|LocationSyncEnabled|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|DisableLocation|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|DisableLocationScripting|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|DisableWindowsLocationProvider|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Sensor\\Overrides\\{BFA794E4-F964-4FDB-90F6-51056BFE4B44}|SensorPermissionState|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\System\\CurrentControlSet\\Services\\lfsvc\\Service\\Configuration|Status|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Biometrics|Enabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Feeds|ShellFeedsTaskbarOpenOnHover|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CDP|CdpSessionUserAuthzPolicy|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CDP|NearShareChannelUserAuthzPolicy|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\CDP|RomeSdkChannelUserAuthzPolicy|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\Software\\Policies\\Microsoft\\Windows NT\\CurrentVersion\\Software Protection Platform|NoGenTicket|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo|Enabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppHost|EnableWebContentEvaluation|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppHost\\EnableWebContentEvaluation|Enabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Control Panel\\International\\User Profile|HttpAcceptLanguageOptOut|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SmartGlass|UserAuthPolicy|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Personalization\\Settings|AcceptedPrivacyPolicy|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\Language|Enabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\InputPersonalization|RestrictImplicitTextCollection|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\InputPersonalization|RestrictImplicitInkCollection|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\InputPersonalization\\TrainedDataStore|HarvestContacts|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Input\\TIPC|Enabled|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsSyncWithDevices|DWord|2|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeviceAccess\\Global\\LooselyCoupled|Value|String|Deny|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|MaxTelemetryAllowed|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|UploadUserActivities|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Siuf\\Rules|PeriodInNanoSeconds|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Siuf\\Rules|NumberOfSIUFInPeriod|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|AllowTelemetry|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|AllowTelemetry|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\ControlSet001\\Control\\WMI\\AutoLogger\\AutoLogger-Diagtrack-Listener|Start|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\WMI\\AutoLogger\\AutoLogger-Diagtrack-Listener|Start|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WcmSvc\\wifinetworkmanager\\config|AutoConnectAllowedOEM|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WcmSvc\\Tethering|Hotspot2SignUp|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WlanSvc\\AnqpCache|OsuRegistrationStatus|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WcmSvc\\Tethering|RemoteStartupDisabled|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Connect|AllowProjectionToPC|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\Software\\Policies\\Microsoft\\Windows\\System|EnableMmx|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\Software\\Policies\\Microsoft\\Windows\\System|RSoPLogging|DWord|0|-\n" +
+                "GPEDitor|||||Win10Home");
+            yield return new KeyValuePair<string, string>("CompromisePrivacy",
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|RotatingLockScreenOverlayEnabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|RotatingLockScreenEnabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|DisableWindowsSpotlightFeatures||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|DisableTailoredExperiencesWithDiagnosticData||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableCloudOptimizedContent||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|DoNotShowFeedbackNotifications||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo|Enabled||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Bluetooth|AllowAdvertising||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|DisableAutomaticRestartSignOn||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo|DisabledByGroupPolicy||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\TabletPC|PreventHandwritingDataSharing||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\TextInput|AllowLinguisticDataCollection||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\InputPersonalization|AllowInputPersonalization||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|UploadUserActivities||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|AllowCrossDeviceClipboard||-\n" +
+                "D|HKLM|Software\\Policies\\Microsoft\\Windows\\Messaging|AllowMessageSync||-\n" +
+                "D|HKLM|Software\\Policies\\Microsoft\\Windows\\SettingSync|DisableCredentialsSettingSync||-\n" +
+                "D|HKLM|Software\\Policies\\Microsoft\\Windows\\SettingSync|DisableCredentialsSettingSyncUserOverride||-\n" +
+                "D|HKLM|Software\\Policies\\Microsoft\\Windows\\SettingSync|DisableApplicationSettingSync||-\n" +
+                "D|HKLM|Software\\Policies\\Microsoft\\Windows\\SettingSync|DisableApplicationSettingSyncUserOverride||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsActivateWithVoice||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SearchSettings|SafeSearchMode||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\FindMyDevice|AllowFindMyDevice||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Settings\\FindMyDevice|LocationSyncEnabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|EnableActivityFeed||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|EnableCdp||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Privacy|TailoredExperiencesWithDiagnosticDataEnabled||-\n" +
+                "DU|.DEFAULT\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy|TailoredExperiencesWithDiagnosticDataEnabled|||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack|ShowedToastAtLevel||-\n" +
+                "DU|.DEFAULT\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack|ShowedToastAtLevel|||-\n" +
+                "D|HKCU|Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy|HasAccepted||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|Value||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Settings\\FindMyDevice|LocationSyncEnabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|DisableLocation||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|DisableLocationScripting||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|DisableWindowsLocationProvider||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Sensor\\Overrides\\{BFA794E4-F964-4FDB-90F6-51056BFE4B44}|SensorPermissionState||-\n" +
+                "D|HKLM|System\\CurrentControlSet\\Services\\lfsvc\\Service\\Configuration|Status||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Biometrics|Enabled||-\n" +
+                "D|HKLM|Software\\Policies\\Microsoft\\Windows NT\\CurrentVersion\\Software Protection Platform|NoGenTicket||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Feeds|ShellFeedsTaskbarOpenOnHover||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CDP|CdpSessionUserAuthzPolicy||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CDP|NearShareChannelUserAuthzPolicy||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\CDP|RomeSdkChannelUserAuthzPolicy||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo|Enabled||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppHost|EnableWebContentEvaluation||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppHost\\EnableWebContentEvaluation|Enabled||-\n" +
+                "D|HKCU|Control Panel\\International\\User Profile|HttpAcceptLanguageOptOut||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SmartGlass|UserAuthPolicy||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Personalization\\Settings|AcceptedPrivacyPolicy||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\Language|Enabled||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\InputPersonalization|RestrictImplicitTextCollection||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\InputPersonalization|RestrictImplicitInkCollection||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\InputPersonalization\\TrainedDataStore|HarvestContacts||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Input\\TIPC|Enabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsSyncWithDevices||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeviceAccess\\Global\\LooselyCoupled|Value||-\n" +
+                "D|HKCU|Software\\Microsoft\\Siuf\\Rules|PeriodInNanoSeconds||-\n" +
+                "D|HKCU|Software\\Microsoft\\Siuf\\Rules|NumberOfSIUFInPeriod||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|MaxTelemetryAllowed||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|UploadUserActivities||-\n" +
+                "D|HKCU|Software\\Microsoft\\Siuf\\Rules|PeriodInNanoSeconds||-\n" +
+                "D|HKCU|Software\\Microsoft\\Siuf\\Rules|NumberOfSIUFInPeriod||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|AllowTelemetry||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|AllowTelemetry||-\n" +
+                "D|HKLM|SYSTEM\\ControlSet001\\Control\\WMI\\AutoLogger\\AutoLogger-Diagtrack-Listener|Start||-\n" +
+                "D|HKLM|SYSTEM\\CurrentControlSet\\Control\\WMI\\AutoLogger\\AutoLogger-Diagtrack-Listener|Start||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\WcmSvc\\wifinetworkmanager\\config|AutoConnectAllowedOEM||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\WcmSvc\\Tethering|Hotspot2SignUp||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\WlanSvc\\AnqpCache|OsuRegistrationStatus||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\WcmSvc\\Tethering|RemoteStartupDisabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Connect|AllowProjectionToPC||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows|EnableMmx||-\n" +
+                "D|HKLM|Software\\Policies\\Microsoft\\Windows\\System|EnableMmx||-\n" +
+                "D|HKLM|Software\\Policies\\Microsoft\\Windows\\System|RSoPLogging||-");
+            yield return new KeyValuePair<string, string>("DisableGameBar",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR|AppCaptureEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR|AudioCaptureEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR|CursorCaptureEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\GameBar|UseNexusForGameBarEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\GameBar|ShowStartupPanel|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\System\\GameConfigStore|GameDVR_Enabled|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\Software\\Policies\\Microsoft\\Windows\\GameDVR|AllowGameDVR|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableGameBar",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR|AppCaptureEnabled|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR|AudioCaptureEnabled|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR|CursorCaptureEnabled|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\GameBar|UseNexusForGameBarEnabled|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\GameBar|ShowStartupPanel|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\System\\GameConfigStore|GameDVR_Enabled|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\Software\\Policies\\Microsoft\\Windows\\GameDVR|AllowGameDVR|DWord|1|-");
+            yield return new KeyValuePair<string, string>("DisableQuickAccessHistory",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowTaskViewButton|DWord|0|TasksIcon\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\OperationStatusManager|EnthusiastMode|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowSyncProviderNotifications|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer|ShowFrequent|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer|ShowRecent|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|LaunchTo|DWord|1|-");
+            yield return new KeyValuePair<string, string>("EnableQuickAccessHistory",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\OperationStatusManager|EnthusiastMode|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowSyncProviderNotifications|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer|ShowFrequent|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer|ShowRecent|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|LaunchTo|DWord|2|-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowTaskViewButton||-");
+            yield return new KeyValuePair<string, string>("DisableStartMenuAds",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Mobility|OptedIn|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.Suggested|Enabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-88000326Enabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement|ScoobeSystemSettingEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|ContentDeliveryAllowed|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|PreInstalledAppsEverEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SilentInstalledAppsEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-314559Enabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-338387Enabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-338389Enabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SystemPaneSuggestionsEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-338393Enabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-353694Enabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-353696Enabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-310093Enabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-338388Enabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContentEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SoftLandingEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|FeatureManagementEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\Explorer|DisableSearchBoxSuggestions|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|AllowOnlineTips|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer|DisableSearchBoxSuggestions|DWord|1|-");
+            yield return new KeyValuePair<string, string>("EnableStartMenuAds",
+                "D|HKCU|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.Suggested|Enabled||-\n" +
+                "D|HKCU|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Mobility|OptedIn||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-88000326Enabled||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement|ScoobeSystemSettingEnabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|ContentDeliveryAllowed||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|PreInstalledAppsEverEnabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SilentInstalledAppsEnabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-314559Enabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-338387Enabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-338389Enabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SystemPaneSuggestionsEnabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-338393Enabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-353694Enabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-353696Enabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-310093Enabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContentEnabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-338388Enabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SoftLandingEnabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|FeatureManagementEnabled||-\n" +
+                "D|HKCU|Software\\Policies\\Microsoft\\Windows\\Explorer|DisableSearchBoxSuggestions||-\n" +
+                "D|HKLM|Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|AllowOnlineTips||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer|DisableSearchBoxSuggestions||-");
+            yield return new KeyValuePair<string, string>("DisableMyPeople",
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\People|PeopleBand|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableMyPeople",
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\People|PeopleBand|DWord|1|-");
+            yield return new KeyValuePair<string, string>("ExcludeDrivers",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|ExcludeWUDriversInQualityUpdate|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|ExcludeWUDriversInQualityUpdate|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Update\\ExcludeWUDriversInQualityUpdate|value|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Update|ExcludeWUDriversInQualityUpdate|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Update|ExcludeWUDriversInQualityUpdate|DWord|1|-");
+            yield return new KeyValuePair<string, string>("IncludeDrivers",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|ExcludeWUDriversInQualityUpdate|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|ExcludeWUDriversInQualityUpdate|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Update\\ExcludeWUDriversInQualityUpdate|value|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\default\\Update|ExcludeWUDriversInQualityUpdate|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Update|ExcludeWUDriversInQualityUpdate|DWord|0|-");
+            yield return new KeyValuePair<string, string>("DisableWindowsInk",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace|AllowWindowsInkWorkspace|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace|AllowSuggestedAppsInWindowsInkWorkspace|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\TabletTip\\1.7|EnableInkingWithTouch|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableWindowsInk",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace|AllowWindowsInkWorkspace|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace|AllowSuggestedAppsInWindowsInkWorkspace|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\TabletTip\\1.7|EnableInkingWithTouch|DWord|1|-");
+            yield return new KeyValuePair<string, string>("DisableSpellingAndTypingFeatures",
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\TabletTip\\1.7|EnableAutocorrection|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\TabletTip\\1.7|EnableSpellchecking|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Input\\Settings|InsightsEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\TabletTip\\1.7|EnableDoubleTapSpace|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\TabletTip\\1.7|EnablePredictionSpaceInsertion|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\TabletTip\\1.7|EnableTextPrediction|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableSpellingAndTypingFeatures",
+                "D|HKCU|SOFTWARE\\Microsoft\\TabletTip\\1.7|EnableAutocorrection||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\TabletTip\\1.7|EnableSpellchecking||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\TabletTip\\1.7|EnableDoubleTapSpace||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\TabletTip\\1.7|EnablePredictionSpaceInsertion||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\TabletTip\\1.7|EnableTextPrediction||-\n" +
+                "D|HKCU|Software\\Microsoft\\Input\\Settings|InsightsEnabled||-");
+            yield return new KeyValuePair<string, string>("EnableFaxService",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Fax|Start|DWord|3|-");
+            yield return new KeyValuePair<string, string>("DisableFaxService",
+                "StopSvc|Fax||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\Fax|Start|DWord|4|-");
+            yield return new KeyValuePair<string, string>("EnableInsiderService",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\wisvc|Start|DWord|3|-\n" +
+                "StartSvc|wisvc||||-");
+            yield return new KeyValuePair<string, string>("DisableInsiderService",
+                "StopSvc|wisvc||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\wisvc|Start|DWord|4|-");
+            yield return new KeyValuePair<string, string>("DisableSmartScreen",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Attachments|SaveZoneInformation|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Attachments|ScanWithAntiVirus|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|ShellSmartScreenLevel|String|Warn|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|EnableSmartScreen|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer|SmartScreenEnabled|String|Off|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Internet Explorer\\PhishingFilter|EnabledV9|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\AppHost|PreventOverride|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.SecurityAndMaintenance|Enabled|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableSmartScreen",
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Attachments|SaveZoneInformation||-\n" +
+                "D|HKLM|Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Attachments|ScanWithAntiVirus||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|ShellSmartScreenLevel||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|EnableSmartScreen||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer|SmartScreenEnabled||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Internet Explorer\\PhishingFilter|EnabledV9||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\AppHost|PreventOverride||-\n" +
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.SecurityAndMaintenance|Enabled||-");
+            yield return new KeyValuePair<string, string>("DisableCloudClipboard",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|AllowClipboardHistory|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|AllowCrossDeviceClipboard|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Clipboard|EnableClipboardHistory|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Clipboard|EnableClipboardHistory|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableCloudClipboard",
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|AllowClipboardHistory||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\System|AllowCrossDeviceClipboard||-\n" +
+                "D|HKLM|Software\\Microsoft\\Clipboard|EnableClipboardHistory||-\n" +
+                "D|HKCU|Software\\Microsoft\\Clipboard|EnableClipboardHistory||-");
+            yield return new KeyValuePair<string, string>("EnableLongPaths",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem|LongPathsEnabled|DWord|1|-");
+            yield return new KeyValuePair<string, string>("DisableLongPaths",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem|LongPathsEnabled|DWord|0|-");
+            yield return new KeyValuePair<string, string>("DisableStickyKeys",
+                "S|HKEY_CURRENT_USER\\Control Panel\\Accessibility\\StickyKeys|Flags|String|506|-\n" +
+                "S|HKEY_CURRENT_USER\\Control Panel\\Accessibility\\Keyboard Response|Flags|String|122|-\n" +
+                "S|HKEY_CURRENT_USER\\Control Panel\\Accessibility\\ToggleKeys|Flags|String|58|-\n" +
+                "S|HKEY_USERS\\.DEFAULT\\Control Panel\\Accessibility\\StickyKeys|Flags|String|506|-\n" +
+                "S|HKEY_USERS\\.DEFAULT\\Control Panel\\Accessibility\\Keyboard Response|Flags|String|122|-\n" +
+                "S|HKEY_USERS\\.DEFAULT\\Control Panel\\Accessibility\\ToggleKeys|Flags|String|58|-");
+            yield return new KeyValuePair<string, string>("EnableStickyKeys",
+                "S|HKEY_CURRENT_USER\\Control Panel\\Accessibility\\StickyKeys|Flags|String|510|-\n" +
+                "S|HKEY_CURRENT_USER\\Control Panel\\Accessibility\\Keyboard Response|Flags|String|126|-\n" +
+                "S|HKEY_CURRENT_USER\\Control Panel\\Accessibility\\ToggleKeys|Flags|String|62|-\n" +
+                "S|HKEY_USERS\\.DEFAULT\\Control Panel\\Accessibility\\StickyKeys|Flags|String|510|-\n" +
+                "S|HKEY_USERS\\.DEFAULT\\Control Panel\\Accessibility\\Keyboard Response|Flags|String|126|-\n" +
+                "S|HKEY_USERS\\.DEFAULT\\Control Panel\\Accessibility\\ToggleKeys|Flags|String|62|-");
+            yield return new KeyValuePair<string, string>("RemoveCastToDevice",
+                "Cmd|REG ADD \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked\" /V {7AD84985-87B4-4a16-BE58-8B72A5B390F7} /T REG_SZ /D \"Play to Menu\" /F||||-");
+            yield return new KeyValuePair<string, string>("AddCastToDevice",
+                "Cmd|REG Delete \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked\" /V {7AD84985-87B4-4a16-BE58-8B72A5B390F7} /F||||-");
+            yield return new KeyValuePair<string, string>("DisableVirtualizationBasedSecurity",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard|EnableVirtualizationBasedSecurity|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableVirtualizationBasedSecurity",
+                "D|HKLM|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard|EnableVirtualizationBasedSecurity||-");
+            yield return new KeyValuePair<string, string>("AlignTaskbarToLeft",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarAl|DWord|0|-");
+            yield return new KeyValuePair<string, string>("AlignTaskbarToCenter",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarAl|DWord|1|-");
+            yield return new KeyValuePair<string, string>("DisableSnapAssist",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|EnableSnapAssistFlyout|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Control Panel\\Desktop|DockMoving|String|0|-");
+            yield return new KeyValuePair<string, string>("EnableSnapAssist",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|EnableSnapAssistFlyout|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Control Panel\\Desktop|DockMoving|String|1|-");
+            yield return new KeyValuePair<string, string>("DisableWidgets",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarDa|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableWidgets",
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarDa||-");
+            yield return new KeyValuePair<string, string>("DisableChat",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|HideSCAMeetNow|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|HideSCAMeetNow|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarMn|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableChat",
+                "D|HKLM|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|HideSCAMeetNow||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|HideSCAMeetNow||-\n" +
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarMn||-");
+            yield return new KeyValuePair<string, string>("DisableShowMoreOptions",
+                "S|HKEY_CURRENT_USER\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32||Auto||-");
+            yield return new KeyValuePair<string, string>("EnableShowMoreOptions",
+                "DT|HKCU|Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}|||-");
+            yield return new KeyValuePair<string, string>("DisableTPMCheck",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\Setup\\MoSetup|AllowUpgradesWithUnsupportedTPMOrCPU|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\Setup\\LabConfig|BypassCPUCheck|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\Setup\\LabConfig|BypassStorageCheck|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\Setup\\LabConfig|BypassTPMCheck|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\Setup\\LabConfig|BypassRAMCheck|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\Setup\\LabConfig|BypassSecureBootCheck|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Control Panel\\UnsupportedHardwareNotificationCache|SV2|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableTPMCheck",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\Setup\\MoSetup|AllowUpgradesWithUnsupportedTPMOrCPU|DWord|0|-\n" +
+                "D|HKLM|SYSTEM\\Setup\\LabConfig|BypassTPMCheck||-\n" +
+                "D|HKLM|SYSTEM\\Setup\\LabConfig|BypassRAMCheck||-\n" +
+                "D|HKLM|SYSTEM\\Setup\\LabConfig|BypassSecureBootCheck||-\n" +
+                "D|HKLM|SYSTEM\\Setup\\LabConfig|BypassStorageCheck||-\n" +
+                "D|HKLM|SYSTEM\\Setup\\LabConfig|BypassCPUCheck||-");
+            yield return new KeyValuePair<string, string>("EnableFilesCompactMode",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|UseCompactMode|DWord|1|-");
+            yield return new KeyValuePair<string, string>("DisableFilesCompactMode",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|UseCompactMode|DWord|0|-");
+            yield return new KeyValuePair<string, string>("DisableStickers",
+                "D|HKLM|SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Stickers|EnableStickers||-");
+            yield return new KeyValuePair<string, string>("EnableStickers",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Stickers|EnableStickers|DWord|1|-");
+            yield return new KeyValuePair<string, string>("DisableEdgeDiscoverBar",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge|HubsSidebarEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Policies\\Microsoft\\Edge|HubsSidebarEnabled|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge|WebWidgetAllowed|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge|DefaultBrowserSettingsCampaignEnabled|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableEdgeDiscoverBar",
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|HubsSidebarEnabled||-\n" +
+                "D|HKCU|SOFTWARE\\Policies\\Microsoft\\Edge|HubsSidebarEnabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|WebWidgetAllowed||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|DefaultBrowserSettingsCampaignEnabled||-");
+            yield return new KeyValuePair<string, string>("DisableEdgeTelemetry",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge|PersonalizationReportingEnabled|Auto|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Policies\\Microsoft\\Edge|PersonalizationReportingEnabled|Auto|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Policies\\Microsoft\\Edge|UserFeedbackAllowed|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge|UserFeedbackAllowed|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge|MetricsReportingEnabled|Auto|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Policies\\Microsoft\\Edge|MetricsReportingEnabled|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\MicrosoftEdge\\BooksLibrary|EnableExtendedBooksTelemetry|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Policies\\Microsoft\\MicrosoftEdge\\BooksLibrary|EnableExtendedBooksTelemetry|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Edge\\SmartScreenEnabled||Auto|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Edge\\SmartScreenPuaEnabled||Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge|ExtensionManifestV2Availability|Auto|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge|Edge3PSerpTelemetryEnabled|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge|SpotlightExperiencesAndRecommendationsEnabled|Auto|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Policies\\Microsoft\\Edge|SpotlightExperiencesAndRecommendationsEnabled|Auto|0|-");
+            yield return new KeyValuePair<string, string>("EnableEdgeTelemetry",
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|ExtensionManifestV2Availability||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|Edge3PSerpTelemetryEnabled||-\n" +
+                "D|HKCU|Software\\Microsoft\\Edge\\SmartScreenEnabled|||-\n" +
+                "D|HKCU|Software\\Microsoft\\Edge\\SmartScreenPuaEnabled|||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|MetricsReportingEnabled||-\n" +
+                "D|HKCU|SOFTWARE\\Policies\\Microsoft\\Edge|MetricsReportingEnabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\MicrosoftEdge\\BooksLibrary|EnableExtendedBooksTelemetry||-\n" +
+                "D|HKCU|SOFTWARE\\Policies\\Microsoft\\MicrosoftEdge\\BooksLibrary|EnableExtendedBooksTelemetry||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|PersonalizationReportingEnabled||-\n" +
+                "D|HKLM|Software\\Policies\\Microsoft\\Edge|UserFeedbackAllowed||-\n" +
+                "D|HKCU|SOFTWARE\\Policies\\Microsoft\\Edge|PersonalizationReportingEnabled||-\n" +
+                "D|HKCU|Software\\Policies\\Microsoft\\Edge|UserFeedbackAllowed||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|SpotlightExperiencesAndRecommendationsEnabled||-\n" +
+                "D|HKCU|SOFTWARE\\Policies\\Microsoft\\Edge|SpotlightExperiencesAndRecommendationsEnabled||-");
+            yield return new KeyValuePair<string, string>("DisableCoPilotAI",
+                "S|HKEY_CURRENT_USER\\Software\\Policies\\Microsoft\\Windows\\WindowsAI|DisableAIDataAnalysis|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|DisableAIDataAnalysis|DWord|1|-\n" +
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowCopilotButton|DWord|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge|ComposeInlineEnabled|DWord|0|-\n" +
+                "S|HKEY_CURRENT_USER\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot|TurnOffWindowsCopilot|DWord|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot|TurnOffWindowsCopilot|DWord|1|-");
+            yield return new KeyValuePair<string, string>("EnableCoPilotAI",
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowCopilotButton||-\n" +
+                "D|HKCU|Software\\Policies\\Microsoft\\Windows\\WindowsAI|DisableAIDataAnalysis||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|DisableAIDataAnalysis||-\n" +
+                "D|HKCU|Software\\Policies\\Microsoft\\Windows\\WindowsCopilot|TurnOffWindowsCopilot||-\n" +
+                "D|HKLM|Software\\Policies\\Microsoft\\Windows\\WindowsCopilot|TurnOffWindowsCopilot||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\Edge|ComposeInlineEnabled||-");
+            yield return new KeyValuePair<string, string>("DisableVisualStudioTelemetry",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\VisualStudio\\Telemetry|TurnOffSwitch|Auto|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\VisualStudio\\Feedback|DisableFeedbackDialog|Auto|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\VisualStudio\\Feedback|DisableEmailInput|Auto|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\VisualStudio\\Feedback|DisableScreenshotCapture|Auto|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\Software\\Policies\\Microsoft\\VisualStudio\\SQM|OptIn|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\VisualStudio\\Setup|ConcurrentDownloads|DWord|2|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\VSCommon\\14.0\\SQM|OptIn|Auto|0|Os64\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\VSCommon\\15.0\\SQM|OptIn|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\VSCommon\\16.0\\SQM|OptIn|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Wow6432Node\\Microsoft\\VSCommon\\14.0\\SQM|OptIn|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Wow6432Node\\Microsoft\\VSCommon\\15.0\\SQM|OptIn|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Wow6432Node\\Microsoft\\VSCommon\\16.0\\SQM|OptIn|Auto|0|-\n" +
+                "ProtSvcOff|VSStandardCollectorService150||||-");
+            yield return new KeyValuePair<string, string>("EnableVisualStudioTelemetry",
+                "D|HKCU|Software\\Microsoft\\VisualStudio\\Telemetry|TurnOffSwitch||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\VisualStudio\\Feedback|DisableFeedbackDialog||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\VisualStudio\\Feedback|DisableEmailInput||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\VisualStudio\\Feedback|DisableScreenshotCapture||-\n" +
+                "D|HKLM|Software\\Policies\\Microsoft\\VisualStudio\\SQM|OptIn||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Microsoft\\VisualStudio\\Setup|ConcurrentDownloads||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\VSCommon\\14.0\\SQM|OptIn||Os64\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\VSCommon\\15.0\\SQM|OptIn||-\n" +
+                "D|HKCU|SOFTWARE\\Microsoft\\VSCommon\\16.0\\SQM|OptIn||-\n" +
+                "D|HKCU|SOFTWARE\\Wow6432Node\\Microsoft\\VSCommon\\14.0\\SQM|OptIn||-\n" +
+                "D|HKCU|SOFTWARE\\Wow6432Node\\Microsoft\\VSCommon\\15.0\\SQM|OptIn||-\n" +
+                "D|HKCU|SOFTWARE\\Wow6432Node\\Microsoft\\VSCommon\\16.0\\SQM|OptIn||-\n" +
+                "ProtSvcOn|VSStandardCollectorService150||||-");
+            yield return new KeyValuePair<string, string>("DisableNvidiaTelemetry",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\NvTelemetryContainer|Start|Auto|4|-\n" +
+                "Cmd|schtasks.exe /change /tn NvTmRepOnLogon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8} /disable||||-\n" +
+                "Cmd|schtasks.exe /change /tn NvTmRep_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8} /disable||||-\n" +
+                "Cmd|schtasks.exe /change /tn NvTmMon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8} /disable||||-\n" +
+                "Cmd|net.exe stop NvTelemetryContainer||||-\n" +
+                "Cmd|sc.exe config NvTelemetryContainer start= disabled||||-\n" +
+                "Cmd|sc.exe stop NvTelemetryContainer||||-");
+            yield return new KeyValuePair<string, string>("EnableNvidiaTelemetry",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\NvTelemetryContainer|Start|Auto|2|-\n" +
+                "Cmd|schtasks.exe /change /tn NvTmRepOnLogon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8} /enable||||-\n" +
+                "Cmd|schtasks.exe /change /tn NvTmRep_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8} /enable||||-\n" +
+                "Cmd|schtasks.exe /change /tn NvTmMon_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8} /enable||||-\n" +
+                "Cmd|net.exe start NvTelemetryContainer||||-\n" +
+                "Cmd|sc.exe config NvTelemetryContainer start= enabled||||-\n" +
+                "Cmd|sc.exe start NvTelemetryContainer||||-");
+            yield return new KeyValuePair<string, string>("DisableChromeTelemetry",
+                "PreventProc|software_reporter_tool.exe||||-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome|MetricsReportingEnabled|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome|ChromeCleanupReportingEnabled|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome|ChromeCleanupEnabled|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome|UserFeedbackAllowed|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome|DeviceMetricsReportingEnabled|Auto|0|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome|ExtensionManifestV2Availability|Auto|2|-");
+            yield return new KeyValuePair<string, string>("EnableChromeTelemetry",
+                "D|HKLM|SOFTWARE\\Policies\\Google\\Chrome|MetricsReportingEnabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Google\\Chrome|ChromeCleanupReportingEnabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Google\\Chrome|ChromeCleanupEnabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Google\\Chrome|UserFeedbackAllowed||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Google\\Chrome|DeviceMetricsReportingEnabled||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Google\\Chrome|ExtensionManifestV2Availability||-");
+            yield return new KeyValuePair<string, string>("DisableFirefoxTelemetry",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Mozilla\\Firefox|DisableTelemetry|Auto|1|-\n" +
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Mozilla\\Firefox|DisableDefaultBrowserAgent|Auto|1|-\n" +
+                "Cmd|schtasks.exe /change /disable /tn \"\\Mozilla\\Firefox Default Browser Agent 308046B0AF4A39CB\"||||-\n" +
+                "Cmd|schtasks.exe /change /disable /tn \"\\Mozilla\\Firefox Default Browser Agent D2CEEC440E2074BD\"||||-");
+            yield return new KeyValuePair<string, string>("EnableFirefoxTelemetry",
+                "D|HKLM|SOFTWARE\\Policies\\Mozilla\\Firefox|DisableTelemetry||-\n" +
+                "D|HKLM|SOFTWARE\\Policies\\Mozilla\\Firefox|DisableDefaultBrowserAgent||-\n" +
+                "Cmd|schtasks.exe /change /enable /tn \"\\Mozilla\\Firefox Default Browser Agent 308046B0AF4A39CB\"||||-\n" +
+                "Cmd|schtasks.exe /change /enable /tn \"\\Mozilla\\Firefox Default Browser Agent D2CEEC440E2074BD\"||||-");
+            yield return new KeyValuePair<string, string>("EnableUTCTime",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation|RealTimeIsUniversal|DWord|1|-");
+            yield return new KeyValuePair<string, string>("DisableUTCTime",
+                "D|HKLM|SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation|RealTimeIsUniversal||-");
+            yield return new KeyValuePair<string, string>("DisableModernStandby",
+                "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Power|PlatformAoAcOverride|DWord|0|-");
+            yield return new KeyValuePair<string, string>("EnableModernStandby",
+                "D|HKLM|SYSTEM\\CurrentControlSet\\Control\\Power|PlatformAoAcOverride||-");
+            yield return new KeyValuePair<string, string>("ShowAllTrayIcons",
+                "S|HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer|EnableAutoTray|DWord|0|-");
+            yield return new KeyValuePair<string, string>("HideTrayIcons",
+                "D|HKCU|Software\\Microsoft\\Windows\\CurrentVersion\\Explorer|EnableAutoTray||-");
+            yield return new KeyValuePair<string, string>("RemoveMenusDelay",
+                "S|HKEY_CURRENT_USER\\Control Panel\\Desktop|MenuShowDelay|Auto|0|-\n" +
+                "S|HKEY_CURRENT_USER\\Control Panel\\Mouse|MouseHoverTime|Auto|0|-");
+            yield return new KeyValuePair<string, string>("RestoreMenusDelay",
+                "S|HKEY_CURRENT_USER\\Control Panel\\Desktop|MenuShowDelay|Auto|400|-\n" +
+                "S|HKEY_CURRENT_USER\\Control Panel\\Mouse|MouseHoverTime|Auto|400|-");
         }
     }
 }

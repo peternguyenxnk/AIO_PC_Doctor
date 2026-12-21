@@ -1,3 +1,4 @@
+// AIO PC Doctor - independently written shell/theme code. GPL-3.0 until proven clean.
 using System;
 using System.Drawing;
 using System.Runtime.CompilerServices;
@@ -5,125 +6,67 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
-    /// <summary>
-    /// Repaints the non-client border of bordered text boxes in Fluent colors (accent line on focus)
-    /// and adds inner text margins. Works on every Windows version since it only uses WM_NCPAINT.
-    /// </summary>
+    /// <summary>Paints a themed 1px border (accent underline on focus) in the
+    /// non-client area of a borderless text box.</summary>
     public sealed class TextBoxChrome : NativeWindow {
-        const int WM_NCPAINT = 0x85;
-        const int WM_SETFOCUS = 0x07;
-        const int WM_KILLFOCUS = 0x08;
-        const int WM_ENABLE = 0x0A;
-        const int EM_SETMARGINS = 0xD3;
-        const int EC_LEFTMARGIN = 0x1;
-        const int EC_RIGHTMARGIN = 0x2;
-        const int RDW_INVALIDATE = 0x1;
-        const int RDW_FRAME = 0x400;
-
-        [DllImport("user32.dll")]
-        static extern IntPtr GetWindowDC(IntPtr hWnd);
-
-        [DllImport("user32.dll")]
-        static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
-
-        [DllImport("user32.dll")]
-        static extern bool RedrawWindow(IntPtr hWnd, IntPtr rect, IntPtr region, int flags);
-
-        [DllImport("user32.dll")]
-        static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
-
-        static readonly ConditionalWeakTable<TextBoxBase, TextBoxChrome> _attached = new ConditionalWeakTable<TextBoxBase, TextBoxChrome>();
-
+        static readonly ConditionalWeakTable<TextBoxBase, TextBoxChrome> Attached =
+            new ConditionalWeakTable<TextBoxBase, TextBoxChrome>();
         readonly TextBoxBase _box;
+        bool _released;
 
-        TextBoxChrome(TextBoxBase box)
-        {
+        TextBoxChrome(TextBoxBase box) {
             _box = box;
-            _box.HandleCreated += (s, e) => Hook();
-            _box.HandleDestroyed += (s, e) => ReleaseHandle();
-            if (_box.IsHandleCreated) Hook();
+            box.BorderStyle = BorderStyle.None;
+            if (box.IsHandleCreated) AssignHandle(box.Handle);
+            box.HandleCreated += OnHandleCreated;
+            box.HandleDestroyed += OnHandleDestroyed;
+            box.GotFocus += delegate { Redraw(); };
+            box.LostFocus += delegate { Redraw(); };
+            box.Disposed += delegate { Release(); };
         }
-
-        internal static void Attach(TextBoxBase box)
-        {
-            TextBoxChrome chrome;
-            if (_attached.TryGetValue(box, out chrome))
-            {
-                chrome.Refresh();
-                return;
-            }
-            _attached.Add(box, new TextBoxChrome(box));
+        internal static void Attach(TextBoxBase box) {
+            if (box == null) return;
+            TextBoxChrome existing;
+            if (Attached.TryGetValue(box, out existing)) { existing.Redraw(); return; }
+            Attached.Add(box, new TextBoxChrome(box));
         }
-
-        void Hook()
-        {
+        void OnHandleCreated(object sender, EventArgs e) {
+            if (!_released && Handle == IntPtr.Zero) AssignHandle(_box.Handle);
+        }
+        void OnHandleDestroyed(object sender, EventArgs e) {
             if (Handle != IntPtr.Zero) ReleaseHandle();
-            AssignHandle(_box.Handle);
-
-            if (_box is TextBox && !_box.Multiline)
-            {
-                int m = Draw.SI(6);
-                SendMessage(_box.Handle, EM_SETMARGINS, (IntPtr)(EC_LEFTMARGIN | EC_RIGHTMARGIN), (IntPtr)((m & 0xFFFF) | (m << 16)));
-            }
-            Refresh();
         }
-
-        void Refresh()
-        {
-            if (_box.IsHandleCreated) RedrawWindow(_box.Handle, IntPtr.Zero, IntPtr.Zero, RDW_FRAME | RDW_INVALIDATE);
+        void Release() {
+            if (_released) return;
+            _released = true;
+            if (Handle != IntPtr.Zero) ReleaseHandle();
         }
+        void Redraw() {
+            if (_box.IsHandleCreated) _box.Invalidate();
+            if (Handle != IntPtr.Zero) SendMessage(Handle, 0x0085, IntPtr.Zero, IntPtr.Zero); // WM_NCPAINT
+        }
+        [DllImport("user32.dll")] static extern IntPtr GetWindowDC(IntPtr hwnd);
+        [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr hwnd, IntPtr dc);
+        [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr w, IntPtr l);
 
-        protected override void WndProc(ref Message m)
-        {
+        protected override void WndProc(ref Message m) {
             base.WndProc(ref m);
-
-            switch (m.Msg)
-            {
-                case WM_NCPAINT:
-                    PaintBorder();
-                    break;
-                case WM_SETFOCUS:
-                case WM_KILLFOCUS:
-                case WM_ENABLE:
-                    Refresh();
-                    break;
-            }
-        }
-
-        void PaintBorder()
-        {
-            if (_box.BorderStyle == BorderStyle.None) return;
-
+            const int WM_NCPAINT = 0x0085, WM_SIZE = 0x0005;
+            if ((m.Msg != WM_NCPAINT && m.Msg != WM_SIZE) || Handle == IntPtr.Zero) return;
+            Palette p = ThemeManager.Current;
+            int w = _box.Width, h = _box.Height;
+            if (w <= 2 || h <= 2) return;
             IntPtr dc = GetWindowDC(Handle);
             if (dc == IntPtr.Zero) return;
-
-            try
-            {
-                using (Graphics g = Graphics.FromHdc(dc))
-                {
-                    Palette p = ThemeManager.Current;
-                    int w = _box.Width, h = _box.Height;
-                    bool focused = _box.Focused && !_box.ReadOnly;
-
-                    Color border = focused ? ColorMath.Blend(p.Stroke, p.TextSecondary, 0.3) : p.Stroke;
+            try {
+                using (Graphics g = Graphics.FromHdc(dc)) {
+                    Color border = _box.Focused ? p.Accent : p.Stroke;
                     using (Pen pen = new Pen(border)) g.DrawRectangle(pen, 0, 0, w - 1, h - 1);
-
-                    if (_box.BorderStyle == BorderStyle.Fixed3D)
-                    {
-                        using (Pen pen = new Pen(_box.BackColor)) g.DrawRectangle(pen, 1, 1, w - 3, h - 3);
-                    }
-
-                    if (focused)
-                    {
+                    using (Pen pen = new Pen(_box.BackColor)) g.DrawRectangle(pen, 1, 1, w - 3, h - 3);
+                    if (_box.Focused)
                         using (Pen pen = new Pen(p.Accent)) g.DrawLine(pen, 0, h - 1, w - 1, h - 1);
-                    }
                 }
-            }
-            catch { }
-            finally
-            {
-                ReleaseDC(Handle, dc);
-            }
+            } catch { } finally { ReleaseDC(Handle, dc); }
         }
     }
 }

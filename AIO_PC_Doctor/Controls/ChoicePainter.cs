@@ -1,128 +1,86 @@
+// AIO PC Doctor - independently written shell code. GPL-3.0 until proven clean.
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
-    /// <summary>
-    /// Shared Fluent rendering for owner-drawn check boxes and radio buttons.
-    /// </summary>
-    public static class ChoicePainter {
-        internal static int GlyphSize(Control c)
-        {
-            return Math.Min(Draw.SI(18), Math.Max(8, c.Height - 2));
-        }
-
-        internal static Size PreferredSize(ButtonBase c, Image image)
-        {
-            Size text = TextRenderer.MeasureText(string.IsNullOrEmpty(c.Text) ? " " : c.Text, c.Font);
-            int glyph = Draw.SI(18);
-            int width = glyph + Draw.SI(8) + text.Width + c.Padding.Horizontal;
-            if (image != null) width += image.Width + Draw.SI(6);
-            int height = Math.Max(glyph + 2, Math.Max(text.Height, image != null ? image.Height : 0)) + c.Padding.Vertical + Draw.SI(4);
-            return new Size(width, height);
-        }
-
-        internal static void Paint(ButtonBase c, Graphics g, bool radio, CheckState state, bool hover, bool pressed, Image image)
-        {
-            Palette p = ThemeManager.Current;
-            Color surface = c.Parent != null ? c.Parent.BackColor : c.BackColor;
-            g.Clear(surface);
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-
-            int size = GlyphSize(c);
-            RectangleF box = new RectangleF(c.Padding.Left + 1.5f, (c.Height - size) / 2f, size - 1, size - 1);
-            bool on = state != CheckState.Unchecked;
-
-            if (on)
-            {
-                Color fill = !c.Enabled ? p.TextDisabled : (pressed ? p.AccentPressed : (hover ? p.AccentHover : p.Accent));
-                using (GraphicsPath path = radio ? Ellipse(box) : Draw.RoundedRect(box, Draw.S(4)))
-                using (SolidBrush b = new SolidBrush(fill))
-                {
-                    g.FillPath(b, path);
-                }
-
-                using (Pen pen = new Pen(p.OnAccent, Math.Max(1.4f, Draw.S(1.6f))))
-                using (SolidBrush b = new SolidBrush(p.OnAccent))
-                {
-                    pen.StartCap = pen.EndCap = LineCap.Round;
-                    pen.LineJoin = LineJoin.Round;
-
-                    if (radio)
-                    {
-                        float d = box.Width * (hover ? 0.48f : 0.42f);
-                        g.FillEllipse(b, box.X + (box.Width - d) / 2, box.Y + (box.Height - d) / 2, d, d);
-                    }
-                    else if (state == CheckState.Indeterminate)
-                    {
-                        g.DrawLine(pen, box.X + box.Width * 0.28f, box.Y + box.Height / 2, box.Right - box.Width * 0.28f, box.Y + box.Height / 2);
-                    }
-                    else
-                    {
-                        g.DrawLines(pen, new[]
-                        {
-                            new PointF(box.X + box.Width * 0.25f, box.Y + box.Height * 0.52f),
-                            new PointF(box.X + box.Width * 0.43f, box.Y + box.Height * 0.70f),
-                            new PointF(box.X + box.Width * 0.76f, box.Y + box.Height * 0.32f)
-                        });
-                    }
-                }
-            }
-            else
-            {
-                Color fill = pressed ? p.ControlPressed : (hover ? p.ControlHover : ColorMath.Blend(surface, p.InputFill, 0.6));
-                Color border = c.Enabled ? p.TextSecondary : p.TextDisabled;
-                using (GraphicsPath path = radio ? Ellipse(box) : Draw.RoundedRect(box, Draw.S(4)))
-                using (SolidBrush b = new SolidBrush(fill))
-                using (Pen pen = new Pen(border))
-                {
-                    g.FillPath(b, path);
-                    g.DrawPath(pen, path);
-                }
-            }
-
-            if (c.Focused && (c is IChoice) && ((IChoice)c).FocusCues)
-            {
-                RectangleF fr = RectangleF.Inflate(box, 1.5f, 1.5f);
-                using (GraphicsPath path = radio ? Ellipse(fr) : Draw.RoundedRect(fr, Draw.S(5)))
-                using (Pen pen = new Pen(p.TextPrimary))
-                {
-                    g.DrawPath(pen, path);
-                }
-            }
-
-            g.SmoothingMode = SmoothingMode.None;
-
-            int x = (int)box.Right + Draw.SI(8);
-            if (image != null)
-            {
-                g.DrawImage(image, new Rectangle(x, (c.Height - image.Height) / 2, image.Width, image.Height));
-                x += image.Width + Draw.SI(6);
-            }
-
-            Rectangle textRect = new Rectangle(x, 0, Math.Max(0, c.Width - x - c.Padding.Right), c.Height);
-            Color fore = c.Enabled ? c.ForeColor : p.TextDisabled;
-            TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis;
-            if (!c.ShowKeyboardCuesPublic()) flags |= TextFormatFlags.HidePrefix;
-            TextRenderer.DrawText(g, c.Text, c.Font, textRect, fore, flags);
-        }
-
-        static GraphicsPath Ellipse(RectangleF r)
-        {
-            GraphicsPath path = new GraphicsPath();
-            path.AddEllipse(r);
-            return path;
-        }
-
-        static bool ShowKeyboardCuesPublic(this Control c)
-        {
-            return (c is IChoice) && ((IChoice)c).KeyboardCues;
-        }
-    }
-
     public interface IChoice {
         bool KeyboardCues { get; }
         bool FocusCues { get; }
+    }
+
+    /// <summary>Owner-drawn checkbox/radio glyph + label, shared by MoonCheck/MoonRadio.</summary>
+    public static class ChoicePainter {
+        internal static int GlyphSize(Control c) { return Draw.SI(18); }
+
+        internal static Size PreferredSize(ButtonBase c, Image image) {
+            int glyph = GlyphSize(c), gap = Draw.SI(8);
+            Size text = TextRenderer.MeasureText(c.Text ?? "", c.Font, Size.Empty,
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+            int imageW = image != null ? Draw.SI(16) + gap : 0;
+            int width = glyph + gap + imageW + text.Width + c.Padding.Horizontal + Draw.SI(4);
+            int height = Math.Max(Math.Max(glyph, text.Height), Draw.SI(24)) + c.Padding.Vertical;
+            return new Size(width, height);
+        }
+
+        internal static void Paint(ButtonBase c, Graphics g, bool radio, CheckState state,
+                                   bool hover, bool pressed, Image image) {
+            Palette p = ThemeManager.Current;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            Rectangle bounds = c.ClientRectangle;
+            using (SolidBrush bg = new SolidBrush(c.BackColor)) g.FillRectangle(bg, bounds);
+            int glyph = GlyphSize(c), gap = Draw.SI(8);
+            RectangleF box = new RectangleF(bounds.Left + c.Padding.Left,
+                bounds.Top + (bounds.Height - glyph) / 2f, glyph, glyph);
+            bool on = state != CheckState.Unchecked;
+            Color fill = !c.Enabled ? p.ControlPressed
+                : on ? (pressed ? p.AccentPressed : hover ? p.AccentHover : p.Accent)
+                : pressed ? p.ControlPressed : hover ? p.ControlHover : p.InputFill;
+            Color border = !c.Enabled ? p.Stroke : on ? fill : p.StrokeStrong;
+            using (GraphicsPath path = Shape(box, radio)) {
+                using (SolidBrush b = new SolidBrush(fill)) g.FillPath(b, path);
+                using (Pen pen = new Pen(border)) g.DrawPath(pen, path);
+            }
+            if (on && radio) {
+                float d = glyph * 0.44f;
+                using (SolidBrush b = new SolidBrush(c.Enabled ? p.OnAccent : p.TextDisabled))
+                    g.FillEllipse(b, box.X + (glyph - d) / 2f, box.Y + (glyph - d) / 2f, d, d);
+            } else if (state == CheckState.Checked) {
+                using (Pen pen = new Pen(c.Enabled ? p.OnAccent : p.TextDisabled, Math.Max(1.4f, Draw.S(1.6f)))) {
+                    pen.StartCap = LineCap.Round; pen.EndCap = LineCap.Round; pen.LineJoin = LineJoin.Round;
+                    g.DrawLines(pen, new[] {
+                        new PointF(box.X + glyph * 0.24f, box.Y + glyph * 0.52f),
+                        new PointF(box.X + glyph * 0.43f, box.Y + glyph * 0.71f),
+                        new PointF(box.X + glyph * 0.77f, box.Y + glyph * 0.31f) });
+                }
+            } else if (state == CheckState.Indeterminate) {
+                using (SolidBrush b = new SolidBrush(c.Enabled ? p.OnAccent : p.TextDisabled))
+                    g.FillRectangle(b, box.X + glyph * 0.24f, box.Y + glyph * 0.44f, glyph * 0.52f, Math.Max(2f, glyph * 0.12f));
+            }
+            int x = (int)(box.Right + gap);
+            if (image != null) {
+                int s = Draw.SI(16);
+                g.DrawImage(image, new Rectangle(x, bounds.Top + (bounds.Height - s) / 2, s, s));
+                x += s + gap;
+            }
+            Rectangle textRect = new Rectangle(x, bounds.Top,
+                Math.Max(0, bounds.Right - x - c.Padding.Right), bounds.Height);
+            TextFormatFlags flags = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding;
+            IChoice choice = c as IChoice;
+            if (choice == null || !choice.KeyboardCues) flags |= TextFormatFlags.HidePrefix;
+            TextRenderer.DrawText(g, c.Text ?? "", c.Font, textRect,
+                c.Enabled ? c.ForeColor : p.TextDisabled, flags);
+            if (c.Focused && choice != null && choice.FocusCues) {
+                RectangleF fr = box; fr.Inflate(Draw.S(2), Draw.S(2));
+                using (GraphicsPath path = Shape(fr, radio))
+                using (Pen pen = new Pen(p.TextPrimary)) { pen.DashStyle = DashStyle.Dot; g.DrawPath(pen, path); }
+            }
+        }
+        static GraphicsPath Shape(RectangleF r, bool radio) {
+            if (!radio) return Draw.RoundedRect(r, Draw.S(4));
+            GraphicsPath path = new GraphicsPath(); path.AddEllipse(r); return path;
+        }
     }
 }

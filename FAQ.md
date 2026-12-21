@@ -1,80 +1,75 @@
-## Frequently Asked Questions (FAQ)
+# AIO PC Doctor — Frequently asked questions
 
-Welcome to our FAQ section, where we address common queries and concerns regarding our application. We're here
-to help you make the most out of your experience. If you have a question that isn't covered here, please feel
-free to reach out to our support team.
+AIO PC Doctor is created and maintained by Peter Nguyen (MyLabs InfraOps).
+It is a Windows support suite for diagnosis, repair guidance, hardening,
+recovery, and reporting.
 
-### Do I need to restart my computer for the changes to take effect?
+## Before changing system settings
 
-Absolutely. Restarting your computer is essential for the changes you've made through our application to be
-applied and fully functional.
+### Should I create a restore point first?
 
-### Do I need to keep the app running in the background?
+Yes. Create a restore point or a verified backup before applying system,
+privacy, service, registry, or application changes. Test important changes in
+a virtual machine or on a non-production computer first.
 
-No, you don't need to keep the app running in the background. Once you've enabled your preferred options,
-simply restart your computer to ensure the changes take effect.
+### Do changes need a restart?
 
-### My Desktop files and documents got suddenly deleted! Why?
+Some settings apply immediately. Others need sign-out or restart before
+Windows reloads the affected service or policy. Follow the message shown by
+the tool and restart when it asks.
 
-If you've experienced unexpected file and document deletions on your Desktop, it's possible that these
-deletions are related to uninstalling OneDrive. It's crucial to avoid uninstalling OneDrive on a Windows 10/11
-system with a Microsoft-synced account setup.
+### Does AIO PC Doctor need to stay open?
 
-It's recommended to uninstall OneDrive only on a fresh Windows installation, before setting up your Microsoft
-account.
+No. Close it after finishing a task. A scheduled copy, scan, or monitoring job
+that you explicitly created may run later through its configured mechanism.
 
-### My games stopped working or I am experiencing issues with them!
+## If something stops working
 
-You should reset "Enhance Privacy", "Disable Xbox Live", "Disable Game Bar" and restart your computer.
-If the problem persists, you may open an issue.
+### A game, Xbox sign-in, or Game Bar stopped working
+
+Turn the related gaming options back on, restart Windows, and test again. If
+the problem remains, undo the most recent privacy or service changes one group
+at a time so the cause stays identifiable.
+
+### Windows Hello, fingerprint, pen, clipboard, or Phone Link stopped working
+
+Re-enable the matching privacy, biometric, ink, clipboard, or phone feature,
+then restart. Do not disable services required by hardware you actively use.
+
+### Printing or faxing stopped working
+
+Re-enable the print and fax services, restart, and confirm that the correct
+default printer is selected before changing drivers.
+
+### Files disappeared after removing OneDrive
+
+Stop making changes and check the Recycle Bin, OneDrive web storage, and your
+backup first. Removing OneDrive from an account that redirects Desktop or
+Documents can make those folders appear empty. Do not remove OneDrive until
+folder redirection and synchronization have been checked.
+
+## Safety choices
 
 ### Should I disable System Restore?
 
-The decision to disable System Restore is up to you. Keep in mind that disabling it will result in the deletion
-of your existing backups. Consider the implications and potential risks before making this choice.
+Keep it enabled unless you have another tested recovery method. Disabling it
+can remove existing restore points and reduces your ability to undo a bad
+change.
 
-### Should I disable Print Service or Fax Service?
+### Should I disable sensor services?
 
-If you actively use printer and/or fax devices, it's advisable not to disable these services. Disabling them
-might hinder your ability to use these devices effectively.
+Keep sensor services enabled on tablets, convertibles, touch-screen devices,
+and computers that use automatic brightness or orientation.
 
-### My Windows Hello, Fingerprint and Biometrics stopped working! Why?
+### What should I send when asking for support?
 
-You should reset the "Enhance Privacy" and restart your computer.
+Send the exported diagnostic or report file, the AIO PC Doctor version, the
+Windows version, the exact feature used, and a screenshot of the error. Review
+the export first and remove passwords, tokens, recovery keys, and private data.
 
-### I cannot log in to Xbox Live! Why?
+## License
 
-If you're facing login issues with Xbox Live, follow these steps to troubleshoot:
-
-1. Reset both the "Disable Xbox Live" and "Disable Game Bar" options within our application.
-2. Restart your computer to ensure the changes take effect.
-3. Attempt to log in to Xbox Live again.
-
-### My digital pen is not working, why?
-
-If your digital pen is not functioning, it might be related to the "Disable Windows Ink" setting. To resolve
-this:
-
-1. Reset the "Disable Windows Ink" option in our application.
-2. Restart your computer.
-3. Your digital pen should now be functional again.
-
-### My clipboard history stopped working, why?
-
-If your clipboard history has stopped working, try these steps:
-
-1. Reset the "Disable Cloud Clipboard" setting in our application.
-2. Verify if the clipboard history is now functioning as expected.
-
-### My Phone Link suddenly stopped working!
-
-You should reset the "Enhance Privacy" and restart your computer.
-
-### Should I disable Sensor Services?
-
-If your device is a tablet, has various sensors (proximity, auto-brightness, etc.), or features a touch screen,
-it's recommended not to disable Sensor Services. These services likely contribute to the functionality of these
-features on your device.
-
-We hope these answers have provided clarity on common questions. If you require further assistance, please
-don't hesitate to reach out to our support team for personalized help.
+The current mixed tree remains under GPL-3.0 because it still contains
+Optimizer-derived parts. See `LICENSE` and
+`docs/LICENSE_AND_ATTRIBUTION.md`. Third-party components keep their own
+licenses and notices.

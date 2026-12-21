@@ -1,175 +1,251 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace AIO_PC_Doctor {
-    public sealed partial class AppCard : UserControl, IThemeable {
-        bool _hover;
-        Control _host;
-        UwpApp _app;
-        readonly ToolTip _tips = new ToolTip { InitialDelay = 500, ReshowDelay = 100, AutoPopDelay = 10000 };
+namespace AIO_PC_Doctor
+{
+    // Tile for one selectable application: a check box carrying the
+    // title, the logo to its left and a smaller label underneath
+    // for the package name or a short note. Clicking anywhere on
+    // the tile flips the check; the fill lifts while hovered.
+    public sealed partial class AppCard : UserControl, IThemeable
+    {
+        private bool pointerInside;
+        private Control hostingParent;
+        private UwpApp boundApp;
 
+        private readonly ToolTip hoverTips = new ToolTip
+        {
+            InitialDelay = 500,
+            ReshowDelay = 100,
+            AutoPopDelay = 10000
+        };
+
+        // Owner sets this when the logo bitmap belongs to this card
+        // alone, so disposal may release it via the tint helper.
         internal bool OwnsImage { get; set; }
 
+        // Some packaged-app logos arrive flattened onto opaque
+        // black. When all four corners look like that matte, walk
+        // inward from the border through near-black pixels and
+        // rebuild alpha from the brightest channel, restoring soft
+        // edges over either theme. Anything else (or a very large
+        // image) comes back as a plain copy.
         internal static Bitmap CreateThemeAwareImage(Image source)
         {
             if (source == null) throw new ArgumentNullException(nameof(source));
 
-            Bitmap result = new Bitmap(source.Width, source.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            var copy = new Bitmap(source.Width, source.Height, PixelFormat.Format32bppArgb);
             try
             {
-                using (Graphics graphics = Graphics.FromImage(result))
+                using (Graphics g = Graphics.FromImage(copy))
                 {
-                    graphics.CompositingMode = System.Drawing.Drawing2D.CompositingMode.SourceCopy;
-                    graphics.DrawImage(source, new Rectangle(0, 0, source.Width, source.Height));
+                    g.CompositingMode = CompositingMode.SourceCopy;
+                    g.DrawImage(source, new Rectangle(0, 0, source.Width, source.Height));
                 }
 
-                int width = result.Width;
-                int height = result.Height;
-                if ((long)width * height > 4L * 1024L * 1024L || !HasOpaqueBlackCorners(result)) return result;
+                long pixelCount = (long)copy.Width * copy.Height;
+                if (pixelCount > 4L * 1024L * 1024L || !CornersAreBlackMatte(copy))
+                    return copy;
 
-                int length = checked(width * height);
-                System.Drawing.Imaging.BitmapData data = null;
-                try
-                {
-                    data = result.LockBits(new Rectangle(0, 0, width, height), System.Drawing.Imaging.ImageLockMode.ReadWrite, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-                    int[] pixels = new int[length];
-                    int[] row = new int[width];
-                    for (int y = 0; y < height; y++)
-                    {
-                        System.Runtime.InteropServices.Marshal.Copy(IntPtr.Add(data.Scan0, y * data.Stride), row, 0, width);
-                        Array.Copy(row, 0, pixels, y * width, width);
-                    }
-
-                    bool[] visited = new bool[length];
-                    int[] queue = new int[length];
-                    int head = 0;
-                    int tail = 0;
-
-                    for (int x = 0; x < width; x++)
-                    {
-                        EnqueueMattePixel(x, pixels, visited, queue, ref tail);
-                        EnqueueMattePixel((height - 1) * width + x, pixels, visited, queue, ref tail);
-                    }
-                    for (int y = 1; y < height - 1; y++)
-                    {
-                        EnqueueMattePixel(y * width, pixels, visited, queue, ref tail);
-                        EnqueueMattePixel(y * width + width - 1, pixels, visited, queue, ref tail);
-                    }
-
-                    while (head < tail)
-                    {
-                        int index = queue[head++];
-                        int pixel = pixels[index];
-                        int red = (pixel >> 16) & 0xFF;
-                        int green = (pixel >> 8) & 0xFF;
-                        int blue = pixel & 0xFF;
-                        int alpha = Math.Max(red, Math.Max(green, blue));
-
-                        if (alpha == 0)
-                        {
-                            pixels[index] = 0;
-                        }
-                        else
-                        {
-                            red = Math.Min(255, (red * 255 + alpha / 2) / alpha);
-                            green = Math.Min(255, (green * 255 + alpha / 2) / alpha);
-                            blue = Math.Min(255, (blue * 255 + alpha / 2) / alpha);
-                            pixels[index] = (alpha << 24) | (red << 16) | (green << 8) | blue;
-                        }
-
-                        int x = index % width;
-                        int y = index / width;
-                        if (x > 0) EnqueueMattePixel(index - 1, pixels, visited, queue, ref tail);
-                        if (x + 1 < width) EnqueueMattePixel(index + 1, pixels, visited, queue, ref tail);
-                        if (y > 0) EnqueueMattePixel(index - width, pixels, visited, queue, ref tail);
-                        if (y + 1 < height) EnqueueMattePixel(index + width, pixels, visited, queue, ref tail);
-                    }
-
-                    for (int y = 0; y < height; y++)
-                    {
-                        Array.Copy(pixels, y * width, row, 0, width);
-                        System.Runtime.InteropServices.Marshal.Copy(row, 0, IntPtr.Add(data.Scan0, y * data.Stride), width);
-                    }
-                }
-                finally
-                {
-                    if (data != null) result.UnlockBits(data);
-                }
-
-                return result;
+                StripBorderMatte(copy);
+                return copy;
             }
             catch
             {
-                result.Dispose();
+                copy.Dispose();
                 throw;
             }
         }
 
-        static bool HasOpaqueBlackCorners(Bitmap image)
+        private static bool CornersAreBlackMatte(Bitmap image)
         {
-            return IsBlackCorner(image.GetPixel(0, 0))
-                && IsBlackCorner(image.GetPixel(image.Width - 1, 0))
-                && IsBlackCorner(image.GetPixel(0, image.Height - 1))
-                && IsBlackCorner(image.GetPixel(image.Width - 1, image.Height - 1));
+            int right = image.Width - 1;
+            int bottom = image.Height - 1;
+            return IsMatteCorner(image.GetPixel(0, 0))
+                && IsMatteCorner(image.GetPixel(right, 0))
+                && IsMatteCorner(image.GetPixel(0, bottom))
+                && IsMatteCorner(image.GetPixel(right, bottom));
         }
 
-        static bool IsBlackCorner(Color color)
+        private static bool IsMatteCorner(Color c)
         {
-            return color.A >= 240 && Math.Max(color.R, Math.Max(color.G, color.B)) <= 16;
+            return c.A >= 240 && Math.Max(c.R, Math.Max(c.G, c.B)) <= 16;
         }
 
-        static void EnqueueMattePixel(int index, int[] pixels, bool[] visited, int[] queue, ref int tail)
+        // Matte membership: (nearly) opaque, no channel above mid.
+        private static bool BelongsToMatte(int argb)
         {
-            if (visited[index] || !IsBlackMattePixel(pixels[index])) return;
-            visited[index] = true;
-            queue[tail++] = index;
+            int a = (argb >> 24) & 0xFF;
+            int brightest = Math.Max((argb >> 16) & 0xFF,
+                Math.Max((argb >> 8) & 0xFF, argb & 0xFF));
+            return a >= 240 && brightest <= 128;
         }
 
-        static bool IsBlackMattePixel(int pixel)
+        private static void StripBorderMatte(Bitmap image)
         {
-            int alpha = (pixel >> 24) & 0xFF;
-            int red = (pixel >> 16) & 0xFF;
-            int green = (pixel >> 8) & 0xFF;
-            int blue = pixel & 0xFF;
-            return alpha >= 240 && Math.Max(red, Math.Max(green, blue)) <= 128;
+            int w = image.Width;
+            int h = image.Height;
+            int total = checked(w * h);
+            BitmapData bits = null;
+            try
+            {
+                bits = image.LockBits(new Rectangle(0, 0, w, h),
+                    ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+                int[] pixels = ReadPixels(bits, w, h, total);
+
+                var seen = new bool[total];
+                var frontier = new Stack<int>();
+
+                for (int x = 0; x < w; x++)
+                {
+                    PushIfMatte(x, pixels, seen, frontier);
+                    PushIfMatte((h - 1) * w + x, pixels, seen, frontier);
+                }
+                for (int y = 1; y < h - 1; y++)
+                {
+                    PushIfMatte(y * w, pixels, seen, frontier);
+                    PushIfMatte(y * w + (w - 1), pixels, seen, frontier);
+                }
+
+                while (frontier.Count > 0)
+                {
+                    int index = frontier.Pop();
+                    pixels[index] = Unpremultiply(pixels[index]);
+
+                    int x = index % w;
+                    int y = index / w;
+                    if (x > 0) PushIfMatte(index - 1, pixels, seen, frontier);
+                    if (x < w - 1) PushIfMatte(index + 1, pixels, seen, frontier);
+                    if (y > 0) PushIfMatte(index - w, pixels, seen, frontier);
+                    if (y < h - 1) PushIfMatte(index + w, pixels, seen, frontier);
+                }
+
+                WritePixels(bits, pixels, w, h);
+            }
+            finally
+            {
+                if (bits != null) image.UnlockBits(bits);
+            }
+        }
+
+        private static void PushIfMatte(int index, int[] pixels, bool[] seen, Stack<int> frontier)
+        {
+            if (seen[index] || !BelongsToMatte(pixels[index])) return;
+            seen[index] = true;
+            frontier.Push(index);
+        }
+
+        // Recover straight colour + alpha from a pixel composited
+        // over black: alpha is the brightest channel, each channel
+        // is scaled back up by it (rounded to nearest).
+        private static int Unpremultiply(int argb)
+        {
+            int r = (argb >> 16) & 0xFF;
+            int g = (argb >> 8) & 0xFF;
+            int b = argb & 0xFF;
+            int a = Math.Max(r, Math.Max(g, b));
+            if (a == 0) return 0;
+
+            int half = a / 2;
+            r = Math.Min(255, (r * 255 + half) / a);
+            g = Math.Min(255, (g * 255 + half) / a);
+            b = Math.Min(255, (b * 255 + half) / a);
+            return (a << 24) | (r << 16) | (g << 8) | b;
+        }
+
+        private static int[] ReadPixels(BitmapData bits, int w, int h, int total)
+        {
+            var pixels = new int[total];
+            if (bits.Stride == w * 4)
+            {
+                Marshal.Copy(bits.Scan0, pixels, 0, total);
+                return pixels;
+            }
+            var row = new int[w];
+            for (int y = 0; y < h; y++)
+            {
+                Marshal.Copy(IntPtr.Add(bits.Scan0, y * bits.Stride), row, 0, w);
+                Array.Copy(row, 0, pixels, y * w, w);
+            }
+            return pixels;
+        }
+
+        private static void WritePixels(BitmapData bits, int[] pixels, int w, int h)
+        {
+            if (bits.Stride == w * 4)
+            {
+                Marshal.Copy(pixels, 0, bits.Scan0, pixels.Length);
+                return;
+            }
+            var row = new int[w];
+            for (int y = 0; y < h; y++)
+            {
+                Array.Copy(pixels, y * w, row, 0, w);
+                Marshal.Copy(row, 0, IntPtr.Add(bits.Scan0, y * bits.Stride), w);
+            }
         }
 
         public AppCard()
         {
             InitializeComponent();
+
             appTitle.Font = Typography.Get(11f, Typography.Weight.Semibold);
             appSubtitle.Font = Typography.Get(9.5f, Typography.Weight.Regular);
-            // Fixed bounds from OnLayout: long names/descriptions
-            // stay inside the tile instead of overlapping the
-            // next tile; the full text is in the hover tooltip.
+
+            // OnLayout assigns fixed bounds; neither label may
+            // auto-size over a neighbouring tile. Long text
+            // ellipsizes here, full text lives in the tooltip.
             appTitle.AutoSize = false;
             appSubtitle.AutoSize = false;
             appSubtitle.AutoEllipsis = true;
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
 
-            foreach (Control c in new Control[] { appTitle, appImage, appSubtitle })
-            {
-                c.MouseEnter += (s, e) => SetHover(true);
-                c.MouseLeave += (s, e) => SetHover(ClientRectangle.Contains(PointToClient(Cursor.Position)));
-            }
-            appImage.Click += (s, e) => appTitle.Checked = !appTitle.Checked;
-            appSubtitle.Click += (s, e) => appTitle.Checked = !appTitle.Checked;
-            appTitle.CheckedChanged += (s, e) => Invalidate();
+            SetStyle(ControlStyles.UserPaint
+                | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.ResizeRedraw, true);
+
+            WireChildPointer(appTitle);
+            WireChildPointer(appImage);
+            WireChildPointer(appSubtitle);
+
+            appImage.Click += delegate { FlipChecked(); };
+            appSubtitle.Click += delegate { FlipChecked(); };
+            appTitle.CheckedChanged += delegate { Invalidate(); };
 
             ApplyTheme(ThemeManager.Current);
         }
 
+        private void WireChildPointer(Control child)
+        {
+            child.MouseEnter += delegate { SetHover(true); };
+            child.MouseLeave += delegate { SetHover(PointerStillInside()); };
+        }
+
+        private bool PointerStillInside()
+        {
+            return ClientRectangle.Contains(PointToClient(Cursor.Position));
+        }
+
+        private void FlipChecked()
+        {
+            appTitle.Checked = !appTitle.Checked;
+        }
+
         /// <summary>
-        /// Packaged app shown by this card. Setting it switches to the two-line layout (friendly name + package name).
+        /// Packaged app shown by this card. Assigning one switches
+        /// to the two-line form: friendly name over package name.
         /// </summary>
         public UwpApp App
         {
-            get { return _app; }
+            get { return boundApp; }
             set
             {
-                _app = value;
+                boundApp = value;
                 if (value == null) return;
 
                 appTitle.Text = value.Title;
@@ -182,71 +258,91 @@ namespace AIO_PC_Doctor {
         }
 
         /// <summary>
-        /// When false the card keeps the size its owner gives it (grid tile) instead of stretching to the host width.
+        /// True (default): card follows its host's width as a list
+        /// row. False: owner keeps control of the size (grid tile).
         /// </summary>
         public bool StretchToHost { get; set; } = true;
 
         protected override void OnClick(EventArgs e)
         {
-            appTitle.Checked = !appTitle.Checked;
+            FlipChecked();
             base.OnClick(e);
         }
 
         protected override void OnLayout(LayoutEventArgs e)
         {
             base.OnLayout(e);
-            if (_app == null)
-            {
-                if (StretchToHost || AutoSize) return;
+            if (boundApp == null) LayoutOwnerSized();
+            else LayoutPackagedApp();
+        }
 
-                int pad = Draw.SI(10), icon = Draw.SI(24);
-                appImage.Bounds = new Rectangle(pad, (Height - icon) / 2, icon, icon);
-                int tx = pad + icon + Draw.SI(6);
-                int tw = Math.Max(0, Width - tx - Draw.SI(10));
-                bool hasSub = appSubtitle.Visible && !string.IsNullOrWhiteSpace(appSubtitle.Text);
-                int th = Math.Min(Height, Math.Max(Draw.SI(24), appTitle.GetPreferredSize(Size.Empty).Height));
-                if (!hasSub)
-                {
-                    appTitle.Bounds = new Rectangle(tx, (Height - th) / 2, tw, th);
-                    return;
-                }
-                // Short description inline under the name (full text
-                // in the tooltip); both lines bounded to the tile.
-                int sh = Math.Max(Draw.SI(16), appSubtitle.GetPreferredSize(Size.Empty).Height);
-                int total = th + sh - Draw.SI(4);
-                int ty = Math.Max(Draw.SI(2), (Height - total) / 2);
-                appTitle.Bounds = new Rectangle(tx, ty, tw, th);
-                int sx = tx + appTitle.Padding.Left + Draw.SI(27);
-                appSubtitle.Bounds = new Rectangle(sx, ty + th - Draw.SI(4),
-                    Math.Max(0, Width - sx - Draw.SI(10)), sh);
+        // Owner-sized tile: small icon, title beside it, optional
+        // short description tucked under the title text.
+        private void LayoutOwnerSized()
+        {
+            if (StretchToHost || AutoSize) return;
+
+            int pad = Draw.SI(10);
+            int icon = Draw.SI(24);
+            appImage.Bounds = new Rectangle(pad, (Height - icon) / 2, icon, icon);
+
+            int textX = pad + icon + Draw.SI(6);
+            int textW = Math.Max(0, Width - textX - Draw.SI(10));
+            int titleH = Math.Min(Height,
+                Math.Max(Draw.SI(24), appTitle.GetPreferredSize(Size.Empty).Height));
+
+            bool showSub = appSubtitle.Visible
+                && !string.IsNullOrWhiteSpace(appSubtitle.Text);
+            if (!showSub)
+            {
+                appTitle.Bounds = new Rectangle(textX, (Height - titleH) / 2, textW, titleH);
                 return;
             }
 
+            int subH = Math.Max(Draw.SI(16), appSubtitle.GetPreferredSize(Size.Empty).Height);
+            int blockH = titleH + subH - Draw.SI(4);
+            int titleY = Math.Max(Draw.SI(2), (Height - blockH) / 2);
+            appTitle.Bounds = new Rectangle(textX, titleY, textW, titleH);
+
+            // Indent past the check glyph so both lines align.
+            int subX = textX + appTitle.Padding.Left + Draw.SI(27);
+            appSubtitle.Bounds = new Rectangle(subX, titleY + titleH - Draw.SI(4),
+                Math.Max(0, Width - subX - Draw.SI(10)), subH);
+        }
+
+        // Packaged-app row: larger logo, title, package name.
+        private void LayoutPackagedApp()
+        {
             int left = Draw.SI(10);
             int top = Draw.SI(6);
             int logo = Draw.SI(32);
+
             int titleX = left + logo + Draw.SI(8);
             int titleH = Math.Max(Draw.SI(24), appTitle.GetPreferredSize(Size.Empty).Height);
             appTitle.Bounds = new Rectangle(titleX, top,
                 Math.Max(0, Width - titleX - Draw.SI(10)), titleH);
-            // align the package name with the title text, past the check glyph
+
             int subX = titleX + appTitle.Padding.Left + Draw.SI(27);
             int subH = Math.Max(Draw.SI(16), appSubtitle.GetPreferredSize(Size.Empty).Height);
             appSubtitle.Bounds = new Rectangle(subX, top + titleH - Draw.SI(1),
                 Math.Max(0, Width - subX - Draw.SI(10)), subH);
 
-            int content = appSubtitle.Bottom - top;
-            appImage.Bounds = new Rectangle(left, top + (content - logo) / 2, logo, logo);
+            int contentH = appSubtitle.Bottom - top;
+            appImage.Bounds = new Rectangle(left, top + (contentH - logo) / 2, logo, logo);
         }
 
-        Color CardFill
+        private Color FillColour
         {
-            get { return _hover ? ThemeManager.Current.Layer1Hover : ThemeManager.Current.Layer1; }
+            get
+            {
+                Palette p = ThemeManager.Current;
+                return pointerInside ? p.Layer1Hover : p.Layer1;
+            }
         }
 
         public void ApplyTheme(Palette palette)
         {
-            BackColor = CardFill;
+            BackColor = FillColour;
             appImage.BackColor = Color.Transparent;
             appSubtitle.BackColor = BackColor;
             appSubtitle.ForeColor = palette.TextSecondary;
@@ -254,64 +350,80 @@ namespace AIO_PC_Doctor {
             Invalidate(true);
         }
 
-        void SetHover(bool hover)
+        private void SetHover(bool hover)
         {
-            if (_hover == hover) return;
-            _hover = hover;
+            if (pointerInside == hover) return;
+            pointerInside = hover;
             ApplyTheme(ThemeManager.Current);
             if (!hover) return;
-            // Full name + description on delayed hover, from the
-            // data already on the card (nothing invented). Built on
-            // hover so text set by the owner after creation is used.
-            string tip = (appTitle.Text ?? string.Empty).Trim();
+
+            // Build the tooltip at hover time from the text the
+            // owner has placed on the card by now.
+            string title = (appTitle.Text ?? string.Empty).Trim();
             string sub = (appSubtitle.Text ?? string.Empty).Trim();
-            if (sub.Length > 0 && !string.Equals(sub, tip, StringComparison.OrdinalIgnoreCase))
-                tip = tip.Length > 0 ? tip + "\n" + sub : sub;
+            string tip = title;
+            if (sub.Length > 0
+                && !string.Equals(sub, title, StringComparison.OrdinalIgnoreCase))
+            {
+                tip = title.Length > 0 ? title + "\n" + sub : sub;
+            }
             if (tip.Length == 0) return;
-            _tips.SetToolTip(this, tip);
-            _tips.SetToolTip(appTitle, tip);
-            _tips.SetToolTip(appSubtitle, tip);
-            _tips.SetToolTip(appImage, tip);
+
+            hoverTips.SetToolTip(this, tip);
+            hoverTips.SetToolTip(appTitle, tip);
+            hoverTips.SetToolTip(appSubtitle, tip);
+            hoverTips.SetToolTip(appImage, tip);
         }
 
-        protected override void OnMouseEnter(EventArgs e) { SetHover(true); base.OnMouseEnter(e); }
-        protected override void OnMouseLeave(EventArgs e) { SetHover(ClientRectangle.Contains(PointToClient(Cursor.Position))); base.OnMouseLeave(e); }
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            SetHover(true);
+            base.OnMouseEnter(e);
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            SetHover(PointerStillInside());
+            base.OnMouseLeave(e);
+        }
 
         protected override void OnParentChanged(EventArgs e)
         {
             base.OnParentChanged(e);
 
-            if (_host != null) _host.SizeChanged -= Host_SizeChanged;
-            _host = Parent;
-            if (_host == null) return;
+            if (hostingParent != null) hostingParent.SizeChanged -= HostResized;
+            hostingParent = Parent;
+            if (hostingParent == null) return;
 
-            _host.SizeChanged += Host_SizeChanged;
+            hostingParent.SizeChanged += HostResized;
             ApplyTheme(ThemeManager.Current);
-            Host_SizeChanged(_host, EventArgs.Empty);
+            HostResized(hostingParent, EventArgs.Empty);
         }
 
-        void Host_SizeChanged(object sender, EventArgs e)
+        private void HostResized(object sender, EventArgs e)
         {
-            if (_host == null || !StretchToHost) return;
+            if (hostingParent == null || !StretchToHost) return;
 
-            // stretch to the column width so cards line up as a uniform list
+            // Fill the host column less scroll bar and a gutter so
+            // rows line up at one width.
             int reserve = SystemInformation.VerticalScrollBarWidth + Draw.SI(4);
-            int target = _host.ClientSize.Width - reserve - Left;
-            if (target > MinimumSize.Width) Width = Math.Max(PreferredSize.Width, target);
+            int target = hostingParent.ClientSize.Width - reserve - Left;
+            if (target > MinimumSize.Width)
+                Width = Math.Max(PreferredSize.Width, target);
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            Palette p = ThemeManager.Current;
+            Palette palette = ThemeManager.Current;
             Graphics g = e.Graphics;
-            g.Clear(Parent != null ? Parent.BackColor : p.WindowBg);
+            g.Clear(Parent != null ? Parent.BackColor : palette.WindowBg);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
-            RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
-            using (GraphicsPath path = Draw.RoundedRect(r, Draw.S(5)))
-            using (SolidBrush b = new SolidBrush(CardFill))
+            var outline = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
+            using (GraphicsPath path = Draw.RoundedRect(outline, Draw.S(5)))
+            using (var brush = new SolidBrush(FillColour))
             {
-                g.FillPath(b, path);
+                g.FillPath(brush, path);
             }
         }
     }

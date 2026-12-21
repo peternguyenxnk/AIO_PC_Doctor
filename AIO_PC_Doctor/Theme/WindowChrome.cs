@@ -1,33 +1,14 @@
+// AIO PC Doctor - independently written shell/theme code. GPL-3.0 until proven clean.
+// Uses documented Win32/DWM window attributes only.
 using System;
+using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
-    /// <summary>
-    /// Optional OS-level polish (dark title bar, rounded corners, dark scrollbars).
-    /// Every call is version-gated and failure-tolerant, so Windows 7/8 simply keep the classic frame.
-    /// </summary>
     public static class WindowChrome {
-        const int DWMWA_USE_IMMERSIVE_DARK_MODE_OLD = 19;
-        const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
-        const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
-        const int DWMWA_BORDER_COLOR = 34;
-        const int DWMWA_CAPTION_COLOR = 35;
-        const int DWMWA_TEXT_COLOR = 36;
-        const int DWMWCP_ROUND = 2;
-        const int DWMWCP_ROUNDSMALL = 3;
-
-        [DllImport("dwmapi.dll")]
-        static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
-
-        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
-        static extern int SetWindowTheme(IntPtr hwnd, string pszSubAppName, string pszSubIdList);
-
-        [DllImport("ntdll.dll")]
-        static extern int RtlGetVersion(ref OSVERSIONINFOEX versionInfo);
-
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        struct OSVERSIONINFOEX {
+        struct OsVersionInfo {
             public int dwOSVersionInfoSize;
             public int dwMajorVersion;
             public int dwMinorVersion;
@@ -41,138 +22,85 @@ namespace AIO_PC_Doctor {
             public byte wProductType;
             public byte wReserved;
         }
+        [DllImport("ntdll.dll")] static extern int RtlGetVersion(ref OsVersionInfo info);
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+        static extern int SetWindowTheme(IntPtr hwnd, string subAppName, string subIdList);
+        [DllImport("user32.dll")] static extern bool RedrawWindow(IntPtr hwnd, IntPtr rect, IntPtr region, uint flags);
 
         static readonly Version _osVersion = DetectVersion();
-
         internal static Version OSVersion { get { return _osVersion; } }
-
-        /// <summary>Windows 10 1809 or newer (dark title bar / dark scrollbars available).</summary>
         internal static bool SupportsDarkMode { get { return _osVersion.Major >= 10 && _osVersion.Build >= 17763; } }
-
-        /// <summary>Windows 11 or newer (rounded corners, caption colors).</summary>
         internal static bool IsWindows11 { get { return _osVersion.Major >= 10 && _osVersion.Build >= 22000; } }
 
-        static Version DetectVersion()
-        {
-            try
-            {
-                OSVERSIONINFOEX info = new OSVERSIONINFOEX();
-                info.dwOSVersionInfoSize = Marshal.SizeOf(typeof(OSVERSIONINFOEX));
+        static Version DetectVersion() {
+            try {
+                OsVersionInfo info = new OsVersionInfo();
+                info.dwOSVersionInfoSize = Marshal.SizeOf(typeof(OsVersionInfo));
                 if (RtlGetVersion(ref info) == 0)
-                {
                     return new Version(info.dwMajorVersion, info.dwMinorVersion, info.dwBuildNumber);
-                }
-            }
-            catch { }
+            } catch { }
             return Environment.OSVersion.Version;
         }
+        static void SetAttr(IntPtr hwnd, int attr, int value) {
+            try { DwmSetWindowAttribute(hwnd, attr, ref value, sizeof(int)); } catch { }
+        }
+        static int ColorRef(Color c) { return c.R | (c.G << 8) | (c.B << 16); }
 
-        const int DWMWA_CLOAK = 13;
-        const uint RDW_INVALIDATE = 0x1, RDW_ERASE = 0x4, RDW_ALLCHILDREN = 0x80, RDW_UPDATENOW = 0x100, RDW_FRAME = 0x400;
-
-        [DllImport("user32.dll")]
-        static extern bool RedrawWindow(IntPtr hWnd, IntPtr lprcUpdate, IntPtr hrgnUpdate, uint flags);
-
-        /// <summary>
-        /// Hides (cloaks) a window from the screen while it keeps rendering, so it can be revealed only
-        /// after its first fully themed frame. Windows 8+; returns false where unsupported.
-        /// </summary>
-        internal static bool Cloak(Form form, bool cloaked)
-        {
+        internal static bool Cloak(Form form, bool cloaked) {
             if (form == null || !form.IsHandleCreated) return false;
-            if (_osVersion.Major < 6 || (_osVersion.Major == 6 && _osVersion.Minor < 2)) return false;
-            try
-            {
-                int value = cloaked ? 1 : 0;
-                return DwmSetWindowAttribute(form.Handle, DWMWA_CLOAK, ref value, sizeof(int)) == 0;
-            }
+            const int DWMWA_CLOAK = 14;
+            int value = cloaked ? 1 : 0;
+            try { return DwmSetWindowAttribute(form.Handle, DWMWA_CLOAK, ref value, sizeof(int)) == 0; }
             catch { return false; }
         }
-
-        /// <summary>Synchronously paints the window frame, client area and all children.</summary>
-        internal static void PaintNow(Control control)
-        {
+        internal static void PaintNow(Control control) {
             if (control == null || !control.IsHandleCreated) return;
-            try { RedrawWindow(control.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW | RDW_FRAME); }
+            const uint RDW_INVALIDATE = 0x0001, RDW_UPDATENOW = 0x0100, RDW_ALLCHILDREN = 0x0080;
+            try { RedrawWindow(control.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_UPDATENOW | RDW_ALLCHILDREN); }
             catch { }
         }
-
-        internal static void Apply(Form form, Palette palette)
-        {
-            if (form == null || !form.IsHandleCreated) return;
-
-            try
-            {
-                if (SupportsDarkMode)
-                {
-                    int dark = palette.IsDark ? 1 : 0;
-                    int attr = _osVersion.Build >= 18985 ? DWMWA_USE_IMMERSIVE_DARK_MODE : DWMWA_USE_IMMERSIVE_DARK_MODE_OLD;
-                    DwmSetWindowAttribute(form.Handle, attr, ref dark, sizeof(int));
-                }
-
-                if (IsWindows11)
-                {
-                    int corner = DWMWCP_ROUND;
-                    DwmSetWindowAttribute(form.Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref corner, sizeof(int));
-
-                    int caption = ToColorRef(palette.WindowBg);
-                    DwmSetWindowAttribute(form.Handle, DWMWA_CAPTION_COLOR, ref caption, sizeof(int));
-
-                    int text = ToColorRef(palette.TextPrimary);
-                    DwmSetWindowAttribute(form.Handle, DWMWA_TEXT_COLOR, ref text, sizeof(int));
-
-                    int border = ToColorRef(palette.Stroke);
-                    DwmSetWindowAttribute(form.Handle, DWMWA_BORDER_COLOR, ref border, sizeof(int));
-                }
+        internal static void Apply(Form form, Palette palette) {
+            if (form == null || palette == null || !form.IsHandleCreated) return;
+            if (SupportsDarkMode) {
+                int dark = palette.IsDark ? 1 : 0;
+                SetAttr(form.Handle, 20, dark); // DWMWA_USE_IMMERSIVE_DARK_MODE (Win10 1903+)
+                SetAttr(form.Handle, 19, dark); // earlier Win10 builds
             }
-            catch { }
+            if (IsWindows11) {
+                SetAttr(form.Handle, 34, ColorRef(palette.Stroke));      // border
+                SetAttr(form.Handle, 35, ColorRef(palette.WindowBg));    // caption
+                SetAttr(form.Handle, 36, ColorRef(palette.TextPrimary)); // caption text
+                SetAttr(form.Handle, 33, 2);                             // rounded corners
+            }
+            ApplyScrollbars(form, palette);
         }
-
-        /// <summary>
-        /// Switches native scrollbars / list headers to the dark or light Explorer theme.
-        /// </summary>
-        internal static void ApplyScrollbars(Control control, Palette palette)
-        {
-            if (!SupportsDarkMode || control == null || !control.IsHandleCreated) return;
-
-            try
-            {
+        internal static void ApplyScrollbars(Control control, Palette palette) {
+            if (control == null || palette == null || !control.IsHandleCreated) return;
+            try {
                 SetWindowTheme(control.Handle, palette.IsDark ? "DarkMode_Explorer" : "Explorer", null);
-            }
-            catch { }
+            } catch { }
         }
-
-        internal static void ApplyComboTheme(Control combo, Palette palette)
-        {
-            if (!SupportsDarkMode || combo == null || !combo.IsHandleCreated) return;
-
-            try
-            {
+        internal static void ApplyComboTheme(Control combo, Palette palette) {
+            if (combo == null || palette == null || !combo.IsHandleCreated) return;
+            try {
                 SetWindowTheme(combo.Handle, palette.IsDark ? "DarkMode_CFD" : "CFD", null);
-            }
-            catch { }
+            } catch { }
         }
-
-        /// <summary>
-        /// Rounded corners + themed border for popup windows such as context menus (Windows 11 only).
-        /// </summary>
-        internal static void ApplyPopup(Control popup, Palette palette)
-        {
-            if (!IsWindows11 || popup == null || !popup.IsHandleCreated) return;
-
-            try
-            {
-                int corner = DWMWCP_ROUNDSMALL;
-                DwmSetWindowAttribute(popup.Handle, DWMWA_WINDOW_CORNER_PREFERENCE, ref corner, sizeof(int));
-                int border = ToColorRef(palette.Stroke);
-                DwmSetWindowAttribute(popup.Handle, DWMWA_BORDER_COLOR, ref border, sizeof(int));
+        internal static void ApplyPopup(Control popup, Palette palette) {
+            if (popup == null || palette == null) return;
+            if (!popup.IsHandleCreated) {
+                EventHandler once = null;
+                once = delegate { popup.HandleCreated -= once; ApplyPopup(popup, palette); };
+                popup.HandleCreated += once;
+                return;
             }
-            catch { }
-        }
-
-        static int ToColorRef(System.Drawing.Color c)
-        {
-            return c.R | (c.G << 8) | (c.B << 16);
+            if (SupportsDarkMode) SetAttr(popup.Handle, 20, palette.IsDark ? 1 : 0);
+            if (IsWindows11) {
+                SetAttr(popup.Handle, 33, 2);
+                SetAttr(popup.Handle, 34, ColorRef(palette.Stroke));
+            }
+            ApplyScrollbars(popup, palette);
         }
     }
 }

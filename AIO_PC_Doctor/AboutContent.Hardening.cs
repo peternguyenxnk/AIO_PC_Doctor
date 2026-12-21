@@ -37,7 +37,7 @@ What it means in practice:
 • Recall is different: it periodically snapshots the screen so you can search your past activity. That is convenient but sensitive on a work PC with customer data, so many organizations disable it by policy.
 • Notifications OFF can hide meeting reminders, security alerts and update prompts. Prefer fixing one noisy app instead of silencing everything.
 
-Standards view: this supports ISO/IEC 27001:2022 Annex A control 8.10 (information deletion is not this), more directly 5.34 privacy and protection of personally identifiable information and 8.9 configuration management. It is a local configuration choice, not proof of compliance.",
+Standards view: this supports ISO/IEC 27001:2022 Annex A control 5.34 (privacy and protection of personally identifiable information) and 8.9 (configuration management). It is a local configuration choice, not proof of compliance.",
 @"Các công tắc này giảm dữ liệu Windows và ứng dụng gửi đi hoặc hiển thị: ID quảng cáo, Consumer Features (ứng dụng gợi ý), ảnh chụp Windows Recall (máy Copilot+ Windows 11 24H2+), Copilot, Search Highlights, tìm kiếm web trong Search taskbar, gợi ý Start menu, Widgets / Tin tức, Windows Tips, nội dung gợi ý trong Settings, và thông báo (toast).
 
 Ý nghĩa thực tế:

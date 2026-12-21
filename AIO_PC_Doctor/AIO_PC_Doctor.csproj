@@ -145,6 +145,7 @@
     <Compile Include="Controls\RestoreUndoPanel.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="TweakEngine.cs" />
     <Compile Include="TweakUndoHelper.cs" />
     <Compile Include="RestorePointHelper.cs" />
     <Compile Include="SoftwareCatalogHelper.cs" />

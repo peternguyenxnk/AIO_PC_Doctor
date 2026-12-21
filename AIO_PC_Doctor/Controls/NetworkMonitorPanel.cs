@@ -866,7 +866,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                if (!IsDisposed) _scanStatusLbl.Text = "Scan error: " + ex.Message;
+                if (!IsDisposed) _scanStatusLbl.Text = I18n.T("Scan error: ") + ex.Message;
             }
             finally
             {

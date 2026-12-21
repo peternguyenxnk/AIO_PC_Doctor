@@ -63,7 +63,7 @@ namespace AIO_PC_Doctor {
                     if (IsDisposed) return;
                     if (wolError != null) PanelUi.AppendLog(_wolLog, "Saved devices could not be loaded: " + wolError);
                     else ApplyWolDevices(devices);
-                    if (historyError != null) _historyStatus.Text = "History could not be loaded: " + historyError;
+                    if (historyError != null) _historyStatus.Text = I18n.T("History could not be loaded: ") + historyError;
                     else ApplyHistory(scans);
                     AppLog.Trace("NetworkToolsPanel initial data ok");
                 });
@@ -538,7 +538,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                _wolLog.Text = "Could not save: " + ex.Message;
+                _wolLog.Text = I18n.T("Could not save: ") + ex.Message;
             }
         }
 
@@ -561,7 +561,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                _wolLog.Text = "Could not remove: " + ex.Message;
+                _wolLog.Text = I18n.T("Could not remove: ") + ex.Message;
             }
         }
 
@@ -641,7 +641,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                _historyStatus.Text = "History could not be loaded: " + ex.Message;
+                _historyStatus.Text = I18n.T("History could not be loaded: ") + ex.Message;
             }
         }
 
@@ -694,7 +694,7 @@ namespace AIO_PC_Doctor {
                 }
                 catch (Exception ex)
                 {
-                    _historyStatus.Text = "Export failed: " + ex.Message;
+                    _historyStatus.Text = I18n.T("Export failed: ") + ex.Message;
                 }
             }
         }
@@ -716,7 +716,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                _historyStatus.Text = "Clear failed: " + ex.Message;
+                _historyStatus.Text = I18n.T("Clear failed: ") + ex.Message;
             }
         }
 

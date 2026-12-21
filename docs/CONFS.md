@@ -1,52 +1,36 @@
-## Run AIO_PC_Doctor on Windows Server 2008-2012-2016-2019-2022
+# Command-line options
 
-#### Some options might not work properly
+Use the published executable name for your installed version. Examples below
+use `AIO_PC_Doctor.exe` for brevity.
 
-- `` `AIO_PC_Doctor.exe /unsafe` ``
+## Server and recovery switches
 
-## How to restart in SAFE MODE / NORMAL easily
+- `/unsafe`: opens tools that are normally hidden on Windows Server. Some
+  options may not apply to server editions.
+- `/restart=safemode`: restarts Windows in Safe Mode.
+- `/restart=normal`: restarts Windows normally.
+- `/version`: displays version information.
+- `/repair`: resets AIO PC Doctor configuration when the application cannot
+  open normally.
 
-- `` `AIO_PC_Doctor.exe /restart=safemode` ``
-- `` `AIO_PC_Doctor.exe /restart=normal` ``
+## Disable selected tools
 
-## Display version info from command line using:
+Use a comma-separated list:
 
-- `` `AIO_PC_Doctor.exe /version` ``
+```text
+AIO_PC_Doctor.exe /disable=indicium,uwp,hosts
+```
 
-## You may disable specific tools for troubleshooting purposes
+Available identifiers are `indicium`, `apps`, `hosts`, `uwp`, `startup`,
+`cleaner`, `integrator`, and `pinger`.
 
-#### Available list:
+## Advanced switches
 
-- Hardware inspection utility (`indicium`)
-- Common Apps downloader tool (`apps`)
-- HOSTS Editor tool (`hosts`)
-- UWP Apps Uninstaller (`uwp`)
-- Startup items tool (`startup`)
-- Cleaner utility (`cleaner`)
-- Integrator tool (`integrator`)
-- Pinger tool (`pinger`)
+- `/svchostsplit=<RAM-GB>`: sets the svchost splitting threshold for the
+  stated amount of RAM.
+- `/resetsvchostsplit`: restores the default svchost splitting behaviour.
+- `/disablehpet`: disables the High Precision Event Timer.
+- `/enablehpet`: enables the High Precision Event Timer.
 
-#### Examples
-
-- `` `AIO_PC_Doctor.exe /disable=indicium,uwp` ``
-- `` `AIO_PC_Doctor.exe /disable=indicium,uwp,hosts` ``
-
-## Disable or Reset svchost process splitting mechanism
-
-### Reduces the amount of svchost processes running, improving RAM usage
-
-### To disable it, you need to provide your amount of RAM using this command (example for 8GB RAM):
-
-`AIO_PC_Doctor.exe /svchostsplit=8`
-
-#### Reset the mechanism to its default configuration using: ####
-`AIO_PC_Doctor.exe /resetsvchostsplit`
-
-## Reset AIO_PC_Doctor configuration might fix it when can't open
-
-`AIO_PC_Doctor.exe /repair`
-
-## How to disable/enable HPET (High Precision Event Timer) in order to gain a boost when gaming [use at your own risk!] ##
-
-- `AIO_PC_Doctor.exe /disablehpet`
-- `AIO_PC_Doctor.exe /enablehpet`
+Advanced switches can affect stability, gaming, drivers, and services. Test
+them on a recoverable machine and record the previous state before use.

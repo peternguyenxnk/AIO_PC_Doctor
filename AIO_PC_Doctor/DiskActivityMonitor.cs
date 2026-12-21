@@ -1,13 +1,16 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Windows.Forms;
 
-namespace AIO_PC_Doctor {
+namespace AIO_PC_Doctor
+{
     internal enum ActivityKind { Created, Modified, Deleted, Renamed }
 
-    internal sealed class ActivityEntry {
+    internal sealed class ActivityEntry
+    {
         internal string Path;
         internal string OldPath;
         internal ActivityKind Kind;
@@ -15,41 +18,50 @@ namespace AIO_PC_Doctor {
         internal DateTime LastSeen;
     }
 
-    /// <summary>
-    /// Watches a folder tree for file-system changes. Events are queued from the watcher threads
-    /// and folded into <see cref="Entries"/> on the UI thread in batches.
-    /// </summary>
-    internal sealed class DiskActivityMonitor : IDisposable {
+    // Watches a folder tree and folds file-system events into
+    // Entries. Watcher callbacks only enqueue; a UI-thread timer
+    // drains the queue in bounded batches, so a burst of changes
+    // cannot freeze the window. Overflow is reported, never silent.
+    internal sealed class DiskActivityMonitor : IDisposable
+    {
         internal const int MaxEntries = 50000;
         internal const int MaxPendingEvents = 20000;
 
-        struct RawEvent {
+        struct RawEvent
+        {
             internal ActivityKind Kind;
-            internal string Path, OldPath;
+            internal string Path;
+            internal string OldPath;
             internal DateTime Time;
             internal Exception Error;
         }
 
         readonly ConcurrentQueue<RawEvent> _queue = new ConcurrentQueue<RawEvent>();
-        int _pendingCount;
-        long _pendingDropped;
-        readonly Dictionary<string, ActivityEntry> _map = new Dictionary<string, ActivityEntry>(StringComparer.OrdinalIgnoreCase);
+        readonly Dictionary<string, ActivityEntry> _byKey =
+            new Dictionary<string, ActivityEntry>(StringComparer.OrdinalIgnoreCase);
         readonly List<ActivityEntry> _entries = new List<ActivityEntry>();
-        readonly Timer _pump = new Timer { Interval = 250 };
-        FileSystemWatcher _watcher;
-        volatile string[] _exclusions = new string[0];
-        volatile bool _created = true, _modified = true, _deleted = true, _renamed = true;
+        readonly System.Windows.Forms.Timer _pump = new System.Windows.Forms.Timer { Interval = 250 };
 
-        /// <summary>Raised on the UI thread after a batch changed <see cref="Entries"/>.</summary>
+        FileSystemWatcher _watcher;
+        int _pending;
+        long _pendingDropped;
+        volatile string[] _exclusions = new string[0];
+        volatile bool _created = true;
+        volatile bool _modified = true;
+        volatile bool _deleted = true;
+        volatile bool _renamed = true;
+        bool _disposed;
+
+        // Raised on the UI thread after a batch changed Entries.
         internal event EventHandler Updated;
-        /// <summary>Raised on the UI thread when events were lost because the system buffer overflowed.</summary>
+        // Raised when events were lost (buffer overflow / queue full).
         internal event EventHandler Overflowed;
-        /// <summary>Raised on the UI thread when watching stopped on its own (e.g. the folder disappeared).</summary>
+        // Raised when watching stopped on its own (folder vanished).
         internal event EventHandler Faulted;
 
         internal DiskActivityMonitor()
         {
-            _pump.Tick += (s, e) => Drain();
+            _pump.Tick += delegate { Drain(); };
         }
 
         internal IList<ActivityEntry> Entries { get { return _entries; } }
@@ -59,53 +71,64 @@ namespace AIO_PC_Doctor {
         internal long TotalEvents { get; private set; }
         internal long Dropped { get; private set; }
 
-        internal bool CaptureCreated { get { return _created; } set { _created = value; } }
-        internal bool CaptureModified { get { return _modified; } set { _modified = value; } }
-        internal bool CaptureDeleted { get { return _deleted; } set { _deleted = value; } }
-        internal bool CaptureRenamed { get { return _renamed; } set { _renamed = value; } }
+        internal bool CaptureCreated
+        { get { return _created; } set { _created = value; } }
+        internal bool CaptureModified
+        { get { return _modified; } set { _modified = value; } }
+        internal bool CaptureDeleted
+        { get { return _deleted; } set { _deleted = value; } }
+        internal bool CaptureRenamed
+        { get { return _renamed; } set { _renamed = value; } }
 
-        /// <summary>Folder fragments to ignore (case-insensitive); null or empty disables exclusions.</summary>
+        // Folder fragments to ignore (case-insensitive).
         internal void SetExclusions(IEnumerable<string> filters)
         {
-            List<string> list = new List<string>();
+            List<string> kept = new List<string>();
             if (filters != null)
-                foreach (string f in filters)
-                    if (!string.IsNullOrWhiteSpace(f)) list.Add(f.Trim());
-            _exclusions = list.ToArray();
+                foreach (string filter in filters)
+                    if (!string.IsNullOrWhiteSpace(filter)) kept.Add(filter.Trim());
+            _exclusions = kept.ToArray();
         }
 
         internal void Start(string path)
         {
             Stop();
-            if (string.IsNullOrEmpty(path) || !Directory.Exists(path)) throw new DirectoryNotFoundException(path);
+            if (string.IsNullOrEmpty(path) || !Directory.Exists(path))
+                throw new DirectoryNotFoundException(path);
 
-            FileSystemWatcher w = new FileSystemWatcher(path)
+            FileSystemWatcher watcher = new FileSystemWatcher(path)
             {
                 IncludeSubdirectories = true,
                 InternalBufferSize = 64 * 1024,
-                NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size
+                NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName |
+                               NotifyFilters.LastWrite | NotifyFilters.Size
             };
-            w.Created += (s, e) => { if (_created) Enqueue(ActivityKind.Created, e.FullPath, null); };
-            w.Changed += (s, e) => { if (_modified) Enqueue(ActivityKind.Modified, e.FullPath, null); };
-            w.Deleted += (s, e) => { if (_deleted) Enqueue(ActivityKind.Deleted, e.FullPath, null); };
-            w.Renamed += (s, e) => { if (_renamed) Enqueue(ActivityKind.Renamed, e.FullPath, e.OldFullPath); };
-            w.Error += (s, e) => Enqueue(new RawEvent { Error = e.GetException() ?? new IOException() });
+            watcher.Created += delegate(object s, FileSystemEventArgs e)
+            { if (_created) Enqueue(ActivityKind.Created, e.FullPath, null); };
+            watcher.Changed += delegate(object s, FileSystemEventArgs e)
+            { if (_modified) Enqueue(ActivityKind.Modified, e.FullPath, null); };
+            watcher.Deleted += delegate(object s, FileSystemEventArgs e)
+            { if (_deleted) Enqueue(ActivityKind.Deleted, e.FullPath, null); };
+            watcher.Renamed += delegate(object s, RenamedEventArgs e)
+            { if (_renamed) Enqueue(ActivityKind.Renamed, e.FullPath, e.OldFullPath); };
+            watcher.Error += delegate(object s, ErrorEventArgs e)
+            { Enqueue(new RawEvent { Error = e.GetException() ?? new IOException() }); };
 
             WatchedPath = path;
             StartedAt = DateTime.Now;
-            _watcher = w;
-            w.EnableRaisingEvents = true;
+            _watcher = watcher;
+            watcher.EnableRaisingEvents = true;
             _pump.Start();
         }
 
         internal void Stop()
         {
-            FileSystemWatcher w = _watcher;
+            FileSystemWatcher watcher = _watcher;
             _watcher = null;
-            if (w != null)
+            if (watcher != null)
             {
-                w.EnableRaisingEvents = false;
-                w.Dispose();
+                watcher.EnableRaisingEvents = false;
+                watcher.Dispose();
             }
             _pump.Stop();
             Drain();
@@ -114,34 +137,48 @@ namespace AIO_PC_Doctor {
         internal void Clear()
         {
             RawEvent ignored;
-            while (_queue.TryDequeue(out ignored)) System.Threading.Interlocked.Decrement(ref _pendingCount);
-            System.Threading.Interlocked.Exchange(ref _pendingDropped, 0);
-            _map.Clear();
+            while (_queue.TryDequeue(out ignored))
+                Interlocked.Decrement(ref _pending);
+            Interlocked.Exchange(ref _pendingDropped, 0);
+            _byKey.Clear();
             _entries.Clear();
             TotalEvents = 0;
             Dropped = 0;
             if (Running) StartedAt = DateTime.Now;
-            Updated?.Invoke(this, EventArgs.Empty);
+            Raise(Updated);
+        }
+
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            Stop();
+            _pump.Dispose();
         }
 
         void Enqueue(ActivityKind kind, string path, string oldPath)
         {
             if (IsExcluded(path)) return;
-            Enqueue(new RawEvent { Kind = kind, Path = path, OldPath = oldPath, Time = DateTime.Now });
+            Enqueue(new RawEvent
+            {
+                Kind = kind,
+                Path = path,
+                OldPath = oldPath,
+                Time = DateTime.Now
+            });
         }
 
         void Enqueue(RawEvent rawEvent)
         {
             while (true)
             {
-                int pending = System.Threading.Volatile.Read(ref _pendingCount);
+                int pending = Volatile.Read(ref _pending);
                 if (pending >= MaxPendingEvents)
                 {
-                    System.Threading.Interlocked.Increment(ref _pendingDropped);
+                    Interlocked.Increment(ref _pendingDropped);
                     return;
                 }
-
-                if (System.Threading.Interlocked.CompareExchange(ref _pendingCount, pending + 1, pending) == pending)
+                if (Interlocked.CompareExchange(ref _pending, pending + 1, pending) == pending)
                 {
                     _queue.Enqueue(rawEvent);
                     return;
@@ -153,64 +190,66 @@ namespace AIO_PC_Doctor {
         {
             string[] filters = _exclusions;
             if (filters.Length == 0 || string.IsNullOrEmpty(path)) return false;
-            string dir;
-            try { dir = System.IO.Path.GetDirectoryName(path) ?? path; }
-            catch (ArgumentException) { dir = path; }
-            catch (PathTooLongException) { dir = path; }
-            foreach (string f in filters)
-                if (dir.IndexOf(f, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            string directory;
+            try { directory = Path.GetDirectoryName(path) ?? path; }
+            catch (ArgumentException) { directory = path; }
+            catch (PathTooLongException) { directory = path; }
+            foreach (string filter in filters)
+                if (directory.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
             return false;
         }
 
         void Drain()
         {
-            bool changed = false, overflow = System.Threading.Interlocked.Exchange(ref _pendingDropped, 0) > 0, fault = false;
-            RawEvent ev;
-            // Bound both queued memory and the amount of work performed per UI tick.
+            bool changed = false;
+            bool overflow = Interlocked.Exchange(ref _pendingDropped, 0) > 0;
+            bool fault = false;
+
+            RawEvent rawEvent;
             for (int n = 0; n < MaxPendingEvents; n++)
             {
-                if (!_queue.TryDequeue(out ev)) break;
-                System.Threading.Interlocked.Decrement(ref _pendingCount);
+                if (!_queue.TryDequeue(out rawEvent)) break;
+                Interlocked.Decrement(ref _pending);
 
-                if (ev.Error != null)
+                if (rawEvent.Error != null)
                 {
-                    if (ev.Error is InternalBufferOverflowException) overflow = true;
+                    if (rawEvent.Error is InternalBufferOverflowException) overflow = true;
                     else fault = true;
                     continue;
                 }
 
                 TotalEvents++;
                 changed = true;
-                string key = ((int)ev.Kind).ToString() + "|" + ev.Path;
+                string key = (int)rawEvent.Kind + "|" + rawEvent.Path;
                 ActivityEntry entry;
-                if (!_map.TryGetValue(key, out entry))
+                if (!_byKey.TryGetValue(key, out entry))
                 {
                     if (_entries.Count >= MaxEntries) { Dropped++; continue; }
-                    entry = new ActivityEntry { Path = ev.Path, Kind = ev.Kind };
-                    _map.Add(key, entry);
+                    entry = new ActivityEntry { Path = rawEvent.Path, Kind = rawEvent.Kind };
+                    _byKey.Add(key, entry);
                     _entries.Add(entry);
                 }
                 entry.Count++;
-                entry.LastSeen = ev.Time;
-                if (ev.OldPath != null) entry.OldPath = ev.OldPath;
+                entry.LastSeen = rawEvent.Time;
+                if (rawEvent.OldPath != null) entry.OldPath = rawEvent.OldPath;
             }
 
             if (fault && Running && !Directory.Exists(WatchedPath))
             {
                 Stop();
-                Faulted?.Invoke(this, EventArgs.Empty);
+                Raise(Faulted);
             }
             else if (fault || overflow)
             {
-                Overflowed?.Invoke(this, EventArgs.Empty);
+                Raise(Overflowed);
             }
-            if (changed) Updated?.Invoke(this, EventArgs.Empty);
+            if (changed) Raise(Updated);
         }
 
-        public void Dispose()
+        void Raise(EventHandler handler)
         {
-            Stop();
-            _pump.Dispose();
+            if (handler != null) handler(this, EventArgs.Empty);
         }
     }
 }

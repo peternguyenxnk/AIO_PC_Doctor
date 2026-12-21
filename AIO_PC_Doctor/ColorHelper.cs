@@ -2,165 +2,168 @@
 using System.Drawing;
 using System.Text;
 
-namespace AIO_PC_Doctor {
-    public static class ColorHelper {
+namespace AIO_PC_Doctor
+{
+    /// <summary>Conversions between RGB, HSV and HSL colour representations.</summary>
+    public static class ColorHelper
+    {
+        /// <summary>
+        /// Splits <paramref name="color"/> into hue (degrees), saturation and
+        /// value. Pure black reports a hue of -1; achromatic colours keep the
+        /// legacy arithmetic result for the hue.
+        /// </summary>
         public static void HSVFromRGB(Color color, out double hue, out double saturation, out double value)
         {
-            double min, max, delta, r, g, b;
-            r = (double)color.R / 255d;
-            g = (double)color.G / 255d;
-            b = (double)color.B / 255d;
+            double red = color.R / 255d;
+            double green = color.G / 255d;
+            double blue = color.B / 255d;
 
-            min = Math.Min(r, Math.Min(g, b));
-            max = Math.Max(r, Math.Max(g, b));
-            value = max;
-            delta = max - min;
-            if (max != 0)
-                saturation = delta / max;
-            else
+            double lowest = Math.Min(red, Math.Min(green, blue));
+            double highest = Math.Max(red, Math.Max(green, blue));
+            double spread = highest - lowest;
+
+            value = highest;
+            if (highest == 0)
             {
                 saturation = 0;
                 hue = -1;
                 return;
             }
-            if (r == max)
-                hue = (g - b) / delta;
-            else if (g == max)
-                hue = 2 + (b - r) / delta;
+
+            saturation = spread / highest;
+
+            // The dominant channel selects which 60-degree sector the hue
+            // falls in; ties resolve red first, then green, then blue.
+            double sector;
+            if (red == highest)
+                sector = (green - blue) / spread;
+            else if (green == highest)
+                sector = 2 + (blue - red) / spread;
             else
-                hue = 4 + (r - g) / delta;
-            hue *= 60;
+                sector = 4 + (red - green) / spread;
+
+            hue = sector * 60;
             if (hue < 0)
                 hue += 360;
         }
 
+        /// <summary>
+        /// Builds an opaque colour from HSV components. Channel values are
+        /// truncated, not rounded. Any component combination that cannot be
+        /// represented yields <see cref="Color.Empty"/>.
+        /// </summary>
         public static Color ColorFromHSV(double hue, double saturation, double value)
         {
             try
             {
-                int i;
-                double f, p, q, t, r, g, b;
-
                 if (saturation == 0)
                 {
-                    r = g = b = value;
-                    return Color.FromArgb((int)(255 * r), (int)(255 * g), (int)(255 * b));
+                    int grey = (int)(255 * value);
+                    return Color.FromArgb(grey, grey, grey);
                 }
-                hue /= 60;
-                i = (int)Math.Floor(hue);
-                f = hue - i;
-                p = value * (1 - saturation);
-                q = value * (1 - saturation * f);
-                t = value * (1 - saturation * (1 - f));
-                switch (i)
+
+                double scaledHue = hue / 60;
+                int sector = (int)Math.Floor(scaledHue);
+                double fraction = scaledHue - sector;
+
+                double floor = value * (1 - saturation);
+                double falling = value * (1 - saturation * fraction);
+                double rising = value * (1 - saturation * (1 - fraction));
+
+                double red, green, blue;
+                switch (sector)
                 {
                     case 0:
-                        r = value;
-                        g = t;
-                        b = p;
+                        red = value; green = rising; blue = floor;
                         break;
                     case 1:
-                        r = q;
-                        g = value;
-                        b = p;
+                        red = falling; green = value; blue = floor;
                         break;
                     case 2:
-                        r = p;
-                        g = value;
-                        b = t;
+                        red = floor; green = value; blue = rising;
                         break;
                     case 3:
-                        r = p;
-                        g = q;
-                        b = value;
+                        red = floor; green = falling; blue = value;
                         break;
                     case 4:
-                        r = t;
-                        g = p;
-                        b = value;
+                        red = rising; green = floor; blue = value;
                         break;
                     default:
-                        r = value;
-                        g = p;
-                        b = q;
+                        red = value; green = floor; blue = falling;
                         break;
                 }
-                return Color.FromArgb((int)(255 * r), (int)(255 * g), (int)(255 * b));
+
+                return Color.FromArgb((int)(255 * red), (int)(255 * green), (int)(255 * blue));
             }
             catch
             {
+                return Color.Empty;
             }
-            return Color.Empty;
         }
 
+        /// <summary>
+        /// Scales the HSL lightness of <paramref name="color"/> by
+        /// <paramref name="darkenAmount"/> (values below 1 darken it).
+        /// </summary>
         public static Color ChangeColorBrightness(Color color, double darkenAmount)
         {
-            HslColor hslColor = new HslColor(color);
-            hslColor.L *= darkenAmount;
-            return hslColor;
+            HslColor hsl = new HslColor(color);
+            hsl.L *= darkenAmount;
+            return hsl;
         }
     }
 
+    /// <summary>
+    /// An HSL colour: hue in degrees, saturation and lightness as fractions,
+    /// plus an alpha channel. Converts implicitly to and from
+    /// <see cref="Color"/>.
+    /// </summary>
     [Serializable]
-    public struct HslColor {
-        #region Constants
-
-        public static readonly HslColor Empty;
-
-        #endregion
-
-        #region Fields
-
+    public struct HslColor
+    {
+        // Field names are part of the serialised form; do not rename them.
         private double hue;
         private double saturation;
         private double luminance;
         private int alpha;
         private bool isEmpty;
 
-        #endregion
-
-        #region Static Constructors
+        public static readonly HslColor Empty;
 
         static HslColor()
         {
-            Empty = new HslColor
-            {
-                IsEmpty = true
-            };
+            Empty = new HslColor { IsEmpty = true };
         }
 
-        #endregion
-
-        #region Public Constructors
-
         public HslColor(double h, double s, double l)
-            : this(255, h, s, l) { }
+            : this(255, h, s, l)
+        {
+        }
 
         public HslColor(int a, double h, double s, double l)
         {
-            this.alpha = a;
-            this.hue = Math.Min(359, h);
-            this.saturation = Math.Min(1, s);
-            this.luminance = Math.Min(1, l);
+            alpha = a;
+            hue = Math.Min(359, h);
+            saturation = Math.Min(1, s);
+            luminance = Math.Min(1, l);
             isEmpty = false;
         }
 
         public HslColor(Color color)
         {
-            this.alpha = color.A;
-            this.hue = color.GetHue();
-            this.saturation = color.GetSaturation();
-            this.luminance = color.GetBrightness();
+            alpha = color.A;
+            hue = color.GetHue();
+            saturation = color.GetSaturation();
+            luminance = color.GetBrightness();
             isEmpty = false;
         }
 
-        #endregion
-
-        #region Operators
-
         public static bool operator ==(HslColor left, HslColor right)
         {
-            return (((left.A == right.A) && (left.H == right.H)) && ((left.S == right.S) && (left.L == right.L)));
+            return left.A == right.A
+                && left.H == right.H
+                && left.S == right.S
+                && left.L == right.L;
         }
 
         public static bool operator !=(HslColor left, HslColor right)
@@ -178,75 +181,64 @@ namespace AIO_PC_Doctor {
             return color.ToRgbColor();
         }
 
-        #endregion
-
-        #region Overridden Methods
-
         public override bool Equals(object obj)
         {
-            if (obj is HslColor color)
-            {
-                if (((this.A == color.A) && (this.H == color.H)) && ((this.S == color.S) && (this.L == color.L)))
-                {
-                    return true;
-                }
-            }
-            return false;
+            if (!(obj is HslColor))
+                return false;
+
+            HslColor other = (HslColor)obj;
+            return A == other.A && H == other.H && S == other.S && L == other.L;
         }
 
         public override int GetHashCode()
         {
-            return (((this.alpha.GetHashCode() ^ this.hue.GetHashCode()) ^ this.saturation.GetHashCode()) ^ this.luminance.GetHashCode());
+            return alpha.GetHashCode()
+                ^ hue.GetHashCode()
+                ^ saturation.GetHashCode()
+                ^ luminance.GetHashCode();
         }
 
         public override string ToString()
         {
-            StringBuilder builder;
-
-            builder = new StringBuilder();
-            builder.Append(this.GetType().Name);
-            builder.Append(" [");
-            builder.Append("H=");
-            builder.Append(this.H);
-            builder.Append(", S=");
-            builder.Append(this.S);
-            builder.Append(", L=");
-            builder.Append(this.L);
-            builder.Append("]");
-
-            return builder.ToString();
+            StringBuilder text = new StringBuilder();
+            text.Append(GetType().Name);
+            text.Append(" [H=");
+            text.Append(H);
+            text.Append(", S=");
+            text.Append(S);
+            text.Append(", L=");
+            text.Append(L);
+            text.Append("]");
+            return text.ToString();
         }
 
-        #endregion
-
-        #region Public Members
-
+        /// <summary>
+        /// Hue in degrees. Assigning past either end wraps to the opposite
+        /// end of the wheel rather than taking a remainder.
+        /// </summary>
         public double H
         {
-            get { return this.hue; }
-            set
-            {
-                this.hue = value;
-                this.hue = (this.hue > 359.0) ? 0 : ((this.hue < 0.0) ? 359 : this.hue);
-            }
+            get { return hue; }
+            set { hue = value > 359.0 ? 0 : (value < 0.0 ? 359 : value); }
         }
 
         public double S
         {
-            get { return this.saturation; }
-            set { this.saturation = Math.Min(1, Math.Max(0, value)); }
+            get { return saturation; }
+            set { saturation = Math.Min(1, Math.Max(0, value)); }
         }
 
         public double L
         {
-            get { return this.luminance; }
-            set { this.luminance = Math.Min(1, Math.Max(0, value)); }
+            get { return luminance; }
+            set { luminance = Math.Min(1, Math.Max(0, value)); }
         }
 
         public int A
         {
-            get { return this.alpha; }
-            set { this.alpha = Math.Min(0, Math.Max(255, value)); }
+            get { return alpha; }
+            // Legacy clamp order, kept for behavioural compatibility.
+            set { alpha = Math.Min(0, Math.Max(255, value)); }
         }
 
         public bool IsEmpty
@@ -257,66 +249,48 @@ namespace AIO_PC_Doctor {
 
         public Color ToRgbColor()
         {
-            return this.ToRgbColor(this.A);
+            return ToRgbColor(A);
         }
 
         public Color ToRgbColor(int alpha)
         {
-            double q;
-            if (this.L < 0.5)
-            {
-                q = this.L * (1 + this.S);
-            }
-            else
-            {
-                q = this.L + this.S - (this.L * this.S);
-            }
-            double p = 2 * this.L - q;
-            double hk = this.H / 360;
+            double upper = L < 0.5
+                ? L * (1 + S)
+                : L + S - (L * S);
+            double lower = 2 * L - upper;
+            double hueTurns = H / 360;
 
-            // r,g,b colors
-            double[] tc = new[]
-                    {
-                      hk + (1d / 3d), hk, hk - (1d / 3d)
-                    };
-            double[] colors = new[]
-                        {
-                          0.0, 0.0, 0.0
-                        };
-
-            for (int color = 0; color < colors.Length; color++)
+            // Sample the hue wheel at the red, green and blue offsets.
+            double[] positions =
             {
-                if (tc[color] < 0)
-                {
-                    tc[color] += 1;
-                }
-                if (tc[color] > 1)
-                {
-                    tc[color] -= 1;
-                }
+                hueTurns + (1d / 3d),
+                hueTurns,
+                hueTurns - (1d / 3d)
+            };
 
-                if (tc[color] < (1d / 6d))
-                {
-                    colors[color] = p + ((q - p) * 6 * tc[color]);
-                }
-                else if (tc[color] >= (1d / 6d) && tc[color] < (1d / 2d))
-                {
-                    colors[color] = q;
-                }
-                else if (tc[color] >= (1d / 2d) && tc[color] < (2d / 3d))
-                {
-                    colors[color] = p + ((q - p) * 6 * (2d / 3d - tc[color]));
-                }
+            int[] channels = new int[3];
+            for (int i = 0; i < positions.Length; i++)
+            {
+                double position = positions[i];
+                if (position < 0)
+                    position += 1;
+                if (position > 1)
+                    position -= 1;
+
+                double level;
+                if (position < (1d / 6d))
+                    level = lower + ((upper - lower) * 6 * position);
+                else if (position < (1d / 2d))
+                    level = upper;
+                else if (position < (2d / 3d))
+                    level = lower + ((upper - lower) * 6 * (2d / 3d - position));
                 else
-                {
-                    colors[color] = p;
-                }
+                    level = lower;
 
-                colors[color] *= 255;
+                channels[i] = (int)(level * 255);
             }
 
-            return Color.FromArgb(alpha, (int)colors[0], (int)colors[1], (int)colors[2]);
+            return Color.FromArgb(alpha, channels[0], channels[1], channels[2]);
         }
-        #endregion
     }
 }

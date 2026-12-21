@@ -1,7489 +1,36 @@
+// Designer surface of the main window: every control, its
+// geometry, text, tab order and event wiring.  The layout
+// values here are the approved UI - change them only with a
+// matching screenshot check.
+using System;
+using System.ComponentModel;
+using System.Drawing;
 using System.Windows.Forms;
-using AIO_PC_Doctor;
 
-namespace AIO_PC_Doctor
-{
-    partial class MainForm
-    {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
-        private System.ComponentModel.IContainer components = null;
-
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                _startupIconLoad++;
-                _startupItemsLoad++;
-                _availableFontsLoad++;
-                _modernAppsLoad++;
-
-                if (_startupTips != null)
-                {
-                    _startupTips.Dispose();
-                    _startupTips = null;
-                }
-                if (_modernTips != null)
-                {
-                    _modernTips.Dispose();
-                    _modernTips = null;
-                }
-                if (_cleanCheckTimer != null)
-                {
-                    _cleanCheckTimer.Stop();
-                    _cleanCheckTimer.Dispose();
-                    _cleanCheckTimer = null;
-                }
-                if (_intPreviewFont != null)
-                {
-                    _intPreviewFont.Dispose();
-                    _intPreviewFont = null;
-                }
-                if (components != null)
-                {
-                    components.Dispose();
-                    components = null;
-                }
-            }
-            base.Dispose(disposing);
-            if (disposing)
-            {
-                if (_installedSoftware != null)
-                {
-                    DisposeSoftwareIcons(_installedSoftware);
-                    _installedSoftware.Clear();
-                }
-                if (_placeholderAppIcon != null)
-                {
-                    _placeholderAppIcon.Dispose();
-                    _placeholderAppIcon = null;
-                }
-                StartupIcons.DisposeCache();
-            }
-        }
-
-        #region Windows Form Designer generated code
-
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
-        private void InitializeComponent()
-        {
-            this.components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
-            System.Windows.Forms.TreeNode treeNode1 = new System.Windows.Forms.TreeNode("Processors", 0, 0);
-            System.Windows.Forms.TreeNode treeNode2 = new System.Windows.Forms.TreeNode("Memory", 1, 1);
-            System.Windows.Forms.TreeNode treeNode3 = new System.Windows.Forms.TreeNode("Graphics", 2, 2);
-            System.Windows.Forms.TreeNode treeNode4 = new System.Windows.Forms.TreeNode("Motherboard", 3, 3);
-            System.Windows.Forms.TreeNode treeNode5 = new System.Windows.Forms.TreeNode("Storage", 4, 4);
-            System.Windows.Forms.TreeNode treeNode6 = new System.Windows.Forms.TreeNode("Network Adapters", 5, 5);
-            System.Windows.Forms.TreeNode treeNode7 = new System.Windows.Forms.TreeNode("Audio", 6, 6);
-            System.Windows.Forms.TreeNode treeNode8 = new System.Windows.Forms.TreeNode("Peripherals", 7, 7);
-            this.optionsLayout = new AIO_PC_Doctor.StackPanel();
-            this.quickAccessToggle = new AIO_PC_Doctor.ToggleCard();
-            this.autoStartToggle = new AIO_PC_Doctor.ToggleCard();
-            this.autoUpdateToggle = new AIO_PC_Doctor.ToggleCard();
-            this.lblTheming = new System.Windows.Forms.Label();
-            this.themeModeToggle = new AIO_PC_Doctor.ToggleCard();
-            this.colorPicker1 = new AIO_PC_Doctor.Controls.ColorPicker();
-            this.lblUpdating = new System.Windows.Forms.Label();
-            this.btnUpdate = new AIO_PC_Doctor.FluentButton();
-            this.lblTroubleshoot = new System.Windows.Forms.Label();
-            this.btnViewLog = new AIO_PC_Doctor.FluentButton();
-            this.btnOpenConf = new AIO_PC_Doctor.FluentButton();
-            this.btnResetConfig = new AIO_PC_Doctor.FluentButton();
-            this.btnReinforce = new AIO_PC_Doctor.FluentButton();
-            this.cardSoundVideo = new AIO_PC_Doctor.CardPanel();
-            this.groupSoundVideo = new System.Windows.Forms.Panel();
-            this.cardCoding = new AIO_PC_Doctor.CardPanel();
-            this.groupCoding = new System.Windows.Forms.Panel();
-            this.cardInternet = new AIO_PC_Doctor.CardPanel();
-            this.groupInternet = new System.Windows.Forms.Panel();
-            this.cardSystemTools = new AIO_PC_Doctor.CardPanel();
-            this.groupSystemTools = new System.Windows.Forms.Panel();
-            this.tableApps = new System.Windows.Forms.TableLayoutPanel();
-            this.lblSystemTools = new System.Windows.Forms.Label();
-            this.lblInternet = new System.Windows.Forms.Label();
-            this.lblCoding = new System.Windows.Forms.Label();
-            this.lblVideoSound = new System.Windows.Forms.Label();
-            this.cardUwp = new AIO_PC_Doctor.CardPanel();
-            this.panelUwp = new System.Windows.Forms.Panel();
-            this.advancedTabSection1 = new AIO_PC_Doctor.StackPanel();
-            this.hpetSw = new AIO_PC_Doctor.ToggleCard();
-            this.loginVerboseSw = new AIO_PC_Doctor.ToggleCard();
-            this.uODSw = new AIO_PC_Doctor.ToggleCard();
-            this.regBackupSw = new AIO_PC_Doctor.ToggleCard();
-            this.btnRestartSafe = new AIO_PC_Doctor.FluentButton();
-            this.btnRestart = new AIO_PC_Doctor.FluentButton();
-            this.advancedTabLayout = new AIO_PC_Doctor.ColumnsPanel();
-            this.win11Section2 = new AIO_PC_Doctor.StackPanel();
-            this.label20 = new System.Windows.Forms.Label();
-            this.snapAssistSw = new AIO_PC_Doctor.ToggleCard();
-            this.classicContextSw = new AIO_PC_Doctor.ToggleCard();
-            this.compactModeSw = new AIO_PC_Doctor.ToggleCard();
-            this.copilotSw = new AIO_PC_Doctor.ToggleCard();
-            this.win11Section1 = new AIO_PC_Doctor.StackPanel();
-            this.label19 = new System.Windows.Forms.Label();
-            this.leftTaskbarSw = new AIO_PC_Doctor.ToggleCard();
-            this.widgetsSw = new AIO_PC_Doctor.ToggleCard();
-            this.chatSw = new AIO_PC_Doctor.ToggleCard();
-            this.stickersSw = new AIO_PC_Doctor.ToggleCard();
-            this.windows10TabSection5 = new AIO_PC_Doctor.StackPanel();
-            this.label15 = new System.Windows.Forms.Label();
-            this.autoUpdatesSw = new AIO_PC_Doctor.ToggleCard();
-            this.storeUpdatesSw = new AIO_PC_Doctor.ToggleCard();
-            this.insiderSw = new AIO_PC_Doctor.ToggleCard();
-            this.driversSw = new AIO_PC_Doctor.ToggleCard();
-            this.windows10TabSection4 = new AIO_PC_Doctor.StackPanel();
-            this.label18 = new System.Windows.Forms.Label();
-            this.inkSw = new AIO_PC_Doctor.ToggleCard();
-            this.spellSw = new AIO_PC_Doctor.ToggleCard();
-            this.ccSw = new AIO_PC_Doctor.ToggleCard();
-            this.windows10TabSection3 = new AIO_PC_Doctor.StackPanel();
-            this.label17 = new System.Windows.Forms.Label();
-            this.gameModeSw = new AIO_PC_Doctor.ToggleCard();
-            this.xboxSw = new AIO_PC_Doctor.ToggleCard();
-            this.gameBarSw = new AIO_PC_Doctor.ToggleCard();
-            this.windows10TabSection2 = new AIO_PC_Doctor.StackPanel();
-            this.label16 = new System.Windows.Forms.Label();
-            this.telemetryServicesSw = new AIO_PC_Doctor.ToggleCard();
-            this.cortanaSw = new AIO_PC_Doctor.ToggleCard();
-            this.privacySw = new AIO_PC_Doctor.ToggleCard();
-            this.newsInterestsSw = new AIO_PC_Doctor.ToggleCard();
-            this.adsSw = new AIO_PC_Doctor.ToggleCard();
-            this.edgeTelemetrySw = new AIO_PC_Doctor.ToggleCard();
-            this.edgeAiSw = new AIO_PC_Doctor.ToggleCard();
-            this.windows10TabSection1 = new AIO_PC_Doctor.StackPanel();
-            this.label14 = new System.Windows.Forms.Label();
-            this.oldExplorerSw = new AIO_PC_Doctor.ToggleCard();
-            this.hideWeatherSw = new AIO_PC_Doctor.ToggleCard();
-            this.hideSearchSw = new AIO_PC_Doctor.ToggleCard();
-            this.peopleSw = new AIO_PC_Doctor.ToggleCard();
-            this.longPathsSw = new AIO_PC_Doctor.ToggleCard();
-            this.tpmSw = new AIO_PC_Doctor.ToggleCard();
-            this.sensorSw = new AIO_PC_Doctor.ToggleCard();
-            this.castSw = new AIO_PC_Doctor.ToggleCard();
-            this.oldMixerSw = new AIO_PC_Doctor.ToggleCard();
-            this.vbsSw = new AIO_PC_Doctor.ToggleCard();
-            this.classicPhotoViewerSw = new AIO_PC_Doctor.ToggleCard();
-            this.modernStandbySw = new AIO_PC_Doctor.ToggleCard();
-            this.windows10TabLayout = new AIO_PC_Doctor.ColumnsPanel();
-            this.panelWin11Tweaks = new AIO_PC_Doctor.StackPanel();
-            this.universalTabSection4 = new AIO_PC_Doctor.StackPanel();
-            this.drives = new System.Windows.Forms.Label();
-            this.systemRestoreSw = new AIO_PC_Doctor.ToggleCard();
-            this.superfetchSw = new AIO_PC_Doctor.ToggleCard();
-            this.hibernateSw = new AIO_PC_Doctor.ToggleCard();
-            this.ntfsStampSw = new AIO_PC_Doctor.ToggleCard();
-            this.winSearchSw = new AIO_PC_Doctor.ToggleCard();
-            this.universalTabSection3 = new AIO_PC_Doctor.StackPanel();
-            this.label13 = new System.Windows.Forms.Label();
-            this.telemetryTasksSw = new AIO_PC_Doctor.ToggleCard();
-            this.mediaSharingSw = new AIO_PC_Doctor.ToggleCard();
-            this.homegroupSw = new AIO_PC_Doctor.ToggleCard();
-            this.smb1Sw = new AIO_PC_Doctor.ToggleCard();
-            this.smb2Sw = new AIO_PC_Doctor.ToggleCard();
-            this.disableOneDriveSw = new AIO_PC_Doctor.ToggleCard();
-            this.universalTabSection2 = new AIO_PC_Doctor.StackPanel();
-            this.label4a = new System.Windows.Forms.Label();
-            this.officeTelemetrySw = new AIO_PC_Doctor.ToggleCard();
-            this.ffTelemetrySw = new AIO_PC_Doctor.ToggleCard();
-            this.chromeTelemetrySw = new AIO_PC_Doctor.ToggleCard();
-            this.nvidiaTelemetrySw = new AIO_PC_Doctor.ToggleCard();
-            this.vsSw = new AIO_PC_Doctor.ToggleCard();
-            this.universalTabSection1 = new AIO_PC_Doctor.StackPanel();
-            this.label14s = new System.Windows.Forms.Label();
-            this.performanceSw = new AIO_PC_Doctor.ToggleCard();
-            this.allTrayIconsSw = new AIO_PC_Doctor.ToggleCard();
-            this.noMenuDelaySw = new AIO_PC_Doctor.ToggleCard();
-            this.networkSw = new AIO_PC_Doctor.ToggleCard();
-            this.reportingSw = new AIO_PC_Doctor.ToggleCard();
-            this.compatSw = new AIO_PC_Doctor.ToggleCard();
-            this.printSw = new AIO_PC_Doctor.ToggleCard();
-            this.faxSw = new AIO_PC_Doctor.ToggleCard();
-            this.stickySw = new AIO_PC_Doctor.ToggleCard();
-            this.smartScreenSw = new AIO_PC_Doctor.ToggleCard();
-            this.enableUtcSw = new AIO_PC_Doctor.ToggleCard();
-            this.defenderTelemetrySw = new AIO_PC_Doctor.ToggleCard();
-            this.universalTabLayout = new AIO_PC_Doctor.ColumnsPanel();
-            this.lblPageTitle = new System.Windows.Forms.Label();
-            this.sidebarNav = new AIO_PC_Doctor.SidebarNav();
-            this.tabCollection = new AIO_PC_Doctor.MoonTabs();
-            this.universalTab = new System.Windows.Forms.TabPage();
-            this.windows10Tab = new System.Windows.Forms.TabPage();
-            this.advancedTab = new System.Windows.Forms.TabPage();
-            this.modernAppsTab = new System.Windows.Forms.TabPage();
-            this.btnRestoreUwp = new AIO_PC_Doctor.FluentButton();
-            this.uninstallModernAppsButton = new AIO_PC_Doctor.FluentButton();
-            this.refreshModernAppsButton = new AIO_PC_Doctor.FluentButton();
-            this.txtModernAppsTitle = new System.Windows.Forms.Label();
-            this.chkOnlyRemovable = new AIO_PC_Doctor.MoonCheck();
-            this.chkSelectAllModernApps = new AIO_PC_Doctor.MoonCheck();
-            this.startupTab = new System.Windows.Forms.TabPage();
-            this.startupFooter = new AIO_PC_Doctor.CardPanel();
-            this.chkStartupSelectAll = new AIO_PC_Doctor.MoonCheck();
-            this.lblStartupSelected = new System.Windows.Forms.Label();
-            this.clearStartupSelB = new AIO_PC_Doctor.FluentButton();
-            this.enableStartupB = new AIO_PC_Doctor.FluentButton();
-            this.disableStartupB = new AIO_PC_Doctor.FluentButton();
-            this.removeStartupItemB = new AIO_PC_Doctor.FluentButton();
-            this.panelStartup = new AIO_PC_Doctor.StartupList();
-            this.startupBackupStrip = new AIO_PC_Doctor.CardPanel();
-            this.lblBackupTitle = new System.Windows.Forms.Label();
-            this.txtBackupTitle = new System.Windows.Forms.TextBox();
-            this.doBackup = new AIO_PC_Doctor.FluentButton();
-            this.cancelBackup = new AIO_PC_Doctor.FluentButton();
-            this.backupStartupB = new AIO_PC_Doctor.FluentButton();
-            this.restoreStartupB = new AIO_PC_Doctor.FluentButton();
-            this.refreshStartupB = new AIO_PC_Doctor.FluentButton();
-            this.sortDirStartupB = new AIO_PC_Doctor.FluentButton();
-            this.cmbStartupSort = new AIO_PC_Doctor.MoonSelect();
-            this.cmbStartupFilter = new AIO_PC_Doctor.MoonSelect();
-            this.cmbStartupStatus = new AIO_PC_Doctor.MoonSelect();
-            this.txtStartupSearch = new System.Windows.Forms.TextBox();
-            this.startupTitle = new System.Windows.Forms.Label();
-            this.appsTab = new System.Windows.Forms.TabPage();
-            this.txtFeedError = new System.Windows.Forms.Label();
-            this.panel10 = new System.Windows.Forms.Panel();
-            this.appsTitle = new System.Windows.Forms.Label();
-            this.btnGetFeed = new AIO_PC_Doctor.FluentButton();
-            this.panelCommonApps = new System.Windows.Forms.Panel();
-            this.cAutoInstall = new AIO_PC_Doctor.MoonCheck();
-            this.progressDownloader = new AIO_PC_Doctor.MoonProgress();
-            this.c64 = new AIO_PC_Doctor.MoonRadio();
-            this.c32 = new AIO_PC_Doctor.MoonRadio();
-            this.btnDownloadApps = new AIO_PC_Doctor.FluentButton();
-            this.setDownDirLbl = new System.Windows.Forms.Label();
-            this.txtDownloadFolder = new System.Windows.Forms.TextBox();
-            this.changeDownDirB = new AIO_PC_Doctor.FluentButton();
-            this.txtDownloadStatus = new System.Windows.Forms.Label();
-            this.linkWarnings = new System.Windows.Forms.LinkLabel();
-            this.bitPref = new System.Windows.Forms.Label();
-            this.goToDownloadsB = new AIO_PC_Doctor.FluentButton();
-            this.cleanerTab = new System.Windows.Forms.TabPage();
-            this.panel14 = new AIO_PC_Doctor.CardPanel();
-            this.listCleanPreview = new AIO_PC_Doctor.MoonCheckList();
-            this.panel13 = new System.Windows.Forms.Panel();
-            this.btnWinClean = new AIO_PC_Doctor.FluentButton();
-            this.analyzeDriveB = new AIO_PC_Doctor.FluentButton();
-            this.checkSelectAll = new System.Windows.Forms.LinkLabel();
-            this.lblPretext = new System.Windows.Forms.Label();
-            this.cleanDriveB = new AIO_PC_Doctor.FluentButton();
-            this.lblFootprint = new System.Windows.Forms.Label();
-            this.panel1 = new System.Windows.Forms.Panel();
-            this.bravePasswords = new AIO_PC_Doctor.MoonCheck();
-            this.braveSession = new AIO_PC_Doctor.MoonCheck();
-            this.braveHistory = new AIO_PC_Doctor.MoonCheck();
-            this.braveCookies = new AIO_PC_Doctor.MoonCheck();
-            this.braveCache = new AIO_PC_Doctor.MoonCheck();
-            this.label9 = new System.Windows.Forms.Label();
-            this.pictureBox4 = new System.Windows.Forms.PictureBox();
-            this.label8 = new System.Windows.Forms.Label();
-            this.pictureBox2 = new System.Windows.Forms.PictureBox();
-            this.edgeSession = new AIO_PC_Doctor.MoonCheck();
-            this.edgeHistory = new AIO_PC_Doctor.MoonCheck();
-            this.edgeCookies = new AIO_PC_Doctor.MoonCheck();
-            this.edgeCache = new AIO_PC_Doctor.MoonCheck();
-            this.IECache = new AIO_PC_Doctor.MoonCheck();
-            this.firefoxHistory = new AIO_PC_Doctor.MoonCheck();
-            this.firefoxCookies = new AIO_PC_Doctor.MoonCheck();
-            this.firefoxCache = new AIO_PC_Doctor.MoonCheck();
-            this.chromePws = new AIO_PC_Doctor.MoonCheck();
-            this.chromeSession = new AIO_PC_Doctor.MoonCheck();
-            this.chromeHistory = new AIO_PC_Doctor.MoonCheck();
-            this.chromeCookies = new AIO_PC_Doctor.MoonCheck();
-            this.chromeCache = new AIO_PC_Doctor.MoonCheck();
-            this.label7 = new System.Windows.Forms.Label();
-            this.label6 = new System.Windows.Forms.Label();
-            this.label5 = new System.Windows.Forms.Label();
-            this.label4 = new System.Windows.Forms.Label();
-            this.pictureBox11 = new System.Windows.Forms.PictureBox();
-            this.pictureBox10 = new System.Windows.Forms.PictureBox();
-            this.pictureBox9 = new System.Windows.Forms.PictureBox();
-            this.pictureBox8 = new System.Windows.Forms.PictureBox();
-            this.checkErrorReports = new AIO_PC_Doctor.MoonCheck();
-            this.checkTemp = new AIO_PC_Doctor.MoonCheck();
-            this.checkBin = new AIO_PC_Doctor.MoonCheck();
-            this.checkMiniDumps = new AIO_PC_Doctor.MoonCheck();
-            this.pingerTab = new System.Windows.Forms.TabPage();
-            this.netTools = new AIO_PC_Doctor.MoonTabs();
-            this.tabPage2 = new System.Windows.Forms.TabPage();
-            this.btnSetDns = new AIO_PC_Doctor.FluentButton();
-            this.txtDns6B = new System.Windows.Forms.TextBox();
-            this.txtDns6A = new System.Windows.Forms.TextBox();
-            this.label12 = new System.Windows.Forms.Label();
-            this.txtDns4B = new System.Windows.Forms.TextBox();
-            this.txtDns4A = new System.Windows.Forms.TextBox();
-            this.label10 = new System.Windows.Forms.Label();
-            this.chkCustomDns = new AIO_PC_Doctor.MoonCheck();
-            this.chkAllNics = new AIO_PC_Doctor.MoonCheck();
-            this.dnsTitle = new System.Windows.Forms.Label();
-            this.linkDNSv6A = new System.Windows.Forms.LinkLabel();
-            this.linkDNSv4A = new System.Windows.Forms.LinkLabel();
-            this.linkDNSv6 = new System.Windows.Forms.LinkLabel();
-            this.linkDNSv4 = new System.Windows.Forms.LinkLabel();
-            this.label3 = new System.Windows.Forms.Label();
-            this.label1 = new System.Windows.Forms.Label();
-            this.btnOpenNetwork = new AIO_PC_Doctor.FluentButton();
-            this.flushCacheB = new AIO_PC_Doctor.FluentButton();
-            this.boxAdapter = new AIO_PC_Doctor.MoonSelect();
-            this.boxDNS = new AIO_PC_Doctor.MoonSelect();
-            this.tabPage1 = new System.Windows.Forms.TabPage();
-            this.btnExport = new AIO_PC_Doctor.FluentButton();
-            this.copyB = new AIO_PC_Doctor.FluentButton();
-            this.copyIPB = new AIO_PC_Doctor.FluentButton();
-            this.panel7 = new System.Windows.Forms.Panel();
-            this.listPingResults = new AIO_PC_Doctor.MoonList();
-            this.lblResults = new System.Windows.Forms.Label();
-            this.btnShodan = new AIO_PC_Doctor.FluentButton();
-            this.btnPing = new AIO_PC_Doctor.FluentButton();
-            this.txtPingInput = new System.Windows.Forms.TextBox();
-            this.lblPinger = new System.Windows.Forms.Label();
-            this.pingerTitle = new System.Windows.Forms.Label();
-            this.hostsEditorTab = new System.Windows.Forms.TabPage();
-            this.panel4 = new System.Windows.Forms.Panel();
-            this.chkIncludeWww = new AIO_PC_Doctor.MoonCheck();
-            this.linkAdvancedEdit = new System.Windows.Forms.LinkLabel();
-            this.linkRestoreDefault = new System.Windows.Forms.LinkLabel();
-            this.lblLock = new System.Windows.Forms.Label();
-            this.chkReadOnly = new AIO_PC_Doctor.MoonCheck();
-            this.panelList = new System.Windows.Forms.Panel();
-            this.listHostEntries = new AIO_PC_Doctor.MoonList();
-            this.chkBlock = new AIO_PC_Doctor.MoonCheck();
-            this.refreshHostsB = new AIO_PC_Doctor.FluentButton();
-            this.removeHostB = new AIO_PC_Doctor.FluentButton();
-            this.removeAllHostsB = new AIO_PC_Doctor.FluentButton();
-            this.addHostB = new AIO_PC_Doctor.FluentButton();
-            this.txtIP = new System.Windows.Forms.TextBox();
-            this.txtDomain = new System.Windows.Forms.TextBox();
-            this.lblDomain = new System.Windows.Forms.Label();
-            this.lblIP = new System.Windows.Forms.Label();
-            this.hostsTitle = new System.Windows.Forms.Label();
-            this.linkLocate = new System.Windows.Forms.LinkLabel();
-            this.registryFixerTab = new System.Windows.Forms.TabPage();
-            this.panel2 = new System.Windows.Forms.Panel();
-            this.regFixB = new AIO_PC_Doctor.FluentButton();
-            this.regLbl = new System.Windows.Forms.Label();
-            this.checkRestartExplorer = new AIO_PC_Doctor.MoonCheck();
-            this.checkRegistryEditor = new AIO_PC_Doctor.MoonCheck();
-            this.checkEnableAll = new AIO_PC_Doctor.MoonCheck();
-            this.checkContextMenu = new AIO_PC_Doctor.MoonCheck();
-            this.checkTaskManager = new AIO_PC_Doctor.MoonCheck();
-            this.checkCommandPrompt = new AIO_PC_Doctor.MoonCheck();
-            this.checkFirewall = new AIO_PC_Doctor.MoonCheck();
-            this.checkRunDialog = new AIO_PC_Doctor.MoonCheck();
-            this.checkFolderOptions = new AIO_PC_Doctor.MoonCheck();
-            this.checkControlPanel = new AIO_PC_Doctor.MoonCheck();
-            this.registryTitle = new System.Windows.Forms.Label();
-            this.indiciumTab = new System.Windows.Forms.TabPage();
-            this.panel12 = new System.Windows.Forms.Panel();
-            this.specsTree = new AIO_PC_Doctor.MoonTree();
-            this.indiciumMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
-            this.toolHWCopy = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolHWGoogle = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolHWDuck = new System.Windows.Forms.ToolStripMenuItem();
-            this.panel11 = new System.Windows.Forms.Panel();
-            this.btnCopyHW = new AIO_PC_Doctor.FluentButton();
-            this.btnSaveHW = new AIO_PC_Doctor.FluentButton();
-            this.hwDetailed = new AIO_PC_Doctor.ToggleCard();
-            this.integratorTab = new System.Windows.Forms.TabPage();
-            this.synapse = new AIO_PC_Doctor.MoonTabs();
-            this.integratorInfoTab = new System.Windows.Forms.TabPage();
-            this.integrator7 = new System.Windows.Forms.Label();
-            this.integrator6 = new System.Windows.Forms.Label();
-            this.integrator5 = new System.Windows.Forms.Label();
-            this.integrator4 = new System.Windows.Forms.Label();
-            this.integrator3 = new System.Windows.Forms.Label();
-            this.integrator2 = new System.Windows.Forms.Label();
-            this.integrator1 = new System.Windows.Forms.Label();
-            this.tabPage8 = new System.Windows.Forms.TabPage();
-            this.btnAddItem = new AIO_PC_Doctor.FluentButton();
-            this.itemnamegroup = new System.Windows.Forms.GroupBox();
-            this.txtItemName = new System.Windows.Forms.TextBox();
-            this.security = new System.Windows.Forms.GroupBox();
-            this.checkShift = new AIO_PC_Doctor.MoonCheck();
-            this.itemposition = new System.Windows.Forms.GroupBox();
-            this.radioTop = new AIO_PC_Doctor.MoonRadio();
-            this.radioMiddle = new AIO_PC_Doctor.MoonRadio();
-            this.radioBottom = new AIO_PC_Doctor.MoonRadio();
-            this.icontoaddgroup = new System.Windows.Forms.GroupBox();
-            this.checkDefaultIcon = new AIO_PC_Doctor.MoonCheck();
-            this.btnBrowseIcon = new AIO_PC_Doctor.FluentButton();
-            this.txtIcon = new System.Windows.Forms.TextBox();
-            this.itemtoaddgroup = new System.Windows.Forms.GroupBox();
-            this.btnBrowseItem = new AIO_PC_Doctor.FluentButton();
-            this.txtItem = new System.Windows.Forms.TextBox();
-            this.itemtype = new System.Windows.Forms.GroupBox();
-            this.radioCommand = new AIO_PC_Doctor.MoonRadio();
-            this.radioProgram = new AIO_PC_Doctor.MoonRadio();
-            this.radioFolder = new AIO_PC_Doctor.MoonRadio();
-            this.radioLink = new AIO_PC_Doctor.MoonRadio();
-            this.radioFile = new AIO_PC_Doctor.MoonRadio();
-            this.addItemL = new System.Windows.Forms.Label();
-            this.tabPage9 = new System.Windows.Forms.TabPage();
-            this.panel5 = new System.Windows.Forms.Panel();
-            this.listDesktopItems = new AIO_PC_Doctor.MoonList();
-            this.refreshIIB = new AIO_PC_Doctor.FluentButton();
-            this.removeDIB = new AIO_PC_Doctor.FluentButton();
-            this.removeAllIIB = new AIO_PC_Doctor.FluentButton();
-            this.removeIntegratorItemsL = new System.Windows.Forms.Label();
-            this.tabPage10 = new System.Windows.Forms.TabPage();
-            this.WAB = new AIO_PC_Doctor.ToggleCard();
-            this.AddCMDB = new AIO_PC_Doctor.ToggleCard();
-            this.AddOwnerB = new AIO_PC_Doctor.ToggleCard();
-            this.DSB = new AIO_PC_Doctor.ToggleCard();
-            this.SSB = new AIO_PC_Doctor.ToggleCard();
-            this.STB = new AIO_PC_Doctor.ToggleCard();
-            this.PMB = new AIO_PC_Doctor.ToggleCard();
-            this.readyMenusL = new System.Windows.Forms.Label();
-            this.tabPage11 = new System.Windows.Forms.TabPage();
-            this.panel6 = new System.Windows.Forms.Panel();
-            this.listCustomCommands = new AIO_PC_Doctor.MoonList();
-            this.removeCCB = new AIO_PC_Doctor.FluentButton();
-            this.refreshCCB = new AIO_PC_Doctor.FluentButton();
-            this.removeCCL = new System.Windows.Forms.Label();
-            this.btnCreateCustomCommand = new AIO_PC_Doctor.FluentButton();
-            this.button48 = new AIO_PC_Doctor.FluentButton();
-            this.txtRunKeyword = new System.Windows.Forms.TextBox();
-            this.ccKeywordL = new System.Windows.Forms.Label();
-            this.txtRunFile = new System.Windows.Forms.TextBox();
-            this.ccFileL = new System.Windows.Forms.Label();
-            this.ccL = new System.Windows.Forms.Label();
-            this.tabPage4 = new System.Windows.Forms.TabPage();
-            this.panel15 = new System.Windows.Forms.Panel();
-            this.listSystemVariables = new AIO_PC_Doctor.MoonList();
-            this.button1 = new AIO_PC_Doctor.FluentButton();
-            this.button2 = new AIO_PC_Doctor.FluentButton();
-            this.label21 = new System.Windows.Forms.Label();
-            this.button3 = new AIO_PC_Doctor.FluentButton();
-            this.txtSysVar = new System.Windows.Forms.TextBox();
-            this.label23 = new System.Windows.Forms.Label();
-            this.label24 = new System.Windows.Forms.Label();
-            this.tabPage3 = new System.Windows.Forms.TabPage();
-            this.lblFontsNumber = new System.Windows.Forms.Label();
-            this.lblFontsCount = new System.Windows.Forms.Label();
-            this.txtSearchFonts = new System.Windows.Forms.TextBox();
-            this.btnRestoreFont = new AIO_PC_Doctor.FluentButton();
-            this.btnSetGlobalFont = new AIO_PC_Doctor.FluentButton();
-            this.lblCurrentFont = new System.Windows.Forms.Label();
-            this.label11 = new System.Windows.Forms.Label();
-            this.btnRefreshFonts = new AIO_PC_Doctor.FluentButton();
-            this.panel8 = new System.Windows.Forms.Panel();
-            this.listFonts = new AIO_PC_Doctor.MoonList();
-            this.fontSetTitle = new System.Windows.Forms.Label();
-            this.optionsTab = new System.Windows.Forms.TabPage();
-            this.linkLabel7 = new System.Windows.Forms.LinkLabel();
-            this.pictureBox7 = new System.Windows.Forms.PictureBox();
-            this.linkLabel6 = new System.Windows.Forms.LinkLabel();
-            this.linkLabel4 = new System.Windows.Forms.LinkLabel();
-            this.pictureBox6 = new System.Windows.Forms.PictureBox();
-            this.pictureBox5 = new System.Windows.Forms.PictureBox();
-            this.pictureBox3 = new System.Windows.Forms.PictureBox();
-            this.linkLabel3 = new System.Windows.Forms.LinkLabel();
-            this.pictureBox17 = new System.Windows.Forms.PictureBox();
-            this.linkLabel2 = new System.Windows.Forms.LinkLabel();
-            this.pictureBox14 = new System.Windows.Forms.PictureBox();
-            this.pictureBox13 = new System.Windows.Forms.PictureBox();
-            this.pictureBox12 = new System.Windows.Forms.PictureBox();
-            this.linkLabel1 = new System.Windows.Forms.LinkLabel();
-            this.pictureBox85 = new System.Windows.Forms.PictureBox();
-            this.panel9 = new System.Windows.Forms.Panel();
-            this.boxLang = new AIO_PC_Doctor.MoonSelect();
-            this.picFlag = new System.Windows.Forms.PictureBox();
-            this.languagesL = new System.Windows.Forms.Label();
-            this.linkLabel5 = new System.Windows.Forms.LinkLabel();
-            this.l2 = new System.Windows.Forms.LinkLabel();
-            this.tpanel = new System.Windows.Forms.Panel();
-            this.restartAndApply = new System.Windows.Forms.Label();
-            this.picRestartNeeded = new System.Windows.Forms.PictureBox();
-            this.picLab = new System.Windows.Forms.PictureBox();
-            this.picUpdate = new System.Windows.Forms.PictureBox();
-            this.lblUpdateAvailable = new System.Windows.Forms.LinkLabel();
-            this.txtNetFw = new System.Windows.Forms.Label();
-            this.txtBitness = new System.Windows.Forms.Label();
-            this.txtOS = new System.Windows.Forms.Label();
-            this.txtVersion = new System.Windows.Forms.Label();
-            this.pictureBox1 = new System.Windows.Forms.PictureBox();
-            this.label2 = new System.Windows.Forms.Label();
-            this.bpanel = new System.Windows.Forms.Panel();
-            this.imagesHw = new System.Windows.Forms.ImageList(this.components);
-            this.defineCommandDialog = new System.Windows.Forms.OpenFileDialog();
-            this.defineProgramDialog = new System.Windows.Forms.OpenFileDialog();
-            this.defineFileDialog = new System.Windows.Forms.OpenFileDialog();
-            this.DefineProgramIconDialog = new System.Windows.Forms.OpenFileDialog();
-            this.DefineFolderIconDialog = new System.Windows.Forms.OpenFileDialog();
-            this.DefineURLIconDialog = new System.Windows.Forms.OpenFileDialog();
-            this.DefineFileIconDialog = new System.Windows.Forms.OpenFileDialog();
-            this.DefineCommandIconDialog = new System.Windows.Forms.OpenFileDialog();
-            this.ExportDialog = new System.Windows.Forms.SaveFileDialog();
-            this.launcherMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
-            this.trayStartup = new System.Windows.Forms.ToolStripMenuItem();
-            this.trayCleaner = new System.Windows.Forms.ToolStripMenuItem();
-            this.trayPinger = new System.Windows.Forms.ToolStripMenuItem();
-            this.trayHosts = new System.Windows.Forms.ToolStripMenuItem();
-            this.trayAD = new System.Windows.Forms.ToolStripMenuItem();
-            this.trayHW = new System.Windows.Forms.ToolStripMenuItem();
-            this.trayRegistry = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
-            this.trayOptions = new System.Windows.Forms.ToolStripMenuItem();
-            this.trayRestartExplorer = new System.Windows.Forms.ToolStripMenuItem();
-            this.trayUnlocker = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
-            this.trayExit = new System.Windows.Forms.ToolStripMenuItem();
-            this.launcherIcon = new System.Windows.Forms.NotifyIcon(this.components);
-            this.optionsLayout.SuspendLayout();
-            this.cardSoundVideo.SuspendLayout();
-            this.cardCoding.SuspendLayout();
-            this.cardInternet.SuspendLayout();
-            this.cardSystemTools.SuspendLayout();
-            this.tableApps.SuspendLayout();
-            this.cardUwp.SuspendLayout();
-            this.advancedTabSection1.SuspendLayout();
-            this.advancedTabLayout.SuspendLayout();
-            this.win11Section2.SuspendLayout();
-            this.win11Section1.SuspendLayout();
-            this.windows10TabSection5.SuspendLayout();
-            this.windows10TabSection4.SuspendLayout();
-            this.windows10TabSection3.SuspendLayout();
-            this.windows10TabSection2.SuspendLayout();
-            this.windows10TabSection1.SuspendLayout();
-            this.windows10TabLayout.SuspendLayout();
-            this.panelWin11Tweaks.SuspendLayout();
-            this.universalTabSection4.SuspendLayout();
-            this.universalTabSection3.SuspendLayout();
-            this.universalTabSection2.SuspendLayout();
-            this.universalTabSection1.SuspendLayout();
-            this.universalTabLayout.SuspendLayout();
-            this.tabCollection.SuspendLayout();
-            this.universalTab.SuspendLayout();
-            this.windows10Tab.SuspendLayout();
-            this.advancedTab.SuspendLayout();
-            this.modernAppsTab.SuspendLayout();
-            this.startupTab.SuspendLayout();
-            this.startupFooter.SuspendLayout();
-            this.startupBackupStrip.SuspendLayout();
-            this.appsTab.SuspendLayout();
-            this.panel10.SuspendLayout();
-            this.panelCommonApps.SuspendLayout();
-            this.cleanerTab.SuspendLayout();
-            this.panel14.SuspendLayout();
-            this.panel13.SuspendLayout();
-            this.panel1.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox4)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox11)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox10)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox9)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox8)).BeginInit();
-            this.pingerTab.SuspendLayout();
-            this.netTools.SuspendLayout();
-            this.tabPage2.SuspendLayout();
-            this.tabPage1.SuspendLayout();
-            this.panel7.SuspendLayout();
-            this.hostsEditorTab.SuspendLayout();
-            this.panel4.SuspendLayout();
-            this.panelList.SuspendLayout();
-            this.registryFixerTab.SuspendLayout();
-            this.panel2.SuspendLayout();
-            this.indiciumTab.SuspendLayout();
-            this.panel12.SuspendLayout();
-            this.indiciumMenu.SuspendLayout();
-            this.panel11.SuspendLayout();
-            this.integratorTab.SuspendLayout();
-            this.synapse.SuspendLayout();
-            this.integratorInfoTab.SuspendLayout();
-            this.tabPage8.SuspendLayout();
-            this.itemnamegroup.SuspendLayout();
-            this.security.SuspendLayout();
-            this.itemposition.SuspendLayout();
-            this.icontoaddgroup.SuspendLayout();
-            this.itemtoaddgroup.SuspendLayout();
-            this.itemtype.SuspendLayout();
-            this.tabPage9.SuspendLayout();
-            this.panel5.SuspendLayout();
-            this.tabPage10.SuspendLayout();
-            this.tabPage11.SuspendLayout();
-            this.panel6.SuspendLayout();
-            this.tabPage4.SuspendLayout();
-            this.panel15.SuspendLayout();
-            this.tabPage3.SuspendLayout();
-            this.panel8.SuspendLayout();
-            this.optionsTab.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox7)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox6)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox5)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox3)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox17)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox14)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox13)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox12)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox85)).BeginInit();
-            this.panel9.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.picFlag)).BeginInit();
-            this.tpanel.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.picRestartNeeded)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.picLab)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.picUpdate)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
-            this.bpanel.SuspendLayout();
-            this.launcherMenu.SuspendLayout();
-            this.SuspendLayout();
-            // 
-            // optionsLayout
-            // 
-            this.optionsLayout.Controls.Add(this.quickAccessToggle);
-            this.optionsLayout.Controls.Add(this.autoStartToggle);
-            this.optionsLayout.Controls.Add(this.autoUpdateToggle);
-            this.optionsLayout.Controls.Add(this.lblTheming);
-            this.optionsLayout.Controls.Add(this.themeModeToggle);
-            this.optionsLayout.Controls.Add(this.colorPicker1);
-            this.optionsLayout.Controls.Add(this.lblUpdating);
-            this.optionsLayout.Controls.Add(this.btnUpdate);
-            this.optionsLayout.Controls.Add(this.lblTroubleshoot);
-            this.optionsLayout.Controls.Add(this.btnViewLog);
-            this.optionsLayout.Controls.Add(this.btnOpenConf);
-            this.optionsLayout.Controls.Add(this.btnResetConfig);
-            this.optionsLayout.Controls.Add(this.btnReinforce);
-            this.optionsLayout.Location = new System.Drawing.Point(16, 10);
-            this.optionsLayout.Margin = new System.Windows.Forms.Padding(0);
-            this.optionsLayout.Name = "optionsLayout";
-            this.optionsLayout.Size = new System.Drawing.Size(512, 611);
-            this.optionsLayout.TabIndex = 0;
-            // 
-            // quickAccessToggle
-            // 
-            this.quickAccessToggle.AccessibleName = "Show Quick Access Menu";
-            this.quickAccessToggle.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.quickAccessToggle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.quickAccessToggle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(43)))), ((int)(((byte)(43)))));
-            this.quickAccessToggle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.quickAccessToggle.LabelText = "Show Quick Access Menu";
-            this.quickAccessToggle.Location = new System.Drawing.Point(0, 0);
-            this.quickAccessToggle.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.quickAccessToggle.Name = "quickAccessToggle";
-            this.quickAccessToggle.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.quickAccessToggle.Size = new System.Drawing.Size(512, 42);
-            this.quickAccessToggle.TabIndex = 88;
-            this.quickAccessToggle.Tag = "themeable";
-            this.quickAccessToggle.ToggleChecked = false;
-            this.quickAccessToggle.ToggleClicked += new System.EventHandler(this.quickAccessToggle_ToggleClicked);
-            // 
-            // autoStartToggle
-            // 
-            this.autoStartToggle.AccessibleName = "Start with Windows";
-            this.autoStartToggle.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.autoStartToggle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.autoStartToggle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(43)))), ((int)(((byte)(43)))));
-            this.autoStartToggle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.autoStartToggle.LabelText = "Start with Windows";
-            this.autoStartToggle.Location = new System.Drawing.Point(0, 46);
-            this.autoStartToggle.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.autoStartToggle.Name = "autoStartToggle";
-            this.autoStartToggle.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.autoStartToggle.Size = new System.Drawing.Size(512, 42);
-            this.autoStartToggle.TabIndex = 98;
-            this.autoStartToggle.Tag = "themeable";
-            this.autoStartToggle.ToggleChecked = false;
-            this.autoStartToggle.ToggleClicked += new System.EventHandler(this.autoStartToggle_ToggleClicked);
-            // 
-            // autoUpdateToggle
-            // 
-            this.autoUpdateToggle.AccessibleName = "Update on launch";
-            this.autoUpdateToggle.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.autoUpdateToggle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.autoUpdateToggle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(43)))), ((int)(((byte)(43)))));
-            this.autoUpdateToggle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.autoUpdateToggle.LabelText = "Update on launch";
-            this.autoUpdateToggle.Location = new System.Drawing.Point(0, 92);
-            this.autoUpdateToggle.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.autoUpdateToggle.Name = "autoUpdateToggle";
-            this.autoUpdateToggle.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.autoUpdateToggle.Size = new System.Drawing.Size(512, 42);
-            this.autoUpdateToggle.TabIndex = 105;
-            this.autoUpdateToggle.Tag = "themeable";
-            this.autoUpdateToggle.ToggleChecked = false;
-            this.autoUpdateToggle.ToggleClicked += new System.EventHandler(this.autoUpdateToggle_ToggleClicked);
-            // 
-            // lblTheming
-            // 
-            this.lblTheming.AutoSize = true;
-            this.lblTheming.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTheming.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.lblTheming.Location = new System.Drawing.Point(2, 152);
-            this.lblTheming.Margin = new System.Windows.Forms.Padding(2, 14, 0, 8);
-            this.lblTheming.Name = "lblTheming";
-            this.lblTheming.Size = new System.Drawing.Size(153, 21);
-            this.lblTheming.TabIndex = 55;
-            this.lblTheming.Tag = "themeable";
-            this.lblTheming.Text = "Choose your theme";
-            // 
-            // themeModeToggle
-            // 
-            this.themeModeToggle.AccessibleName = "Dark mode";
-            this.themeModeToggle.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.themeModeToggle.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.themeModeToggle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(43)))), ((int)(((byte)(43)))), ((int)(((byte)(43)))));
-            this.themeModeToggle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.themeModeToggle.LabelText = "Dark mode";
-            this.themeModeToggle.Location = new System.Drawing.Point(0, 181);
-            this.themeModeToggle.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.themeModeToggle.Name = "themeModeToggle";
-            this.themeModeToggle.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.themeModeToggle.Size = new System.Drawing.Size(512, 42);
-            this.themeModeToggle.TabIndex = 89;
-            this.themeModeToggle.ToggleChecked = false;
-            this.themeModeToggle.ToggleClicked += new System.EventHandler(this.themeModeToggle_ToggleClicked);
-            // 
-            // colorPicker1
-            // 
-            this.colorPicker1.Color = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.colorPicker1.Location = new System.Drawing.Point(3, 232);
-            this.colorPicker1.Margin = new System.Windows.Forms.Padding(3, 5, 0, 0);
-            this.colorPicker1.Name = "colorPicker1";
-            this.colorPicker1.Size = new System.Drawing.Size(139, 98);
-            this.colorPicker1.TabIndex = 97;
-            this.colorPicker1.Text = "colorPicker1";
-            this.colorPicker1.ColorChanged += new System.EventHandler(this.colorPicker1_ColorChanged);
-            // 
-            // lblUpdating
-            // 
-            this.lblUpdating.AutoSize = true;
-            this.lblUpdating.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblUpdating.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.lblUpdating.Location = new System.Drawing.Point(2, 344);
-            this.lblUpdating.Margin = new System.Windows.Forms.Padding(2, 14, 0, 8);
-            this.lblUpdating.Name = "lblUpdating";
-            this.lblUpdating.Size = new System.Drawing.Size(125, 21);
-            this.lblUpdating.TabIndex = 61;
-            this.lblUpdating.Tag = "themeable";
-            this.lblUpdating.Text = "Check && update";
-            // 
-            // btnUpdate
-            // 
-            this.btnUpdate.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.btnUpdate.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnUpdate.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnUpdate.Font = new System.Drawing.Font("Segoe UI Semibold", 10F);
-            this.btnUpdate.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.btnUpdate.Location = new System.Drawing.Point(0, 373);
-            this.btnUpdate.Margin = new System.Windows.Forms.Padding(0, 0, 0, 5);
-            this.btnUpdate.Name = "btnUpdate";
-            this.btnUpdate.Size = new System.Drawing.Size(288, 34);
-            this.btnUpdate.TabIndex = 57;
-            this.btnUpdate.Text = "Check for update";
-            this.btnUpdate.UseVisualStyleBackColor = false;
-            this.btnUpdate.Click += new System.EventHandler(this.btnUpdate_Click);
-            // 
-            // lblTroubleshoot
-            // 
-            this.lblTroubleshoot.AutoSize = true;
-            this.lblTroubleshoot.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTroubleshoot.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.lblTroubleshoot.Location = new System.Drawing.Point(2, 426);
-            this.lblTroubleshoot.Margin = new System.Windows.Forms.Padding(2, 14, 0, 8);
-            this.lblTroubleshoot.Name = "lblTroubleshoot";
-            this.lblTroubleshoot.Size = new System.Drawing.Size(131, 21);
-            this.lblTroubleshoot.TabIndex = 62;
-            this.lblTroubleshoot.Tag = "themeable";
-            this.lblTroubleshoot.Text = "Troubleshooting";
-            // 
-            // btnViewLog
-            // 
-            this.btnViewLog.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.btnViewLog.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnViewLog.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnViewLog.Location = new System.Drawing.Point(0, 455);
-            this.btnViewLog.Margin = new System.Windows.Forms.Padding(0, 0, 0, 5);
-            this.btnViewLog.Name = "btnViewLog";
-            this.btnViewLog.Size = new System.Drawing.Size(288, 34);
-            this.btnViewLog.TabIndex = 60;
-            this.btnViewLog.Text = "View errors";
-            this.btnViewLog.UseVisualStyleBackColor = false;
-            this.btnViewLog.Click += new System.EventHandler(this.btnViewLog_Click);
-            // 
-            // btnOpenConf
-            // 
-            this.btnOpenConf.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.btnOpenConf.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnOpenConf.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnOpenConf.Location = new System.Drawing.Point(0, 494);
-            this.btnOpenConf.Margin = new System.Windows.Forms.Padding(0, 0, 0, 5);
-            this.btnOpenConf.Name = "btnOpenConf";
-            this.btnOpenConf.Size = new System.Drawing.Size(288, 34);
-            this.btnOpenConf.TabIndex = 63;
-            this.btnOpenConf.Text = "Show configuration folder";
-            this.btnOpenConf.UseVisualStyleBackColor = false;
-            this.btnOpenConf.Click += new System.EventHandler(this.btnOpenConf_Click);
-            // 
-            // btnResetConfig
-            // 
-            this.btnResetConfig.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.btnResetConfig.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnResetConfig.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnResetConfig.Location = new System.Drawing.Point(0, 533);
-            this.btnResetConfig.Margin = new System.Windows.Forms.Padding(0, 0, 0, 5);
-            this.btnResetConfig.Name = "btnResetConfig";
-            this.btnResetConfig.Size = new System.Drawing.Size(288, 34);
-            this.btnResetConfig.TabIndex = 56;
-            this.btnResetConfig.Text = "Repair";
-            this.btnResetConfig.UseVisualStyleBackColor = false;
-            this.btnResetConfig.Click += new System.EventHandler(this.btnResetConfig_Click);
-            // 
-            // btnReinforce
-            // 
-            this.btnReinforce.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.btnReinforce.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnReinforce.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnReinforce.Location = new System.Drawing.Point(0, 572);
-            this.btnReinforce.Margin = new System.Windows.Forms.Padding(0, 0, 0, 5);
-            this.btnReinforce.Name = "btnReinforce";
-            this.btnReinforce.Size = new System.Drawing.Size(288, 34);
-            this.btnReinforce.TabIndex = 103;
-            this.btnReinforce.Text = "Reinforce policies";
-            this.btnReinforce.UseVisualStyleBackColor = false;
-            this.btnReinforce.Click += new System.EventHandler(this.btnReinforce_Click);
-            // 
-            // cardSoundVideo
-            // 
-            this.cardSoundVideo.Controls.Add(this.groupSoundVideo);
-            this.cardSoundVideo.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.cardSoundVideo.Location = new System.Drawing.Point(772, 34);
-            this.cardSoundVideo.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
-            this.cardSoundVideo.Name = "cardSoundVideo";
-            this.cardSoundVideo.Padding = new System.Windows.Forms.Padding(5, 5, 5, 5);
-            this.cardSoundVideo.Size = new System.Drawing.Size(244, 410);
-            this.cardSoundVideo.TabIndex = 3;
-            // 
-            // groupSoundVideo
-            // 
-            this.groupSoundVideo.AutoScroll = true;
-            this.groupSoundVideo.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupSoundVideo.Location = new System.Drawing.Point(5, 5);
-            this.groupSoundVideo.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
-            this.groupSoundVideo.Name = "groupSoundVideo";
-            this.groupSoundVideo.Size = new System.Drawing.Size(234, 400);
-            this.groupSoundVideo.TabIndex = 166;
-            // 
-            // cardCoding
-            // 
-            this.cardCoding.Controls.Add(this.groupCoding);
-            this.cardCoding.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.cardCoding.Location = new System.Drawing.Point(519, 34);
-            this.cardCoding.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
-            this.cardCoding.Name = "cardCoding";
-            this.cardCoding.Padding = new System.Windows.Forms.Padding(5, 5, 5, 5);
-            this.cardCoding.Size = new System.Drawing.Size(243, 410);
-            this.cardCoding.TabIndex = 2;
-            // 
-            // groupCoding
-            // 
-            this.groupCoding.AutoScroll = true;
-            this.groupCoding.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupCoding.Location = new System.Drawing.Point(5, 5);
-            this.groupCoding.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
-            this.groupCoding.Name = "groupCoding";
-            this.groupCoding.Size = new System.Drawing.Size(233, 400);
-            this.groupCoding.TabIndex = 165;
-            // 
-            // cardInternet
-            // 
-            this.cardInternet.Controls.Add(this.groupInternet);
-            this.cardInternet.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.cardInternet.Location = new System.Drawing.Point(266, 34);
-            this.cardInternet.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
-            this.cardInternet.Name = "cardInternet";
-            this.cardInternet.Padding = new System.Windows.Forms.Padding(5, 5, 5, 5);
-            this.cardInternet.Size = new System.Drawing.Size(243, 410);
-            this.cardInternet.TabIndex = 1;
-            // 
-            // groupInternet
-            // 
-            this.groupInternet.AutoScroll = true;
-            this.groupInternet.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupInternet.Location = new System.Drawing.Point(5, 5);
-            this.groupInternet.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
-            this.groupInternet.Name = "groupInternet";
-            this.groupInternet.Size = new System.Drawing.Size(233, 400);
-            this.groupInternet.TabIndex = 164;
-            // 
-            // cardSystemTools
-            // 
-            this.cardSystemTools.Controls.Add(this.groupSystemTools);
-            this.cardSystemTools.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.cardSystemTools.Location = new System.Drawing.Point(13, 34);
-            this.cardSystemTools.Margin = new System.Windows.Forms.Padding(5, 0, 5, 0);
-            this.cardSystemTools.Name = "cardSystemTools";
-            this.cardSystemTools.Padding = new System.Windows.Forms.Padding(5, 5, 5, 5);
-            this.cardSystemTools.Size = new System.Drawing.Size(243, 410);
-            this.cardSystemTools.TabIndex = 0;
-            // 
-            // groupSystemTools
-            // 
-            this.groupSystemTools.AutoScroll = true;
-            this.groupSystemTools.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.groupSystemTools.Location = new System.Drawing.Point(5, 5);
-            this.groupSystemTools.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
-            this.groupSystemTools.Name = "groupSystemTools";
-            this.groupSystemTools.Size = new System.Drawing.Size(233, 400);
-            this.groupSystemTools.TabIndex = 162;
-            // 
-            // tableApps
-            // 
-            this.tableApps.ColumnCount = 4;
-            this.tableApps.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.tableApps.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.tableApps.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.tableApps.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.tableApps.Controls.Add(this.lblSystemTools, 0, 0);
-            this.tableApps.Controls.Add(this.cardSystemTools, 0, 1);
-            this.tableApps.Controls.Add(this.lblInternet, 1, 0);
-            this.tableApps.Controls.Add(this.cardInternet, 1, 1);
-            this.tableApps.Controls.Add(this.lblCoding, 2, 0);
-            this.tableApps.Controls.Add(this.cardCoding, 2, 1);
-            this.tableApps.Controls.Add(this.lblVideoSound, 3, 0);
-            this.tableApps.Controls.Add(this.cardSoundVideo, 3, 1);
-            this.tableApps.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableApps.Location = new System.Drawing.Point(3, 47);
-            this.tableApps.Margin = new System.Windows.Forms.Padding(0);
-            this.tableApps.Name = "tableApps";
-            this.tableApps.Padding = new System.Windows.Forms.Padding(8, 5, 8, 8);
-            this.tableApps.RowCount = 2;
-            this.tableApps.RowStyles.Add(new System.Windows.Forms.RowStyle());
-            this.tableApps.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableApps.Size = new System.Drawing.Size(1268, 505);
-            this.tableApps.TabIndex = 164;
-            // 
-            // lblSystemTools
-            // 
-            this.lblSystemTools.AutoSize = true;
-            this.lblSystemTools.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblSystemTools.ForeColor = System.Drawing.Color.Silver;
-            this.lblSystemTools.Location = new System.Drawing.Point(14, 8);
-            this.lblSystemTools.Margin = new System.Windows.Forms.Padding(6, 3, 5, 6);
-            this.lblSystemTools.Name = "lblSystemTools";
-            this.lblSystemTools.Size = new System.Drawing.Size(111, 20);
-            this.lblSystemTools.TabIndex = 162;
-            this.lblSystemTools.Tag = "";
-            this.lblSystemTools.Text = "System && Tools";
-            // 
-            // lblInternet
-            // 
-            this.lblInternet.AutoSize = true;
-            this.lblInternet.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblInternet.ForeColor = System.Drawing.Color.Silver;
-            this.lblInternet.Location = new System.Drawing.Point(267, 8);
-            this.lblInternet.Margin = new System.Windows.Forms.Padding(6, 3, 5, 6);
-            this.lblInternet.Name = "lblInternet";
-            this.lblInternet.Size = new System.Drawing.Size(63, 20);
-            this.lblInternet.TabIndex = 167;
-            this.lblInternet.Tag = "";
-            this.lblInternet.Text = "Internet";
-            // 
-            // lblCoding
-            // 
-            this.lblCoding.AutoSize = true;
-            this.lblCoding.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCoding.ForeColor = System.Drawing.Color.Silver;
-            this.lblCoding.Location = new System.Drawing.Point(520, 8);
-            this.lblCoding.Margin = new System.Windows.Forms.Padding(6, 3, 5, 6);
-            this.lblCoding.Name = "lblCoding";
-            this.lblCoding.Size = new System.Drawing.Size(58, 20);
-            this.lblCoding.TabIndex = 168;
-            this.lblCoding.Tag = "";
-            this.lblCoding.Text = "Coding";
-            // 
-            // lblVideoSound
-            // 
-            this.lblVideoSound.AutoSize = true;
-            this.lblVideoSound.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblVideoSound.ForeColor = System.Drawing.Color.Silver;
-            this.lblVideoSound.Location = new System.Drawing.Point(773, 8);
-            this.lblVideoSound.Margin = new System.Windows.Forms.Padding(6, 3, 5, 6);
-            this.lblVideoSound.Name = "lblVideoSound";
-            this.lblVideoSound.Size = new System.Drawing.Size(112, 20);
-            this.lblVideoSound.TabIndex = 169;
-            this.lblVideoSound.Tag = "";
-            this.lblVideoSound.Text = "Video && Sound";
-            // 
-            // cardUwp
-            // 
-            this.cardUwp.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.cardUwp.Controls.Add(this.panelUwp);
-            this.cardUwp.Location = new System.Drawing.Point(13, 45);
-            this.cardUwp.Margin = new System.Windows.Forms.Padding(0);
-            this.cardUwp.Name = "cardUwp";
-            this.cardUwp.Padding = new System.Windows.Forms.Padding(5, 5, 5, 5);
-            this.cardUwp.Size = new System.Drawing.Size(1018, 618);
-            this.cardUwp.TabIndex = 0;
-            // 
-            // panelUwp
-            // 
-            this.panelUwp.AutoScroll = true;
-            this.panelUwp.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panelUwp.Location = new System.Drawing.Point(5, 5);
-            this.panelUwp.Name = "panelUwp";
-            this.panelUwp.Size = new System.Drawing.Size(1008, 608);
-            this.panelUwp.TabIndex = 54;
-            // 
-            // advancedTabSection1
-            // 
-            this.advancedTabSection1.Controls.Add(this.hpetSw);
-            this.advancedTabSection1.Controls.Add(this.loginVerboseSw);
-            this.advancedTabSection1.Controls.Add(this.uODSw);
-            this.advancedTabSection1.Controls.Add(this.regBackupSw);
-            this.advancedTabSection1.Controls.Add(this.btnRestartSafe);
-            this.advancedTabSection1.Controls.Add(this.btnRestart);
-            this.advancedTabSection1.Location = new System.Drawing.Point(22, 6);
-            this.advancedTabSection1.Margin = new System.Windows.Forms.Padding(0);
-            this.advancedTabSection1.Name = "advancedTabSection1";
-            this.advancedTabSection1.Size = new System.Drawing.Size(483, 301);
-            this.advancedTabSection1.TabIndex = 0;
-            // 
-            // hpetSw
-            // 
-            this.hpetSw.AccessibleName = "Disable HPET";
-            this.hpetSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.hpetSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.hpetSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.hpetSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.hpetSw.ForeColor = System.Drawing.Color.White;
-            this.hpetSw.LabelText = "Disable HPET";
-            this.hpetSw.Location = new System.Drawing.Point(0, 0);
-            this.hpetSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.hpetSw.Name = "hpetSw";
-            this.hpetSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.hpetSw.Size = new System.Drawing.Size(483, 42);
-            this.hpetSw.TabIndex = 84;
-            this.hpetSw.Tag = "themeable";
-            this.hpetSw.ToggleChecked = false;
-            // 
-            // loginVerboseSw
-            // 
-            this.loginVerboseSw.AccessibleName = "Enable Detailed Login Screen";
-            this.loginVerboseSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.loginVerboseSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.loginVerboseSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.loginVerboseSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.loginVerboseSw.ForeColor = System.Drawing.Color.White;
-            this.loginVerboseSw.LabelText = "Enable Detailed Login Screen";
-            this.loginVerboseSw.Location = new System.Drawing.Point(0, 46);
-            this.loginVerboseSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.loginVerboseSw.Name = "loginVerboseSw";
-            this.loginVerboseSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.loginVerboseSw.Size = new System.Drawing.Size(483, 42);
-            this.loginVerboseSw.TabIndex = 85;
-            this.loginVerboseSw.Tag = "themeable";
-            this.loginVerboseSw.ToggleChecked = false;
-            // 
-            // uODSw
-            // 
-            this.uODSw.AccessibleName = "Uninstall OneDrive";
-            this.uODSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.uODSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.uODSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.uODSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.uODSw.ForeColor = System.Drawing.Color.White;
-            this.uODSw.LabelText = "Uninstall OneDrive";
-            this.uODSw.Location = new System.Drawing.Point(0, 92);
-            this.uODSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.uODSw.Name = "uODSw";
-            this.uODSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.uODSw.Size = new System.Drawing.Size(483, 42);
-            this.uODSw.TabIndex = 89;
-            this.uODSw.Tag = "themeable";
-            this.uODSw.ToggleChecked = false;
-            // 
-            // regBackupSw
-            // 
-            this.regBackupSw.AccessibleName = "Enable Registry Backups";
-            this.regBackupSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.regBackupSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.regBackupSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.regBackupSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.regBackupSw.ForeColor = System.Drawing.Color.White;
-            this.regBackupSw.LabelText = "Enable Registry Backups";
-            this.regBackupSw.Location = new System.Drawing.Point(0, 138);
-            this.regBackupSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.regBackupSw.Name = "regBackupSw";
-            this.regBackupSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.regBackupSw.Size = new System.Drawing.Size(483, 42);
-            this.regBackupSw.TabIndex = 90;
-            this.regBackupSw.Tag = "themeable";
-            this.regBackupSw.ToggleChecked = false;
-            // 
-            // btnRestartSafe
-            // 
-            this.btnRestartSafe.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.btnRestartSafe.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnRestartSafe.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRestartSafe.Location = new System.Drawing.Point(0, 184);
-            this.btnRestartSafe.Margin = new System.Windows.Forms.Padding(0, 0, 0, 5);
-            this.btnRestartSafe.Name = "btnRestartSafe";
-            this.btnRestartSafe.Size = new System.Drawing.Size(288, 34);
-            this.btnRestartSafe.TabIndex = 86;
-            this.btnRestartSafe.Text = "Restart in Safe Mode";
-            this.btnRestartSafe.UseVisualStyleBackColor = false;
-            this.btnRestartSafe.Click += new System.EventHandler(this.btnRestartSafe_Click);
-            // 
-            // btnRestart
-            // 
-            this.btnRestart.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.btnRestart.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnRestart.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRestart.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.btnRestart.Location = new System.Drawing.Point(0, 223);
-            this.btnRestart.Margin = new System.Windows.Forms.Padding(0, 0, 0, 5);
-            this.btnRestart.Name = "btnRestart";
-            this.btnRestart.Size = new System.Drawing.Size(288, 34);
-            this.btnRestart.TabIndex = 87;
-            this.btnRestart.Text = "Restart in Normal Mode";
-            this.btnRestart.UseVisualStyleBackColor = false;
-            this.btnRestart.Click += new System.EventHandler(this.btnRestart_Click);
-            // 
-            // advancedTabLayout
-            // 
-            this.advancedTabLayout.Controls.Add(this.advancedTabSection1);
-            this.advancedTabLayout.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.advancedTabLayout.Location = new System.Drawing.Point(0, 0);
-            this.advancedTabLayout.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
-            this.advancedTabLayout.Name = "advancedTabLayout";
-            this.advancedTabLayout.Padding = new System.Windows.Forms.Padding(22, 6, 22, 22);
-            this.advancedTabLayout.Size = new System.Drawing.Size(1035, 622);
-            this.advancedTabLayout.TabIndex = 0;
-            // 
-            // win11Section2
-            // 
-            this.win11Section2.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.win11Section2.Controls.Add(this.label20);
-            this.win11Section2.Controls.Add(this.snapAssistSw);
-            this.win11Section2.Controls.Add(this.classicContextSw);
-            this.win11Section2.Controls.Add(this.compactModeSw);
-            this.win11Section2.Controls.Add(this.copilotSw);
-            this.win11Section2.Location = new System.Drawing.Point(0, 232);
-            this.win11Section2.Margin = new System.Windows.Forms.Padding(0);
-            this.win11Section2.Name = "win11Section2";
-            this.win11Section2.Size = new System.Drawing.Size(475, 216);
-            this.win11Section2.TabIndex = 0;
-            // 
-            // label20
-            // 
-            this.label20.AutoSize = true;
-            this.label20.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label20.ForeColor = System.Drawing.Color.Silver;
-            this.label20.Location = new System.Drawing.Point(2, 3);
-            this.label20.Margin = new System.Windows.Forms.Padding(2, 3, 0, 8);
-            this.label20.Name = "label20";
-            this.label20.Size = new System.Drawing.Size(53, 21);
-            this.label20.TabIndex = 178;
-            this.label20.Tag = "";
-            this.label20.Text = "Extras";
-            // 
-            // snapAssistSw
-            // 
-            this.snapAssistSw.AccessibleName = "Disable Snap Assist";
-            this.snapAssistSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.snapAssistSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.snapAssistSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.snapAssistSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.snapAssistSw.ForeColor = System.Drawing.Color.White;
-            this.snapAssistSw.LabelText = "Disable Snap Assist";
-            this.snapAssistSw.Location = new System.Drawing.Point(0, 32);
-            this.snapAssistSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.snapAssistSw.Name = "snapAssistSw";
-            this.snapAssistSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.snapAssistSw.Size = new System.Drawing.Size(475, 42);
-            this.snapAssistSw.TabIndex = 106;
-            this.snapAssistSw.Tag = "themeable";
-            this.snapAssistSw.ToggleChecked = false;
-            // 
-            // classicContextSw
-            // 
-            this.classicContextSw.AccessibleName = "Enable Classic Right-Click Menu";
-            this.classicContextSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.classicContextSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.classicContextSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.classicContextSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.classicContextSw.ForeColor = System.Drawing.Color.White;
-            this.classicContextSw.LabelText = "Enable Classic Right-Click Menu";
-            this.classicContextSw.Location = new System.Drawing.Point(0, 78);
-            this.classicContextSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.classicContextSw.Name = "classicContextSw";
-            this.classicContextSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.classicContextSw.Size = new System.Drawing.Size(475, 42);
-            this.classicContextSw.TabIndex = 110;
-            this.classicContextSw.Tag = "themeable";
-            this.classicContextSw.ToggleChecked = false;
-            // 
-            // compactModeSw
-            // 
-            this.compactModeSw.AccessibleName = "Enable Compact Mode in Explorer";
-            this.compactModeSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.compactModeSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.compactModeSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.compactModeSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.compactModeSw.ForeColor = System.Drawing.Color.White;
-            this.compactModeSw.LabelText = "Enable Compact Mode in Explorer";
-            this.compactModeSw.Location = new System.Drawing.Point(0, 124);
-            this.compactModeSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.compactModeSw.Name = "compactModeSw";
-            this.compactModeSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.compactModeSw.Size = new System.Drawing.Size(475, 42);
-            this.compactModeSw.TabIndex = 112;
-            this.compactModeSw.Tag = "themeable";
-            this.compactModeSw.ToggleChecked = false;
-            // 
-            // copilotSw
-            // 
-            this.copilotSw.AccessibleName = "Disable CoPilot AI";
-            this.copilotSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.copilotSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.copilotSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.copilotSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.copilotSw.ForeColor = System.Drawing.Color.White;
-            this.copilotSw.LabelText = "Disable CoPilot AI";
-            this.copilotSw.Location = new System.Drawing.Point(0, 170);
-            this.copilotSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.copilotSw.Name = "copilotSw";
-            this.copilotSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.copilotSw.Size = new System.Drawing.Size(475, 42);
-            this.copilotSw.TabIndex = 179;
-            this.copilotSw.Tag = "themeable";
-            this.copilotSw.ToggleChecked = false;
-            // 
-            // win11Section1
-            // 
-            this.win11Section1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.win11Section1.Controls.Add(this.label19);
-            this.win11Section1.Controls.Add(this.leftTaskbarSw);
-            this.win11Section1.Controls.Add(this.widgetsSw);
-            this.win11Section1.Controls.Add(this.chatSw);
-            this.win11Section1.Controls.Add(this.stickersSw);
-            this.win11Section1.Location = new System.Drawing.Point(0, 0);
-            this.win11Section1.Margin = new System.Windows.Forms.Padding(0, 0, 0, 16);
-            this.win11Section1.Name = "win11Section1";
-            this.win11Section1.Size = new System.Drawing.Size(475, 216);
-            this.win11Section1.TabIndex = 0;
-            // 
-            // label19
-            // 
-            this.label19.AutoSize = true;
-            this.label19.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label19.ForeColor = System.Drawing.Color.Silver;
-            this.label19.Location = new System.Drawing.Point(2, 3);
-            this.label19.Margin = new System.Windows.Forms.Padding(2, 3, 0, 8);
-            this.label19.Name = "label19";
-            this.label19.Size = new System.Drawing.Size(64, 21);
-            this.label19.TabIndex = 177;
-            this.label19.Tag = "";
-            this.label19.Text = "Taskbar";
-            // 
-            // leftTaskbarSw
-            // 
-            this.leftTaskbarSw.AccessibleName = "Align Taskbar to Left";
-            this.leftTaskbarSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.leftTaskbarSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.leftTaskbarSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.leftTaskbarSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.leftTaskbarSw.ForeColor = System.Drawing.Color.White;
-            this.leftTaskbarSw.LabelText = "Align Taskbar to Left";
-            this.leftTaskbarSw.Location = new System.Drawing.Point(0, 32);
-            this.leftTaskbarSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.leftTaskbarSw.Name = "leftTaskbarSw";
-            this.leftTaskbarSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.leftTaskbarSw.Size = new System.Drawing.Size(475, 42);
-            this.leftTaskbarSw.TabIndex = 105;
-            this.leftTaskbarSw.Tag = "themeable";
-            this.leftTaskbarSw.ToggleChecked = false;
-            // 
-            // widgetsSw
-            // 
-            this.widgetsSw.AccessibleName = "Disable Widgets";
-            this.widgetsSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.widgetsSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.widgetsSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.widgetsSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.widgetsSw.ForeColor = System.Drawing.Color.White;
-            this.widgetsSw.LabelText = "Disable Widgets";
-            this.widgetsSw.Location = new System.Drawing.Point(0, 78);
-            this.widgetsSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.widgetsSw.Name = "widgetsSw";
-            this.widgetsSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.widgetsSw.Size = new System.Drawing.Size(475, 42);
-            this.widgetsSw.TabIndex = 108;
-            this.widgetsSw.Tag = "themeable";
-            this.widgetsSw.ToggleChecked = false;
-            // 
-            // chatSw
-            // 
-            this.chatSw.AccessibleName = "Disable Chat";
-            this.chatSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.chatSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.chatSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.chatSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chatSw.ForeColor = System.Drawing.Color.White;
-            this.chatSw.LabelText = "Disable Chat";
-            this.chatSw.Location = new System.Drawing.Point(0, 124);
-            this.chatSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.chatSw.Name = "chatSw";
-            this.chatSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.chatSw.Size = new System.Drawing.Size(475, 42);
-            this.chatSw.TabIndex = 107;
-            this.chatSw.Tag = "themeable";
-            this.chatSw.ToggleChecked = false;
-            // 
-            // stickersSw
-            // 
-            this.stickersSw.AccessibleName = "Disable Stickers";
-            this.stickersSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.stickersSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.stickersSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.stickersSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.stickersSw.ForeColor = System.Drawing.Color.White;
-            this.stickersSw.LabelText = "Disable Stickers";
-            this.stickersSw.Location = new System.Drawing.Point(0, 170);
-            this.stickersSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.stickersSw.Name = "stickersSw";
-            this.stickersSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.stickersSw.Size = new System.Drawing.Size(475, 42);
-            this.stickersSw.TabIndex = 113;
-            this.stickersSw.Tag = "themeable";
-            this.stickersSw.ToggleChecked = false;
-            // 
-            // windows10TabSection5
-            // 
-            this.windows10TabSection5.Controls.Add(this.label15);
-            this.windows10TabSection5.Controls.Add(this.autoUpdatesSw);
-            this.windows10TabSection5.Controls.Add(this.storeUpdatesSw);
-            this.windows10TabSection5.Controls.Add(this.insiderSw);
-            this.windows10TabSection5.Controls.Add(this.driversSw);
-            this.windows10TabSection5.Location = new System.Drawing.Point(22, 614);
-            this.windows10TabSection5.Margin = new System.Windows.Forms.Padding(0);
-            this.windows10TabSection5.Name = "windows10TabSection5";
-            this.windows10TabSection5.Size = new System.Drawing.Size(475, 216);
-            this.windows10TabSection5.TabIndex = 0;
-            // 
-            // label15
-            // 
-            this.label15.AutoSize = true;
-            this.label15.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label15.ForeColor = System.Drawing.Color.Silver;
-            this.label15.Location = new System.Drawing.Point(2, 3);
-            this.label15.Margin = new System.Windows.Forms.Padding(2, 3, 0, 8);
-            this.label15.Name = "label15";
-            this.label15.Size = new System.Drawing.Size(135, 21);
-            this.label15.TabIndex = 173;
-            this.label15.Tag = "";
-            this.label15.Text = "Windows Update";
-            // 
-            // autoUpdatesSw
-            // 
-            this.autoUpdatesSw.AccessibleName = "Disable Automatic Updates";
-            this.autoUpdatesSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.autoUpdatesSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.autoUpdatesSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.autoUpdatesSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.autoUpdatesSw.ForeColor = System.Drawing.Color.White;
-            this.autoUpdatesSw.LabelText = "Disable Automatic Updates";
-            this.autoUpdatesSw.Location = new System.Drawing.Point(0, 32);
-            this.autoUpdatesSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.autoUpdatesSw.Name = "autoUpdatesSw";
-            this.autoUpdatesSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.autoUpdatesSw.Size = new System.Drawing.Size(475, 42);
-            this.autoUpdatesSw.TabIndex = 93;
-            this.autoUpdatesSw.Tag = "themeable";
-            this.autoUpdatesSw.ToggleChecked = false;
-            // 
-            // storeUpdatesSw
-            // 
-            this.storeUpdatesSw.AccessibleName = "Disable Microsoft Store Updates";
-            this.storeUpdatesSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.storeUpdatesSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.storeUpdatesSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.storeUpdatesSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.storeUpdatesSw.ForeColor = System.Drawing.Color.White;
-            this.storeUpdatesSw.LabelText = "Disable Microsoft Store Updates";
-            this.storeUpdatesSw.Location = new System.Drawing.Point(0, 78);
-            this.storeUpdatesSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.storeUpdatesSw.Name = "storeUpdatesSw";
-            this.storeUpdatesSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.storeUpdatesSw.Size = new System.Drawing.Size(475, 42);
-            this.storeUpdatesSw.TabIndex = 104;
-            this.storeUpdatesSw.Tag = "themeable";
-            this.storeUpdatesSw.ToggleChecked = false;
-            // 
-            // insiderSw
-            // 
-            this.insiderSw.AccessibleName = "Disable Insider Service";
-            this.insiderSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.insiderSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.insiderSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.insiderSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.insiderSw.ForeColor = System.Drawing.Color.White;
-            this.insiderSw.LabelText = "Disable Insider Service";
-            this.insiderSw.Location = new System.Drawing.Point(0, 124);
-            this.insiderSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.insiderSw.Name = "insiderSw";
-            this.insiderSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.insiderSw.Size = new System.Drawing.Size(475, 42);
-            this.insiderSw.TabIndex = 102;
-            this.insiderSw.Tag = "themeable";
-            this.insiderSw.ToggleChecked = false;
-            // 
-            // driversSw
-            // 
-            this.driversSw.AccessibleName = "Exclude Drivers from Update";
-            this.driversSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.driversSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.driversSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.driversSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.driversSw.ForeColor = System.Drawing.Color.White;
-            this.driversSw.LabelText = "Exclude Drivers from Update";
-            this.driversSw.Location = new System.Drawing.Point(0, 170);
-            this.driversSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.driversSw.Name = "driversSw";
-            this.driversSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.driversSw.Size = new System.Drawing.Size(475, 42);
-            this.driversSw.TabIndex = 95;
-            this.driversSw.Tag = "themeable";
-            this.driversSw.ToggleChecked = false;
-            // 
-            // windows10TabSection4
-            // 
-            this.windows10TabSection4.Controls.Add(this.label18);
-            this.windows10TabSection4.Controls.Add(this.inkSw);
-            this.windows10TabSection4.Controls.Add(this.spellSw);
-            this.windows10TabSection4.Controls.Add(this.ccSw);
-            this.windows10TabSection4.Location = new System.Drawing.Point(521, 578);
-            this.windows10TabSection4.Margin = new System.Windows.Forms.Padding(0);
-            this.windows10TabSection4.Name = "windows10TabSection4";
-            this.windows10TabSection4.Size = new System.Drawing.Size(475, 170);
-            this.windows10TabSection4.TabIndex = 0;
-            // 
-            // label18
-            // 
-            this.label18.AutoSize = true;
-            this.label18.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label18.ForeColor = System.Drawing.Color.Silver;
-            this.label18.Location = new System.Drawing.Point(2, 3);
-            this.label18.Margin = new System.Windows.Forms.Padding(2, 3, 0, 8);
-            this.label18.Name = "label18";
-            this.label18.Size = new System.Drawing.Size(53, 21);
-            this.label18.TabIndex = 176;
-            this.label18.Tag = "";
-            this.label18.Text = "Touch";
-            // 
-            // inkSw
-            // 
-            this.inkSw.AccessibleName = "Disable Windows Ink";
-            this.inkSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.inkSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.inkSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.inkSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.inkSw.ForeColor = System.Drawing.Color.White;
-            this.inkSw.LabelText = "Disable Windows Ink";
-            this.inkSw.Location = new System.Drawing.Point(0, 32);
-            this.inkSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.inkSw.Name = "inkSw";
-            this.inkSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.inkSw.Size = new System.Drawing.Size(475, 42);
-            this.inkSw.TabIndex = 89;
-            this.inkSw.Tag = "themeable";
-            this.inkSw.ToggleChecked = false;
-            // 
-            // spellSw
-            // 
-            this.spellSw.AccessibleName = "Disable Spell Checking";
-            this.spellSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.spellSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.spellSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.spellSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.spellSw.ForeColor = System.Drawing.Color.White;
-            this.spellSw.LabelText = "Disable Spell Checking";
-            this.spellSw.Location = new System.Drawing.Point(0, 78);
-            this.spellSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.spellSw.Name = "spellSw";
-            this.spellSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.spellSw.Size = new System.Drawing.Size(475, 42);
-            this.spellSw.TabIndex = 88;
-            this.spellSw.Tag = "themeable";
-            this.spellSw.ToggleChecked = false;
-            // 
-            // ccSw
-            // 
-            this.ccSw.AccessibleName = "Disable Cloud Clipboard";
-            this.ccSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.ccSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.ccSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.ccSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.ccSw.ForeColor = System.Drawing.Color.White;
-            this.ccSw.LabelText = "Disable Cloud Clipboard";
-            this.ccSw.Location = new System.Drawing.Point(0, 124);
-            this.ccSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.ccSw.Name = "ccSw";
-            this.ccSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.ccSw.Size = new System.Drawing.Size(475, 42);
-            this.ccSw.TabIndex = 98;
-            this.ccSw.Tag = "themeable";
-            this.ccSw.ToggleChecked = false;
-            // 
-            // windows10TabSection3
-            // 
-            this.windows10TabSection3.Controls.Add(this.label17);
-            this.windows10TabSection3.Controls.Add(this.gameModeSw);
-            this.windows10TabSection3.Controls.Add(this.xboxSw);
-            this.windows10TabSection3.Controls.Add(this.gameBarSw);
-            this.windows10TabSection3.Location = new System.Drawing.Point(521, 384);
-            this.windows10TabSection3.Margin = new System.Windows.Forms.Padding(0);
-            this.windows10TabSection3.Name = "windows10TabSection3";
-            this.windows10TabSection3.Size = new System.Drawing.Size(475, 170);
-            this.windows10TabSection3.TabIndex = 0;
-            // 
-            // label17
-            // 
-            this.label17.AutoSize = true;
-            this.label17.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label17.ForeColor = System.Drawing.Color.Silver;
-            this.label17.Location = new System.Drawing.Point(2, 3);
-            this.label17.Margin = new System.Windows.Forms.Padding(2, 3, 0, 8);
-            this.label17.Name = "label17";
-            this.label17.Size = new System.Drawing.Size(66, 21);
-            this.label17.TabIndex = 175;
-            this.label17.Tag = "";
-            this.label17.Text = "Gaming";
-            // 
-            // gameModeSw
-            // 
-            this.gameModeSw.AccessibleName = "Enable Gaming Mode";
-            this.gameModeSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.gameModeSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.gameModeSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.gameModeSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.gameModeSw.ForeColor = System.Drawing.Color.White;
-            this.gameModeSw.LabelText = "Enable Gaming Mode";
-            this.gameModeSw.Location = new System.Drawing.Point(0, 32);
-            this.gameModeSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.gameModeSw.Name = "gameModeSw";
-            this.gameModeSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.gameModeSw.Size = new System.Drawing.Size(475, 42);
-            this.gameModeSw.TabIndex = 105;
-            this.gameModeSw.Tag = "themeable";
-            this.gameModeSw.ToggleChecked = false;
-            // 
-            // xboxSw
-            // 
-            this.xboxSw.AccessibleName = "Disable Xbox Live";
-            this.xboxSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.xboxSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.xboxSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.xboxSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.xboxSw.ForeColor = System.Drawing.Color.White;
-            this.xboxSw.LabelText = "Disable Xbox Live";
-            this.xboxSw.Location = new System.Drawing.Point(0, 78);
-            this.xboxSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.xboxSw.Name = "xboxSw";
-            this.xboxSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.xboxSw.Size = new System.Drawing.Size(475, 42);
-            this.xboxSw.TabIndex = 90;
-            this.xboxSw.Tag = "themeable";
-            this.xboxSw.ToggleChecked = false;
-            // 
-            // gameBarSw
-            // 
-            this.gameBarSw.AccessibleName = "Disable Game Bar";
-            this.gameBarSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.gameBarSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.gameBarSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.gameBarSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.gameBarSw.ForeColor = System.Drawing.Color.White;
-            this.gameBarSw.LabelText = "Disable Game Bar";
-            this.gameBarSw.Location = new System.Drawing.Point(0, 124);
-            this.gameBarSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.gameBarSw.Name = "gameBarSw";
-            this.gameBarSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.gameBarSw.Size = new System.Drawing.Size(475, 42);
-            this.gameBarSw.TabIndex = 100;
-            this.gameBarSw.Tag = "themeable";
-            this.gameBarSw.ToggleChecked = false;
-            // 
-            // windows10TabSection2
-            // 
-            this.windows10TabSection2.Controls.Add(this.label16);
-            this.windows10TabSection2.Controls.Add(this.telemetryServicesSw);
-            this.windows10TabSection2.Controls.Add(this.cortanaSw);
-            this.windows10TabSection2.Controls.Add(this.privacySw);
-            this.windows10TabSection2.Controls.Add(this.newsInterestsSw);
-            this.windows10TabSection2.Controls.Add(this.adsSw);
-            this.windows10TabSection2.Controls.Add(this.edgeTelemetrySw);
-            this.windows10TabSection2.Controls.Add(this.edgeAiSw);
-            this.windows10TabSection2.Location = new System.Drawing.Point(521, 6);
-            this.windows10TabSection2.Margin = new System.Windows.Forms.Padding(0);
-            this.windows10TabSection2.Name = "windows10TabSection2";
-            this.windows10TabSection2.Size = new System.Drawing.Size(475, 354);
-            this.windows10TabSection2.TabIndex = 0;
-            // 
-            // label16
-            // 
-            this.label16.AutoSize = true;
-            this.label16.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label16.ForeColor = System.Drawing.Color.Silver;
-            this.label16.Location = new System.Drawing.Point(2, 3);
-            this.label16.Margin = new System.Windows.Forms.Padding(2, 3, 0, 8);
-            this.label16.Name = "label16";
-            this.label16.Size = new System.Drawing.Size(61, 21);
-            this.label16.TabIndex = 174;
-            this.label16.Tag = "";
-            this.label16.Text = "Privacy";
-            // 
-            // telemetryServicesSw
-            // 
-            this.telemetryServicesSw.AccessibleName = "Disable Telemetry Services";
-            this.telemetryServicesSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.telemetryServicesSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.telemetryServicesSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.telemetryServicesSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.telemetryServicesSw.ForeColor = System.Drawing.Color.White;
-            this.telemetryServicesSw.LabelText = "Disable Telemetry Services";
-            this.telemetryServicesSw.Location = new System.Drawing.Point(0, 32);
-            this.telemetryServicesSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.telemetryServicesSw.Name = "telemetryServicesSw";
-            this.telemetryServicesSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.telemetryServicesSw.Size = new System.Drawing.Size(475, 42);
-            this.telemetryServicesSw.TabIndex = 94;
-            this.telemetryServicesSw.Tag = "themeable";
-            this.telemetryServicesSw.ToggleChecked = false;
-            // 
-            // cortanaSw
-            // 
-            this.cortanaSw.AccessibleName = "Disable Cortana";
-            this.cortanaSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.cortanaSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.cortanaSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.cortanaSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cortanaSw.ForeColor = System.Drawing.Color.White;
-            this.cortanaSw.LabelText = "Disable Cortana";
-            this.cortanaSw.Location = new System.Drawing.Point(0, 78);
-            this.cortanaSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.cortanaSw.Name = "cortanaSw";
-            this.cortanaSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.cortanaSw.Size = new System.Drawing.Size(475, 42);
-            this.cortanaSw.TabIndex = 97;
-            this.cortanaSw.Tag = "themeable";
-            this.cortanaSw.ToggleChecked = false;
-            // 
-            // privacySw
-            // 
-            this.privacySw.AccessibleName = "Enhance Privacy";
-            this.privacySw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.privacySw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.privacySw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.privacySw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.privacySw.ForeColor = System.Drawing.Color.White;
-            this.privacySw.LabelText = "Enhance Privacy";
-            this.privacySw.Location = new System.Drawing.Point(0, 124);
-            this.privacySw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.privacySw.Name = "privacySw";
-            this.privacySw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.privacySw.Size = new System.Drawing.Size(475, 42);
-            this.privacySw.TabIndex = 96;
-            this.privacySw.Tag = "themeable";
-            this.privacySw.ToggleChecked = false;
-            // 
-            // newsInterestsSw
-            // 
-            this.newsInterestsSw.AccessibleName = "Disable News && Interests";
-            this.newsInterestsSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.newsInterestsSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.newsInterestsSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.newsInterestsSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.newsInterestsSw.ForeColor = System.Drawing.Color.White;
-            this.newsInterestsSw.LabelText = "Disable News && Interests";
-            this.newsInterestsSw.Location = new System.Drawing.Point(0, 170);
-            this.newsInterestsSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.newsInterestsSw.Name = "newsInterestsSw";
-            this.newsInterestsSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.newsInterestsSw.Size = new System.Drawing.Size(475, 42);
-            this.newsInterestsSw.TabIndex = 237;
-            this.newsInterestsSw.Tag = "themeable";
-            this.newsInterestsSw.ToggleChecked = false;
-            // 
-            // adsSw
-            // 
-            this.adsSw.AccessibleName = "Disable Start Menu Ads";
-            this.adsSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.adsSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.adsSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.adsSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.adsSw.ForeColor = System.Drawing.Color.White;
-            this.adsSw.LabelText = "Disable Start Menu Ads";
-            this.adsSw.Location = new System.Drawing.Point(0, 216);
-            this.adsSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.adsSw.Name = "adsSw";
-            this.adsSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.adsSw.Size = new System.Drawing.Size(475, 42);
-            this.adsSw.TabIndex = 82;
-            this.adsSw.Tag = "themeable";
-            this.adsSw.ToggleChecked = false;
-            // 
-            // edgeTelemetrySw
-            // 
-            this.edgeTelemetrySw.AccessibleName = "Disable Edge Telemetry";
-            this.edgeTelemetrySw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.edgeTelemetrySw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.edgeTelemetrySw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.edgeTelemetrySw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.edgeTelemetrySw.ForeColor = System.Drawing.Color.White;
-            this.edgeTelemetrySw.LabelText = "Disable Edge Telemetry";
-            this.edgeTelemetrySw.Location = new System.Drawing.Point(0, 262);
-            this.edgeTelemetrySw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.edgeTelemetrySw.Name = "edgeTelemetrySw";
-            this.edgeTelemetrySw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.edgeTelemetrySw.Size = new System.Drawing.Size(475, 42);
-            this.edgeTelemetrySw.TabIndex = 177;
-            this.edgeTelemetrySw.Tag = "themeable";
-            this.edgeTelemetrySw.ToggleChecked = false;
-            // 
-            // edgeAiSw
-            // 
-            this.edgeAiSw.AccessibleName = "Disable Edge Discover";
-            this.edgeAiSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.edgeAiSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.edgeAiSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.edgeAiSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.edgeAiSw.ForeColor = System.Drawing.Color.White;
-            this.edgeAiSw.LabelText = "Disable Edge Discover";
-            this.edgeAiSw.Location = new System.Drawing.Point(0, 308);
-            this.edgeAiSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.edgeAiSw.Name = "edgeAiSw";
-            this.edgeAiSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.edgeAiSw.Size = new System.Drawing.Size(475, 42);
-            this.edgeAiSw.TabIndex = 179;
-            this.edgeAiSw.Tag = "themeable";
-            this.edgeAiSw.ToggleChecked = false;
-            // 
-            // windows10TabSection1
-            // 
-            this.windows10TabSection1.Controls.Add(this.label14);
-            this.windows10TabSection1.Controls.Add(this.oldExplorerSw);
-            this.windows10TabSection1.Controls.Add(this.hideWeatherSw);
-            this.windows10TabSection1.Controls.Add(this.hideSearchSw);
-            this.windows10TabSection1.Controls.Add(this.peopleSw);
-            this.windows10TabSection1.Controls.Add(this.longPathsSw);
-            this.windows10TabSection1.Controls.Add(this.tpmSw);
-            this.windows10TabSection1.Controls.Add(this.sensorSw);
-            this.windows10TabSection1.Controls.Add(this.castSw);
-            this.windows10TabSection1.Controls.Add(this.oldMixerSw);
-            this.windows10TabSection1.Controls.Add(this.vbsSw);
-            this.windows10TabSection1.Controls.Add(this.classicPhotoViewerSw);
-            this.windows10TabSection1.Controls.Add(this.modernStandbySw);
-            this.windows10TabSection1.Location = new System.Drawing.Point(22, 6);
-            this.windows10TabSection1.Margin = new System.Windows.Forms.Padding(0);
-            this.windows10TabSection1.Name = "windows10TabSection1";
-            this.windows10TabSection1.Size = new System.Drawing.Size(475, 584);
-            this.windows10TabSection1.TabIndex = 0;
-            // 
-            // label14
-            // 
-            this.label14.AutoSize = true;
-            this.label14.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label14.ForeColor = System.Drawing.Color.Silver;
-            this.label14.Location = new System.Drawing.Point(2, 3);
-            this.label14.Margin = new System.Windows.Forms.Padding(2, 3, 0, 8);
-            this.label14.Name = "label14";
-            this.label14.Size = new System.Drawing.Size(63, 21);
-            this.label14.TabIndex = 170;
-            this.label14.Tag = "";
-            this.label14.Text = "System";
-            // 
-            // oldExplorerSw
-            // 
-            this.oldExplorerSw.AccessibleName = "Restore Classic Windows Explorer";
-            this.oldExplorerSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.oldExplorerSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.oldExplorerSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.oldExplorerSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.oldExplorerSw.ForeColor = System.Drawing.Color.White;
-            this.oldExplorerSw.LabelText = "Restore Classic Windows Explorer";
-            this.oldExplorerSw.Location = new System.Drawing.Point(0, 32);
-            this.oldExplorerSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.oldExplorerSw.Name = "oldExplorerSw";
-            this.oldExplorerSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.oldExplorerSw.Size = new System.Drawing.Size(475, 42);
-            this.oldExplorerSw.TabIndex = 83;
-            this.oldExplorerSw.Tag = "themeable";
-            this.oldExplorerSw.ToggleChecked = false;
-            // 
-            // hideWeatherSw
-            // 
-            this.hideWeatherSw.AccessibleName = "Hide Taskbar Weather";
-            this.hideWeatherSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.hideWeatherSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.hideWeatherSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.hideWeatherSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.hideWeatherSw.ForeColor = System.Drawing.Color.White;
-            this.hideWeatherSw.LabelText = "Hide Taskbar Weather";
-            this.hideWeatherSw.Location = new System.Drawing.Point(0, 78);
-            this.hideWeatherSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.hideWeatherSw.Name = "hideWeatherSw";
-            this.hideWeatherSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.hideWeatherSw.Size = new System.Drawing.Size(475, 42);
-            this.hideWeatherSw.TabIndex = 235;
-            this.hideWeatherSw.Tag = "themeable";
-            this.hideWeatherSw.ToggleChecked = false;
-            // 
-            // hideSearchSw
-            // 
-            this.hideSearchSw.AccessibleName = "Hide Taskbar Search";
-            this.hideSearchSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.hideSearchSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.hideSearchSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.hideSearchSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.hideSearchSw.ForeColor = System.Drawing.Color.White;
-            this.hideSearchSw.LabelText = "Hide Taskbar Search";
-            this.hideSearchSw.Location = new System.Drawing.Point(0, 124);
-            this.hideSearchSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.hideSearchSw.Name = "hideSearchSw";
-            this.hideSearchSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.hideSearchSw.Size = new System.Drawing.Size(475, 42);
-            this.hideSearchSw.TabIndex = 236;
-            this.hideSearchSw.Tag = "themeable";
-            this.hideSearchSw.ToggleChecked = false;
-            // 
-            // peopleSw
-            // 
-            this.peopleSw.AccessibleName = "Disable My People";
-            this.peopleSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.peopleSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.peopleSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.peopleSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.peopleSw.ForeColor = System.Drawing.Color.White;
-            this.peopleSw.LabelText = "Disable My People";
-            this.peopleSw.Location = new System.Drawing.Point(0, 170);
-            this.peopleSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.peopleSw.Name = "peopleSw";
-            this.peopleSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.peopleSw.Size = new System.Drawing.Size(475, 42);
-            this.peopleSw.TabIndex = 85;
-            this.peopleSw.Tag = "themeable";
-            this.peopleSw.ToggleChecked = false;
-            // 
-            // longPathsSw
-            // 
-            this.longPathsSw.AccessibleName = "Enable Long Paths";
-            this.longPathsSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.longPathsSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.longPathsSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.longPathsSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.longPathsSw.ForeColor = System.Drawing.Color.White;
-            this.longPathsSw.LabelText = "Enable Long Paths";
-            this.longPathsSw.Location = new System.Drawing.Point(0, 216);
-            this.longPathsSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.longPathsSw.Name = "longPathsSw";
-            this.longPathsSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.longPathsSw.Size = new System.Drawing.Size(475, 42);
-            this.longPathsSw.TabIndex = 87;
-            this.longPathsSw.Tag = "themeable";
-            this.longPathsSw.ToggleChecked = false;
-            // 
-            // tpmSw
-            // 
-            this.tpmSw.AccessibleName = "Disable TPM 2.0 Check";
-            this.tpmSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.tpmSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.tpmSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.tpmSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.tpmSw.ForeColor = System.Drawing.Color.White;
-            this.tpmSw.LabelText = "Disable TPM 2.0 Check";
-            this.tpmSw.Location = new System.Drawing.Point(0, 262);
-            this.tpmSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.tpmSw.Name = "tpmSw";
-            this.tpmSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.tpmSw.Size = new System.Drawing.Size(475, 42);
-            this.tpmSw.TabIndex = 92;
-            this.tpmSw.Tag = "themeable";
-            this.tpmSw.ToggleChecked = false;
-            // 
-            // sensorSw
-            // 
-            this.sensorSw.AccessibleName = "Disable Sensor Services";
-            this.sensorSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.sensorSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.sensorSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.sensorSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.sensorSw.ForeColor = System.Drawing.Color.White;
-            this.sensorSw.LabelText = "Disable Sensor Services";
-            this.sensorSw.Location = new System.Drawing.Point(0, 308);
-            this.sensorSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.sensorSw.Name = "sensorSw";
-            this.sensorSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.sensorSw.Size = new System.Drawing.Size(475, 42);
-            this.sensorSw.TabIndex = 99;
-            this.sensorSw.Tag = "themeable";
-            this.sensorSw.ToggleChecked = false;
-            // 
-            // castSw
-            // 
-            this.castSw.AccessibleName = "Remove Cast to Device";
-            this.castSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.castSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.castSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.castSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.castSw.ForeColor = System.Drawing.Color.White;
-            this.castSw.LabelText = "Remove Cast to Device";
-            this.castSw.Location = new System.Drawing.Point(0, 354);
-            this.castSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.castSw.Name = "castSw";
-            this.castSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.castSw.Size = new System.Drawing.Size(475, 42);
-            this.castSw.TabIndex = 101;
-            this.castSw.Tag = "themeable";
-            this.castSw.ToggleChecked = false;
-            // 
-            // oldMixerSw
-            // 
-            this.oldMixerSw.AccessibleName = "Enable Classic Volume Mixer";
-            this.oldMixerSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.oldMixerSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.oldMixerSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.oldMixerSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.oldMixerSw.ForeColor = System.Drawing.Color.White;
-            this.oldMixerSw.LabelText = "Enable Classic Volume Mixer";
-            this.oldMixerSw.Location = new System.Drawing.Point(0, 400);
-            this.oldMixerSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.oldMixerSw.Name = "oldMixerSw";
-            this.oldMixerSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.oldMixerSw.Size = new System.Drawing.Size(475, 42);
-            this.oldMixerSw.TabIndex = 103;
-            this.oldMixerSw.Tag = "themeable";
-            this.oldMixerSw.ToggleChecked = false;
-            // 
-            // vbsSw
-            // 
-            this.vbsSw.AccessibleName = "Disable Virtualization Based Security";
-            this.vbsSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.vbsSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.vbsSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.vbsSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.vbsSw.ForeColor = System.Drawing.Color.White;
-            this.vbsSw.LabelText = "Disable Virtualization Based Security";
-            this.vbsSw.Location = new System.Drawing.Point(0, 446);
-            this.vbsSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.vbsSw.Name = "vbsSw";
-            this.vbsSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.vbsSw.Size = new System.Drawing.Size(475, 42);
-            this.vbsSw.TabIndex = 114;
-            this.vbsSw.Tag = "themeable";
-            this.vbsSw.ToggleChecked = false;
-            this.vbsSw.Visible = false;
-            // 
-            // classicPhotoViewerSw
-            // 
-            this.classicPhotoViewerSw.AccessibleName = "Restore Classic Photo Viewer";
-            this.classicPhotoViewerSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.classicPhotoViewerSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.classicPhotoViewerSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.classicPhotoViewerSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.classicPhotoViewerSw.ForeColor = System.Drawing.Color.White;
-            this.classicPhotoViewerSw.LabelText = "Restore Classic Photo Viewer";
-            this.classicPhotoViewerSw.Location = new System.Drawing.Point(0, 492);
-            this.classicPhotoViewerSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.classicPhotoViewerSw.Name = "classicPhotoViewerSw";
-            this.classicPhotoViewerSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.classicPhotoViewerSw.Size = new System.Drawing.Size(475, 42);
-            this.classicPhotoViewerSw.TabIndex = 180;
-            this.classicPhotoViewerSw.Tag = "themeable";
-            this.classicPhotoViewerSw.ToggleChecked = false;
-            // 
-            // modernStandbySw
-            // 
-            this.modernStandbySw.AccessibleName = "Disable Modern Standby";
-            this.modernStandbySw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.modernStandbySw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.modernStandbySw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.modernStandbySw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.modernStandbySw.ForeColor = System.Drawing.Color.White;
-            this.modernStandbySw.LabelText = "Disable Modern Standby";
-            this.modernStandbySw.Location = new System.Drawing.Point(0, 538);
-            this.modernStandbySw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.modernStandbySw.Name = "modernStandbySw";
-            this.modernStandbySw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.modernStandbySw.Size = new System.Drawing.Size(475, 42);
-            this.modernStandbySw.TabIndex = 238;
-            this.modernStandbySw.Tag = "themeable";
-            this.modernStandbySw.ToggleChecked = false;
-            // 
-            // windows10TabLayout
-            // 
-            this.windows10TabLayout.Controls.Add(this.windows10TabSection1);
-            this.windows10TabLayout.Controls.Add(this.windows10TabSection2);
-            this.windows10TabLayout.Controls.Add(this.windows10TabSection3);
-            this.windows10TabLayout.Controls.Add(this.windows10TabSection4);
-            this.windows10TabLayout.Controls.Add(this.windows10TabSection5);
-            this.windows10TabLayout.Controls.Add(this.panelWin11Tweaks);
-            this.windows10TabLayout.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.windows10TabLayout.Location = new System.Drawing.Point(0, 0);
-            this.windows10TabLayout.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
-            this.windows10TabLayout.Name = "windows10TabLayout";
-            this.windows10TabLayout.Padding = new System.Windows.Forms.Padding(22, 6, 22, 22);
-            this.windows10TabLayout.Size = new System.Drawing.Size(1035, 622);
-            this.windows10TabLayout.TabIndex = 0;
-            // 
-            // panelWin11Tweaks
-            // 
-            this.panelWin11Tweaks.Controls.Add(this.win11Section1);
-            this.panelWin11Tweaks.Controls.Add(this.win11Section2);
-            this.panelWin11Tweaks.Location = new System.Drawing.Point(521, 772);
-            this.panelWin11Tweaks.Margin = new System.Windows.Forms.Padding(0);
-            this.panelWin11Tweaks.Name = "panelWin11Tweaks";
-            this.panelWin11Tweaks.Size = new System.Drawing.Size(475, 448);
-            this.panelWin11Tweaks.TabIndex = 80;
-            this.panelWin11Tweaks.Visible = false;
-            // 
-            // universalTabSection4
-            // 
-            this.universalTabSection4.Controls.Add(this.drives);
-            this.universalTabSection4.Controls.Add(this.systemRestoreSw);
-            this.universalTabSection4.Controls.Add(this.superfetchSw);
-            this.universalTabSection4.Controls.Add(this.hibernateSw);
-            this.universalTabSection4.Controls.Add(this.ntfsStampSw);
-            this.universalTabSection4.Controls.Add(this.winSearchSw);
-            this.universalTabSection4.Location = new System.Drawing.Point(22, 614);
-            this.universalTabSection4.Margin = new System.Windows.Forms.Padding(0);
-            this.universalTabSection4.Name = "universalTabSection4";
-            this.universalTabSection4.Size = new System.Drawing.Size(475, 262);
-            this.universalTabSection4.TabIndex = 0;
-            // 
-            // drives
-            // 
-            this.drives.AutoSize = true;
-            this.drives.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.drives.ForeColor = System.Drawing.Color.Silver;
-            this.drives.Location = new System.Drawing.Point(2, 3);
-            this.drives.Margin = new System.Windows.Forms.Padding(2, 3, 0, 8);
-            this.drives.Name = "drives";
-            this.drives.Size = new System.Drawing.Size(47, 21);
-            this.drives.TabIndex = 226;
-            this.drives.Tag = "";
-            this.drives.Text = "Disks";
-            // 
-            // systemRestoreSw
-            // 
-            this.systemRestoreSw.AccessibleName = "Disable System Restore";
-            this.systemRestoreSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.systemRestoreSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.systemRestoreSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.systemRestoreSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.systemRestoreSw.ForeColor = System.Drawing.Color.White;
-            this.systemRestoreSw.LabelText = "Disable System Restore";
-            this.systemRestoreSw.Location = new System.Drawing.Point(0, 32);
-            this.systemRestoreSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.systemRestoreSw.Name = "systemRestoreSw";
-            this.systemRestoreSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.systemRestoreSw.Size = new System.Drawing.Size(475, 42);
-            this.systemRestoreSw.TabIndex = 215;
-            this.systemRestoreSw.Tag = "themeable";
-            this.systemRestoreSw.ToggleChecked = false;
-            // 
-            // superfetchSw
-            // 
-            this.superfetchSw.AccessibleName = "Disable Superfetch";
-            this.superfetchSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.superfetchSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.superfetchSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.superfetchSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.superfetchSw.ForeColor = System.Drawing.Color.White;
-            this.superfetchSw.LabelText = "Disable Superfetch";
-            this.superfetchSw.Location = new System.Drawing.Point(0, 78);
-            this.superfetchSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.superfetchSw.Name = "superfetchSw";
-            this.superfetchSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.superfetchSw.Size = new System.Drawing.Size(475, 42);
-            this.superfetchSw.TabIndex = 204;
-            this.superfetchSw.Tag = "themeable";
-            this.superfetchSw.ToggleChecked = false;
-            // 
-            // hibernateSw
-            // 
-            this.hibernateSw.AccessibleName = "Disable Hibernation";
-            this.hibernateSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.hibernateSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.hibernateSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.hibernateSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.hibernateSw.ForeColor = System.Drawing.Color.White;
-            this.hibernateSw.LabelText = "Disable Hibernation";
-            this.hibernateSw.Location = new System.Drawing.Point(0, 124);
-            this.hibernateSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.hibernateSw.Name = "hibernateSw";
-            this.hibernateSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.hibernateSw.Size = new System.Drawing.Size(475, 42);
-            this.hibernateSw.TabIndex = 220;
-            this.hibernateSw.Tag = "themeable";
-            this.hibernateSw.ToggleChecked = false;
-            // 
-            // ntfsStampSw
-            // 
-            this.ntfsStampSw.AccessibleName = "Disable NTFS Timestamp";
-            this.ntfsStampSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.ntfsStampSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.ntfsStampSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.ntfsStampSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.ntfsStampSw.ForeColor = System.Drawing.Color.White;
-            this.ntfsStampSw.LabelText = "Disable NTFS Timestamp";
-            this.ntfsStampSw.Location = new System.Drawing.Point(0, 170);
-            this.ntfsStampSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.ntfsStampSw.Name = "ntfsStampSw";
-            this.ntfsStampSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.ntfsStampSw.Size = new System.Drawing.Size(475, 42);
-            this.ntfsStampSw.TabIndex = 223;
-            this.ntfsStampSw.Tag = "themeable";
-            this.ntfsStampSw.ToggleChecked = false;
-            // 
-            // winSearchSw
-            // 
-            this.winSearchSw.AccessibleName = "Disable Search";
-            this.winSearchSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.winSearchSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.winSearchSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.winSearchSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.winSearchSw.ForeColor = System.Drawing.Color.White;
-            this.winSearchSw.LabelText = "Disable Search";
-            this.winSearchSw.Location = new System.Drawing.Point(0, 216);
-            this.winSearchSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.winSearchSw.Name = "winSearchSw";
-            this.winSearchSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.winSearchSw.Size = new System.Drawing.Size(475, 42);
-            this.winSearchSw.TabIndex = 229;
-            this.winSearchSw.Tag = "themeable";
-            this.winSearchSw.ToggleChecked = false;
-            // 
-            // universalTabSection3
-            // 
-            this.universalTabSection3.Controls.Add(this.label13);
-            this.universalTabSection3.Controls.Add(this.telemetryTasksSw);
-            this.universalTabSection3.Controls.Add(this.mediaSharingSw);
-            this.universalTabSection3.Controls.Add(this.homegroupSw);
-            this.universalTabSection3.Controls.Add(this.smb1Sw);
-            this.universalTabSection3.Controls.Add(this.smb2Sw);
-            this.universalTabSection3.Controls.Add(this.disableOneDriveSw);
-            this.universalTabSection3.Controls.Add(this.defenderTelemetrySw);
-            this.universalTabSection3.Location = new System.Drawing.Point(521, 292);
-            this.universalTabSection3.Margin = new System.Windows.Forms.Padding(0);
-            this.universalTabSection3.Name = "universalTabSection3";
-            this.universalTabSection3.Size = new System.Drawing.Size(475, 354);
-            this.universalTabSection3.TabIndex = 0;
-            // 
-            // label13
-            // 
-            this.label13.AutoSize = true;
-            this.label13.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label13.ForeColor = System.Drawing.Color.Silver;
-            this.label13.Location = new System.Drawing.Point(2, 3);
-            this.label13.Margin = new System.Windows.Forms.Padding(2, 3, 0, 8);
-            this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(61, 21);
-            this.label13.TabIndex = 228;
-            this.label13.Tag = "";
-            this.label13.Text = "Privacy";
-            // 
-            // telemetryTasksSw
-            // 
-            this.telemetryTasksSw.AccessibleName = "Disable Telemetry Tasks";
-            this.telemetryTasksSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.telemetryTasksSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.telemetryTasksSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.telemetryTasksSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.telemetryTasksSw.ForeColor = System.Drawing.Color.White;
-            this.telemetryTasksSw.LabelText = "Disable Telemetry Tasks";
-            this.telemetryTasksSw.Location = new System.Drawing.Point(0, 32);
-            this.telemetryTasksSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.telemetryTasksSw.Name = "telemetryTasksSw";
-            this.telemetryTasksSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.telemetryTasksSw.Size = new System.Drawing.Size(475, 42);
-            this.telemetryTasksSw.TabIndex = 211;
-            this.telemetryTasksSw.Tag = "themeable";
-            this.telemetryTasksSw.ToggleChecked = false;
-            // 
-            // mediaSharingSw
-            // 
-            this.mediaSharingSw.AccessibleName = "Disable Media Player Sharing";
-            this.mediaSharingSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.mediaSharingSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.mediaSharingSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.mediaSharingSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.mediaSharingSw.ForeColor = System.Drawing.Color.White;
-            this.mediaSharingSw.LabelText = "Disable Media Player Sharing";
-            this.mediaSharingSw.Location = new System.Drawing.Point(0, 78);
-            this.mediaSharingSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.mediaSharingSw.Name = "mediaSharingSw";
-            this.mediaSharingSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.mediaSharingSw.Size = new System.Drawing.Size(475, 42);
-            this.mediaSharingSw.TabIndex = 206;
-            this.mediaSharingSw.Tag = "themeable";
-            this.mediaSharingSw.ToggleChecked = false;
-            // 
-            // homegroupSw
-            // 
-            this.homegroupSw.AccessibleName = "Disable HomeGroup";
-            this.homegroupSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.homegroupSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.homegroupSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.homegroupSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.homegroupSw.ForeColor = System.Drawing.Color.White;
-            this.homegroupSw.LabelText = "Disable HomeGroup";
-            this.homegroupSw.Location = new System.Drawing.Point(0, 124);
-            this.homegroupSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.homegroupSw.Name = "homegroupSw";
-            this.homegroupSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.homegroupSw.Size = new System.Drawing.Size(475, 42);
-            this.homegroupSw.TabIndex = 209;
-            this.homegroupSw.Tag = "themeable";
-            this.homegroupSw.ToggleChecked = false;
-            // 
-            // smb1Sw
-            // 
-            this.smb1Sw.AccessibleName = "Disable SMBv1 Protocol";
-            this.smb1Sw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.smb1Sw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.smb1Sw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.smb1Sw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.smb1Sw.ForeColor = System.Drawing.Color.White;
-            this.smb1Sw.LabelText = "Disable SMBv1 Protocol";
-            this.smb1Sw.Location = new System.Drawing.Point(0, 170);
-            this.smb1Sw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.smb1Sw.Name = "smb1Sw";
-            this.smb1Sw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.smb1Sw.Size = new System.Drawing.Size(475, 42);
-            this.smb1Sw.TabIndex = 221;
-            this.smb1Sw.Tag = "themeable";
-            this.smb1Sw.ToggleChecked = false;
-            // 
-            // smb2Sw
-            // 
-            this.smb2Sw.AccessibleName = "Disable SMBv2 Protocol";
-            this.smb2Sw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.smb2Sw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.smb2Sw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.smb2Sw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.smb2Sw.ForeColor = System.Drawing.Color.White;
-            this.smb2Sw.LabelText = "Disable SMBv2 Protocol";
-            this.smb2Sw.Location = new System.Drawing.Point(0, 216);
-            this.smb2Sw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.smb2Sw.Name = "smb2Sw";
-            this.smb2Sw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.smb2Sw.Size = new System.Drawing.Size(475, 42);
-            this.smb2Sw.TabIndex = 222;
-            this.smb2Sw.Tag = "themeable";
-            this.smb2Sw.ToggleChecked = false;
-            // 
-            // disableOneDriveSw
-            // 
-            this.disableOneDriveSw.AccessibleName = "Disable OneDrive";
-            this.disableOneDriveSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.disableOneDriveSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.disableOneDriveSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.disableOneDriveSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.disableOneDriveSw.ForeColor = System.Drawing.Color.White;
-            this.disableOneDriveSw.LabelText = "Disable OneDrive";
-            this.disableOneDriveSw.Location = new System.Drawing.Point(0, 262);
-            this.disableOneDriveSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.disableOneDriveSw.Name = "disableOneDriveSw";
-            this.disableOneDriveSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.disableOneDriveSw.Size = new System.Drawing.Size(475, 42);
-            this.disableOneDriveSw.TabIndex = 232;
-            this.disableOneDriveSw.Tag = "themeable";
-            this.disableOneDriveSw.ToggleChecked = false;
-            //
-            // defenderTelemetrySw
-            //
-            this.defenderTelemetrySw.AccessibleName = "Disable Defender Telemetry";
-            this.defenderTelemetrySw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.defenderTelemetrySw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left)
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.defenderTelemetrySw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.defenderTelemetrySw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.defenderTelemetrySw.ForeColor = System.Drawing.Color.White;
-            this.defenderTelemetrySw.LabelText = "Disable Defender Telemetry";
-            this.defenderTelemetrySw.Location = new System.Drawing.Point(0, 308);
-            this.defenderTelemetrySw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.defenderTelemetrySw.Name = "defenderTelemetrySw";
-            this.defenderTelemetrySw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.defenderTelemetrySw.Size = new System.Drawing.Size(475, 42);
-            this.defenderTelemetrySw.TabIndex = 236;
-            this.defenderTelemetrySw.Tag = "themeable";
-            this.defenderTelemetrySw.ToggleChecked = false;
-            // 
-            // universalTabSection2
-            // 
-            this.universalTabSection2.Controls.Add(this.label4a);
-            this.universalTabSection2.Controls.Add(this.officeTelemetrySw);
-            this.universalTabSection2.Controls.Add(this.ffTelemetrySw);
-            this.universalTabSection2.Controls.Add(this.chromeTelemetrySw);
-            this.universalTabSection2.Controls.Add(this.nvidiaTelemetrySw);
-            this.universalTabSection2.Controls.Add(this.vsSw);
-            this.universalTabSection2.Location = new System.Drawing.Point(521, 6);
-            this.universalTabSection2.Margin = new System.Windows.Forms.Padding(0);
-            this.universalTabSection2.Name = "universalTabSection2";
-            this.universalTabSection2.Size = new System.Drawing.Size(475, 262);
-            this.universalTabSection2.TabIndex = 0;
-            // 
-            // label4a
-            // 
-            this.label4a.AutoSize = true;
-            this.label4a.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4a.ForeColor = System.Drawing.Color.Silver;
-            this.label4a.Location = new System.Drawing.Point(2, 3);
-            this.label4a.Margin = new System.Windows.Forms.Padding(2, 3, 0, 8);
-            this.label4a.Name = "label4a";
-            this.label4a.Size = new System.Drawing.Size(48, 21);
-            this.label4a.TabIndex = 227;
-            this.label4a.Tag = "";
-            this.label4a.Text = "Apps";
-            // 
-            // officeTelemetrySw
-            // 
-            this.officeTelemetrySw.AccessibleName = "Disable Office 2016 Telemetry";
-            this.officeTelemetrySw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.officeTelemetrySw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.officeTelemetrySw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.officeTelemetrySw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.officeTelemetrySw.ForeColor = System.Drawing.Color.White;
-            this.officeTelemetrySw.LabelText = "Disable Office 2016 Telemetry";
-            this.officeTelemetrySw.Location = new System.Drawing.Point(0, 32);
-            this.officeTelemetrySw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.officeTelemetrySw.Name = "officeTelemetrySw";
-            this.officeTelemetrySw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.officeTelemetrySw.Size = new System.Drawing.Size(475, 42);
-            this.officeTelemetrySw.TabIndex = 214;
-            this.officeTelemetrySw.Tag = "themeable";
-            this.officeTelemetrySw.ToggleChecked = false;
-            // 
-            // ffTelemetrySw
-            // 
-            this.ffTelemetrySw.AccessibleName = "Disable Mozilla Firefox Telemetry";
-            this.ffTelemetrySw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.ffTelemetrySw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.ffTelemetrySw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.ffTelemetrySw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.ffTelemetrySw.ForeColor = System.Drawing.Color.White;
-            this.ffTelemetrySw.LabelText = "Disable Mozilla Firefox Telemetry";
-            this.ffTelemetrySw.Location = new System.Drawing.Point(0, 78);
-            this.ffTelemetrySw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.ffTelemetrySw.Name = "ffTelemetrySw";
-            this.ffTelemetrySw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.ffTelemetrySw.Size = new System.Drawing.Size(475, 42);
-            this.ffTelemetrySw.TabIndex = 218;
-            this.ffTelemetrySw.Tag = "themeable";
-            this.ffTelemetrySw.ToggleChecked = false;
-            // 
-            // chromeTelemetrySw
-            // 
-            this.chromeTelemetrySw.AccessibleName = "Disable Google Chrome Telemetry";
-            this.chromeTelemetrySw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.chromeTelemetrySw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.chromeTelemetrySw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.chromeTelemetrySw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chromeTelemetrySw.ForeColor = System.Drawing.Color.White;
-            this.chromeTelemetrySw.LabelText = "Disable Google Chrome Telemetry";
-            this.chromeTelemetrySw.Location = new System.Drawing.Point(0, 124);
-            this.chromeTelemetrySw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.chromeTelemetrySw.Name = "chromeTelemetrySw";
-            this.chromeTelemetrySw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.chromeTelemetrySw.Size = new System.Drawing.Size(475, 42);
-            this.chromeTelemetrySw.TabIndex = 219;
-            this.chromeTelemetrySw.Tag = "themeable";
-            this.chromeTelemetrySw.ToggleChecked = false;
-            // 
-            // nvidiaTelemetrySw
-            // 
-            this.nvidiaTelemetrySw.AccessibleName = "Disable NVIDIA Telemetry";
-            this.nvidiaTelemetrySw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.nvidiaTelemetrySw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.nvidiaTelemetrySw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.nvidiaTelemetrySw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.nvidiaTelemetrySw.ForeColor = System.Drawing.Color.White;
-            this.nvidiaTelemetrySw.LabelText = "Disable NVIDIA Telemetry";
-            this.nvidiaTelemetrySw.Location = new System.Drawing.Point(0, 170);
-            this.nvidiaTelemetrySw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.nvidiaTelemetrySw.Name = "nvidiaTelemetrySw";
-            this.nvidiaTelemetrySw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.nvidiaTelemetrySw.Size = new System.Drawing.Size(475, 42);
-            this.nvidiaTelemetrySw.TabIndex = 224;
-            this.nvidiaTelemetrySw.Tag = "themeable";
-            this.nvidiaTelemetrySw.ToggleChecked = false;
-            // 
-            // vsSw
-            // 
-            this.vsSw.AccessibleName = "Disable Visual Studio Telemetry";
-            this.vsSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.vsSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.vsSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.vsSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.vsSw.ForeColor = System.Drawing.Color.White;
-            this.vsSw.LabelText = "Disable Visual Studio Telemetry";
-            this.vsSw.Location = new System.Drawing.Point(0, 216);
-            this.vsSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.vsSw.Name = "vsSw";
-            this.vsSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.vsSw.Size = new System.Drawing.Size(475, 42);
-            this.vsSw.TabIndex = 217;
-            this.vsSw.Tag = "themeable";
-            this.vsSw.ToggleChecked = false;
-            // 
-            // universalTabSection1
-            // 
-            this.universalTabSection1.Controls.Add(this.label14s);
-            this.universalTabSection1.Controls.Add(this.performanceSw);
-            this.universalTabSection1.Controls.Add(this.allTrayIconsSw);
-            this.universalTabSection1.Controls.Add(this.noMenuDelaySw);
-            this.universalTabSection1.Controls.Add(this.networkSw);
-            this.universalTabSection1.Controls.Add(this.reportingSw);
-            this.universalTabSection1.Controls.Add(this.compatSw);
-            this.universalTabSection1.Controls.Add(this.printSw);
-            this.universalTabSection1.Controls.Add(this.faxSw);
-            this.universalTabSection1.Controls.Add(this.stickySw);
-            this.universalTabSection1.Controls.Add(this.smartScreenSw);
-            this.universalTabSection1.Controls.Add(this.enableUtcSw);
-            this.universalTabSection1.Location = new System.Drawing.Point(22, 6);
-            this.universalTabSection1.Margin = new System.Windows.Forms.Padding(0);
-            this.universalTabSection1.Name = "universalTabSection1";
-            this.universalTabSection1.Size = new System.Drawing.Size(475, 584);
-            this.universalTabSection1.TabIndex = 0;
-            // 
-            // label14s
-            // 
-            this.label14s.AutoSize = true;
-            this.label14s.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label14s.ForeColor = System.Drawing.Color.Silver;
-            this.label14s.Location = new System.Drawing.Point(2, 3);
-            this.label14s.Margin = new System.Windows.Forms.Padding(2, 3, 0, 8);
-            this.label14s.Name = "label14s";
-            this.label14s.Size = new System.Drawing.Size(63, 21);
-            this.label14s.TabIndex = 225;
-            this.label14s.Tag = "";
-            this.label14s.Text = "System";
-            // 
-            // performanceSw
-            // 
-            this.performanceSw.AccessibleName = "Enable Performance Tweaks";
-            this.performanceSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.performanceSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.performanceSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.performanceSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.performanceSw.ForeColor = System.Drawing.Color.White;
-            this.performanceSw.LabelText = "Enable Performance Tweaks";
-            this.performanceSw.Location = new System.Drawing.Point(0, 32);
-            this.performanceSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.performanceSw.Name = "performanceSw";
-            this.performanceSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.performanceSw.Size = new System.Drawing.Size(475, 42);
-            this.performanceSw.TabIndex = 202;
-            this.performanceSw.Tag = "themeable";
-            this.performanceSw.ToggleChecked = false;
-            // 
-            // allTrayIconsSw
-            // 
-            this.allTrayIconsSw.AccessibleName = "Show all notification icons";
-            this.allTrayIconsSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.allTrayIconsSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.allTrayIconsSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.allTrayIconsSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.allTrayIconsSw.ForeColor = System.Drawing.Color.White;
-            this.allTrayIconsSw.LabelText = "Show all notification icons";
-            this.allTrayIconsSw.Location = new System.Drawing.Point(0, 78);
-            this.allTrayIconsSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.allTrayIconsSw.Name = "allTrayIconsSw";
-            this.allTrayIconsSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.allTrayIconsSw.Size = new System.Drawing.Size(475, 42);
-            this.allTrayIconsSw.TabIndex = 233;
-            this.allTrayIconsSw.Tag = "themeable";
-            this.allTrayIconsSw.ToggleChecked = false;
-            // 
-            // noMenuDelaySw
-            // 
-            this.noMenuDelaySw.AccessibleName = "Remove menus delay";
-            this.noMenuDelaySw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.noMenuDelaySw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.noMenuDelaySw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.noMenuDelaySw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.noMenuDelaySw.ForeColor = System.Drawing.Color.White;
-            this.noMenuDelaySw.LabelText = "Remove menus delay";
-            this.noMenuDelaySw.Location = new System.Drawing.Point(0, 124);
-            this.noMenuDelaySw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.noMenuDelaySw.Name = "noMenuDelaySw";
-            this.noMenuDelaySw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.noMenuDelaySw.Size = new System.Drawing.Size(475, 42);
-            this.noMenuDelaySw.TabIndex = 234;
-            this.noMenuDelaySw.Tag = "themeable";
-            this.noMenuDelaySw.ToggleChecked = false;
-            // 
-            // networkSw
-            // 
-            this.networkSw.AccessibleName = "Disable Network Throttling";
-            this.networkSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.networkSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.networkSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.networkSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.networkSw.ForeColor = System.Drawing.Color.White;
-            this.networkSw.LabelText = "Disable Network Throttling";
-            this.networkSw.Location = new System.Drawing.Point(0, 170);
-            this.networkSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.networkSw.Name = "networkSw";
-            this.networkSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.networkSw.Size = new System.Drawing.Size(475, 42);
-            this.networkSw.TabIndex = 212;
-            this.networkSw.Tag = "themeable";
-            this.networkSw.ToggleChecked = false;
-            // 
-            // reportingSw
-            // 
-            this.reportingSw.AccessibleName = "Disable Error Reporting";
-            this.reportingSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.reportingSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.reportingSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.reportingSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.reportingSw.ForeColor = System.Drawing.Color.White;
-            this.reportingSw.LabelText = "Disable Error Reporting";
-            this.reportingSw.Location = new System.Drawing.Point(0, 216);
-            this.reportingSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.reportingSw.Name = "reportingSw";
-            this.reportingSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.reportingSw.Size = new System.Drawing.Size(475, 42);
-            this.reportingSw.TabIndex = 216;
-            this.reportingSw.Tag = "themeable";
-            this.reportingSw.ToggleChecked = false;
-            // 
-            // compatSw
-            // 
-            this.compatSw.AccessibleName = "Disable Compatibility Assistant";
-            this.compatSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.compatSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.compatSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.compatSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.compatSw.ForeColor = System.Drawing.Color.White;
-            this.compatSw.LabelText = "Disable Compatibility Assistant";
-            this.compatSw.Location = new System.Drawing.Point(0, 262);
-            this.compatSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.compatSw.Name = "compatSw";
-            this.compatSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.compatSw.Size = new System.Drawing.Size(475, 42);
-            this.compatSw.TabIndex = 207;
-            this.compatSw.Tag = "themeable";
-            this.compatSw.ToggleChecked = false;
-            // 
-            // printSw
-            // 
-            this.printSw.AccessibleName = "Disable Print Service";
-            this.printSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.printSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.printSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.printSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.printSw.ForeColor = System.Drawing.Color.White;
-            this.printSw.LabelText = "Disable Print Service";
-            this.printSw.Location = new System.Drawing.Point(0, 308);
-            this.printSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.printSw.Name = "printSw";
-            this.printSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.printSw.Size = new System.Drawing.Size(475, 42);
-            this.printSw.TabIndex = 205;
-            this.printSw.Tag = "themeable";
-            this.printSw.ToggleChecked = false;
-            // 
-            // faxSw
-            // 
-            this.faxSw.AccessibleName = "Disable Fax Service";
-            this.faxSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.faxSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.faxSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.faxSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.faxSw.ForeColor = System.Drawing.Color.White;
-            this.faxSw.LabelText = "Disable Fax Service";
-            this.faxSw.Location = new System.Drawing.Point(0, 354);
-            this.faxSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.faxSw.Name = "faxSw";
-            this.faxSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.faxSw.Size = new System.Drawing.Size(475, 42);
-            this.faxSw.TabIndex = 203;
-            this.faxSw.Tag = "themeable";
-            this.faxSw.ToggleChecked = false;
-            // 
-            // stickySw
-            // 
-            this.stickySw.AccessibleName = "Disable Sticky Keys";
-            this.stickySw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.stickySw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.stickySw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.stickySw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.stickySw.ForeColor = System.Drawing.Color.White;
-            this.stickySw.LabelText = "Disable Sticky Keys";
-            this.stickySw.Location = new System.Drawing.Point(0, 400);
-            this.stickySw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.stickySw.Name = "stickySw";
-            this.stickySw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.stickySw.Size = new System.Drawing.Size(475, 42);
-            this.stickySw.TabIndex = 208;
-            this.stickySw.Tag = "themeable";
-            this.stickySw.ToggleChecked = false;
-            // 
-            // smartScreenSw
-            // 
-            this.smartScreenSw.AccessibleName = "Disable SmartScreen";
-            this.smartScreenSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.smartScreenSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.smartScreenSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.smartScreenSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.smartScreenSw.ForeColor = System.Drawing.Color.White;
-            this.smartScreenSw.LabelText = "Disable SmartScreen";
-            this.smartScreenSw.Location = new System.Drawing.Point(0, 446);
-            this.smartScreenSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.smartScreenSw.Name = "smartScreenSw";
-            this.smartScreenSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.smartScreenSw.Size = new System.Drawing.Size(475, 42);
-            this.smartScreenSw.TabIndex = 213;
-            this.smartScreenSw.Tag = "themeable";
-            this.smartScreenSw.ToggleChecked = false;
-            // 
-            // enableUtcSw
-            // 
-            this.enableUtcSw.AccessibleName = "Enable UTC Time";
-            this.enableUtcSw.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.enableUtcSw.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.enableUtcSw.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.enableUtcSw.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.enableUtcSw.ForeColor = System.Drawing.Color.White;
-            this.enableUtcSw.LabelText = "Enable UTC Time";
-            this.enableUtcSw.Location = new System.Drawing.Point(0, 492);
-            this.enableUtcSw.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.enableUtcSw.Name = "enableUtcSw";
-            this.enableUtcSw.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.enableUtcSw.Size = new System.Drawing.Size(475, 42);
-            this.enableUtcSw.TabIndex = 235;
-            this.enableUtcSw.Tag = "themeable";
-            this.enableUtcSw.ToggleChecked = false;
-            // 
-            // universalTabLayout
-            // 
-            this.universalTabLayout.Controls.Add(this.universalTabSection1);
-            this.universalTabLayout.Controls.Add(this.universalTabSection2);
-            this.universalTabLayout.Controls.Add(this.universalTabSection3);
-            this.universalTabLayout.Controls.Add(this.universalTabSection4);
-            this.universalTabLayout.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.universalTabLayout.Location = new System.Drawing.Point(0, 0);
-            this.universalTabLayout.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
-            this.universalTabLayout.Name = "universalTabLayout";
-            this.universalTabLayout.Padding = new System.Windows.Forms.Padding(22, 6, 22, 22);
-            this.universalTabLayout.Size = new System.Drawing.Size(1035, 622);
-            this.universalTabLayout.TabIndex = 0;
-            // 
-            // lblPageTitle
-            // 
-            this.lblPageTitle.Dock = System.Windows.Forms.DockStyle.Top;
-            this.lblPageTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 22F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblPageTitle.Location = new System.Drawing.Point(240, 58);
-            this.lblPageTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.lblPageTitle.Name = "lblPageTitle";
-            this.lblPageTitle.Padding = new System.Windows.Forms.Padding(24, 0, 0, 0);
-            this.lblPageTitle.Size = new System.Drawing.Size(1043, 61);
-            this.lblPageTitle.TabIndex = 4;
-            this.lblPageTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.lblPageTitle.UseMnemonic = false;
-            // 
-            // sidebarNav
-            // 
-            this.sidebarNav.Dock = System.Windows.Forms.DockStyle.Left;
-            this.sidebarNav.Font = new System.Drawing.Font("Segoe UI Variable Text", 10F);
-            this.sidebarNav.Location = new System.Drawing.Point(0, 66);
-            this.sidebarNav.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
-            this.sidebarNav.Name = "sidebarNav";
-            this.sidebarNav.Size = new System.Drawing.Size(240, 704);
-            this.sidebarNav.TabControl = this.tabCollection;
-            this.sidebarNav.TabIndex = 3;
-            // 
-            // tabCollection
-            // 
-            this.tabCollection.Controls.Add(this.universalTab);
-            // windows10Tab intentionally NOT added: combined into the
-            // single General tab at runtime (CombineGeneralAndWindowsFeatures).
-            this.tabCollection.Controls.Add(this.advancedTab);
-            this.tabCollection.Controls.Add(this.modernAppsTab);
-            this.tabCollection.Controls.Add(this.startupTab);
-            this.tabCollection.Controls.Add(this.appsTab);
-            this.tabCollection.Controls.Add(this.cleanerTab);
-            this.tabCollection.Controls.Add(this.pingerTab);
-            this.tabCollection.Controls.Add(this.hostsEditorTab);
-            this.tabCollection.Controls.Add(this.registryFixerTab);
-            this.tabCollection.Controls.Add(this.indiciumTab);
-            this.tabCollection.Controls.Add(this.integratorTab);
-            this.tabCollection.Controls.Add(this.optionsTab);
-            this.tabCollection.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tabCollection.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.tabCollection.HideHeaders = true;
-            this.tabCollection.Location = new System.Drawing.Point(0, 0);
-            this.tabCollection.Margin = new System.Windows.Forms.Padding(0);
-            this.tabCollection.Name = "tabCollection";
-            this.tabCollection.Padding = new System.Drawing.Point(0, 0);
-            this.tabCollection.SelectedIndex = 0;
-            this.tabCollection.Size = new System.Drawing.Size(1282, 704);
-            this.tabCollection.SizeMode = System.Windows.Forms.TabSizeMode.Fixed;
-            this.tabCollection.TabIndex = 0;
-            this.tabCollection.SelectedIndexChanged += new System.EventHandler(this.aio_SelectedIndexChanged);
-            // 
-            // universalTab
-            // 
-            this.universalTab.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.universalTab.Controls.Add(this.universalTabLayout);
-            this.universalTab.Location = new System.Drawing.Point(4, 25);
-            this.universalTab.Margin = new System.Windows.Forms.Padding(2);
-            this.universalTab.Name = "universalTab";
-            this.universalTab.Size = new System.Drawing.Size(1274, 675);
-            this.universalTab.TabIndex = 0;
-            this.universalTab.Text = "General";
-            // 
-            // windows10Tab
-            // 
-            this.windows10Tab.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.windows10Tab.Controls.Add(this.windows10TabLayout);
-            this.windows10Tab.Location = new System.Drawing.Point(4, 25);
-            this.windows10Tab.Margin = new System.Windows.Forms.Padding(2);
-            this.windows10Tab.Name = "windows10Tab";
-            this.windows10Tab.Size = new System.Drawing.Size(1274, 675);
-            this.windows10Tab.TabIndex = 1;
-            this.windows10Tab.Text = "Windows Features";
-            // 
-            // advancedTab
-            // 
-            this.advancedTab.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.advancedTab.Controls.Add(this.advancedTabLayout);
-            this.advancedTab.Location = new System.Drawing.Point(4, 25);
-            this.advancedTab.Margin = new System.Windows.Forms.Padding(2);
-            this.advancedTab.Name = "advancedTab";
-            this.advancedTab.Size = new System.Drawing.Size(1274, 675);
-            this.advancedTab.TabIndex = 15;
-            this.advancedTab.Text = "Advanced";
-            // 
-            // modernAppsTab
-            // 
-            this.modernAppsTab.AutoScroll = true;
-            this.modernAppsTab.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.modernAppsTab.Controls.Add(this.btnRestoreUwp);
-            this.modernAppsTab.Controls.Add(this.uninstallModernAppsButton);
-            this.modernAppsTab.Controls.Add(this.refreshModernAppsButton);
-            this.modernAppsTab.Controls.Add(this.txtModernAppsTitle);
-            this.modernAppsTab.Controls.Add(this.chkOnlyRemovable);
-            this.modernAppsTab.Controls.Add(this.chkSelectAllModernApps);
-            this.modernAppsTab.Controls.Add(this.cardUwp);
-            this.modernAppsTab.Location = new System.Drawing.Point(4, 25);
-            this.modernAppsTab.Name = "modernAppsTab";
-            this.modernAppsTab.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.modernAppsTab.Size = new System.Drawing.Size(1274, 675);
-            this.modernAppsTab.TabIndex = 11;
-            this.modernAppsTab.Text = "Uninstall Software";
-            // 
-            // btnRestoreUwp
-            // 
-            this.btnRestoreUwp.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnRestoreUwp.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnRestoreUwp.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRestoreUwp.Location = new System.Drawing.Point(1044, 629);
-            this.btnRestoreUwp.Margin = new System.Windows.Forms.Padding(0);
-            this.btnRestoreUwp.Name = "btnRestoreUwp";
-            this.btnRestoreUwp.Size = new System.Drawing.Size(218, 34);
-            this.btnRestoreUwp.TabIndex = 55;
-            this.btnRestoreUwp.Text = "Restore removed Store apps";
-            this.btnRestoreUwp.Click += new System.EventHandler(this.btnRestoreUwp_Click);
-            // 
-            // uninstallModernAppsButton
-            // 
-            this.uninstallModernAppsButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.uninstallModernAppsButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.uninstallModernAppsButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.uninstallModernAppsButton.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.uninstallModernAppsButton.Location = new System.Drawing.Point(1044, 85);
-            this.uninstallModernAppsButton.Margin = new System.Windows.Forms.Padding(0);
-            this.uninstallModernAppsButton.Name = "uninstallModernAppsButton";
-            this.uninstallModernAppsButton.Size = new System.Drawing.Size(218, 34);
-            this.uninstallModernAppsButton.TabIndex = 50;
-            this.uninstallModernAppsButton.Text = "Uninstall";
-            this.uninstallModernAppsButton.Click += new System.EventHandler(this.button74_Click);
-            // 
-            // refreshModernAppsButton
-            // 
-            this.refreshModernAppsButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.refreshModernAppsButton.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.refreshModernAppsButton.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.refreshModernAppsButton.Location = new System.Drawing.Point(1044, 45);
-            this.refreshModernAppsButton.Margin = new System.Windows.Forms.Padding(0);
-            this.refreshModernAppsButton.Name = "refreshModernAppsButton";
-            this.refreshModernAppsButton.Size = new System.Drawing.Size(218, 34);
-            this.refreshModernAppsButton.TabIndex = 49;
-            this.refreshModernAppsButton.Text = "Refresh";
-            this.refreshModernAppsButton.Click += new System.EventHandler(this.button75_Click);
-            // 
-            // txtModernAppsTitle
-            // 
-            this.txtModernAppsTitle.AutoSize = true;
-            this.txtModernAppsTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtModernAppsTitle.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.txtModernAppsTitle.Location = new System.Drawing.Point(10, 10);
-            this.txtModernAppsTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.txtModernAppsTitle.Name = "txtModernAppsTitle";
-            this.txtModernAppsTitle.Size = new System.Drawing.Size(291, 28);
-            this.txtModernAppsTitle.TabIndex = 47;
-            this.txtModernAppsTitle.Tag = "themeable";
-            this.txtModernAppsTitle.Text = "Uninstall Software";
-            // 
-            // chkOnlyRemovable
-            // 
-            this.chkOnlyRemovable.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.chkOnlyRemovable.AutoSize = true;
-            this.chkOnlyRemovable.Font = new System.Drawing.Font("Segoe UI Semibold", 12F);
-            this.chkOnlyRemovable.ForeColor = System.Drawing.Color.White;
-            this.chkOnlyRemovable.Location = new System.Drawing.Point(1040, 128);
-            this.chkOnlyRemovable.Margin = new System.Windows.Forms.Padding(0);
-            this.chkOnlyRemovable.Name = "chkOnlyRemovable";
-            this.chkOnlyRemovable.Size = new System.Drawing.Size(177, 25);
-            this.chkOnlyRemovable.TabIndex = 53;
-            this.chkOnlyRemovable.Text = "Only uninstallable";
-            this.chkOnlyRemovable.UseVisualStyleBackColor = true;
-            this.chkOnlyRemovable.CheckedChanged += new System.EventHandler(this.chkOnlyRemovable_CheckedChanged);
-            // 
-            // chkSelectAllModernApps
-            // 
-            this.chkSelectAllModernApps.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.chkSelectAllModernApps.AutoSize = true;
-            this.chkSelectAllModernApps.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chkSelectAllModernApps.ForeColor = System.Drawing.Color.White;
-            this.chkSelectAllModernApps.Location = new System.Drawing.Point(1036, 157);
-            this.chkSelectAllModernApps.Margin = new System.Windows.Forms.Padding(0);
-            this.chkSelectAllModernApps.Name = "chkSelectAllModernApps";
-            this.chkSelectAllModernApps.Size = new System.Drawing.Size(101, 25);
-            this.chkSelectAllModernApps.TabIndex = 52;
-            this.chkSelectAllModernApps.Text = "Select all";
-            this.chkSelectAllModernApps.UseVisualStyleBackColor = true;
-            this.chkSelectAllModernApps.CheckedChanged += new System.EventHandler(this.chkSelectAllModernApps_CheckedChanged);
-            // 
-            // startupTab
-            // 
-            this.startupTab.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.startupTab.Controls.Add(this.startupFooter);
-            this.startupTab.Controls.Add(this.panelStartup);
-            this.startupTab.Controls.Add(this.startupBackupStrip);
-            this.startupTab.Controls.Add(this.backupStartupB);
-            this.startupTab.Controls.Add(this.restoreStartupB);
-            this.startupTab.Controls.Add(this.refreshStartupB);
-            this.startupTab.Controls.Add(this.sortDirStartupB);
-            this.startupTab.Controls.Add(this.cmbStartupSort);
-            this.startupTab.Controls.Add(this.cmbStartupFilter);
-            this.startupTab.Controls.Add(this.cmbStartupStatus);
-            this.startupTab.Controls.Add(this.txtStartupSearch);
-            this.startupTab.Controls.Add(this.startupTitle);
-            this.startupTab.Location = new System.Drawing.Point(4, 25);
-            this.startupTab.Margin = new System.Windows.Forms.Padding(2);
-            this.startupTab.Name = "startupTab";
-            this.startupTab.Size = new System.Drawing.Size(1274, 675);
-            this.startupTab.TabIndex = 7;
-            this.startupTab.Text = "Startup";
-            this.startupTab.Layout += new System.Windows.Forms.LayoutEventHandler(this.startupTab_Layout);
-            // 
-            // startupFooter
-            // 
-            this.startupFooter.Controls.Add(this.chkStartupSelectAll);
-            this.startupFooter.Controls.Add(this.lblStartupSelected);
-            this.startupFooter.Controls.Add(this.clearStartupSelB);
-            this.startupFooter.Controls.Add(this.enableStartupB);
-            this.startupFooter.Controls.Add(this.disableStartupB);
-            this.startupFooter.Controls.Add(this.removeStartupItemB);
-            this.startupFooter.Location = new System.Drawing.Point(13, 611);
-            this.startupFooter.Margin = new System.Windows.Forms.Padding(0);
-            this.startupFooter.Name = "startupFooter";
-            this.startupFooter.Padding = new System.Windows.Forms.Padding(13, 13, 13, 13);
-            this.startupFooter.Size = new System.Drawing.Size(1249, 56);
-            this.startupFooter.TabIndex = 10;
-            // 
-            // chkStartupSelectAll
-            // 
-            this.chkStartupSelectAll.AutoSize = true;
-            this.chkStartupSelectAll.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.chkStartupSelectAll.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chkStartupSelectAll.ForeColor = System.Drawing.Color.White;
-            this.chkStartupSelectAll.Location = new System.Drawing.Point(16, 16);
-            this.chkStartupSelectAll.Margin = new System.Windows.Forms.Padding(0);
-            this.chkStartupSelectAll.Name = "chkStartupSelectAll";
-            this.chkStartupSelectAll.Size = new System.Drawing.Size(87, 24);
-            this.chkStartupSelectAll.TabIndex = 0;
-            this.chkStartupSelectAll.Text = "Select all";
-            this.chkStartupSelectAll.UseVisualStyleBackColor = false;
-            this.chkStartupSelectAll.Click += new System.EventHandler(this.chkStartupSelectAll_Click);
-            // 
-            // lblStartupSelected
-            // 
-            this.lblStartupSelected.AutoSize = true;
-            this.lblStartupSelected.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStartupSelected.ForeColor = System.Drawing.Color.Silver;
-            this.lblStartupSelected.Location = new System.Drawing.Point(128, 19);
-            this.lblStartupSelected.Margin = new System.Windows.Forms.Padding(0);
-            this.lblStartupSelected.Name = "lblStartupSelected";
-            this.lblStartupSelected.Size = new System.Drawing.Size(0, 19);
-            this.lblStartupSelected.TabIndex = 1;
-            // 
-            // clearStartupSelB
-            // 
-            this.clearStartupSelB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.clearStartupSelB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.clearStartupSelB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.clearStartupSelB.Kind = AIO_PC_Doctor.ButtonKind.Subtle;
-            this.clearStartupSelB.Location = new System.Drawing.Point(1017, 11);
-            this.clearStartupSelB.Margin = new System.Windows.Forms.Padding(0);
-            this.clearStartupSelB.Name = "clearStartupSelB";
-            this.clearStartupSelB.Size = new System.Drawing.Size(96, 32);
-            this.clearStartupSelB.TabIndex = 2;
-            this.clearStartupSelB.Text = "Clear";
-            this.clearStartupSelB.UseVisualStyleBackColor = false;
-            this.clearStartupSelB.Click += new System.EventHandler(this.clearStartupSelB_Click);
-            // 
-            // enableStartupB
-            // 
-            this.enableStartupB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.enableStartupB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.enableStartupB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.enableStartupB.Location = new System.Drawing.Point(809, 11);
-            this.enableStartupB.Margin = new System.Windows.Forms.Padding(0);
-            this.enableStartupB.Name = "enableStartupB";
-            this.enableStartupB.Size = new System.Drawing.Size(96, 32);
-            this.enableStartupB.TabIndex = 4;
-            this.enableStartupB.Text = "Enable";
-            this.enableStartupB.UseVisualStyleBackColor = false;
-            this.enableStartupB.Click += new System.EventHandler(this.enableStartupB_Click);
-            // 
-            // disableStartupB
-            // 
-            this.disableStartupB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.disableStartupB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.disableStartupB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.disableStartupB.Location = new System.Drawing.Point(913, 11);
-            this.disableStartupB.Margin = new System.Windows.Forms.Padding(0);
-            this.disableStartupB.Name = "disableStartupB";
-            this.disableStartupB.Size = new System.Drawing.Size(96, 32);
-            this.disableStartupB.TabIndex = 5;
-            this.disableStartupB.Text = "Disable";
-            this.disableStartupB.UseVisualStyleBackColor = false;
-            this.disableStartupB.Click += new System.EventHandler(this.disableStartupB_Click);
-            // 
-            // removeStartupItemB
-            // 
-            this.removeStartupItemB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.removeStartupItemB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.removeStartupItemB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.removeStartupItemB.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.removeStartupItemB.Location = new System.Drawing.Point(1121, 11);
-            this.removeStartupItemB.Margin = new System.Windows.Forms.Padding(0);
-            this.removeStartupItemB.Name = "removeStartupItemB";
-            this.removeStartupItemB.Size = new System.Drawing.Size(112, 32);
-            this.removeStartupItemB.TabIndex = 3;
-            this.removeStartupItemB.Text = "Delete";
-            this.removeStartupItemB.UseVisualStyleBackColor = false;
-            this.removeStartupItemB.Click += new System.EventHandler(this.button32_Click);
-            // 
-            // panelStartup
-            // 
-            this.panelStartup.AutoScroll = true;
-            this.panelStartup.EmptyText = "";
-            this.panelStartup.Location = new System.Drawing.Point(13, 90);
-            this.panelStartup.Margin = new System.Windows.Forms.Padding(0);
-            this.panelStartup.Name = "panelStartup";
-            this.panelStartup.Size = new System.Drawing.Size(1249, 512);
-            this.panelStartup.TabIndex = 9;
-            // 
-            // startupBackupStrip
-            // 
-            this.startupBackupStrip.Controls.Add(this.lblBackupTitle);
-            this.startupBackupStrip.Controls.Add(this.txtBackupTitle);
-            this.startupBackupStrip.Controls.Add(this.doBackup);
-            this.startupBackupStrip.Controls.Add(this.cancelBackup);
-            this.startupBackupStrip.Location = new System.Drawing.Point(13, 90);
-            this.startupBackupStrip.Margin = new System.Windows.Forms.Padding(0);
-            this.startupBackupStrip.Name = "startupBackupStrip";
-            this.startupBackupStrip.Padding = new System.Windows.Forms.Padding(13, 13, 13, 13);
-            this.startupBackupStrip.Size = new System.Drawing.Size(1249, 56);
-            this.startupBackupStrip.TabIndex = 8;
-            this.startupBackupStrip.Visible = false;
-            // 
-            // lblBackupTitle
-            // 
-            this.lblBackupTitle.AutoSize = true;
-            this.lblBackupTitle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBackupTitle.ForeColor = System.Drawing.Color.White;
-            this.lblBackupTitle.Location = new System.Drawing.Point(16, 18);
-            this.lblBackupTitle.Margin = new System.Windows.Forms.Padding(0);
-            this.lblBackupTitle.Name = "lblBackupTitle";
-            this.lblBackupTitle.Size = new System.Drawing.Size(83, 19);
-            this.lblBackupTitle.TabIndex = 0;
-            this.lblBackupTitle.Tag = "";
-            this.lblBackupTitle.Text = "Backup title:";
-            // 
-            // txtBackupTitle
-            // 
-            this.txtBackupTitle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtBackupTitle.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtBackupTitle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtBackupTitle.ForeColor = System.Drawing.Color.White;
-            this.txtBackupTitle.Location = new System.Drawing.Point(107, 14);
-            this.txtBackupTitle.Margin = new System.Windows.Forms.Padding(0);
-            this.txtBackupTitle.Name = "txtBackupTitle";
-            this.txtBackupTitle.Size = new System.Drawing.Size(288, 25);
-            this.txtBackupTitle.TabIndex = 1;
-            this.txtBackupTitle.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtBackupTitle_KeyDown);
-            // 
-            // doBackup
-            // 
-            this.doBackup.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.doBackup.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.doBackup.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.doBackup.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.doBackup.Location = new System.Drawing.Point(405, 11);
-            this.doBackup.Margin = new System.Windows.Forms.Padding(0);
-            this.doBackup.Name = "doBackup";
-            this.doBackup.Size = new System.Drawing.Size(96, 32);
-            this.doBackup.TabIndex = 2;
-            this.doBackup.Text = "OK";
-            this.doBackup.UseVisualStyleBackColor = false;
-            this.doBackup.Click += new System.EventHandler(this.button13_Click);
-            // 
-            // cancelBackup
-            // 
-            this.cancelBackup.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.cancelBackup.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.cancelBackup.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cancelBackup.Location = new System.Drawing.Point(509, 11);
-            this.cancelBackup.Margin = new System.Windows.Forms.Padding(0);
-            this.cancelBackup.Name = "cancelBackup";
-            this.cancelBackup.Size = new System.Drawing.Size(96, 32);
-            this.cancelBackup.TabIndex = 3;
-            this.cancelBackup.Text = "Cancel";
-            this.cancelBackup.UseVisualStyleBackColor = false;
-            this.cancelBackup.Click += new System.EventHandler(this.button14_Click);
-            // 
-            // backupStartupB
-            // 
-            this.backupStartupB.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.backupStartupB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.backupStartupB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.backupStartupB.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.backupStartupB.Location = new System.Drawing.Point(1150, 48);
-            this.backupStartupB.Margin = new System.Windows.Forms.Padding(0);
-            this.backupStartupB.Name = "backupStartupB";
-            this.backupStartupB.Size = new System.Drawing.Size(112, 32);
-            this.backupStartupB.TabIndex = 7;
-            this.backupStartupB.Text = "Backup";
-            this.backupStartupB.Click += new System.EventHandler(this.button11_Click);
-            // 
-            // restoreStartupB
-            // 
-            this.restoreStartupB.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.restoreStartupB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.restoreStartupB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.restoreStartupB.Location = new System.Drawing.Point(1030, 48);
-            this.restoreStartupB.Margin = new System.Windows.Forms.Padding(0);
-            this.restoreStartupB.Name = "restoreStartupB";
-            this.restoreStartupB.Size = new System.Drawing.Size(112, 32);
-            this.restoreStartupB.TabIndex = 6;
-            this.restoreStartupB.Text = "Restore";
-            this.restoreStartupB.Click += new System.EventHandler(this.button12_Click);
-            // 
-            // refreshStartupB
-            // 
-            this.refreshStartupB.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.refreshStartupB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.refreshStartupB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.refreshStartupB.Location = new System.Drawing.Point(910, 48);
-            this.refreshStartupB.Margin = new System.Windows.Forms.Padding(0);
-            this.refreshStartupB.Name = "refreshStartupB";
-            this.refreshStartupB.Size = new System.Drawing.Size(112, 32);
-            this.refreshStartupB.TabIndex = 5;
-            this.refreshStartupB.Text = "Refresh";
-            this.refreshStartupB.Click += new System.EventHandler(this.button37_Click);
-            // 
-            // sortDirStartupB
-            // 
-            this.sortDirStartupB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.sortDirStartupB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.sortDirStartupB.Location = new System.Drawing.Point(621, 50);
-            this.sortDirStartupB.Margin = new System.Windows.Forms.Padding(0);
-            this.sortDirStartupB.Name = "sortDirStartupB";
-            this.sortDirStartupB.Size = new System.Drawing.Size(32, 32);
-            this.sortDirStartupB.TabIndex = 4;
-            this.sortDirStartupB.Text = "↑";
-            this.sortDirStartupB.Click += new System.EventHandler(this.sortDirStartupB_Click);
-            // 
-            // cmbStartupSort
-            // 
-            this.cmbStartupSort.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(40)))));
-            this.cmbStartupSort.BorderColor = System.Drawing.Color.Blue;
-            this.cmbStartupSort.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbStartupSort.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cmbStartupSort.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbStartupSort.ForeColor = System.Drawing.Color.White;
-            this.cmbStartupSort.FormattingEnabled = true;
-            this.cmbStartupSort.Location = new System.Drawing.Point(469, 51);
-            this.cmbStartupSort.Margin = new System.Windows.Forms.Padding(0);
-            this.cmbStartupSort.Name = "cmbStartupSort";
-            this.cmbStartupSort.Size = new System.Drawing.Size(145, 25);
-            this.cmbStartupSort.TabIndex = 3;
-            this.cmbStartupSort.SelectedIndexChanged += new System.EventHandler(this.cmbStartupSort_SelectedIndexChanged);
-            // 
-            // cmbStartupFilter
-            // 
-            this.cmbStartupFilter.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(40)))));
-            this.cmbStartupFilter.BorderColor = System.Drawing.Color.Blue;
-            this.cmbStartupFilter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbStartupFilter.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cmbStartupFilter.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbStartupFilter.ForeColor = System.Drawing.Color.White;
-            this.cmbStartupFilter.FormattingEnabled = true;
-            this.cmbStartupFilter.Location = new System.Drawing.Point(261, 51);
-            this.cmbStartupFilter.Margin = new System.Windows.Forms.Padding(0);
-            this.cmbStartupFilter.Name = "cmbStartupFilter";
-            this.cmbStartupFilter.Size = new System.Drawing.Size(201, 25);
-            this.cmbStartupFilter.TabIndex = 2;
-            this.cmbStartupFilter.SelectedIndexChanged += new System.EventHandler(this.cmbStartupFilter_SelectedIndexChanged);
-            // 
-            // cmbStartupStatus
-            // 
-            this.cmbStartupStatus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(40)))));
-            this.cmbStartupStatus.BorderColor = System.Drawing.Color.Blue;
-            this.cmbStartupStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbStartupStatus.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cmbStartupStatus.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbStartupStatus.ForeColor = System.Drawing.Color.White;
-            this.cmbStartupStatus.FormattingEnabled = true;
-            this.cmbStartupStatus.Location = new System.Drawing.Point(469, 51);
-            this.cmbStartupStatus.Margin = new System.Windows.Forms.Padding(0);
-            this.cmbStartupStatus.Name = "cmbStartupStatus";
-            this.cmbStartupStatus.Size = new System.Drawing.Size(121, 25);
-            this.cmbStartupStatus.TabIndex = 3;
-            this.cmbStartupStatus.SelectedIndexChanged += new System.EventHandler(this.cmbStartupStatus_SelectedIndexChanged);
-            // 
-            // txtStartupSearch
-            // 
-            this.txtStartupSearch.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtStartupSearch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtStartupSearch.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtStartupSearch.ForeColor = System.Drawing.Color.White;
-            this.txtStartupSearch.Location = new System.Drawing.Point(13, 51);
-            this.txtStartupSearch.Margin = new System.Windows.Forms.Padding(0);
-            this.txtStartupSearch.Name = "txtStartupSearch";
-            this.txtStartupSearch.Size = new System.Drawing.Size(240, 25);
-            this.txtStartupSearch.TabIndex = 1;
-            this.txtStartupSearch.TextChanged += new System.EventHandler(this.txtStartupSearch_TextChanged);
-            this.txtStartupSearch.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtStartupSearch_KeyDown);
-            // 
-            // startupTitle
-            // 
-            this.startupTitle.AutoSize = true;
-            this.startupTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.startupTitle.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.startupTitle.Location = new System.Drawing.Point(10, 10);
-            this.startupTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.startupTitle.Name = "startupTitle";
-            this.startupTitle.Size = new System.Drawing.Size(254, 28);
-            this.startupTitle.TabIndex = 0;
-            this.startupTitle.Tag = "themeable";
-            this.startupTitle.Text = "Choose your startup items";
-            // 
-            // appsTab
-            // 
-            this.appsTab.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.appsTab.Controls.Add(this.txtFeedError);
-            this.appsTab.Controls.Add(this.tableApps);
-            this.appsTab.Controls.Add(this.panel10);
-            this.appsTab.Controls.Add(this.panelCommonApps);
-            this.appsTab.Location = new System.Drawing.Point(4, 25);
-            this.appsTab.Name = "appsTab";
-            this.appsTab.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.appsTab.Size = new System.Drawing.Size(1274, 675);
-            this.appsTab.TabIndex = 12;
-            this.appsTab.Text = "Apps";
-            // 
-            // txtFeedError
-            // 
-            this.txtFeedError.BackColor = System.Drawing.Color.Transparent;
-            this.txtFeedError.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.txtFeedError.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtFeedError.ForeColor = System.Drawing.Color.Gold;
-            this.txtFeedError.Location = new System.Drawing.Point(3, 47);
-            this.txtFeedError.Name = "txtFeedError";
-            this.txtFeedError.Size = new System.Drawing.Size(1268, 505);
-            this.txtFeedError.TabIndex = 171;
-            this.txtFeedError.Text = "No internet connection, try refreshing links again";
-            this.txtFeedError.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.txtFeedError.Visible = false;
-            // 
-            // panel10
-            // 
-            this.panel10.Controls.Add(this.appsTitle);
-            this.panel10.Controls.Add(this.btnGetFeed);
-            this.panel10.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panel10.Location = new System.Drawing.Point(3, 3);
-            this.panel10.Name = "panel10";
-            this.panel10.Size = new System.Drawing.Size(1268, 44);
-            this.panel10.TabIndex = 163;
-            // 
-            // appsTitle
-            // 
-            this.appsTitle.AutoSize = true;
-            this.appsTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.appsTitle.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.appsTitle.Location = new System.Drawing.Point(5, 7);
-            this.appsTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.appsTitle.Name = "appsTitle";
-            this.appsTitle.Size = new System.Drawing.Size(365, 28);
-            this.appsTitle.TabIndex = 53;
-            this.appsTitle.Tag = "themeable";
-            this.appsTitle.Text = "Quickly download && install useful apps";
-            // 
-            // btnGetFeed
-            // 
-            this.btnGetFeed.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnGetFeed.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.btnGetFeed.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnGetFeed.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnGetFeed.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnGetFeed.Location = new System.Drawing.Point(1058, 7);
-            this.btnGetFeed.Margin = new System.Windows.Forms.Padding(2);
-            this.btnGetFeed.Name = "btnGetFeed";
-            this.btnGetFeed.Size = new System.Drawing.Size(201, 32);
-            this.btnGetFeed.TabIndex = 161;
-            this.btnGetFeed.Text = "Refresh links";
-            this.btnGetFeed.UseVisualStyleBackColor = false;
-            this.btnGetFeed.Click += new System.EventHandler(this.btnGetFeed_Click);
-            // 
-            // panelCommonApps
-            // 
-            this.panelCommonApps.AutoScroll = true;
-            this.panelCommonApps.Controls.Add(this.cAutoInstall);
-            this.panelCommonApps.Controls.Add(this.progressDownloader);
-            this.panelCommonApps.Controls.Add(this.c64);
-            this.panelCommonApps.Controls.Add(this.c32);
-            this.panelCommonApps.Controls.Add(this.btnDownloadApps);
-            this.panelCommonApps.Controls.Add(this.setDownDirLbl);
-            this.panelCommonApps.Controls.Add(this.txtDownloadFolder);
-            this.panelCommonApps.Controls.Add(this.changeDownDirB);
-            this.panelCommonApps.Controls.Add(this.txtDownloadStatus);
-            this.panelCommonApps.Controls.Add(this.linkWarnings);
-            this.panelCommonApps.Controls.Add(this.bitPref);
-            this.panelCommonApps.Controls.Add(this.goToDownloadsB);
-            this.panelCommonApps.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panelCommonApps.Location = new System.Drawing.Point(3, 552);
-            this.panelCommonApps.Name = "panelCommonApps";
-            this.panelCommonApps.Size = new System.Drawing.Size(1268, 120);
-            this.panelCommonApps.TabIndex = 162;
-            // 
-            // cAutoInstall
-            // 
-            this.cAutoInstall.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.cAutoInstall.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.cAutoInstall.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Zoom;
-            this.cAutoInstall.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cAutoInstall.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.cAutoInstall.Location = new System.Drawing.Point(852, 47);
-            this.cAutoInstall.Name = "cAutoInstall";
-            this.cAutoInstall.Size = new System.Drawing.Size(369, 24);
-            this.cAutoInstall.TabIndex = 107;
-            this.cAutoInstall.Text = "Install after downloading";
-            this.cAutoInstall.UseVisualStyleBackColor = false;
-            // 
-            // progressDownloader
-            // 
-            this.progressDownloader.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.progressDownloader.Location = new System.Drawing.Point(8, 83);
-            this.progressDownloader.MarqueeAnimationSpeed = 15;
-            this.progressDownloader.Name = "progressDownloader";
-            this.progressDownloader.Size = new System.Drawing.Size(302, 10);
-            this.progressDownloader.TabIndex = 160;
-            // 
-            // c64
-            // 
-            this.c64.AutoSize = true;
-            this.c64.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.c64.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.c64.Location = new System.Drawing.Point(373, 28);
-            this.c64.Name = "c64";
-            this.c64.Size = new System.Drawing.Size(80, 25);
-            this.c64.TabIndex = 75;
-            this.c64.TabStop = true;
-            this.c64.Text = "64-bit";
-            this.c64.UseVisualStyleBackColor = false;
-            // 
-            // c32
-            // 
-            this.c32.AutoSize = true;
-            this.c32.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.c32.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.c32.Location = new System.Drawing.Point(464, 28);
-            this.c32.Name = "c32";
-            this.c32.Size = new System.Drawing.Size(80, 25);
-            this.c32.TabIndex = 76;
-            this.c32.TabStop = true;
-            this.c32.Text = "32-bit";
-            this.c32.UseVisualStyleBackColor = false;
-            // 
-            // btnDownloadApps
-            // 
-            this.btnDownloadApps.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnDownloadApps.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.btnDownloadApps.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnDownloadApps.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnDownloadApps.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnDownloadApps.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.btnDownloadApps.Location = new System.Drawing.Point(1058, 76);
-            this.btnDownloadApps.Margin = new System.Windows.Forms.Padding(2);
-            this.btnDownloadApps.Name = "btnDownloadApps";
-            this.btnDownloadApps.Size = new System.Drawing.Size(203, 35);
-            this.btnDownloadApps.TabIndex = 50;
-            this.btnDownloadApps.Text = "Download";
-            this.btnDownloadApps.UseVisualStyleBackColor = false;
-            this.btnDownloadApps.Click += new System.EventHandler(this.btnDownloadApps_Click);
-            // 
-            // setDownDirLbl
-            // 
-            this.setDownDirLbl.AutoSize = true;
-            this.setDownDirLbl.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.setDownDirLbl.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.setDownDirLbl.Location = new System.Drawing.Point(3, 4);
-            this.setDownDirLbl.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.setDownDirLbl.Name = "setDownDirLbl";
-            this.setDownDirLbl.Size = new System.Drawing.Size(160, 21);
-            this.setDownDirLbl.TabIndex = 69;
-            this.setDownDirLbl.Tag = "themeable";
-            this.setDownDirLbl.Text = "Set download folder";
-            // 
-            // txtDownloadFolder
-            // 
-            this.txtDownloadFolder.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(30)))), ((int)(((byte)(30)))));
-            this.txtDownloadFolder.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtDownloadFolder.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtDownloadFolder.ForeColor = System.Drawing.Color.Silver;
-            this.txtDownloadFolder.Location = new System.Drawing.Point(8, 30);
-            this.txtDownloadFolder.Name = "txtDownloadFolder";
-            this.txtDownloadFolder.ReadOnly = true;
-            this.txtDownloadFolder.Size = new System.Drawing.Size(302, 23);
-            this.txtDownloadFolder.TabIndex = 70;
-            // 
-            // changeDownDirB
-            // 
-            this.changeDownDirB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.changeDownDirB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.changeDownDirB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.changeDownDirB.Location = new System.Drawing.Point(313, 30);
-            this.changeDownDirB.Margin = new System.Windows.Forms.Padding(2);
-            this.changeDownDirB.Name = "changeDownDirB";
-            this.changeDownDirB.Size = new System.Drawing.Size(30, 23);
-            this.changeDownDirB.TabIndex = 71;
-            this.changeDownDirB.Text = "...";
-            this.changeDownDirB.UseVisualStyleBackColor = false;
-            this.changeDownDirB.Click += new System.EventHandler(this.button5_Click);
-            // 
-            // txtDownloadStatus
-            // 
-            this.txtDownloadStatus.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.txtDownloadStatus.AutoSize = true;
-            this.txtDownloadStatus.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtDownloadStatus.ForeColor = System.Drawing.Color.LightGray;
-            this.txtDownloadStatus.Location = new System.Drawing.Point(4, 58);
-            this.txtDownloadStatus.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.txtDownloadStatus.Name = "txtDownloadStatus";
-            this.txtDownloadStatus.Size = new System.Drawing.Size(32, 19);
-            this.txtDownloadStatus.TabIndex = 72;
-            this.txtDownloadStatus.Tag = "";
-            this.txtDownloadStatus.Text = "Idle";
-            // 
-            // linkWarnings
-            // 
-            this.linkWarnings.ActiveLinkColor = System.Drawing.Color.Gold;
-            this.linkWarnings.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.linkWarnings.AutoSize = true;
-            this.linkWarnings.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkWarnings.ForeColor = System.Drawing.Color.Gold;
-            this.linkWarnings.LinkColor = System.Drawing.Color.Gold;
-            this.linkWarnings.Location = new System.Drawing.Point(4, 98);
-            this.linkWarnings.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkWarnings.Name = "linkWarnings";
-            this.linkWarnings.Size = new System.Drawing.Size(92, 19);
-            this.linkWarnings.TabIndex = 78;
-            this.linkWarnings.TabStop = true;
-            this.linkWarnings.Tag = "";
-            this.linkWarnings.Text = "See warnings";
-            this.linkWarnings.Visible = false;
-            this.linkWarnings.VisitedLinkColor = System.Drawing.Color.Gold;
-            this.linkWarnings.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel1_LinkClicked);
-            // 
-            // bitPref
-            // 
-            this.bitPref.AutoSize = true;
-            this.bitPref.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.bitPref.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.bitPref.Location = new System.Drawing.Point(368, 5);
-            this.bitPref.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.bitPref.Name = "bitPref";
-            this.bitPref.Size = new System.Drawing.Size(143, 21);
-            this.bitPref.TabIndex = 74;
-            this.bitPref.Tag = "themeable";
-            this.bitPref.Text = "Set bit preference";
-            // 
-            // goToDownloadsB
-            // 
-            this.goToDownloadsB.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.goToDownloadsB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.goToDownloadsB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.goToDownloadsB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.goToDownloadsB.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.goToDownloadsB.Location = new System.Drawing.Point(852, 76);
-            this.goToDownloadsB.Margin = new System.Windows.Forms.Padding(2);
-            this.goToDownloadsB.Name = "goToDownloadsB";
-            this.goToDownloadsB.Size = new System.Drawing.Size(203, 35);
-            this.goToDownloadsB.TabIndex = 77;
-            this.goToDownloadsB.Text = "Go to Downloads";
-            this.goToDownloadsB.UseVisualStyleBackColor = false;
-            this.goToDownloadsB.Click += new System.EventHandler(this.button6_Click);
-            // 
-            // cleanerTab
-            // 
-            this.cleanerTab.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.cleanerTab.Controls.Add(this.panel14);
-            this.cleanerTab.Controls.Add(this.panel13);
-            this.cleanerTab.Controls.Add(this.panel1);
-            this.cleanerTab.Location = new System.Drawing.Point(4, 25);
-            this.cleanerTab.Margin = new System.Windows.Forms.Padding(2);
-            this.cleanerTab.Name = "cleanerTab";
-            this.cleanerTab.Padding = new System.Windows.Forms.Padding(10, 6, 13, 6);
-            this.cleanerTab.Size = new System.Drawing.Size(1274, 675);
-            this.cleanerTab.TabIndex = 5;
-            this.cleanerTab.Text = "Cleaner";
-            // 
-            // panel14
-            // 
-            this.panel14.Controls.Add(this.listCleanPreview);
-            this.panel14.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel14.Location = new System.Drawing.Point(242, 6);
-            this.panel14.Name = "panel14";
-            this.panel14.Padding = new System.Windows.Forms.Padding(5, 5, 5, 5);
-            this.panel14.Size = new System.Drawing.Size(780, 549);
-            this.panel14.TabIndex = 51;
-            // 
-            // listCleanPreview
-            // 
-            this.listCleanPreview.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.listCleanPreview.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.listCleanPreview.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.listCleanPreview.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.listCleanPreview.ForeColor = System.Drawing.Color.Silver;
-            this.listCleanPreview.FormattingEnabled = true;
-            this.listCleanPreview.HorizontalScrollbar = true;
-            this.listCleanPreview.Location = new System.Drawing.Point(5, 5);
-            this.listCleanPreview.Name = "listCleanPreview";
-            this.listCleanPreview.Size = new System.Drawing.Size(770, 539);
-            this.listCleanPreview.TabIndex = 1;
-            // 
-            // panel13
-            // 
-            this.panel13.AutoScroll = true;
-            this.panel13.Controls.Add(this.btnWinClean);
-            this.panel13.Controls.Add(this.analyzeDriveB);
-            this.panel13.Controls.Add(this.checkSelectAll);
-            this.panel13.Controls.Add(this.lblPretext);
-            this.panel13.Controls.Add(this.cleanDriveB);
-            this.panel13.Controls.Add(this.lblFootprint);
-            this.panel13.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.panel13.Location = new System.Drawing.Point(242, 555);
-            this.panel13.Name = "panel13";
-            this.panel13.Size = new System.Drawing.Size(780, 61);
-            this.panel13.TabIndex = 50;
-            // 
-            // btnWinClean
-            // 
-            this.btnWinClean.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnWinClean.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.btnWinClean.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnWinClean.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnWinClean.Location = new System.Drawing.Point(346, 23);
-            this.btnWinClean.Margin = new System.Windows.Forms.Padding(2);
-            this.btnWinClean.Name = "btnWinClean";
-            this.btnWinClean.Size = new System.Drawing.Size(140, 31);
-            this.btnWinClean.TabIndex = 90;
-            this.btnWinClean.Text = "Cleanmgr ...";
-            this.btnWinClean.UseVisualStyleBackColor = false;
-            this.btnWinClean.Click += new System.EventHandler(this.btnWinClean_Click);
-            // 
-            // analyzeDriveB
-            // 
-            this.analyzeDriveB.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.analyzeDriveB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.analyzeDriveB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.analyzeDriveB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.analyzeDriveB.Location = new System.Drawing.Point(490, 23);
-            this.analyzeDriveB.Margin = new System.Windows.Forms.Padding(2);
-            this.analyzeDriveB.Name = "analyzeDriveB";
-            this.analyzeDriveB.Size = new System.Drawing.Size(140, 31);
-            this.analyzeDriveB.TabIndex = 89;
-            this.analyzeDriveB.Text = "Analyze";
-            this.analyzeDriveB.UseVisualStyleBackColor = false;
-            this.analyzeDriveB.Click += new System.EventHandler(this.analyzeDriveB_Click);
-            // 
-            // checkSelectAll
-            // 
-            this.checkSelectAll.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.checkSelectAll.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkSelectAll.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.checkSelectAll.LinkColor = System.Drawing.Color.DodgerBlue;
-            this.checkSelectAll.Location = new System.Drawing.Point(527, 1);
-            this.checkSelectAll.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.checkSelectAll.Name = "checkSelectAll";
-            this.checkSelectAll.Size = new System.Drawing.Size(247, 20);
-            this.checkSelectAll.TabIndex = 88;
-            this.checkSelectAll.TabStop = true;
-            this.checkSelectAll.Tag = "themeable";
-            this.checkSelectAll.Text = "Select all";
-            this.checkSelectAll.TextAlign = System.Drawing.ContentAlignment.TopRight;
-            this.checkSelectAll.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.checkSelectAll_LinkClicked);
-            // 
-            // lblPretext
-            // 
-            this.lblPretext.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.lblPretext.AutoSize = true;
-            this.lblPretext.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblPretext.ForeColor = System.Drawing.Color.Silver;
-            this.lblPretext.Location = new System.Drawing.Point(2, 4);
-            this.lblPretext.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.lblPretext.Name = "lblPretext";
-            this.lblPretext.Size = new System.Drawing.Size(199, 21);
-            this.lblPretext.TabIndex = 49;
-            this.lblPretext.Tag = "";
-            this.lblPretext.Text = "Maximum size to be freed:";
-            this.lblPretext.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // cleanDriveB
-            // 
-            this.cleanDriveB.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.cleanDriveB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.cleanDriveB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.cleanDriveB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.cleanDriveB.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.cleanDriveB.Location = new System.Drawing.Point(634, 23);
-            this.cleanDriveB.Margin = new System.Windows.Forms.Padding(2);
-            this.cleanDriveB.Name = "cleanDriveB";
-            this.cleanDriveB.Size = new System.Drawing.Size(140, 31);
-            this.cleanDriveB.TabIndex = 34;
-            this.cleanDriveB.Text = "Clean";
-            this.cleanDriveB.UseVisualStyleBackColor = false;
-            this.cleanDriveB.Click += new System.EventHandler(this.cleanDriveB_Click);
-            // 
-            // lblFootprint
-            // 
-            this.lblFootprint.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.lblFootprint.Font = new System.Drawing.Font("Segoe UI Semibold", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblFootprint.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.lblFootprint.Location = new System.Drawing.Point(1, 26);
-            this.lblFootprint.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.lblFootprint.Name = "lblFootprint";
-            this.lblFootprint.Size = new System.Drawing.Size(197, 31);
-            this.lblFootprint.TabIndex = 48;
-            this.lblFootprint.Tag = "themeable";
-            this.lblFootprint.Text = "-";
-            this.lblFootprint.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
-            // panel1
-            // 
-            this.panel1.AutoScroll = true;
-            this.panel1.Controls.Add(this.bravePasswords);
-            this.panel1.Controls.Add(this.braveSession);
-            this.panel1.Controls.Add(this.braveHistory);
-            this.panel1.Controls.Add(this.braveCookies);
-            this.panel1.Controls.Add(this.braveCache);
-            this.panel1.Controls.Add(this.label9);
-            this.panel1.Controls.Add(this.pictureBox4);
-            this.panel1.Controls.Add(this.label8);
-            this.panel1.Controls.Add(this.pictureBox2);
-            this.panel1.Controls.Add(this.edgeSession);
-            this.panel1.Controls.Add(this.edgeHistory);
-            this.panel1.Controls.Add(this.edgeCookies);
-            this.panel1.Controls.Add(this.edgeCache);
-            this.panel1.Controls.Add(this.IECache);
-            this.panel1.Controls.Add(this.firefoxHistory);
-            this.panel1.Controls.Add(this.firefoxCookies);
-            this.panel1.Controls.Add(this.firefoxCache);
-            this.panel1.Controls.Add(this.chromePws);
-            this.panel1.Controls.Add(this.chromeSession);
-            this.panel1.Controls.Add(this.chromeHistory);
-            this.panel1.Controls.Add(this.chromeCookies);
-            this.panel1.Controls.Add(this.chromeCache);
-            this.panel1.Controls.Add(this.label7);
-            this.panel1.Controls.Add(this.label6);
-            this.panel1.Controls.Add(this.label5);
-            this.panel1.Controls.Add(this.label4);
-            this.panel1.Controls.Add(this.pictureBox11);
-            this.panel1.Controls.Add(this.pictureBox10);
-            this.panel1.Controls.Add(this.pictureBox9);
-            this.panel1.Controls.Add(this.pictureBox8);
-            this.panel1.Controls.Add(this.checkErrorReports);
-            this.panel1.Controls.Add(this.checkTemp);
-            this.panel1.Controls.Add(this.checkBin);
-            this.panel1.Controls.Add(this.checkMiniDumps);
-            this.panel1.Dock = System.Windows.Forms.DockStyle.Left;
-            this.panel1.Location = new System.Drawing.Point(10, 6);
-            this.panel1.Margin = new System.Windows.Forms.Padding(2);
-            this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(232, 610);
-            this.panel1.TabIndex = 47;
-            // 
-            // bravePasswords
-            // 
-            this.bravePasswords.AutoSize = true;
-            this.bravePasswords.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.bravePasswords.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.bravePasswords.ForeColor = System.Drawing.Color.White;
-            this.bravePasswords.Location = new System.Drawing.Point(9, 676);
-            this.bravePasswords.Margin = new System.Windows.Forms.Padding(2);
-            this.bravePasswords.Name = "bravePasswords";
-            this.bravePasswords.Size = new System.Drawing.Size(100, 24);
-            this.bravePasswords.TabIndex = 78;
-            this.bravePasswords.Text = "Passwords";
-            this.bravePasswords.UseVisualStyleBackColor = false;
-            // 
-            // braveSession
-            // 
-            this.braveSession.AutoSize = true;
-            this.braveSession.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.braveSession.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.braveSession.ForeColor = System.Drawing.Color.White;
-            this.braveSession.Location = new System.Drawing.Point(9, 649);
-            this.braveSession.Margin = new System.Windows.Forms.Padding(2);
-            this.braveSession.Name = "braveSession";
-            this.braveSession.Size = new System.Drawing.Size(82, 24);
-            this.braveSession.TabIndex = 77;
-            this.braveSession.Text = "Session";
-            this.braveSession.UseVisualStyleBackColor = false;
-            // 
-            // braveHistory
-            // 
-            this.braveHistory.AutoSize = true;
-            this.braveHistory.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.braveHistory.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.braveHistory.ForeColor = System.Drawing.Color.White;
-            this.braveHistory.Location = new System.Drawing.Point(9, 622);
-            this.braveHistory.Margin = new System.Windows.Forms.Padding(2);
-            this.braveHistory.Name = "braveHistory";
-            this.braveHistory.Size = new System.Drawing.Size(81, 24);
-            this.braveHistory.TabIndex = 76;
-            this.braveHistory.Text = "History";
-            this.braveHistory.UseVisualStyleBackColor = false;
-            // 
-            // braveCookies
-            // 
-            this.braveCookies.AutoSize = true;
-            this.braveCookies.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.braveCookies.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.braveCookies.ForeColor = System.Drawing.Color.White;
-            this.braveCookies.Location = new System.Drawing.Point(9, 595);
-            this.braveCookies.Margin = new System.Windows.Forms.Padding(2);
-            this.braveCookies.Name = "braveCookies";
-            this.braveCookies.Size = new System.Drawing.Size(84, 24);
-            this.braveCookies.TabIndex = 75;
-            this.braveCookies.Text = "Cookies";
-            this.braveCookies.UseVisualStyleBackColor = false;
-            // 
-            // braveCache
-            // 
-            this.braveCache.AutoSize = true;
-            this.braveCache.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.braveCache.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.braveCache.ForeColor = System.Drawing.Color.White;
-            this.braveCache.Location = new System.Drawing.Point(9, 568);
-            this.braveCache.Margin = new System.Windows.Forms.Padding(2);
-            this.braveCache.Name = "braveCache";
-            this.braveCache.Size = new System.Drawing.Size(73, 24);
-            this.braveCache.TabIndex = 74;
-            this.braveCache.Text = "Cache";
-            this.braveCache.UseVisualStyleBackColor = false;
-            // 
-            // label9
-            // 
-            this.label9.AutoSize = true;
-            this.label9.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label9.ForeColor = System.Drawing.Color.DarkGray;
-            this.label9.Location = new System.Drawing.Point(30, 543);
-            this.label9.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label9.Name = "label9";
-            this.label9.Size = new System.Drawing.Size(107, 20);
-            this.label9.TabIndex = 73;
-            this.label9.Tag = "";
-            this.label9.Text = "Brave Browser";
-            // 
-            // pictureBox4
-            // 
-            this.pictureBox4.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox4.Image")));
-            this.pictureBox4.Location = new System.Drawing.Point(7, 542);
-            this.pictureBox4.Name = "pictureBox4";
-            this.pictureBox4.Size = new System.Drawing.Size(20, 20);
-            this.pictureBox4.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox4.TabIndex = 72;
-            this.pictureBox4.TabStop = false;
-            // 
-            // label8
-            // 
-            this.label8.AutoSize = true;
-            this.label8.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label8.ForeColor = System.Drawing.Color.DarkGray;
-            this.label8.Location = new System.Drawing.Point(32, 12);
-            this.label8.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(71, 20);
-            this.label8.TabIndex = 71;
-            this.label8.Tag = "";
-            this.label8.Text = "Windows";
-            // 
-            // pictureBox2
-            // 
-            this.pictureBox2.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox2.Image")));
-            this.pictureBox2.Location = new System.Drawing.Point(7, 12);
-            this.pictureBox2.Name = "pictureBox2";
-            this.pictureBox2.Size = new System.Drawing.Size(20, 20);
-            this.pictureBox2.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox2.TabIndex = 70;
-            this.pictureBox2.TabStop = false;
-            // 
-            // edgeSession
-            // 
-            this.edgeSession.AutoSize = true;
-            this.edgeSession.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.edgeSession.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.edgeSession.ForeColor = System.Drawing.Color.White;
-            this.edgeSession.Location = new System.Drawing.Point(9, 516);
-            this.edgeSession.Margin = new System.Windows.Forms.Padding(2);
-            this.edgeSession.Name = "edgeSession";
-            this.edgeSession.Size = new System.Drawing.Size(82, 24);
-            this.edgeSession.TabIndex = 69;
-            this.edgeSession.Text = "Session";
-            this.edgeSession.UseVisualStyleBackColor = false;
-            // 
-            // edgeHistory
-            // 
-            this.edgeHistory.AutoSize = true;
-            this.edgeHistory.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.edgeHistory.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.edgeHistory.ForeColor = System.Drawing.Color.White;
-            this.edgeHistory.Location = new System.Drawing.Point(9, 489);
-            this.edgeHistory.Margin = new System.Windows.Forms.Padding(2);
-            this.edgeHistory.Name = "edgeHistory";
-            this.edgeHistory.Size = new System.Drawing.Size(81, 24);
-            this.edgeHistory.TabIndex = 68;
-            this.edgeHistory.Text = "History";
-            this.edgeHistory.UseVisualStyleBackColor = false;
-            // 
-            // edgeCookies
-            // 
-            this.edgeCookies.AutoSize = true;
-            this.edgeCookies.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.edgeCookies.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.edgeCookies.ForeColor = System.Drawing.Color.White;
-            this.edgeCookies.Location = new System.Drawing.Point(9, 462);
-            this.edgeCookies.Margin = new System.Windows.Forms.Padding(2);
-            this.edgeCookies.Name = "edgeCookies";
-            this.edgeCookies.Size = new System.Drawing.Size(84, 24);
-            this.edgeCookies.TabIndex = 67;
-            this.edgeCookies.Text = "Cookies";
-            this.edgeCookies.UseVisualStyleBackColor = false;
-            // 
-            // edgeCache
-            // 
-            this.edgeCache.AutoSize = true;
-            this.edgeCache.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.edgeCache.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.edgeCache.ForeColor = System.Drawing.Color.White;
-            this.edgeCache.Location = new System.Drawing.Point(9, 435);
-            this.edgeCache.Margin = new System.Windows.Forms.Padding(2);
-            this.edgeCache.Name = "edgeCache";
-            this.edgeCache.Size = new System.Drawing.Size(73, 24);
-            this.edgeCache.TabIndex = 66;
-            this.edgeCache.Text = "Cache";
-            this.edgeCache.UseVisualStyleBackColor = false;
-            // 
-            // IECache
-            // 
-            this.IECache.AutoSize = true;
-            this.IECache.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.IECache.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.IECache.ForeColor = System.Drawing.Color.White;
-            this.IECache.Location = new System.Drawing.Point(10, 725);
-            this.IECache.Margin = new System.Windows.Forms.Padding(2);
-            this.IECache.Name = "IECache";
-            this.IECache.Size = new System.Drawing.Size(73, 24);
-            this.IECache.TabIndex = 65;
-            this.IECache.Text = "Cache";
-            this.IECache.UseVisualStyleBackColor = false;
-            // 
-            // firefoxHistory
-            // 
-            this.firefoxHistory.AutoSize = true;
-            this.firefoxHistory.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.firefoxHistory.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.firefoxHistory.ForeColor = System.Drawing.Color.White;
-            this.firefoxHistory.Location = new System.Drawing.Point(9, 384);
-            this.firefoxHistory.Margin = new System.Windows.Forms.Padding(2);
-            this.firefoxHistory.Name = "firefoxHistory";
-            this.firefoxHistory.Size = new System.Drawing.Size(81, 24);
-            this.firefoxHistory.TabIndex = 64;
-            this.firefoxHistory.Text = "History";
-            this.firefoxHistory.UseVisualStyleBackColor = false;
-            // 
-            // firefoxCookies
-            // 
-            this.firefoxCookies.AutoSize = true;
-            this.firefoxCookies.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.firefoxCookies.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.firefoxCookies.ForeColor = System.Drawing.Color.White;
-            this.firefoxCookies.Location = new System.Drawing.Point(9, 357);
-            this.firefoxCookies.Margin = new System.Windows.Forms.Padding(2);
-            this.firefoxCookies.Name = "firefoxCookies";
-            this.firefoxCookies.Size = new System.Drawing.Size(84, 24);
-            this.firefoxCookies.TabIndex = 63;
-            this.firefoxCookies.Text = "Cookies";
-            this.firefoxCookies.UseVisualStyleBackColor = false;
-            // 
-            // firefoxCache
-            // 
-            this.firefoxCache.AutoSize = true;
-            this.firefoxCache.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.firefoxCache.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.firefoxCache.ForeColor = System.Drawing.Color.White;
-            this.firefoxCache.Location = new System.Drawing.Point(9, 330);
-            this.firefoxCache.Margin = new System.Windows.Forms.Padding(2);
-            this.firefoxCache.Name = "firefoxCache";
-            this.firefoxCache.Size = new System.Drawing.Size(73, 24);
-            this.firefoxCache.TabIndex = 62;
-            this.firefoxCache.Text = "Cache";
-            this.firefoxCache.UseVisualStyleBackColor = false;
-            // 
-            // chromePws
-            // 
-            this.chromePws.AutoSize = true;
-            this.chromePws.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.chromePws.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chromePws.ForeColor = System.Drawing.Color.White;
-            this.chromePws.Location = new System.Drawing.Point(8, 278);
-            this.chromePws.Margin = new System.Windows.Forms.Padding(2);
-            this.chromePws.Name = "chromePws";
-            this.chromePws.Size = new System.Drawing.Size(100, 24);
-            this.chromePws.TabIndex = 61;
-            this.chromePws.Text = "Passwords";
-            this.chromePws.UseVisualStyleBackColor = false;
-            // 
-            // chromeSession
-            // 
-            this.chromeSession.AutoSize = true;
-            this.chromeSession.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.chromeSession.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chromeSession.ForeColor = System.Drawing.Color.White;
-            this.chromeSession.Location = new System.Drawing.Point(8, 251);
-            this.chromeSession.Margin = new System.Windows.Forms.Padding(2);
-            this.chromeSession.Name = "chromeSession";
-            this.chromeSession.Size = new System.Drawing.Size(82, 24);
-            this.chromeSession.TabIndex = 60;
-            this.chromeSession.Text = "Session";
-            this.chromeSession.UseVisualStyleBackColor = false;
-            // 
-            // chromeHistory
-            // 
-            this.chromeHistory.AutoSize = true;
-            this.chromeHistory.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.chromeHistory.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chromeHistory.ForeColor = System.Drawing.Color.White;
-            this.chromeHistory.Location = new System.Drawing.Point(8, 224);
-            this.chromeHistory.Margin = new System.Windows.Forms.Padding(2);
-            this.chromeHistory.Name = "chromeHistory";
-            this.chromeHistory.Size = new System.Drawing.Size(81, 24);
-            this.chromeHistory.TabIndex = 59;
-            this.chromeHistory.Text = "History";
-            this.chromeHistory.UseVisualStyleBackColor = false;
-            // 
-            // chromeCookies
-            // 
-            this.chromeCookies.AutoSize = true;
-            this.chromeCookies.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.chromeCookies.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chromeCookies.ForeColor = System.Drawing.Color.White;
-            this.chromeCookies.Location = new System.Drawing.Point(8, 197);
-            this.chromeCookies.Margin = new System.Windows.Forms.Padding(2);
-            this.chromeCookies.Name = "chromeCookies";
-            this.chromeCookies.Size = new System.Drawing.Size(84, 24);
-            this.chromeCookies.TabIndex = 58;
-            this.chromeCookies.Text = "Cookies";
-            this.chromeCookies.UseVisualStyleBackColor = false;
-            // 
-            // chromeCache
-            // 
-            this.chromeCache.AutoSize = true;
-            this.chromeCache.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.chromeCache.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chromeCache.ForeColor = System.Drawing.Color.White;
-            this.chromeCache.Location = new System.Drawing.Point(8, 170);
-            this.chromeCache.Margin = new System.Windows.Forms.Padding(2);
-            this.chromeCache.Name = "chromeCache";
-            this.chromeCache.Size = new System.Drawing.Size(73, 24);
-            this.chromeCache.TabIndex = 57;
-            this.chromeCache.Text = "Cache";
-            this.chromeCache.UseVisualStyleBackColor = false;
-            // 
-            // label7
-            // 
-            this.label7.AutoSize = true;
-            this.label7.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label7.ForeColor = System.Drawing.Color.DarkGray;
-            this.label7.Location = new System.Drawing.Point(31, 410);
-            this.label7.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(112, 20);
-            this.label7.TabIndex = 56;
-            this.label7.Tag = "";
-            this.label7.Text = "Microsoft Edge";
-            // 
-            // label6
-            // 
-            this.label6.AutoSize = true;
-            this.label6.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label6.ForeColor = System.Drawing.Color.DarkGray;
-            this.label6.Location = new System.Drawing.Point(33, 701);
-            this.label6.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(125, 20);
-            this.label6.TabIndex = 55;
-            this.label6.Tag = "";
-            this.label6.Text = "Internet Explorer";
-            // 
-            // label5
-            // 
-            this.label5.AutoSize = true;
-            this.label5.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label5.ForeColor = System.Drawing.Color.DarkGray;
-            this.label5.Location = new System.Drawing.Point(30, 306);
-            this.label5.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(111, 20);
-            this.label5.TabIndex = 54;
-            this.label5.Tag = "";
-            this.label5.Text = "Mozilla Firefox";
-            // 
-            // label4
-            // 
-            this.label4.AutoSize = true;
-            this.label4.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.ForeColor = System.Drawing.Color.DarkGray;
-            this.label4.Location = new System.Drawing.Point(31, 146);
-            this.label4.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(116, 20);
-            this.label4.TabIndex = 47;
-            this.label4.Tag = "";
-            this.label4.Text = "Google Chrome";
-            // 
-            // pictureBox11
-            // 
-            this.pictureBox11.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox11.Image")));
-            this.pictureBox11.Location = new System.Drawing.Point(9, 410);
-            this.pictureBox11.Name = "pictureBox11";
-            this.pictureBox11.Size = new System.Drawing.Size(20, 20);
-            this.pictureBox11.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox11.TabIndex = 53;
-            this.pictureBox11.TabStop = false;
-            // 
-            // pictureBox10
-            // 
-            this.pictureBox10.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox10.Image")));
-            this.pictureBox10.Location = new System.Drawing.Point(9, 700);
-            this.pictureBox10.Name = "pictureBox10";
-            this.pictureBox10.Size = new System.Drawing.Size(20, 20);
-            this.pictureBox10.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox10.TabIndex = 52;
-            this.pictureBox10.TabStop = false;
-            // 
-            // pictureBox9
-            // 
-            this.pictureBox9.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox9.Image")));
-            this.pictureBox9.Location = new System.Drawing.Point(7, 146);
-            this.pictureBox9.Name = "pictureBox9";
-            this.pictureBox9.Size = new System.Drawing.Size(20, 20);
-            this.pictureBox9.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox9.TabIndex = 51;
-            this.pictureBox9.TabStop = false;
-            // 
-            // pictureBox8
-            // 
-            this.pictureBox8.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox8.Image")));
-            this.pictureBox8.Location = new System.Drawing.Point(9, 306);
-            this.pictureBox8.Name = "pictureBox8";
-            this.pictureBox8.Size = new System.Drawing.Size(20, 20);
-            this.pictureBox8.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox8.TabIndex = 50;
-            this.pictureBox8.TabStop = false;
-            // 
-            // checkErrorReports
-            // 
-            this.checkErrorReports.AutoSize = true;
-            this.checkErrorReports.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkErrorReports.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkErrorReports.ForeColor = System.Drawing.Color.White;
-            this.checkErrorReports.Location = new System.Drawing.Point(8, 91);
-            this.checkErrorReports.Margin = new System.Windows.Forms.Padding(2);
-            this.checkErrorReports.Name = "checkErrorReports";
-            this.checkErrorReports.Size = new System.Drawing.Size(113, 24);
-            this.checkErrorReports.TabIndex = 44;
-            this.checkErrorReports.Text = "Error reports";
-            this.checkErrorReports.UseVisualStyleBackColor = false;
-            // 
-            // checkTemp
-            // 
-            this.checkTemp.AutoSize = true;
-            this.checkTemp.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkTemp.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkTemp.ForeColor = System.Drawing.Color.White;
-            this.checkTemp.Location = new System.Drawing.Point(8, 37);
-            this.checkTemp.Margin = new System.Windows.Forms.Padding(2);
-            this.checkTemp.Name = "checkTemp";
-            this.checkTemp.Size = new System.Drawing.Size(132, 24);
-            this.checkTemp.TabIndex = 36;
-            this.checkTemp.Text = "Temporary files";
-            this.checkTemp.UseVisualStyleBackColor = false;
-            // 
-            // checkBin
-            // 
-            this.checkBin.AutoSize = true;
-            this.checkBin.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkBin.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkBin.ForeColor = System.Drawing.Color.White;
-            this.checkBin.Location = new System.Drawing.Point(8, 118);
-            this.checkBin.Margin = new System.Windows.Forms.Padding(2);
-            this.checkBin.Name = "checkBin";
-            this.checkBin.Size = new System.Drawing.Size(107, 24);
-            this.checkBin.TabIndex = 41;
-            this.checkBin.Text = "Recycle Bin";
-            this.checkBin.UseVisualStyleBackColor = false;
-            // 
-            // checkMiniDumps
-            // 
-            this.checkMiniDumps.AutoSize = true;
-            this.checkMiniDumps.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkMiniDumps.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkMiniDumps.ForeColor = System.Drawing.Color.White;
-            this.checkMiniDumps.Location = new System.Drawing.Point(8, 64);
-            this.checkMiniDumps.Margin = new System.Windows.Forms.Padding(2);
-            this.checkMiniDumps.Name = "checkMiniDumps";
-            this.checkMiniDumps.Size = new System.Drawing.Size(147, 24);
-            this.checkMiniDumps.TabIndex = 39;
-            this.checkMiniDumps.Text = "BSOD Minidumps";
-            this.checkMiniDumps.UseVisualStyleBackColor = false;
-            // 
-            // pingerTab
-            // 
-            this.pingerTab.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.pingerTab.Controls.Add(this.netTools);
-            this.pingerTab.Location = new System.Drawing.Point(4, 25);
-            this.pingerTab.Name = "pingerTab";
-            this.pingerTab.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.pingerTab.Size = new System.Drawing.Size(1274, 675);
-            this.pingerTab.TabIndex = 13;
-            this.pingerTab.Text = "Pinger";
-            // 
-            // netTools
-            // 
-            this.netTools.Controls.Add(this.tabPage2);
-            this.netTools.Controls.Add(this.tabPage1);
-            this.netTools.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.netTools.Location = new System.Drawing.Point(3, 3);
-            this.netTools.Margin = new System.Windows.Forms.Padding(0);
-            this.netTools.Multiline = true;
-            this.netTools.Name = "netTools";
-            this.netTools.Padding = new System.Drawing.Point(0, 0);
-            this.netTools.SelectedIndex = 0;
-            this.netTools.Size = new System.Drawing.Size(1029, 616);
-            this.netTools.SizeMode = System.Windows.Forms.TabSizeMode.Fixed;
-            this.netTools.TabIndex = 104;
-            // 
-            // tabPage2
-            // 
-            this.tabPage2.AutoScroll = true;
-            this.tabPage2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.tabPage2.Controls.Add(this.btnSetDns);
-            this.tabPage2.Controls.Add(this.txtDns6B);
-            this.tabPage2.Controls.Add(this.txtDns6A);
-            this.tabPage2.Controls.Add(this.label12);
-            this.tabPage2.Controls.Add(this.txtDns4B);
-            this.tabPage2.Controls.Add(this.txtDns4A);
-            this.tabPage2.Controls.Add(this.label10);
-            this.tabPage2.Controls.Add(this.chkCustomDns);
-            this.tabPage2.Controls.Add(this.chkAllNics);
-            this.tabPage2.Controls.Add(this.dnsTitle);
-            this.tabPage2.Controls.Add(this.linkDNSv6A);
-            this.tabPage2.Controls.Add(this.linkDNSv4A);
-            this.tabPage2.Controls.Add(this.linkDNSv6);
-            this.tabPage2.Controls.Add(this.linkDNSv4);
-            this.tabPage2.Controls.Add(this.label3);
-            this.tabPage2.Controls.Add(this.label1);
-            this.tabPage2.Controls.Add(this.btnOpenNetwork);
-            this.tabPage2.Controls.Add(this.flushCacheB);
-            this.tabPage2.Controls.Add(this.boxAdapter);
-            this.tabPage2.Controls.Add(this.boxDNS);
-            this.tabPage2.Location = new System.Drawing.Point(4, 25);
-            this.tabPage2.Name = "tabPage2";
-            this.tabPage2.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.tabPage2.Size = new System.Drawing.Size(1021, 587);
-            this.tabPage2.TabIndex = 1;
-            this.tabPage2.Text = "DNS";
-            // 
-            // btnSetDns
-            // 
-            this.btnSetDns.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnSetDns.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSetDns.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.btnSetDns.Location = new System.Drawing.Point(428, 521);
-            this.btnSetDns.Margin = new System.Windows.Forms.Padding(2);
-            this.btnSetDns.Name = "btnSetDns";
-            this.btnSetDns.Size = new System.Drawing.Size(260, 29);
-            this.btnSetDns.TabIndex = 123;
-            this.btnSetDns.Text = "Set as default";
-            this.btnSetDns.Click += new System.EventHandler(this.btnSetDns_Click);
-            // 
-            // txtDns6B
-            // 
-            this.txtDns6B.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtDns6B.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtDns6B.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtDns6B.ForeColor = System.Drawing.Color.White;
-            this.txtDns6B.Location = new System.Drawing.Point(359, 268);
-            this.txtDns6B.Margin = new System.Windows.Forms.Padding(2);
-            this.txtDns6B.Name = "txtDns6B";
-            this.txtDns6B.Size = new System.Drawing.Size(326, 29);
-            this.txtDns6B.TabIndex = 122;
-            this.txtDns6B.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.txtDns6B.Visible = false;
-            // 
-            // txtDns6A
-            // 
-            this.txtDns6A.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtDns6A.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtDns6A.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtDns6A.ForeColor = System.Drawing.Color.White;
-            this.txtDns6A.Location = new System.Drawing.Point(29, 268);
-            this.txtDns6A.Margin = new System.Windows.Forms.Padding(2);
-            this.txtDns6A.Name = "txtDns6A";
-            this.txtDns6A.Size = new System.Drawing.Size(326, 29);
-            this.txtDns6A.TabIndex = 120;
-            this.txtDns6A.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.txtDns6A.Visible = false;
-            // 
-            // label12
-            // 
-            this.label12.AutoSize = true;
-            this.label12.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label12.ForeColor = System.Drawing.Color.Silver;
-            this.label12.Location = new System.Drawing.Point(25, 245);
-            this.label12.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label12.Name = "label12";
-            this.label12.Size = new System.Drawing.Size(36, 19);
-            this.label12.TabIndex = 121;
-            this.label12.Tag = "";
-            this.label12.Text = "IPv6";
-            this.label12.Visible = false;
-            // 
-            // txtDns4B
-            // 
-            this.txtDns4B.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtDns4B.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtDns4B.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtDns4B.ForeColor = System.Drawing.Color.White;
-            this.txtDns4B.Location = new System.Drawing.Point(359, 212);
-            this.txtDns4B.Margin = new System.Windows.Forms.Padding(2);
-            this.txtDns4B.Name = "txtDns4B";
-            this.txtDns4B.Size = new System.Drawing.Size(326, 29);
-            this.txtDns4B.TabIndex = 119;
-            this.txtDns4B.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.txtDns4B.Visible = false;
-            // 
-            // txtDns4A
-            // 
-            this.txtDns4A.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtDns4A.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtDns4A.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtDns4A.ForeColor = System.Drawing.Color.White;
-            this.txtDns4A.Location = new System.Drawing.Point(29, 212);
-            this.txtDns4A.Margin = new System.Windows.Forms.Padding(2);
-            this.txtDns4A.Name = "txtDns4A";
-            this.txtDns4A.Size = new System.Drawing.Size(326, 29);
-            this.txtDns4A.TabIndex = 117;
-            this.txtDns4A.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.txtDns4A.Visible = false;
-            // 
-            // label10
-            // 
-            this.label10.AutoSize = true;
-            this.label10.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label10.ForeColor = System.Drawing.Color.Silver;
-            this.label10.Location = new System.Drawing.Point(26, 189);
-            this.label10.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label10.Name = "label10";
-            this.label10.Size = new System.Drawing.Size(36, 19);
-            this.label10.TabIndex = 118;
-            this.label10.Tag = "";
-            this.label10.Text = "IPv4";
-            this.label10.Visible = false;
-            // 
-            // chkCustomDns
-            // 
-            this.chkCustomDns.AutoSize = true;
-            this.chkCustomDns.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chkCustomDns.ForeColor = System.Drawing.Color.White;
-            this.chkCustomDns.Location = new System.Drawing.Point(29, 163);
-            this.chkCustomDns.Margin = new System.Windows.Forms.Padding(2);
-            this.chkCustomDns.Name = "chkCustomDns";
-            this.chkCustomDns.Size = new System.Drawing.Size(103, 24);
-            this.chkCustomDns.TabIndex = 116;
-            this.chkCustomDns.Text = "Set cutom";
-            this.chkCustomDns.UseVisualStyleBackColor = true;
-            this.chkCustomDns.CheckedChanged += new System.EventHandler(this.chkCustomDns_CheckedChanged);
-            // 
-            // chkAllNics
-            // 
-            this.chkAllNics.AutoSize = true;
-            this.chkAllNics.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chkAllNics.ForeColor = System.Drawing.Color.White;
-            this.chkAllNics.Location = new System.Drawing.Point(29, 84);
-            this.chkAllNics.Margin = new System.Windows.Forms.Padding(2);
-            this.chkAllNics.Name = "chkAllNics";
-            this.chkAllNics.Size = new System.Drawing.Size(100, 24);
-            this.chkAllNics.TabIndex = 115;
-            this.chkAllNics.Text = "Set for all";
-            this.chkAllNics.UseVisualStyleBackColor = true;
-            // 
-            // dnsTitle
-            // 
-            this.dnsTitle.AutoSize = true;
-            this.dnsTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.dnsTitle.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.dnsTitle.Location = new System.Drawing.Point(5, 3);
-            this.dnsTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.dnsTitle.Name = "dnsTitle";
-            this.dnsTitle.Size = new System.Drawing.Size(258, 28);
-            this.dnsTitle.TabIndex = 114;
-            this.dnsTitle.Tag = "themeable";
-            this.dnsTitle.Text = "Rapidly change DNS server";
-            // 
-            // linkDNSv6A
-            // 
-            this.linkDNSv6A.AutoSize = true;
-            this.linkDNSv6A.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkDNSv6A.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.linkDNSv6A.LinkColor = System.Drawing.Color.DodgerBlue;
-            this.linkDNSv6A.Location = new System.Drawing.Point(106, 440);
-            this.linkDNSv6A.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkDNSv6A.Name = "linkDNSv6A";
-            this.linkDNSv6A.Size = new System.Drawing.Size(15, 20);
-            this.linkDNSv6A.TabIndex = 113;
-            this.linkDNSv6A.TabStop = true;
-            this.linkDNSv6A.Tag = "themeable";
-            this.linkDNSv6A.Text = "-";
-            // 
-            // linkDNSv4A
-            // 
-            this.linkDNSv4A.AutoSize = true;
-            this.linkDNSv4A.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkDNSv4A.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.linkDNSv4A.LinkColor = System.Drawing.Color.DodgerBlue;
-            this.linkDNSv4A.Location = new System.Drawing.Point(105, 383);
-            this.linkDNSv4A.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkDNSv4A.Name = "linkDNSv4A";
-            this.linkDNSv4A.Size = new System.Drawing.Size(15, 20);
-            this.linkDNSv4A.TabIndex = 112;
-            this.linkDNSv4A.TabStop = true;
-            this.linkDNSv4A.Tag = "themeable";
-            this.linkDNSv4A.Text = "-";
-            // 
-            // linkDNSv6
-            // 
-            this.linkDNSv6.AutoSize = true;
-            this.linkDNSv6.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkDNSv6.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.linkDNSv6.LinkColor = System.Drawing.Color.DodgerBlue;
-            this.linkDNSv6.Location = new System.Drawing.Point(106, 417);
-            this.linkDNSv6.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkDNSv6.Name = "linkDNSv6";
-            this.linkDNSv6.Size = new System.Drawing.Size(15, 20);
-            this.linkDNSv6.TabIndex = 111;
-            this.linkDNSv6.TabStop = true;
-            this.linkDNSv6.Tag = "themeable";
-            this.linkDNSv6.Text = "-";
-            // 
-            // linkDNSv4
-            // 
-            this.linkDNSv4.AutoSize = true;
-            this.linkDNSv4.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkDNSv4.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.linkDNSv4.LinkColor = System.Drawing.Color.DodgerBlue;
-            this.linkDNSv4.Location = new System.Drawing.Point(106, 360);
-            this.linkDNSv4.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkDNSv4.Name = "linkDNSv4";
-            this.linkDNSv4.Size = new System.Drawing.Size(15, 20);
-            this.linkDNSv4.TabIndex = 110;
-            this.linkDNSv4.TabStop = true;
-            this.linkDNSv4.Tag = "themeable";
-            this.linkDNSv4.Text = "-";
-            // 
-            // label3
-            // 
-            this.label3.AutoSize = true;
-            this.label3.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.ForeColor = System.Drawing.Color.Silver;
-            this.label3.Location = new System.Drawing.Point(24, 418);
-            this.label3.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(77, 20);
-            this.label3.TabIndex = 109;
-            this.label3.Tag = "";
-            this.label3.Text = "DNS IPv6:";
-            // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.ForeColor = System.Drawing.Color.Silver;
-            this.label1.Location = new System.Drawing.Point(24, 361);
-            this.label1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(78, 20);
-            this.label1.TabIndex = 108;
-            this.label1.Tag = "";
-            this.label1.Text = "DNS IPv4:";
-            // 
-            // btnOpenNetwork
-            // 
-            this.btnOpenNetwork.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnOpenNetwork.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnOpenNetwork.Location = new System.Drawing.Point(28, 521);
-            this.btnOpenNetwork.Margin = new System.Windows.Forms.Padding(2);
-            this.btnOpenNetwork.Name = "btnOpenNetwork";
-            this.btnOpenNetwork.Size = new System.Drawing.Size(260, 29);
-            this.btnOpenNetwork.TabIndex = 105;
-            this.btnOpenNetwork.Text = "Open Network Connections";
-            this.btnOpenNetwork.Click += new System.EventHandler(this.btnOpenNetwork_Click);
-            // 
-            // flushCacheB
-            // 
-            this.flushCacheB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.flushCacheB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.flushCacheB.Location = new System.Drawing.Point(28, 488);
-            this.flushCacheB.Margin = new System.Windows.Forms.Padding(2);
-            this.flushCacheB.Name = "flushCacheB";
-            this.flushCacheB.Size = new System.Drawing.Size(260, 29);
-            this.flushCacheB.TabIndex = 104;
-            this.flushCacheB.Text = "Flush DNS cache";
-            this.flushCacheB.Click += new System.EventHandler(this.flushCacheB_Click);
-            // 
-            // boxAdapter
-            // 
-            this.boxAdapter.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(40)))));
-            this.boxAdapter.BorderColor = System.Drawing.Color.Blue;
-            this.boxAdapter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.boxAdapter.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.boxAdapter.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.boxAdapter.ForeColor = System.Drawing.Color.White;
-            this.boxAdapter.FormattingEnabled = true;
-            this.boxAdapter.Location = new System.Drawing.Point(28, 50);
-            this.boxAdapter.Name = "boxAdapter";
-            this.boxAdapter.Size = new System.Drawing.Size(660, 29);
-            this.boxAdapter.TabIndex = 107;
-            this.boxAdapter.Tag = "themeable";
-            // 
-            // boxDNS
-            // 
-            this.boxDNS.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(40)))));
-            this.boxDNS.BorderColor = System.Drawing.Color.Blue;
-            this.boxDNS.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.boxDNS.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.boxDNS.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.boxDNS.ForeColor = System.Drawing.Color.White;
-            this.boxDNS.FormattingEnabled = true;
-            this.boxDNS.Location = new System.Drawing.Point(28, 129);
-            this.boxDNS.Name = "boxDNS";
-            this.boxDNS.Size = new System.Drawing.Size(660, 29);
-            this.boxDNS.TabIndex = 106;
-            this.boxDNS.Tag = "themeable";
-            // 
-            // tabPage1
-            // 
-            this.tabPage1.AutoScroll = true;
-            this.tabPage1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.tabPage1.Controls.Add(this.btnExport);
-            this.tabPage1.Controls.Add(this.copyB);
-            this.tabPage1.Controls.Add(this.copyIPB);
-            this.tabPage1.Controls.Add(this.panel7);
-            this.tabPage1.Controls.Add(this.lblResults);
-            this.tabPage1.Controls.Add(this.btnShodan);
-            this.tabPage1.Controls.Add(this.btnPing);
-            this.tabPage1.Controls.Add(this.txtPingInput);
-            this.tabPage1.Controls.Add(this.lblPinger);
-            this.tabPage1.Controls.Add(this.pingerTitle);
-            this.tabPage1.Location = new System.Drawing.Point(4, 25);
-            this.tabPage1.Name = "tabPage1";
-            this.tabPage1.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.tabPage1.Size = new System.Drawing.Size(1260, 640);
-            this.tabPage1.TabIndex = 0;
-            this.tabPage1.Text = "Pinger";
-            // 
-            // btnExport
-            // 
-            this.btnExport.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnExport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnExport.Location = new System.Drawing.Point(27, 487);
-            this.btnExport.Margin = new System.Windows.Forms.Padding(2);
-            this.btnExport.Name = "btnExport";
-            this.btnExport.Size = new System.Drawing.Size(136, 29);
-            this.btnExport.TabIndex = 93;
-            this.btnExport.Text = "Export...";
-            this.btnExport.Click += new System.EventHandler(this.btnExport_Click);
-            // 
-            // copyB
-            // 
-            this.copyB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.copyB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.copyB.Location = new System.Drawing.Point(25, 144);
-            this.copyB.Margin = new System.Windows.Forms.Padding(2);
-            this.copyB.Name = "copyB";
-            this.copyB.Size = new System.Drawing.Size(185, 31);
-            this.copyB.TabIndex = 92;
-            this.copyB.Text = "Copy IP";
-            this.copyB.Click += new System.EventHandler(this.copyB_Click);
-            // 
-            // copyIPB
-            // 
-            this.copyIPB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.copyIPB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.copyIPB.Location = new System.Drawing.Point(214, 144);
-            this.copyIPB.Margin = new System.Windows.Forms.Padding(2);
-            this.copyIPB.Name = "copyIPB";
-            this.copyIPB.Size = new System.Drawing.Size(185, 31);
-            this.copyIPB.TabIndex = 91;
-            this.copyIPB.Text = "Copy";
-            this.copyIPB.Click += new System.EventHandler(this.copyIPB_Click);
-            // 
-            // panel7
-            // 
-            this.panel7.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel7.Controls.Add(this.listPingResults);
-            this.panel7.Location = new System.Drawing.Point(27, 212);
-            this.panel7.Name = "panel7";
-            this.panel7.Size = new System.Drawing.Size(371, 270);
-            this.panel7.TabIndex = 90;
-            // 
-            // listPingResults
-            // 
-            this.listPingResults.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.listPingResults.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.listPingResults.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.listPingResults.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawVariable;
-            this.listPingResults.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.listPingResults.ForeColor = System.Drawing.Color.White;
-            this.listPingResults.FormattingEnabled = true;
-            this.listPingResults.HorizontalScrollbar = true;
-            this.listPingResults.ItemHeight = 21;
-            this.listPingResults.Location = new System.Drawing.Point(0, 0);
-            this.listPingResults.Margin = new System.Windows.Forms.Padding(2);
-            this.listPingResults.Name = "listPingResults";
-            this.listPingResults.Size = new System.Drawing.Size(369, 268);
-            this.listPingResults.TabIndex = 79;
-            // 
-            // lblResults
-            // 
-            this.lblResults.AutoSize = true;
-            this.lblResults.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblResults.ForeColor = System.Drawing.Color.Silver;
-            this.lblResults.Location = new System.Drawing.Point(23, 192);
-            this.lblResults.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.lblResults.Name = "lblResults";
-            this.lblResults.Size = new System.Drawing.Size(54, 19);
-            this.lblResults.TabIndex = 89;
-            this.lblResults.Tag = "";
-            this.lblResults.Text = "Results";
-            // 
-            // btnShodan
-            // 
-            this.btnShodan.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnShodan.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnShodan.Location = new System.Drawing.Point(25, 109);
-            this.btnShodan.Margin = new System.Windows.Forms.Padding(2);
-            this.btnShodan.Name = "btnShodan";
-            this.btnShodan.Size = new System.Drawing.Size(185, 31);
-            this.btnShodan.TabIndex = 88;
-            this.btnShodan.Text = "Check on SHODAN.io";
-            this.btnShodan.Click += new System.EventHandler(this.btnShodan_Click);
-            // 
-            // btnPing
-            // 
-            this.btnPing.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnPing.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnPing.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.btnPing.Location = new System.Drawing.Point(214, 109);
-            this.btnPing.Margin = new System.Windows.Forms.Padding(2);
-            this.btnPing.Name = "btnPing";
-            this.btnPing.Size = new System.Drawing.Size(185, 31);
-            this.btnPing.TabIndex = 87;
-            this.btnPing.Text = "Ping";
-            this.btnPing.Click += new System.EventHandler(this.btnPing_Click);
-            // 
-            // txtPingInput
-            // 
-            this.txtPingInput.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtPingInput.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtPingInput.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtPingInput.ForeColor = System.Drawing.Color.White;
-            this.txtPingInput.Location = new System.Drawing.Point(25, 76);
-            this.txtPingInput.Margin = new System.Windows.Forms.Padding(2);
-            this.txtPingInput.Name = "txtPingInput";
-            this.txtPingInput.Size = new System.Drawing.Size(374, 29);
-            this.txtPingInput.TabIndex = 85;
-            this.txtPingInput.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.txtPingInput.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtPingInput_KeyDown);
-            // 
-            // lblPinger
-            // 
-            this.lblPinger.AutoSize = true;
-            this.lblPinger.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblPinger.ForeColor = System.Drawing.Color.Silver;
-            this.lblPinger.Location = new System.Drawing.Point(22, 53);
-            this.lblPinger.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.lblPinger.Name = "lblPinger";
-            this.lblPinger.Size = new System.Drawing.Size(122, 19);
-            this.lblPinger.TabIndex = 86;
-            this.lblPinger.Tag = "";
-            this.lblPinger.Text = "IP / Domain name";
-            // 
-            // pingerTitle
-            // 
-            this.pingerTitle.AutoSize = true;
-            this.pingerTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.pingerTitle.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.pingerTitle.Location = new System.Drawing.Point(5, 3);
-            this.pingerTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.pingerTitle.Name = "pingerTitle";
-            this.pingerTitle.Size = new System.Drawing.Size(393, 28);
-            this.pingerTitle.TabIndex = 84;
-            this.pingerTitle.Tag = "themeable";
-            this.pingerTitle.Text = "Ping IP addresses and assess your latency";
-            // 
-            // hostsEditorTab
-            // 
-            this.hostsEditorTab.AutoScroll = true;
-            this.hostsEditorTab.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.hostsEditorTab.Controls.Add(this.panel4);
-            this.hostsEditorTab.Controls.Add(this.hostsTitle);
-            this.hostsEditorTab.Controls.Add(this.linkLocate);
-            this.hostsEditorTab.Location = new System.Drawing.Point(4, 25);
-            this.hostsEditorTab.Margin = new System.Windows.Forms.Padding(2);
-            this.hostsEditorTab.Name = "hostsEditorTab";
-            this.hostsEditorTab.Padding = new System.Windows.Forms.Padding(2);
-            this.hostsEditorTab.Size = new System.Drawing.Size(1274, 675);
-            this.hostsEditorTab.TabIndex = 9;
-            this.hostsEditorTab.Text = "Hosts";
-            // 
-            // panel4
-            // 
-            this.panel4.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.panel4.AutoScroll = true;
-            this.panel4.Controls.Add(this.chkIncludeWww);
-            this.panel4.Controls.Add(this.linkAdvancedEdit);
-            this.panel4.Controls.Add(this.linkRestoreDefault);
-            this.panel4.Controls.Add(this.lblLock);
-            this.panel4.Controls.Add(this.chkReadOnly);
-            this.panel4.Controls.Add(this.panelList);
-            this.panel4.Controls.Add(this.chkBlock);
-            this.panel4.Controls.Add(this.refreshHostsB);
-            this.panel4.Controls.Add(this.removeHostB);
-            this.panel4.Controls.Add(this.removeAllHostsB);
-            this.panel4.Controls.Add(this.addHostB);
-            this.panel4.Controls.Add(this.txtIP);
-            this.panel4.Controls.Add(this.txtDomain);
-            this.panel4.Controls.Add(this.lblDomain);
-            this.panel4.Controls.Add(this.lblIP);
-            this.panel4.Location = new System.Drawing.Point(6, 70);
-            this.panel4.Margin = new System.Windows.Forms.Padding(2);
-            this.panel4.Name = "panel4";
-            this.panel4.Size = new System.Drawing.Size(1002, 501);
-            this.panel4.TabIndex = 53;
-            // 
-            // chkIncludeWww
-            // 
-            this.chkIncludeWww.AutoSize = true;
-            this.chkIncludeWww.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.chkIncludeWww.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chkIncludeWww.ForeColor = System.Drawing.Color.White;
-            this.chkIncludeWww.Location = new System.Drawing.Point(329, 136);
-            this.chkIncludeWww.Margin = new System.Windows.Forms.Padding(2);
-            this.chkIncludeWww.Name = "chkIncludeWww";
-            this.chkIncludeWww.Size = new System.Drawing.Size(141, 25);
-            this.chkIncludeWww.TabIndex = 63;
-            this.chkIncludeWww.Text = "WWW CNAME";
-            this.chkIncludeWww.UseVisualStyleBackColor = false;
-            // 
-            // linkAdvancedEdit
-            // 
-            this.linkAdvancedEdit.ActiveLinkColor = System.Drawing.Color.WhiteSmoke;
-            this.linkAdvancedEdit.AutoSize = true;
-            this.linkAdvancedEdit.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkAdvancedEdit.ForeColor = System.Drawing.Color.Silver;
-            this.linkAdvancedEdit.LinkColor = System.Drawing.Color.Silver;
-            this.linkAdvancedEdit.Location = new System.Drawing.Point(323, 338);
-            this.linkAdvancedEdit.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkAdvancedEdit.Name = "linkAdvancedEdit";
-            this.linkAdvancedEdit.Size = new System.Drawing.Size(132, 21);
-            this.linkAdvancedEdit.TabIndex = 49;
-            this.linkAdvancedEdit.TabStop = true;
-            this.linkAdvancedEdit.Tag = "";
-            this.linkAdvancedEdit.Text = "Advanced editor";
-            this.linkAdvancedEdit.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.linkAdvancedEdit.VisitedLinkColor = System.Drawing.Color.Silver;
-            this.linkAdvancedEdit.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel3_LinkClicked);
-            // 
-            // linkRestoreDefault
-            // 
-            this.linkRestoreDefault.ActiveLinkColor = System.Drawing.Color.WhiteSmoke;
-            this.linkRestoreDefault.AutoSize = true;
-            this.linkRestoreDefault.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkRestoreDefault.ForeColor = System.Drawing.Color.Silver;
-            this.linkRestoreDefault.LinkColor = System.Drawing.Color.Silver;
-            this.linkRestoreDefault.Location = new System.Drawing.Point(323, 369);
-            this.linkRestoreDefault.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkRestoreDefault.Name = "linkRestoreDefault";
-            this.linkRestoreDefault.Size = new System.Drawing.Size(123, 21);
-            this.linkRestoreDefault.TabIndex = 51;
-            this.linkRestoreDefault.TabStop = true;
-            this.linkRestoreDefault.Tag = "";
-            this.linkRestoreDefault.Text = "Restore default";
-            this.linkRestoreDefault.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.linkRestoreDefault.VisitedLinkColor = System.Drawing.Color.Silver;
-            this.linkRestoreDefault.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel4_LinkClicked);
-            // 
-            // lblLock
-            // 
-            this.lblLock.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblLock.ForeColor = System.Drawing.Color.Silver;
-            this.lblLock.Location = new System.Drawing.Point(325, 234);
-            this.lblLock.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.lblLock.Name = "lblLock";
-            this.lblLock.Size = new System.Drawing.Size(315, 55);
-            this.lblLock.TabIndex = 62;
-            this.lblLock.Tag = "";
-            this.lblLock.Text = "Protect your HOSTS file by locking it.";
-            // 
-            // chkReadOnly
-            // 
-            this.chkReadOnly.AutoSize = true;
-            this.chkReadOnly.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.chkReadOnly.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chkReadOnly.ForeColor = System.Drawing.Color.White;
-            this.chkReadOnly.Location = new System.Drawing.Point(329, 207);
-            this.chkReadOnly.Margin = new System.Windows.Forms.Padding(2);
-            this.chkReadOnly.Name = "chkReadOnly";
-            this.chkReadOnly.Size = new System.Drawing.Size(110, 25);
-            this.chkReadOnly.TabIndex = 61;
-            this.chkReadOnly.Text = "Read-only";
-            this.chkReadOnly.UseVisualStyleBackColor = false;
-            this.chkReadOnly.CheckedChanged += new System.EventHandler(this.chkReadOnly_CheckedChanged);
-            // 
-            // panelList
-            // 
-            this.panelList.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panelList.Controls.Add(this.listHostEntries);
-            this.panelList.Location = new System.Drawing.Point(5, 3);
-            this.panelList.Name = "panelList";
-            this.panelList.Size = new System.Drawing.Size(312, 388);
-            this.panelList.TabIndex = 60;
-            // 
-            // listHostEntries
-            // 
-            this.listHostEntries.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.listHostEntries.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.listHostEntries.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.listHostEntries.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawVariable;
-            this.listHostEntries.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.listHostEntries.ForeColor = System.Drawing.Color.White;
-            this.listHostEntries.FormattingEnabled = true;
-            this.listHostEntries.HorizontalScrollbar = true;
-            this.listHostEntries.ItemHeight = 21;
-            this.listHostEntries.Location = new System.Drawing.Point(0, 0);
-            this.listHostEntries.Margin = new System.Windows.Forms.Padding(2);
-            this.listHostEntries.Name = "listHostEntries";
-            this.listHostEntries.Size = new System.Drawing.Size(310, 386);
-            this.listHostEntries.TabIndex = 52;
-            // 
-            // chkBlock
-            // 
-            this.chkBlock.AutoSize = true;
-            this.chkBlock.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.chkBlock.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.chkBlock.ForeColor = System.Drawing.Color.White;
-            this.chkBlock.Location = new System.Drawing.Point(329, 110);
-            this.chkBlock.Margin = new System.Windows.Forms.Padding(2);
-            this.chkBlock.Name = "chkBlock";
-            this.chkBlock.Size = new System.Drawing.Size(76, 25);
-            this.chkBlock.TabIndex = 59;
-            this.chkBlock.Text = "Block";
-            this.chkBlock.UseVisualStyleBackColor = false;
-            this.chkBlock.CheckedChanged += new System.EventHandler(this.chkBlock_CheckedChanged);
-            // 
-            // refreshHostsB
-            // 
-            this.refreshHostsB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.refreshHostsB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.refreshHostsB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.refreshHostsB.Location = new System.Drawing.Point(5, 395);
-            this.refreshHostsB.Margin = new System.Windows.Forms.Padding(2);
-            this.refreshHostsB.Name = "refreshHostsB";
-            this.refreshHostsB.Size = new System.Drawing.Size(152, 31);
-            this.refreshHostsB.TabIndex = 55;
-            this.refreshHostsB.Text = "Refresh";
-            this.refreshHostsB.UseVisualStyleBackColor = false;
-            this.refreshHostsB.Click += new System.EventHandler(this.button41_Click);
-            // 
-            // removeHostB
-            // 
-            this.removeHostB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.removeHostB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.removeHostB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.removeHostB.Location = new System.Drawing.Point(161, 395);
-            this.removeHostB.Margin = new System.Windows.Forms.Padding(2);
-            this.removeHostB.Name = "removeHostB";
-            this.removeHostB.Size = new System.Drawing.Size(156, 31);
-            this.removeHostB.TabIndex = 54;
-            this.removeHostB.Text = "Delete";
-            this.removeHostB.UseVisualStyleBackColor = false;
-            this.removeHostB.Click += new System.EventHandler(this.button42_Click);
-            // 
-            // removeAllHostsB
-            // 
-            this.removeAllHostsB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.removeAllHostsB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.removeAllHostsB.Enabled = false;
-            this.removeAllHostsB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.removeAllHostsB.Location = new System.Drawing.Point(161, 430);
-            this.removeAllHostsB.Margin = new System.Windows.Forms.Padding(2);
-            this.removeAllHostsB.Name = "removeAllHostsB";
-            this.removeAllHostsB.Size = new System.Drawing.Size(156, 31);
-            this.removeAllHostsB.TabIndex = 53;
-            this.removeAllHostsB.Text = "Delete all";
-            this.removeAllHostsB.UseVisualStyleBackColor = false;
-            this.removeAllHostsB.Visible = false;
-            this.removeAllHostsB.Click += new System.EventHandler(this.button46_Click);
-            // 
-            // addHostB
-            // 
-            this.addHostB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.addHostB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.addHostB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.addHostB.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.addHostB.Location = new System.Drawing.Point(511, 110);
-            this.addHostB.Margin = new System.Windows.Forms.Padding(2);
-            this.addHostB.Name = "addHostB";
-            this.addHostB.Size = new System.Drawing.Size(127, 31);
-            this.addHostB.TabIndex = 57;
-            this.addHostB.Text = "Add";
-            this.addHostB.UseVisualStyleBackColor = false;
-            this.addHostB.Click += new System.EventHandler(this.button47_Click);
-            // 
-            // txtIP
-            // 
-            this.txtIP.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtIP.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtIP.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtIP.ForeColor = System.Drawing.Color.White;
-            this.txtIP.Location = new System.Drawing.Point(328, 23);
-            this.txtIP.Margin = new System.Windows.Forms.Padding(2);
-            this.txtIP.Name = "txtIP";
-            this.txtIP.Size = new System.Drawing.Size(310, 29);
-            this.txtIP.TabIndex = 0;
-            this.txtIP.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            // 
-            // txtDomain
-            // 
-            this.txtDomain.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtDomain.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtDomain.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtDomain.ForeColor = System.Drawing.Color.White;
-            this.txtDomain.Location = new System.Drawing.Point(328, 77);
-            this.txtDomain.Margin = new System.Windows.Forms.Padding(2);
-            this.txtDomain.Name = "txtDomain";
-            this.txtDomain.Size = new System.Drawing.Size(310, 29);
-            this.txtDomain.TabIndex = 1;
-            this.txtDomain.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            // 
-            // lblDomain
-            // 
-            this.lblDomain.AutoSize = true;
-            this.lblDomain.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblDomain.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.lblDomain.Location = new System.Drawing.Point(323, 54);
-            this.lblDomain.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.lblDomain.Name = "lblDomain";
-            this.lblDomain.Size = new System.Drawing.Size(66, 21);
-            this.lblDomain.TabIndex = 55;
-            this.lblDomain.Tag = "themeable";
-            this.lblDomain.Text = "Domain";
-            // 
-            // lblIP
-            // 
-            this.lblIP.AutoSize = true;
-            this.lblIP.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblIP.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.lblIP.Location = new System.Drawing.Point(323, 0);
-            this.lblIP.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.lblIP.Name = "lblIP";
-            this.lblIP.Size = new System.Drawing.Size(85, 21);
-            this.lblIP.TabIndex = 53;
-            this.lblIP.Tag = "themeable";
-            this.lblIP.Text = "IP address";
-            // 
-            // hostsTitle
-            // 
-            this.hostsTitle.AutoSize = true;
-            this.hostsTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.hostsTitle.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.hostsTitle.Location = new System.Drawing.Point(6, 10);
-            this.hostsTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.hostsTitle.Name = "hostsTitle";
-            this.hostsTitle.Size = new System.Drawing.Size(182, 28);
-            this.hostsTitle.TabIndex = 3;
-            this.hostsTitle.Tag = "themeable";
-            this.hostsTitle.Text = "Edit your hosts file";
-            // 
-            // linkLocate
-            // 
-            this.linkLocate.ActiveLinkColor = System.Drawing.Color.WhiteSmoke;
-            this.linkLocate.AutoSize = true;
-            this.linkLocate.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkLocate.ForeColor = System.Drawing.Color.Silver;
-            this.linkLocate.LinkColor = System.Drawing.Color.Silver;
-            this.linkLocate.Location = new System.Drawing.Point(8, 38);
-            this.linkLocate.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkLocate.Name = "linkLocate";
-            this.linkLocate.Size = new System.Drawing.Size(59, 21);
-            this.linkLocate.TabIndex = 47;
-            this.linkLocate.TabStop = true;
-            this.linkLocate.Tag = "";
-            this.linkLocate.Text = "Locate";
-            this.linkLocate.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.linkLocate.VisitedLinkColor = System.Drawing.Color.Silver;
-            this.linkLocate.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel2_LinkClicked);
-            // 
-            // registryFixerTab
-            // 
-            this.registryFixerTab.AutoScroll = true;
-            this.registryFixerTab.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.registryFixerTab.Controls.Add(this.panel2);
-            this.registryFixerTab.Controls.Add(this.registryTitle);
-            this.registryFixerTab.Location = new System.Drawing.Point(4, 25);
-            this.registryFixerTab.Margin = new System.Windows.Forms.Padding(2);
-            this.registryFixerTab.Name = "registryFixerTab";
-            this.registryFixerTab.Padding = new System.Windows.Forms.Padding(2);
-            this.registryFixerTab.Size = new System.Drawing.Size(1274, 675);
-            this.registryFixerTab.TabIndex = 8;
-            this.registryFixerTab.Text = "Registry";
-            // 
-            // panel2
-            // 
-            this.panel2.AutoScroll = true;
-            this.panel2.Controls.Add(this.regFixB);
-            this.panel2.Controls.Add(this.regLbl);
-            this.panel2.Controls.Add(this.checkRestartExplorer);
-            this.panel2.Controls.Add(this.checkRegistryEditor);
-            this.panel2.Controls.Add(this.checkEnableAll);
-            this.panel2.Controls.Add(this.checkContextMenu);
-            this.panel2.Controls.Add(this.checkTaskManager);
-            this.panel2.Controls.Add(this.checkCommandPrompt);
-            this.panel2.Controls.Add(this.checkFirewall);
-            this.panel2.Controls.Add(this.checkRunDialog);
-            this.panel2.Controls.Add(this.checkFolderOptions);
-            this.panel2.Controls.Add(this.checkControlPanel);
-            this.panel2.Location = new System.Drawing.Point(11, 40);
-            this.panel2.Margin = new System.Windows.Forms.Padding(2);
-            this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(755, 286);
-            this.panel2.TabIndex = 48;
-            // 
-            // regFixB
-            // 
-            this.regFixB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.regFixB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.regFixB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.regFixB.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.regFixB.Location = new System.Drawing.Point(29, 252);
-            this.regFixB.Margin = new System.Windows.Forms.Padding(2);
-            this.regFixB.Name = "regFixB";
-            this.regFixB.Size = new System.Drawing.Size(154, 31);
-            this.regFixB.TabIndex = 49;
-            this.regFixB.Text = "Fix";
-            this.regFixB.UseVisualStyleBackColor = false;
-            this.regFixB.Click += new System.EventHandler(this.button33_Click);
-            // 
-            // regLbl
-            // 
-            this.regLbl.AutoSize = true;
-            this.regLbl.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.regLbl.ForeColor = System.Drawing.Color.Silver;
-            this.regLbl.Location = new System.Drawing.Point(94, 208);
-            this.regLbl.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.regLbl.Name = "regLbl";
-            this.regLbl.Size = new System.Drawing.Size(236, 21);
-            this.regLbl.TabIndex = 51;
-            this.regLbl.Tag = "";
-            this.regLbl.Text = "(some changes might need this)";
-            this.regLbl.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // checkRestartExplorer
-            // 
-            this.checkRestartExplorer.AutoSize = true;
-            this.checkRestartExplorer.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkRestartExplorer.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkRestartExplorer.ForeColor = System.Drawing.Color.White;
-            this.checkRestartExplorer.Location = new System.Drawing.Point(29, 181);
-            this.checkRestartExplorer.Margin = new System.Windows.Forms.Padding(2);
-            this.checkRestartExplorer.Name = "checkRestartExplorer";
-            this.checkRestartExplorer.Size = new System.Drawing.Size(313, 25);
-            this.checkRestartExplorer.TabIndex = 50;
-            this.checkRestartExplorer.Tag = "";
-            this.checkRestartExplorer.Text = "Also restart Explorer to apply changes";
-            this.checkRestartExplorer.UseVisualStyleBackColor = false;
-            // 
-            // checkRegistryEditor
-            // 
-            this.checkRegistryEditor.AutoSize = true;
-            this.checkRegistryEditor.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkRegistryEditor.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkRegistryEditor.ForeColor = System.Drawing.Color.White;
-            this.checkRegistryEditor.Location = new System.Drawing.Point(291, 136);
-            this.checkRegistryEditor.Margin = new System.Windows.Forms.Padding(2);
-            this.checkRegistryEditor.Name = "checkRegistryEditor";
-            this.checkRegistryEditor.Size = new System.Drawing.Size(145, 25);
-            this.checkRegistryEditor.TabIndex = 38;
-            this.checkRegistryEditor.Text = "Registry Editor";
-            this.checkRegistryEditor.UseVisualStyleBackColor = false;
-            // 
-            // checkEnableAll
-            // 
-            this.checkEnableAll.AutoSize = true;
-            this.checkEnableAll.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkEnableAll.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkEnableAll.ForeColor = System.Drawing.Color.White;
-            this.checkEnableAll.Location = new System.Drawing.Point(29, 14);
-            this.checkEnableAll.Margin = new System.Windows.Forms.Padding(2);
-            this.checkEnableAll.Name = "checkEnableAll";
-            this.checkEnableAll.Size = new System.Drawing.Size(104, 25);
-            this.checkEnableAll.TabIndex = 35;
-            this.checkEnableAll.Tag = "";
-            this.checkEnableAll.Text = "Enable all";
-            this.checkEnableAll.UseVisualStyleBackColor = false;
-            this.checkEnableAll.CheckedChanged += new System.EventHandler(this.checkEnableAll_CheckedChanged);
-            // 
-            // checkContextMenu
-            // 
-            this.checkContextMenu.AutoSize = true;
-            this.checkContextMenu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkContextMenu.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkContextMenu.ForeColor = System.Drawing.Color.White;
-            this.checkContextMenu.Location = new System.Drawing.Point(291, 75);
-            this.checkContextMenu.Margin = new System.Windows.Forms.Padding(2);
-            this.checkContextMenu.Name = "checkContextMenu";
-            this.checkContextMenu.Size = new System.Drawing.Size(158, 25);
-            this.checkContextMenu.TabIndex = 43;
-            this.checkContextMenu.Text = "Right Click menu";
-            this.checkContextMenu.UseVisualStyleBackColor = false;
-            // 
-            // checkTaskManager
-            // 
-            this.checkTaskManager.AutoSize = true;
-            this.checkTaskManager.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkTaskManager.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkTaskManager.ForeColor = System.Drawing.Color.White;
-            this.checkTaskManager.Location = new System.Drawing.Point(55, 45);
-            this.checkTaskManager.Margin = new System.Windows.Forms.Padding(2);
-            this.checkTaskManager.Name = "checkTaskManager";
-            this.checkTaskManager.Size = new System.Drawing.Size(135, 25);
-            this.checkTaskManager.TabIndex = 36;
-            this.checkTaskManager.Text = "Task Manager";
-            this.checkTaskManager.UseVisualStyleBackColor = false;
-            // 
-            // checkCommandPrompt
-            // 
-            this.checkCommandPrompt.AutoSize = true;
-            this.checkCommandPrompt.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkCommandPrompt.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkCommandPrompt.ForeColor = System.Drawing.Color.White;
-            this.checkCommandPrompt.Location = new System.Drawing.Point(55, 75);
-            this.checkCommandPrompt.Margin = new System.Windows.Forms.Padding(2);
-            this.checkCommandPrompt.Name = "checkCommandPrompt";
-            this.checkCommandPrompt.Size = new System.Drawing.Size(170, 25);
-            this.checkCommandPrompt.TabIndex = 42;
-            this.checkCommandPrompt.Text = "Command Prompt";
-            this.checkCommandPrompt.UseVisualStyleBackColor = false;
-            // 
-            // checkFirewall
-            // 
-            this.checkFirewall.AutoSize = true;
-            this.checkFirewall.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkFirewall.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkFirewall.ForeColor = System.Drawing.Color.White;
-            this.checkFirewall.Location = new System.Drawing.Point(291, 106);
-            this.checkFirewall.Margin = new System.Windows.Forms.Padding(2);
-            this.checkFirewall.Name = "checkFirewall";
-            this.checkFirewall.Size = new System.Drawing.Size(162, 25);
-            this.checkFirewall.TabIndex = 37;
-            this.checkFirewall.Text = "Windows Firewall";
-            this.checkFirewall.UseVisualStyleBackColor = false;
-            // 
-            // checkRunDialog
-            // 
-            this.checkRunDialog.AutoSize = true;
-            this.checkRunDialog.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkRunDialog.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkRunDialog.ForeColor = System.Drawing.Color.White;
-            this.checkRunDialog.Location = new System.Drawing.Point(291, 45);
-            this.checkRunDialog.Margin = new System.Windows.Forms.Padding(2);
-            this.checkRunDialog.Name = "checkRunDialog";
-            this.checkRunDialog.Size = new System.Drawing.Size(115, 25);
-            this.checkRunDialog.TabIndex = 41;
-            this.checkRunDialog.Text = "Run Dialog";
-            this.checkRunDialog.UseVisualStyleBackColor = false;
-            // 
-            // checkFolderOptions
-            // 
-            this.checkFolderOptions.AutoSize = true;
-            this.checkFolderOptions.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkFolderOptions.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkFolderOptions.ForeColor = System.Drawing.Color.White;
-            this.checkFolderOptions.Location = new System.Drawing.Point(55, 136);
-            this.checkFolderOptions.Margin = new System.Windows.Forms.Padding(2);
-            this.checkFolderOptions.Name = "checkFolderOptions";
-            this.checkFolderOptions.Size = new System.Drawing.Size(145, 25);
-            this.checkFolderOptions.TabIndex = 39;
-            this.checkFolderOptions.Text = "Folder Options";
-            this.checkFolderOptions.UseVisualStyleBackColor = false;
-            // 
-            // checkControlPanel
-            // 
-            this.checkControlPanel.AutoSize = true;
-            this.checkControlPanel.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkControlPanel.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.checkControlPanel.ForeColor = System.Drawing.Color.White;
-            this.checkControlPanel.Location = new System.Drawing.Point(55, 106);
-            this.checkControlPanel.Margin = new System.Windows.Forms.Padding(2);
-            this.checkControlPanel.Name = "checkControlPanel";
-            this.checkControlPanel.Size = new System.Drawing.Size(134, 25);
-            this.checkControlPanel.TabIndex = 40;
-            this.checkControlPanel.Text = "Control Panel";
-            this.checkControlPanel.UseVisualStyleBackColor = false;
-            // 
-            // registryTitle
-            // 
-            this.registryTitle.AutoSize = true;
-            this.registryTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.registryTitle.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.registryTitle.Location = new System.Drawing.Point(6, 10);
-            this.registryTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.registryTitle.Name = "registryTitle";
-            this.registryTitle.Size = new System.Drawing.Size(260, 28);
-            this.registryTitle.TabIndex = 47;
-            this.registryTitle.Tag = "themeable";
-            this.registryTitle.Text = "Fix common registry issues";
-            // 
-            // indiciumTab
-            // 
-            this.indiciumTab.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.indiciumTab.Controls.Add(this.panel12);
-            this.indiciumTab.Controls.Add(this.panel11);
-            this.indiciumTab.Location = new System.Drawing.Point(4, 25);
-            this.indiciumTab.Name = "indiciumTab";
-            this.indiciumTab.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
-            this.indiciumTab.Size = new System.Drawing.Size(1274, 675);
-            this.indiciumTab.TabIndex = 14;
-            this.indiciumTab.Text = "Hardware";
-            // 
-            // panel12
-            // 
-            this.panel12.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel12.Controls.Add(this.specsTree);
-            this.panel12.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel12.Location = new System.Drawing.Point(3, 56);
-            this.panel12.Name = "panel12";
-            this.panel12.Size = new System.Drawing.Size(1029, 563);
-            this.panel12.TabIndex = 2;
-            // 
-            // specsTree
-            // 
-            this.specsTree.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.specsTree.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.specsTree.ContextMenuStrip = this.indiciumMenu;
-            this.specsTree.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.specsTree.DrawMode = System.Windows.Forms.TreeViewDrawMode.OwnerDrawAll;
-            this.specsTree.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.specsTree.ForeColor = System.Drawing.Color.White;
-            this.specsTree.Location = new System.Drawing.Point(0, 0);
-            this.specsTree.Name = "specsTree";
-            treeNode1.ImageIndex = 0;
-            treeNode1.Name = "cpu";
-            treeNode1.SelectedImageIndex = 0;
-            treeNode1.Text = "Processors";
-            treeNode2.ImageIndex = 1;
-            treeNode2.Name = "ram";
-            treeNode2.SelectedImageIndex = 1;
-            treeNode2.Text = "Memory";
-            treeNode3.ImageIndex = 2;
-            treeNode3.Name = "gpu";
-            treeNode3.SelectedImageIndex = 2;
-            treeNode3.Text = "Graphics";
-            treeNode4.ImageIndex = 3;
-            treeNode4.Name = "mobo";
-            treeNode4.SelectedImageIndex = 3;
-            treeNode4.Text = "Motherboard";
-            treeNode5.ImageIndex = 4;
-            treeNode5.Name = "disk";
-            treeNode5.SelectedImageIndex = 4;
-            treeNode5.Text = "Storage";
-            treeNode6.ImageIndex = 5;
-            treeNode6.Name = "inet";
-            treeNode6.SelectedImageIndex = 5;
-            treeNode6.Text = "Network Adapters";
-            treeNode7.ImageIndex = 6;
-            treeNode7.Name = "audio";
-            treeNode7.SelectedImageIndex = 6;
-            treeNode7.Text = "Audio";
-            treeNode8.ImageIndex = 7;
-            treeNode8.Name = "dev";
-            treeNode8.SelectedImageIndex = 7;
-            treeNode8.Text = "Peripherals";
-            this.specsTree.Nodes.AddRange(new System.Windows.Forms.TreeNode[] {
-            treeNode1,
-            treeNode2,
-            treeNode3,
-            treeNode4,
-            treeNode5,
-            treeNode6,
-            treeNode7,
-            treeNode8});
-            this.specsTree.Size = new System.Drawing.Size(1027, 561);
-            this.specsTree.TabIndex = 0;
-            this.specsTree.NodeMouseClick += new System.Windows.Forms.TreeNodeMouseClickEventHandler(this.specsTree_NodeMouseClick);
-            // 
-            // indiciumMenu
-            // 
-            this.indiciumMenu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(10)))), ((int)(((byte)(10)))));
-            this.indiciumMenu.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.indiciumMenu.ImageScalingSize = new System.Drawing.Size(20, 20);
-            this.indiciumMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.toolHWCopy,
-            this.toolHWGoogle,
-            this.toolHWDuck});
-            this.indiciumMenu.Name = "launcherMenu";
-            this.indiciumMenu.RenderMode = System.Windows.Forms.ToolStripRenderMode.System;
-            this.indiciumMenu.ShowImageMargin = false;
-            this.indiciumMenu.Size = new System.Drawing.Size(223, 76);
-            // 
-            // toolHWCopy
-            // 
-            this.toolHWCopy.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.toolHWCopy.ForeColor = System.Drawing.Color.White;
-            this.toolHWCopy.Name = "toolHWCopy";
-            this.toolHWCopy.Size = new System.Drawing.Size(222, 24);
-            this.toolHWCopy.Text = "Copy";
-            this.toolHWCopy.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.toolHWCopy.Click += new System.EventHandler(this.toolStripMenuItem1_Click);
-            // 
-            // toolHWGoogle
-            // 
-            this.toolHWGoogle.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.toolHWGoogle.ForeColor = System.Drawing.Color.White;
-            this.toolHWGoogle.Name = "toolHWGoogle";
-            this.toolHWGoogle.Size = new System.Drawing.Size(222, 24);
-            this.toolHWGoogle.Text = "Search with Google...";
-            this.toolHWGoogle.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.toolHWGoogle.Click += new System.EventHandler(this.toolStripMenuItem2_Click);
-            // 
-            // toolHWDuck
-            // 
-            this.toolHWDuck.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.toolHWDuck.ForeColor = System.Drawing.Color.White;
-            this.toolHWDuck.Name = "toolHWDuck";
-            this.toolHWDuck.Size = new System.Drawing.Size(222, 24);
-            this.toolHWDuck.Text = "Search with DuckDuckGo...";
-            this.toolHWDuck.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.toolHWDuck.Click += new System.EventHandler(this.toolStripMenuItem3_Click);
-            // 
-            // panel11
-            // 
-            this.panel11.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel11.Controls.Add(this.btnCopyHW);
-            this.panel11.Controls.Add(this.btnSaveHW);
-            this.panel11.Controls.Add(this.hwDetailed);
-            this.panel11.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panel11.Location = new System.Drawing.Point(3, 3);
-            this.panel11.Name = "panel11";
-            this.panel11.Size = new System.Drawing.Size(1029, 53);
-            this.panel11.TabIndex = 1;
-            // 
-            // btnCopyHW
-            // 
-            this.btnCopyHW.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnCopyHW.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.btnCopyHW.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCopyHW.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCopyHW.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCopyHW.Location = new System.Drawing.Point(879, 14);
-            this.btnCopyHW.Margin = new System.Windows.Forms.Padding(2);
-            this.btnCopyHW.Name = "btnCopyHW";
-            this.btnCopyHW.Size = new System.Drawing.Size(146, 24);
-            this.btnCopyHW.TabIndex = 163;
-            this.btnCopyHW.Text = "Copy";
-            this.btnCopyHW.UseVisualStyleBackColor = false;
-            this.btnCopyHW.Click += new System.EventHandler(this.btnCopyHW_Click);
-            // 
-            // btnSaveHW
-            // 
-            this.btnSaveHW.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnSaveHW.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.btnSaveHW.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnSaveHW.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSaveHW.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSaveHW.Location = new System.Drawing.Point(727, 14);
-            this.btnSaveHW.Margin = new System.Windows.Forms.Padding(2);
-            this.btnSaveHW.Name = "btnSaveHW";
-            this.btnSaveHW.Size = new System.Drawing.Size(146, 24);
-            this.btnSaveHW.TabIndex = 162;
-            this.btnSaveHW.Text = "Save";
-            this.btnSaveHW.UseVisualStyleBackColor = false;
-            this.btnSaveHW.Click += new System.EventHandler(this.btnSaveHW_Click);
-            // 
-            // hwDetailed
-            // 
-            this.hwDetailed.AccessibleName = "Detailed View";
-            this.hwDetailed.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.hwDetailed.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.hwDetailed.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.hwDetailed.ForeColor = System.Drawing.Color.White;
-            this.hwDetailed.LabelText = "Detailed View";
-            this.hwDetailed.Location = new System.Drawing.Point(5, 5);
-            this.hwDetailed.Margin = new System.Windows.Forms.Padding(6, 6, 6, 6);
-            this.hwDetailed.Name = "hwDetailed";
-            this.hwDetailed.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.hwDetailed.Size = new System.Drawing.Size(374, 42);
-            this.hwDetailed.TabIndex = 89;
-            this.hwDetailed.Tag = "themeable";
-            this.hwDetailed.ToggleChecked = true;
-            this.hwDetailed.ToggleClicked += new System.EventHandler(this.hwDetailed_ToggleClicked);
-            // 
-            // integratorTab
-            // 
-            this.integratorTab.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.integratorTab.Controls.Add(this.synapse);
-            this.integratorTab.Location = new System.Drawing.Point(4, 25);
-            this.integratorTab.Margin = new System.Windows.Forms.Padding(2);
-            this.integratorTab.Name = "integratorTab";
-            this.integratorTab.Padding = new System.Windows.Forms.Padding(2);
-            this.integratorTab.Size = new System.Drawing.Size(1274, 675);
-            this.integratorTab.TabIndex = 10;
-            this.integratorTab.Text = "Integrator";
-            // 
-            // synapse
-            // 
-            this.synapse.Controls.Add(this.integratorInfoTab);
-            this.synapse.Controls.Add(this.tabPage8);
-            this.synapse.Controls.Add(this.tabPage9);
-            this.synapse.Controls.Add(this.tabPage10);
-            this.synapse.Controls.Add(this.tabPage11);
-            this.synapse.Controls.Add(this.tabPage4);
-            this.synapse.Controls.Add(this.tabPage3);
-            this.synapse.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.synapse.Location = new System.Drawing.Point(2, 2);
-            this.synapse.Margin = new System.Windows.Forms.Padding(0);
-            this.synapse.Multiline = true;
-            this.synapse.Name = "synapse";
-            this.synapse.Padding = new System.Drawing.Point(0, 0);
-            this.synapse.SelectedIndex = 0;
-            this.synapse.Size = new System.Drawing.Size(1031, 618);
-            this.synapse.SizeMode = System.Windows.Forms.TabSizeMode.Fixed;
-            this.synapse.TabIndex = 0;
-            // 
-            // integratorInfoTab
-            // 
-            this.integratorInfoTab.AutoScroll = true;
-            this.integratorInfoTab.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.integratorInfoTab.Controls.Add(this.integrator7);
-            this.integratorInfoTab.Controls.Add(this.integrator6);
-            this.integratorInfoTab.Controls.Add(this.integrator5);
-            this.integratorInfoTab.Controls.Add(this.integrator4);
-            this.integratorInfoTab.Controls.Add(this.integrator3);
-            this.integratorInfoTab.Controls.Add(this.integrator2);
-            this.integratorInfoTab.Controls.Add(this.integrator1);
-            this.integratorInfoTab.Location = new System.Drawing.Point(4, 25);
-            this.integratorInfoTab.Margin = new System.Windows.Forms.Padding(2);
-            this.integratorInfoTab.Name = "integratorInfoTab";
-            this.integratorInfoTab.Padding = new System.Windows.Forms.Padding(2);
-            this.integratorInfoTab.Size = new System.Drawing.Size(1023, 589);
-            this.integratorInfoTab.TabIndex = 0;
-            this.integratorInfoTab.Text = "Info";
-            // 
-            // integrator7
-            // 
-            this.integrator7.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.integrator7.ForeColor = System.Drawing.Color.Silver;
-            this.integrator7.Location = new System.Drawing.Point(6, 225);
-            this.integrator7.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.integrator7.Name = "integrator7";
-            this.integrator7.Size = new System.Drawing.Size(763, 309);
-            this.integrator7.TabIndex = 10;
-            this.integrator7.Tag = "";
-            this.integrator7.Text = resources.GetString("integrator7.Text");
-            // 
-            // integrator6
-            // 
-            this.integrator6.AutoSize = true;
-            this.integrator6.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.integrator6.ForeColor = System.Drawing.Color.Silver;
-            this.integrator6.Location = new System.Drawing.Point(38, 183);
-            this.integrator6.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.integrator6.Name = "integrator6";
-            this.integrator6.Size = new System.Drawing.Size(103, 21);
-            this.integrator6.TabIndex = 9;
-            this.integrator6.Tag = "";
-            this.integrator6.Text = "• Commands";
-            // 
-            // integrator5
-            // 
-            this.integrator5.AutoSize = true;
-            this.integrator5.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.integrator5.ForeColor = System.Drawing.Color.Silver;
-            this.integrator5.Location = new System.Drawing.Point(38, 158);
-            this.integrator5.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.integrator5.Name = "integrator5";
-            this.integrator5.Size = new System.Drawing.Size(133, 21);
-            this.integrator5.TabIndex = 8;
-            this.integrator5.Tag = "";
-            this.integrator5.Text = "• Any type of file";
-            // 
-            // integrator4
-            // 
-            this.integrator4.AutoSize = true;
-            this.integrator4.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.integrator4.ForeColor = System.Drawing.Color.Silver;
-            this.integrator4.Location = new System.Drawing.Point(38, 132);
-            this.integrator4.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.integrator4.Name = "integrator4";
-            this.integrator4.Size = new System.Drawing.Size(156, 21);
-            this.integrator4.TabIndex = 7;
-            this.integrator4.Tag = "";
-            this.integrator4.Text = "• Links to webpages";
-            // 
-            // integrator3
-            // 
-            this.integrator3.AutoSize = true;
-            this.integrator3.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.integrator3.ForeColor = System.Drawing.Color.Silver;
-            this.integrator3.Location = new System.Drawing.Point(38, 106);
-            this.integrator3.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.integrator3.Name = "integrator3";
-            this.integrator3.Size = new System.Drawing.Size(167, 21);
-            this.integrator3.TabIndex = 6;
-            this.integrator3.Tag = "";
-            this.integrator3.Text = "• Shortcuts to folders";
-            // 
-            // integrator2
-            // 
-            this.integrator2.AutoSize = true;
-            this.integrator2.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.integrator2.ForeColor = System.Drawing.Color.Silver;
-            this.integrator2.Location = new System.Drawing.Point(38, 81);
-            this.integrator2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.integrator2.Name = "integrator2";
-            this.integrator2.Size = new System.Drawing.Size(117, 21);
-            this.integrator2.TabIndex = 5;
-            this.integrator2.Tag = "";
-            this.integrator2.Text = "• Any program";
-            // 
-            // integrator1
-            // 
-            this.integrator1.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.integrator1.ForeColor = System.Drawing.Color.Silver;
-            this.integrator1.Location = new System.Drawing.Point(6, 10);
-            this.integrator1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.integrator1.Name = "integrator1";
-            this.integrator1.Size = new System.Drawing.Size(811, 61);
-            this.integrator1.TabIndex = 4;
-            this.integrator1.Tag = "";
-            this.integrator1.Text = "Integrator is able to add fully-customized items in Desktop right-click menu:";
-            // 
-            // tabPage8
-            // 
-            this.tabPage8.AutoScroll = true;
-            this.tabPage8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.tabPage8.Controls.Add(this.btnAddItem);
-            this.tabPage8.Controls.Add(this.itemnamegroup);
-            this.tabPage8.Controls.Add(this.security);
-            this.tabPage8.Controls.Add(this.itemposition);
-            this.tabPage8.Controls.Add(this.icontoaddgroup);
-            this.tabPage8.Controls.Add(this.itemtoaddgroup);
-            this.tabPage8.Controls.Add(this.itemtype);
-            this.tabPage8.Controls.Add(this.addItemL);
-            this.tabPage8.Location = new System.Drawing.Point(4, 25);
-            this.tabPage8.Margin = new System.Windows.Forms.Padding(2);
-            this.tabPage8.Name = "tabPage8";
-            this.tabPage8.Padding = new System.Windows.Forms.Padding(2);
-            this.tabPage8.Size = new System.Drawing.Size(1263, 643);
-            this.tabPage8.TabIndex = 1;
-            this.tabPage8.Text = "Add/Modify";
-            // 
-            // btnAddItem
-            // 
-            this.btnAddItem.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnAddItem.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAddItem.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.btnAddItem.Location = new System.Drawing.Point(436, 473);
-            this.btnAddItem.Margin = new System.Windows.Forms.Padding(2);
-            this.btnAddItem.Name = "btnAddItem";
-            this.btnAddItem.Size = new System.Drawing.Size(202, 31);
-            this.btnAddItem.TabIndex = 85;
-            this.btnAddItem.Text = "Add/Modify";
-            this.btnAddItem.Click += new System.EventHandler(this.btnAddItem_Click);
-            // 
-            // itemnamegroup
-            // 
-            this.itemnamegroup.Controls.Add(this.txtItemName);
-            this.itemnamegroup.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.itemnamegroup.ForeColor = System.Drawing.Color.Silver;
-            this.itemnamegroup.Location = new System.Drawing.Point(11, 403);
-            this.itemnamegroup.Margin = new System.Windows.Forms.Padding(2);
-            this.itemnamegroup.Name = "itemnamegroup";
-            this.itemnamegroup.Padding = new System.Windows.Forms.Padding(2);
-            this.itemnamegroup.Size = new System.Drawing.Size(627, 66);
-            this.itemnamegroup.TabIndex = 84;
-            this.itemnamegroup.TabStop = false;
-            this.itemnamegroup.Text = "Item name in menu:";
-            // 
-            // txtItemName
-            // 
-            this.txtItemName.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtItemName.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtItemName.ForeColor = System.Drawing.Color.White;
-            this.txtItemName.Location = new System.Drawing.Point(11, 26);
-            this.txtItemName.Margin = new System.Windows.Forms.Padding(2);
-            this.txtItemName.Name = "txtItemName";
-            this.txtItemName.Size = new System.Drawing.Size(476, 29);
-            this.txtItemName.TabIndex = 82;
-            // 
-            // security
-            // 
-            this.security.Controls.Add(this.checkShift);
-            this.security.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.security.ForeColor = System.Drawing.Color.Silver;
-            this.security.Location = new System.Drawing.Point(11, 338);
-            this.security.Margin = new System.Windows.Forms.Padding(2);
-            this.security.Name = "security";
-            this.security.Padding = new System.Windows.Forms.Padding(2);
-            this.security.Size = new System.Drawing.Size(627, 61);
-            this.security.TabIndex = 83;
-            this.security.TabStop = false;
-            this.security.Text = "Security:";
-            // 
-            // checkShift
-            // 
-            this.checkShift.AutoSize = true;
-            this.checkShift.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkShift.ForeColor = System.Drawing.Color.White;
-            this.checkShift.Location = new System.Drawing.Point(11, 26);
-            this.checkShift.Margin = new System.Windows.Forms.Padding(2);
-            this.checkShift.Name = "checkShift";
-            this.checkShift.Size = new System.Drawing.Size(307, 25);
-            this.checkShift.TabIndex = 83;
-            this.checkShift.Text = "Show only when SHIFT key is pressed";
-            this.checkShift.UseVisualStyleBackColor = false;
-            // 
-            // itemposition
-            // 
-            this.itemposition.Controls.Add(this.radioTop);
-            this.itemposition.Controls.Add(this.radioMiddle);
-            this.itemposition.Controls.Add(this.radioBottom);
-            this.itemposition.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.itemposition.ForeColor = System.Drawing.Color.Silver;
-            this.itemposition.Location = new System.Drawing.Point(11, 272);
-            this.itemposition.Margin = new System.Windows.Forms.Padding(2);
-            this.itemposition.Name = "itemposition";
-            this.itemposition.Padding = new System.Windows.Forms.Padding(2);
-            this.itemposition.Size = new System.Drawing.Size(627, 62);
-            this.itemposition.TabIndex = 82;
-            this.itemposition.TabStop = false;
-            this.itemposition.Text = "Item position:";
-            // 
-            // radioTop
-            // 
-            this.radioTop.AutoSize = true;
-            this.radioTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.radioTop.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold);
-            this.radioTop.ForeColor = System.Drawing.Color.White;
-            this.radioTop.Location = new System.Drawing.Point(11, 26);
-            this.radioTop.Margin = new System.Windows.Forms.Padding(2);
-            this.radioTop.Name = "radioTop";
-            this.radioTop.Size = new System.Drawing.Size(63, 25);
-            this.radioTop.TabIndex = 83;
-            this.radioTop.Text = "Top";
-            this.radioTop.UseVisualStyleBackColor = false;
-            this.radioTop.CheckedChanged += new System.EventHandler(this.radioTop_CheckedChanged);
-            // 
-            // radioMiddle
-            // 
-            this.radioMiddle.AutoSize = true;
-            this.radioMiddle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.radioMiddle.ForeColor = System.Drawing.Color.White;
-            this.radioMiddle.Location = new System.Drawing.Point(131, 26);
-            this.radioMiddle.Margin = new System.Windows.Forms.Padding(2);
-            this.radioMiddle.Name = "radioMiddle";
-            this.radioMiddle.Size = new System.Drawing.Size(88, 25);
-            this.radioMiddle.TabIndex = 84;
-            this.radioMiddle.Text = "Middle";
-            this.radioMiddle.UseVisualStyleBackColor = false;
-            this.radioMiddle.CheckedChanged += new System.EventHandler(this.radioMiddle_CheckedChanged);
-            // 
-            // radioBottom
-            // 
-            this.radioBottom.AutoSize = true;
-            this.radioBottom.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.radioBottom.ForeColor = System.Drawing.Color.White;
-            this.radioBottom.Location = new System.Drawing.Point(277, 26);
-            this.radioBottom.Margin = new System.Windows.Forms.Padding(2);
-            this.radioBottom.Name = "radioBottom";
-            this.radioBottom.Size = new System.Drawing.Size(92, 25);
-            this.radioBottom.TabIndex = 85;
-            this.radioBottom.Text = "Bottom";
-            this.radioBottom.UseVisualStyleBackColor = false;
-            this.radioBottom.CheckedChanged += new System.EventHandler(this.radioBottom_CheckedChanged);
-            // 
-            // icontoaddgroup
-            // 
-            this.icontoaddgroup.Controls.Add(this.checkDefaultIcon);
-            this.icontoaddgroup.Controls.Add(this.btnBrowseIcon);
-            this.icontoaddgroup.Controls.Add(this.txtIcon);
-            this.icontoaddgroup.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.icontoaddgroup.ForeColor = System.Drawing.Color.Silver;
-            this.icontoaddgroup.Location = new System.Drawing.Point(11, 178);
-            this.icontoaddgroup.Margin = new System.Windows.Forms.Padding(2);
-            this.icontoaddgroup.Name = "icontoaddgroup";
-            this.icontoaddgroup.Padding = new System.Windows.Forms.Padding(2);
-            this.icontoaddgroup.Size = new System.Drawing.Size(627, 90);
-            this.icontoaddgroup.TabIndex = 81;
-            this.icontoaddgroup.TabStop = false;
-            this.icontoaddgroup.Text = "Icon to add:";
-            // 
-            // checkDefaultIcon
-            // 
-            this.checkDefaultIcon.AutoSize = true;
-            this.checkDefaultIcon.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.checkDefaultIcon.Font = new System.Drawing.Font("Segoe UI Semibold", 12F);
-            this.checkDefaultIcon.ForeColor = System.Drawing.Color.White;
-            this.checkDefaultIcon.Location = new System.Drawing.Point(11, 58);
-            this.checkDefaultIcon.Margin = new System.Windows.Forms.Padding(2);
-            this.checkDefaultIcon.Name = "checkDefaultIcon";
-            this.checkDefaultIcon.Size = new System.Drawing.Size(176, 25);
-            this.checkDefaultIcon.TabIndex = 82;
-            this.checkDefaultIcon.Text = "Use program\'s icon";
-            this.checkDefaultIcon.UseVisualStyleBackColor = false;
-            this.checkDefaultIcon.CheckedChanged += new System.EventHandler(this.checkDefaultIcon_CheckedChanged);
-            // 
-            // btnBrowseIcon
-            // 
-            this.btnBrowseIcon.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.btnBrowseIcon.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.btnBrowseIcon.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnBrowseIcon.Enabled = false;
-            this.btnBrowseIcon.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnBrowseIcon.Location = new System.Drawing.Point(450, 26);
-            this.btnBrowseIcon.Margin = new System.Windows.Forms.Padding(2);
-            this.btnBrowseIcon.Name = "btnBrowseIcon";
-            this.btnBrowseIcon.Size = new System.Drawing.Size(36, 29);
-            this.btnBrowseIcon.TabIndex = 82;
-            this.btnBrowseIcon.Text = "...";
-            this.btnBrowseIcon.UseVisualStyleBackColor = false;
-            this.btnBrowseIcon.Click += new System.EventHandler(this.btnBrowseIcon_Click);
-            // 
-            // txtIcon
-            // 
-            this.txtIcon.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtIcon.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtIcon.Enabled = false;
-            this.txtIcon.ForeColor = System.Drawing.Color.White;
-            this.txtIcon.Location = new System.Drawing.Point(11, 26);
-            this.txtIcon.Margin = new System.Windows.Forms.Padding(2);
-            this.txtIcon.Name = "txtIcon";
-            this.txtIcon.ReadOnly = true;
-            this.txtIcon.Size = new System.Drawing.Size(434, 29);
-            this.txtIcon.TabIndex = 81;
-            // 
-            // itemtoaddgroup
-            // 
-            this.itemtoaddgroup.Controls.Add(this.btnBrowseItem);
-            this.itemtoaddgroup.Controls.Add(this.txtItem);
-            this.itemtoaddgroup.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.itemtoaddgroup.ForeColor = System.Drawing.Color.Silver;
-            this.itemtoaddgroup.Location = new System.Drawing.Point(11, 107);
-            this.itemtoaddgroup.Margin = new System.Windows.Forms.Padding(2);
-            this.itemtoaddgroup.Name = "itemtoaddgroup";
-            this.itemtoaddgroup.Padding = new System.Windows.Forms.Padding(2);
-            this.itemtoaddgroup.Size = new System.Drawing.Size(627, 67);
-            this.itemtoaddgroup.TabIndex = 80;
-            this.itemtoaddgroup.TabStop = false;
-            this.itemtoaddgroup.Text = "Program to add:";
-            // 
-            // btnBrowseItem
-            // 
-            this.btnBrowseItem.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.btnBrowseItem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.btnBrowseItem.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnBrowseItem.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnBrowseItem.Location = new System.Drawing.Point(449, 26);
-            this.btnBrowseItem.Margin = new System.Windows.Forms.Padding(2);
-            this.btnBrowseItem.Name = "btnBrowseItem";
-            this.btnBrowseItem.Size = new System.Drawing.Size(36, 29);
-            this.btnBrowseItem.TabIndex = 82;
-            this.btnBrowseItem.Text = "...";
-            this.btnBrowseItem.UseVisualStyleBackColor = false;
-            this.btnBrowseItem.Click += new System.EventHandler(this.btnBrowseItem_Click);
-            // 
-            // txtItem
-            // 
-            this.txtItem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtItem.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtItem.ForeColor = System.Drawing.Color.White;
-            this.txtItem.Location = new System.Drawing.Point(11, 26);
-            this.txtItem.Margin = new System.Windows.Forms.Padding(2);
-            this.txtItem.Name = "txtItem";
-            this.txtItem.ReadOnly = true;
-            this.txtItem.Size = new System.Drawing.Size(434, 29);
-            this.txtItem.TabIndex = 81;
-            // 
-            // itemtype
-            // 
-            this.itemtype.Controls.Add(this.radioCommand);
-            this.itemtype.Controls.Add(this.radioProgram);
-            this.itemtype.Controls.Add(this.radioFolder);
-            this.itemtype.Controls.Add(this.radioLink);
-            this.itemtype.Controls.Add(this.radioFile);
-            this.itemtype.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.itemtype.ForeColor = System.Drawing.Color.Silver;
-            this.itemtype.Location = new System.Drawing.Point(11, 40);
-            this.itemtype.Margin = new System.Windows.Forms.Padding(2);
-            this.itemtype.Name = "itemtype";
-            this.itemtype.Padding = new System.Windows.Forms.Padding(2);
-            this.itemtype.Size = new System.Drawing.Size(627, 63);
-            this.itemtype.TabIndex = 79;
-            this.itemtype.TabStop = false;
-            this.itemtype.Text = "Item Type:";
-            // 
-            // radioCommand
-            // 
-            this.radioCommand.AutoSize = true;
-            this.radioCommand.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.radioCommand.ForeColor = System.Drawing.Color.White;
-            this.radioCommand.Location = new System.Drawing.Point(481, 26);
-            this.radioCommand.Margin = new System.Windows.Forms.Padding(2);
-            this.radioCommand.Name = "radioCommand";
-            this.radioCommand.Size = new System.Drawing.Size(111, 25);
-            this.radioCommand.TabIndex = 84;
-            this.radioCommand.Text = "Command";
-            this.radioCommand.UseVisualStyleBackColor = false;
-            this.radioCommand.CheckedChanged += new System.EventHandler(this.radioCommand_CheckedChanged);
-            // 
-            // radioProgram
-            // 
-            this.radioProgram.AutoSize = true;
-            this.radioProgram.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.radioProgram.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold);
-            this.radioProgram.ForeColor = System.Drawing.Color.White;
-            this.radioProgram.Location = new System.Drawing.Point(11, 26);
-            this.radioProgram.Margin = new System.Windows.Forms.Padding(2);
-            this.radioProgram.Name = "radioProgram";
-            this.radioProgram.Size = new System.Drawing.Size(99, 25);
-            this.radioProgram.TabIndex = 80;
-            this.radioProgram.Text = "Program";
-            this.radioProgram.UseVisualStyleBackColor = false;
-            this.radioProgram.CheckedChanged += new System.EventHandler(this.radioProgram_CheckedChanged);
-            // 
-            // radioFolder
-            // 
-            this.radioFolder.AutoSize = true;
-            this.radioFolder.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.radioFolder.ForeColor = System.Drawing.Color.White;
-            this.radioFolder.Location = new System.Drawing.Point(139, 26);
-            this.radioFolder.Margin = new System.Windows.Forms.Padding(2);
-            this.radioFolder.Name = "radioFolder";
-            this.radioFolder.Size = new System.Drawing.Size(83, 25);
-            this.radioFolder.TabIndex = 81;
-            this.radioFolder.Text = "Folder";
-            this.radioFolder.UseVisualStyleBackColor = false;
-            this.radioFolder.CheckedChanged += new System.EventHandler(this.radioFolder_CheckedChanged);
-            // 
-            // radioLink
-            // 
-            this.radioLink.AutoSize = true;
-            this.radioLink.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.radioLink.ForeColor = System.Drawing.Color.White;
-            this.radioLink.Location = new System.Drawing.Point(254, 26);
-            this.radioLink.Margin = new System.Windows.Forms.Padding(2);
-            this.radioLink.Name = "radioLink";
-            this.radioLink.Size = new System.Drawing.Size(65, 25);
-            this.radioLink.TabIndex = 82;
-            this.radioLink.Text = "Link";
-            this.radioLink.UseVisualStyleBackColor = false;
-            this.radioLink.CheckedChanged += new System.EventHandler(this.radioLink_CheckedChanged);
-            // 
-            // radioFile
-            // 
-            this.radioFile.AutoSize = true;
-            this.radioFile.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.radioFile.ForeColor = System.Drawing.Color.White;
-            this.radioFile.Location = new System.Drawing.Point(371, 26);
-            this.radioFile.Margin = new System.Windows.Forms.Padding(2);
-            this.radioFile.Name = "radioFile";
-            this.radioFile.Size = new System.Drawing.Size(61, 25);
-            this.radioFile.TabIndex = 83;
-            this.radioFile.Text = "File";
-            this.radioFile.UseVisualStyleBackColor = false;
-            this.radioFile.CheckedChanged += new System.EventHandler(this.radioFile_CheckedChanged);
-            // 
-            // addItemL
-            // 
-            this.addItemL.AutoSize = true;
-            this.addItemL.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.addItemL.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.addItemL.Location = new System.Drawing.Point(6, 10);
-            this.addItemL.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.addItemL.Name = "addItemL";
-            this.addItemL.Size = new System.Drawing.Size(219, 28);
-            this.addItemL.TabIndex = 78;
-            this.addItemL.Tag = "themeable";
-            this.addItemL.Text = "Add or modify an item";
-            // 
-            // tabPage9
-            // 
-            this.tabPage9.AutoScroll = true;
-            this.tabPage9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.tabPage9.Controls.Add(this.panel5);
-            this.tabPage9.Controls.Add(this.refreshIIB);
-            this.tabPage9.Controls.Add(this.removeDIB);
-            this.tabPage9.Controls.Add(this.removeAllIIB);
-            this.tabPage9.Controls.Add(this.removeIntegratorItemsL);
-            this.tabPage9.Location = new System.Drawing.Point(4, 25);
-            this.tabPage9.Margin = new System.Windows.Forms.Padding(2);
-            this.tabPage9.Name = "tabPage9";
-            this.tabPage9.Padding = new System.Windows.Forms.Padding(2);
-            this.tabPage9.Size = new System.Drawing.Size(1263, 643);
-            this.tabPage9.TabIndex = 2;
-            this.tabPage9.Text = "Remove";
-            // 
-            // panel5
-            // 
-            this.panel5.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel5.Controls.Add(this.listDesktopItems);
-            this.panel5.Location = new System.Drawing.Point(11, 44);
-            this.panel5.Margin = new System.Windows.Forms.Padding(2);
-            this.panel5.Name = "panel5";
-            this.panel5.Size = new System.Drawing.Size(293, 435);
-            this.panel5.TabIndex = 82;
-            // 
-            // listDesktopItems
-            // 
-            this.listDesktopItems.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.listDesktopItems.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.listDesktopItems.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.listDesktopItems.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawVariable;
-            this.listDesktopItems.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.listDesktopItems.ForeColor = System.Drawing.Color.White;
-            this.listDesktopItems.FormattingEnabled = true;
-            this.listDesktopItems.HorizontalScrollbar = true;
-            this.listDesktopItems.ItemHeight = 21;
-            this.listDesktopItems.Location = new System.Drawing.Point(0, 0);
-            this.listDesktopItems.Margin = new System.Windows.Forms.Padding(2);
-            this.listDesktopItems.Name = "listDesktopItems";
-            this.listDesktopItems.Size = new System.Drawing.Size(291, 433);
-            this.listDesktopItems.TabIndex = 78;
-            // 
-            // refreshIIB
-            // 
-            this.refreshIIB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.refreshIIB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.refreshIIB.Location = new System.Drawing.Point(308, 80);
-            this.refreshIIB.Margin = new System.Windows.Forms.Padding(2);
-            this.refreshIIB.Name = "refreshIIB";
-            this.refreshIIB.Size = new System.Drawing.Size(185, 31);
-            this.refreshIIB.TabIndex = 81;
-            this.refreshIIB.Text = "Refresh";
-            this.refreshIIB.Click += new System.EventHandler(this.button60_Click);
-            // 
-            // removeDIB
-            // 
-            this.removeDIB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.removeDIB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.removeDIB.Location = new System.Drawing.Point(308, 45);
-            this.removeDIB.Margin = new System.Windows.Forms.Padding(2);
-            this.removeDIB.Name = "removeDIB";
-            this.removeDIB.Size = new System.Drawing.Size(185, 31);
-            this.removeDIB.TabIndex = 80;
-            this.removeDIB.Text = "Delete";
-            this.removeDIB.Click += new System.EventHandler(this.button61_Click);
-            // 
-            // removeAllIIB
-            // 
-            this.removeAllIIB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.removeAllIIB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.removeAllIIB.Location = new System.Drawing.Point(308, 115);
-            this.removeAllIIB.Margin = new System.Windows.Forms.Padding(2);
-            this.removeAllIIB.Name = "removeAllIIB";
-            this.removeAllIIB.Size = new System.Drawing.Size(185, 31);
-            this.removeAllIIB.TabIndex = 79;
-            this.removeAllIIB.Text = "Delete all";
-            this.removeAllIIB.Click += new System.EventHandler(this.button62_Click);
-            // 
-            // removeIntegratorItemsL
-            // 
-            this.removeIntegratorItemsL.AutoSize = true;
-            this.removeIntegratorItemsL.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.removeIntegratorItemsL.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.removeIntegratorItemsL.Location = new System.Drawing.Point(6, 10);
-            this.removeIntegratorItemsL.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.removeIntegratorItemsL.Name = "removeIntegratorItemsL";
-            this.removeIntegratorItemsL.Size = new System.Drawing.Size(300, 28);
-            this.removeIntegratorItemsL.TabIndex = 77;
-            this.removeIntegratorItemsL.Tag = "themeable";
-            this.removeIntegratorItemsL.Text = "Remove existing Desktop items";
-            // 
-            // tabPage10
-            // 
-            this.tabPage10.AutoScroll = true;
-            this.tabPage10.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.tabPage10.Controls.Add(this.WAB);
-            this.tabPage10.Controls.Add(this.AddCMDB);
-            this.tabPage10.Controls.Add(this.AddOwnerB);
-            this.tabPage10.Controls.Add(this.DSB);
-            this.tabPage10.Controls.Add(this.SSB);
-            this.tabPage10.Controls.Add(this.STB);
-            this.tabPage10.Controls.Add(this.PMB);
-            this.tabPage10.Controls.Add(this.readyMenusL);
-            this.tabPage10.Location = new System.Drawing.Point(4, 25);
-            this.tabPage10.Margin = new System.Windows.Forms.Padding(2);
-            this.tabPage10.Name = "tabPage10";
-            this.tabPage10.Padding = new System.Windows.Forms.Padding(2);
-            this.tabPage10.Size = new System.Drawing.Size(1263, 643);
-            this.tabPage10.TabIndex = 3;
-            this.tabPage10.Text = "Ready Menus";
-            // 
-            // WAB
-            // 
-            this.WAB.AccessibleName = "Add \"Windows Apps\"";
-            this.WAB.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.WAB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.WAB.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.WAB.ForeColor = System.Drawing.Color.White;
-            this.WAB.LabelText = "Add \"Windows Apps\"";
-            this.WAB.Location = new System.Drawing.Point(32, 153);
-            this.WAB.Margin = new System.Windows.Forms.Padding(6, 6, 6, 6);
-            this.WAB.Name = "WAB";
-            this.WAB.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.WAB.Size = new System.Drawing.Size(374, 42);
-            this.WAB.TabIndex = 95;
-            this.WAB.Tag = "themeable";
-            this.WAB.ToggleChecked = false;
-            // 
-            // AddCMDB
-            // 
-            this.AddCMDB.AccessibleName = "Add \"Open with CMD\"";
-            this.AddCMDB.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.AddCMDB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.AddCMDB.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.AddCMDB.ForeColor = System.Drawing.Color.White;
-            this.AddCMDB.LabelText = "Add \"Open with CMD\"";
-            this.AddCMDB.Location = new System.Drawing.Point(32, 358);
-            this.AddCMDB.Margin = new System.Windows.Forms.Padding(6, 6, 6, 6);
-            this.AddCMDB.Name = "AddCMDB";
-            this.AddCMDB.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.AddCMDB.Size = new System.Drawing.Size(374, 42);
-            this.AddCMDB.TabIndex = 94;
-            this.AddCMDB.Tag = "themeable";
-            this.AddCMDB.ToggleChecked = false;
-            // 
-            // AddOwnerB
-            // 
-            this.AddOwnerB.AccessibleName = "Add \"Take Ownership\"";
-            this.AddOwnerB.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.AddOwnerB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.AddOwnerB.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.AddOwnerB.ForeColor = System.Drawing.Color.White;
-            this.AddOwnerB.LabelText = "Add \"Take Ownership\"";
-            this.AddOwnerB.Location = new System.Drawing.Point(32, 311);
-            this.AddOwnerB.Margin = new System.Windows.Forms.Padding(6, 6, 6, 6);
-            this.AddOwnerB.Name = "AddOwnerB";
-            this.AddOwnerB.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.AddOwnerB.Size = new System.Drawing.Size(374, 42);
-            this.AddOwnerB.TabIndex = 93;
-            this.AddOwnerB.Tag = "themeable";
-            this.AddOwnerB.ToggleChecked = false;
-            // 
-            // DSB
-            // 
-            this.DSB.AccessibleName = "Add \"Desktop Shortcuts\"";
-            this.DSB.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.DSB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.DSB.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.DSB.ForeColor = System.Drawing.Color.White;
-            this.DSB.LabelText = "Add \"Desktop Shortcuts\"";
-            this.DSB.Location = new System.Drawing.Point(32, 246);
-            this.DSB.Margin = new System.Windows.Forms.Padding(6, 6, 6, 6);
-            this.DSB.Name = "DSB";
-            this.DSB.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.DSB.Size = new System.Drawing.Size(374, 42);
-            this.DSB.TabIndex = 92;
-            this.DSB.Tag = "themeable";
-            this.DSB.ToggleChecked = false;
-            // 
-            // SSB
-            // 
-            this.SSB.AccessibleName = "Add \"System Shortcuts\"";
-            this.SSB.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.SSB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.SSB.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.SSB.ForeColor = System.Drawing.Color.White;
-            this.SSB.LabelText = "Add \"System Shortcuts\"";
-            this.SSB.Location = new System.Drawing.Point(32, 199);
-            this.SSB.Margin = new System.Windows.Forms.Padding(6, 6, 6, 6);
-            this.SSB.Name = "SSB";
-            this.SSB.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.SSB.Size = new System.Drawing.Size(374, 42);
-            this.SSB.TabIndex = 91;
-            this.SSB.Tag = "themeable";
-            this.SSB.ToggleChecked = false;
-            // 
-            // STB
-            // 
-            this.STB.AccessibleName = "Add \"System Tools\"";
-            this.STB.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.STB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.STB.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.STB.ForeColor = System.Drawing.Color.White;
-            this.STB.LabelText = "Add \"System Tools\"";
-            this.STB.Location = new System.Drawing.Point(32, 106);
-            this.STB.Margin = new System.Windows.Forms.Padding(6, 6, 6, 6);
-            this.STB.Name = "STB";
-            this.STB.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.STB.Size = new System.Drawing.Size(374, 42);
-            this.STB.TabIndex = 90;
-            this.STB.Tag = "themeable";
-            this.STB.ToggleChecked = false;
-            // 
-            // PMB
-            // 
-            this.PMB.AccessibleName = "Add \"Power Menu\"";
-            this.PMB.AccessibleRole = System.Windows.Forms.AccessibleRole.CheckButton;
-            this.PMB.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.PMB.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.PMB.ForeColor = System.Drawing.Color.White;
-            this.PMB.LabelText = "Add \"Power Menu\"";
-            this.PMB.Location = new System.Drawing.Point(32, 60);
-            this.PMB.Margin = new System.Windows.Forms.Padding(6, 6, 6, 6);
-            this.PMB.Name = "PMB";
-            this.PMB.Padding = new System.Windows.Forms.Padding(11, 3, 6, 3);
-            this.PMB.Size = new System.Drawing.Size(374, 42);
-            this.PMB.TabIndex = 89;
-            this.PMB.Tag = "themeable";
-            this.PMB.ToggleChecked = false;
-            // 
-            // readyMenusL
-            // 
-            this.readyMenusL.AutoSize = true;
-            this.readyMenusL.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.readyMenusL.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.readyMenusL.Location = new System.Drawing.Point(6, 10);
-            this.readyMenusL.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.readyMenusL.Name = "readyMenusL";
-            this.readyMenusL.Size = new System.Drawing.Size(232, 28);
-            this.readyMenusL.TabIndex = 76;
-            this.readyMenusL.Tag = "themeable";
-            this.readyMenusL.Text = "Add ready-made menus";
-            // 
-            // tabPage11
-            // 
-            this.tabPage11.AutoScroll = true;
-            this.tabPage11.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.tabPage11.Controls.Add(this.panel6);
-            this.tabPage11.Controls.Add(this.removeCCB);
-            this.tabPage11.Controls.Add(this.refreshCCB);
-            this.tabPage11.Controls.Add(this.removeCCL);
-            this.tabPage11.Controls.Add(this.btnCreateCustomCommand);
-            this.tabPage11.Controls.Add(this.button48);
-            this.tabPage11.Controls.Add(this.txtRunKeyword);
-            this.tabPage11.Controls.Add(this.ccKeywordL);
-            this.tabPage11.Controls.Add(this.txtRunFile);
-            this.tabPage11.Controls.Add(this.ccFileL);
-            this.tabPage11.Controls.Add(this.ccL);
-            this.tabPage11.Location = new System.Drawing.Point(4, 25);
-            this.tabPage11.Margin = new System.Windows.Forms.Padding(2);
-            this.tabPage11.Name = "tabPage11";
-            this.tabPage11.Padding = new System.Windows.Forms.Padding(2);
-            this.tabPage11.Size = new System.Drawing.Size(1263, 643);
-            this.tabPage11.TabIndex = 4;
-            this.tabPage11.Text = "Run Dialog";
-            // 
-            // panel6
-            // 
-            this.panel6.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel6.Controls.Add(this.listCustomCommands);
-            this.panel6.Location = new System.Drawing.Point(11, 210);
-            this.panel6.Margin = new System.Windows.Forms.Padding(2);
-            this.panel6.Name = "panel6";
-            this.panel6.Size = new System.Drawing.Size(271, 313);
-            this.panel6.TabIndex = 84;
-            // 
-            // listCustomCommands
-            // 
-            this.listCustomCommands.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.listCustomCommands.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.listCustomCommands.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.listCustomCommands.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawVariable;
-            this.listCustomCommands.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.listCustomCommands.ForeColor = System.Drawing.Color.White;
-            this.listCustomCommands.FormattingEnabled = true;
-            this.listCustomCommands.HorizontalScrollbar = true;
-            this.listCustomCommands.ItemHeight = 21;
-            this.listCustomCommands.Location = new System.Drawing.Point(0, 0);
-            this.listCustomCommands.Margin = new System.Windows.Forms.Padding(2);
-            this.listCustomCommands.Name = "listCustomCommands";
-            this.listCustomCommands.Size = new System.Drawing.Size(269, 311);
-            this.listCustomCommands.TabIndex = 79;
-            // 
-            // removeCCB
-            // 
-            this.removeCCB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.removeCCB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.removeCCB.Location = new System.Drawing.Point(286, 210);
-            this.removeCCB.Margin = new System.Windows.Forms.Padding(2);
-            this.removeCCB.Name = "removeCCB";
-            this.removeCCB.Size = new System.Drawing.Size(162, 27);
-            this.removeCCB.TabIndex = 82;
-            this.removeCCB.Text = "Delete";
-            this.removeCCB.Click += new System.EventHandler(this.button26_Click);
-            // 
-            // refreshCCB
-            // 
-            this.refreshCCB.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.refreshCCB.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.refreshCCB.Location = new System.Drawing.Point(286, 241);
-            this.refreshCCB.Margin = new System.Windows.Forms.Padding(2);
-            this.refreshCCB.Name = "refreshCCB";
-            this.refreshCCB.Size = new System.Drawing.Size(162, 27);
-            this.refreshCCB.TabIndex = 81;
-            this.refreshCCB.Text = "Refresh";
-            this.refreshCCB.Click += new System.EventHandler(this.button8_Click);
-            // 
-            // removeCCL
-            // 
-            this.removeCCL.AutoSize = true;
-            this.removeCCL.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.removeCCL.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.removeCCL.Location = new System.Drawing.Point(6, 173);
-            this.removeCCL.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.removeCCL.Name = "removeCCL";
-            this.removeCCL.Size = new System.Drawing.Size(254, 28);
-            this.removeCCL.TabIndex = 80;
-            this.removeCCL.Tag = "themeable";
-            this.removeCCL.Text = "Delete existing commands";
-            // 
-            // btnCreateCustomCommand
-            // 
-            this.btnCreateCustomCommand.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCreateCustomCommand.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCreateCustomCommand.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.btnCreateCustomCommand.Location = new System.Drawing.Point(299, 130);
-            this.btnCreateCustomCommand.Margin = new System.Windows.Forms.Padding(2);
-            this.btnCreateCustomCommand.Name = "btnCreateCustomCommand";
-            this.btnCreateCustomCommand.Size = new System.Drawing.Size(149, 29);
-            this.btnCreateCustomCommand.TabIndex = 60;
-            this.btnCreateCustomCommand.Text = "Create";
-            this.btnCreateCustomCommand.Click += new System.EventHandler(this.button50_Click);
-            // 
-            // button48
-            // 
-            this.button48.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.button48.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button48.Location = new System.Drawing.Point(396, 75);
-            this.button48.Margin = new System.Windows.Forms.Padding(2);
-            this.button48.Name = "button48";
-            this.button48.Size = new System.Drawing.Size(52, 29);
-            this.button48.TabIndex = 58;
-            this.button48.Text = "...";
-            this.button48.Click += new System.EventHandler(this.button48_Click);
-            // 
-            // txtRunKeyword
-            // 
-            this.txtRunKeyword.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtRunKeyword.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtRunKeyword.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtRunKeyword.ForeColor = System.Drawing.Color.White;
-            this.txtRunKeyword.Location = new System.Drawing.Point(11, 130);
-            this.txtRunKeyword.Margin = new System.Windows.Forms.Padding(2);
-            this.txtRunKeyword.Name = "txtRunKeyword";
-            this.txtRunKeyword.Size = new System.Drawing.Size(284, 29);
-            this.txtRunKeyword.TabIndex = 9;
-            // 
-            // ccKeywordL
-            // 
-            this.ccKeywordL.AutoSize = true;
-            this.ccKeywordL.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.ccKeywordL.ForeColor = System.Drawing.Color.Silver;
-            this.ccKeywordL.Location = new System.Drawing.Point(7, 105);
-            this.ccKeywordL.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.ccKeywordL.Name = "ccKeywordL";
-            this.ccKeywordL.Size = new System.Drawing.Size(79, 21);
-            this.ccKeywordL.TabIndex = 8;
-            this.ccKeywordL.Text = "Keyword:";
-            // 
-            // txtRunFile
-            // 
-            this.txtRunFile.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtRunFile.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtRunFile.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtRunFile.ForeColor = System.Drawing.Color.White;
-            this.txtRunFile.Location = new System.Drawing.Point(11, 75);
-            this.txtRunFile.Margin = new System.Windows.Forms.Padding(2);
-            this.txtRunFile.Name = "txtRunFile";
-            this.txtRunFile.ReadOnly = true;
-            this.txtRunFile.Size = new System.Drawing.Size(381, 29);
-            this.txtRunFile.TabIndex = 7;
-            // 
-            // ccFileL
-            // 
-            this.ccFileL.AutoSize = true;
-            this.ccFileL.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.ccFileL.ForeColor = System.Drawing.Color.Silver;
-            this.ccFileL.Location = new System.Drawing.Point(7, 50);
-            this.ccFileL.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.ccFileL.Name = "ccFileL";
-            this.ccFileL.Size = new System.Drawing.Size(102, 21);
-            this.ccFileL.TabIndex = 6;
-            this.ccFileL.Text = "File location:";
-            // 
-            // ccL
-            // 
-            this.ccL.AutoSize = true;
-            this.ccL.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.ccL.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.ccL.Location = new System.Drawing.Point(6, 10);
-            this.ccL.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.ccL.Name = "ccL";
-            this.ccL.Size = new System.Drawing.Size(298, 28);
-            this.ccL.TabIndex = 5;
-            this.ccL.Tag = "themeable";
-            this.ccL.Text = "Define your custom commands";
-            // 
-            // tabPage4
-            // 
-            this.tabPage4.AutoScroll = true;
-            this.tabPage4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.tabPage4.Controls.Add(this.panel15);
-            this.tabPage4.Controls.Add(this.button1);
-            this.tabPage4.Controls.Add(this.button2);
-            this.tabPage4.Controls.Add(this.label21);
-            this.tabPage4.Controls.Add(this.button3);
-            this.tabPage4.Controls.Add(this.txtSysVar);
-            this.tabPage4.Controls.Add(this.label23);
-            this.tabPage4.Controls.Add(this.label24);
-            this.tabPage4.Location = new System.Drawing.Point(4, 25);
-            this.tabPage4.Margin = new System.Windows.Forms.Padding(2);
-            this.tabPage4.Name = "tabPage4";
-            this.tabPage4.Padding = new System.Windows.Forms.Padding(2);
-            this.tabPage4.Size = new System.Drawing.Size(1263, 643);
-            this.tabPage4.TabIndex = 6;
-            this.tabPage4.Text = "System Variables";
-            // 
-            // panel15
-            // 
-            this.panel15.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel15.Controls.Add(this.listSystemVariables);
-            this.panel15.Location = new System.Drawing.Point(11, 169);
-            this.panel15.Margin = new System.Windows.Forms.Padding(2);
-            this.panel15.Name = "panel15";
-            this.panel15.Size = new System.Drawing.Size(624, 313);
-            this.panel15.TabIndex = 84;
-            // 
-            // listSystemVariables
-            // 
-            this.listSystemVariables.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.listSystemVariables.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.listSystemVariables.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.listSystemVariables.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawVariable;
-            this.listSystemVariables.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.listSystemVariables.ForeColor = System.Drawing.Color.White;
-            this.listSystemVariables.FormattingEnabled = true;
-            this.listSystemVariables.HorizontalScrollbar = true;
-            this.listSystemVariables.ItemHeight = 21;
-            this.listSystemVariables.Location = new System.Drawing.Point(0, 0);
-            this.listSystemVariables.Margin = new System.Windows.Forms.Padding(2);
-            this.listSystemVariables.Name = "listSystemVariables";
-            this.listSystemVariables.Size = new System.Drawing.Size(622, 311);
-            this.listSystemVariables.TabIndex = 79;
-            // 
-            // button1
-            // 
-            this.button1.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.button1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button1.Location = new System.Drawing.Point(307, 486);
-            this.button1.Margin = new System.Windows.Forms.Padding(2);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(162, 27);
-            this.button1.TabIndex = 82;
-            this.button1.Text = "Delete";
-            this.button1.Click += new System.EventHandler(this.button1_Click);
-            // 
-            // button2
-            // 
-            this.button2.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.button2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button2.Location = new System.Drawing.Point(473, 486);
-            this.button2.Margin = new System.Windows.Forms.Padding(2);
-            this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(162, 27);
-            this.button2.TabIndex = 81;
-            this.button2.Text = "Refresh";
-            this.button2.Click += new System.EventHandler(this.button2_Click);
-            // 
-            // label21
-            // 
-            this.label21.AutoSize = true;
-            this.label21.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label21.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.label21.Location = new System.Drawing.Point(6, 132);
-            this.label21.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label21.Name = "label21";
-            this.label21.Size = new System.Drawing.Size(165, 28);
-            this.label21.TabIndex = 80;
-            this.label21.Tag = "themeable";
-            this.label21.Text = "System Variables";
-            // 
-            // button3
-            // 
-            this.button3.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.button3.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button3.Location = new System.Drawing.Point(473, 75);
-            this.button3.Margin = new System.Windows.Forms.Padding(2);
-            this.button3.Name = "button3";
-            this.button3.Size = new System.Drawing.Size(162, 29);
-            this.button3.TabIndex = 60;
-            this.button3.Text = "Add";
-            this.button3.Click += new System.EventHandler(this.button3_Click);
-            // 
-            // txtSysVar
-            // 
-            this.txtSysVar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtSysVar.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtSysVar.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtSysVar.ForeColor = System.Drawing.Color.White;
-            this.txtSysVar.Location = new System.Drawing.Point(11, 75);
-            this.txtSysVar.Margin = new System.Windows.Forms.Padding(2);
-            this.txtSysVar.Name = "txtSysVar";
-            this.txtSysVar.Size = new System.Drawing.Size(458, 29);
-            this.txtSysVar.TabIndex = 7;
-            // 
-            // label23
-            // 
-            this.label23.AutoSize = true;
-            this.label23.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label23.ForeColor = System.Drawing.Color.Silver;
-            this.label23.Location = new System.Drawing.Point(7, 50);
-            this.label23.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label23.Name = "label23";
-            this.label23.Size = new System.Drawing.Size(200, 21);
-            this.label23.TabIndex = 6;
-            this.label23.Text = "New system variable path:";
-            // 
-            // label24
-            // 
-            this.label24.AutoSize = true;
-            this.label24.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label24.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.label24.Location = new System.Drawing.Point(6, 10);
-            this.label24.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label24.Name = "label24";
-            this.label24.Size = new System.Drawing.Size(225, 28);
-            this.label24.TabIndex = 5;
-            this.label24.Tag = "themeable";
-            this.label24.Text = "System Variables editor";
-            // 
-            // tabPage3
-            // 
-            this.tabPage3.AutoScroll = true;
-            this.tabPage3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.tabPage3.Controls.Add(this.lblFontsNumber);
-            this.tabPage3.Controls.Add(this.lblFontsCount);
-            this.tabPage3.Controls.Add(this.txtSearchFonts);
-            this.tabPage3.Controls.Add(this.btnRestoreFont);
-            this.tabPage3.Controls.Add(this.btnSetGlobalFont);
-            this.tabPage3.Controls.Add(this.lblCurrentFont);
-            this.tabPage3.Controls.Add(this.label11);
-            this.tabPage3.Controls.Add(this.btnRefreshFonts);
-            this.tabPage3.Controls.Add(this.panel8);
-            this.tabPage3.Controls.Add(this.fontSetTitle);
-            this.tabPage3.Location = new System.Drawing.Point(4, 25);
-            this.tabPage3.Name = "tabPage3";
-            this.tabPage3.Size = new System.Drawing.Size(1263, 643);
-            this.tabPage3.TabIndex = 5;
-            this.tabPage3.Text = "Fonts";
-            // 
-            // lblFontsNumber
-            // 
-            this.lblFontsNumber.AutoSize = true;
-            this.lblFontsNumber.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblFontsNumber.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.lblFontsNumber.Location = new System.Drawing.Point(8, 502);
-            this.lblFontsNumber.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.lblFontsNumber.Name = "lblFontsNumber";
-            this.lblFontsNumber.Size = new System.Drawing.Size(16, 21);
-            this.lblFontsNumber.TabIndex = 93;
-            this.lblFontsNumber.Tag = "themeable";
-            this.lblFontsNumber.Text = "-";
-            // 
-            // lblFontsCount
-            // 
-            this.lblFontsCount.AutoSize = true;
-            this.lblFontsCount.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblFontsCount.ForeColor = System.Drawing.Color.Silver;
-            this.lblFontsCount.Location = new System.Drawing.Point(8, 481);
-            this.lblFontsCount.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.lblFontsCount.Name = "lblFontsCount";
-            this.lblFontsCount.Size = new System.Drawing.Size(122, 21);
-            this.lblFontsCount.TabIndex = 92;
-            this.lblFontsCount.Tag = "";
-            this.lblFontsCount.Text = "Available fonts:";
-            // 
-            // txtSearchFonts
-            // 
-            this.txtSearchFonts.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.txtSearchFonts.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.txtSearchFonts.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtSearchFonts.ForeColor = System.Drawing.Color.White;
-            this.txtSearchFonts.Location = new System.Drawing.Point(11, 127);
-            this.txtSearchFonts.Margin = new System.Windows.Forms.Padding(2);
-            this.txtSearchFonts.Name = "txtSearchFonts";
-            this.txtSearchFonts.Size = new System.Drawing.Size(271, 29);
-            this.txtSearchFonts.TabIndex = 91;
-            this.txtSearchFonts.TextChanged += new System.EventHandler(this.txtSearchFonts_TextChanged);
-            // 
-            // btnRestoreFont
-            // 
-            this.btnRestoreFont.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnRestoreFont.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRestoreFont.Location = new System.Drawing.Point(286, 445);
-            this.btnRestoreFont.Margin = new System.Windows.Forms.Padding(2);
-            this.btnRestoreFont.Name = "btnRestoreFont";
-            this.btnRestoreFont.Size = new System.Drawing.Size(215, 27);
-            this.btnRestoreFont.TabIndex = 90;
-            this.btnRestoreFont.Text = "Restore default";
-            this.btnRestoreFont.Click += new System.EventHandler(this.btnRestoreFont_Click);
-            // 
-            // btnSetGlobalFont
-            // 
-            this.btnSetGlobalFont.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnSetGlobalFont.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSetGlobalFont.Kind = AIO_PC_Doctor.ButtonKind.Primary;
-            this.btnSetGlobalFont.Location = new System.Drawing.Point(286, 161);
-            this.btnSetGlobalFont.Margin = new System.Windows.Forms.Padding(2);
-            this.btnSetGlobalFont.Name = "btnSetGlobalFont";
-            this.btnSetGlobalFont.Size = new System.Drawing.Size(215, 27);
-            this.btnSetGlobalFont.TabIndex = 89;
-            this.btnSetGlobalFont.Text = "Set selected as default";
-            this.btnSetGlobalFont.Click += new System.EventHandler(this.btnSetGlobalFont_Click);
-            // 
-            // lblCurrentFont
-            // 
-            this.lblCurrentFont.AutoSize = true;
-            this.lblCurrentFont.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCurrentFont.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.lblCurrentFont.Location = new System.Drawing.Point(8, 75);
-            this.lblCurrentFont.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.lblCurrentFont.Name = "lblCurrentFont";
-            this.lblCurrentFont.Size = new System.Drawing.Size(16, 21);
-            this.lblCurrentFont.TabIndex = 88;
-            this.lblCurrentFont.Tag = "themeable";
-            this.lblCurrentFont.Text = "-";
-            // 
-            // label11
-            // 
-            this.label11.AutoSize = true;
-            this.label11.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label11.ForeColor = System.Drawing.Color.Silver;
-            this.label11.Location = new System.Drawing.Point(8, 54);
-            this.label11.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label11.Name = "label11";
-            this.label11.Size = new System.Drawing.Size(104, 21);
-            this.label11.TabIndex = 87;
-            this.label11.Tag = "";
-            this.label11.Text = "Current font:";
-            // 
-            // btnRefreshFonts
-            // 
-            this.btnRefreshFonts.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnRefreshFonts.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnRefreshFonts.Location = new System.Drawing.Point(286, 128);
-            this.btnRefreshFonts.Margin = new System.Windows.Forms.Padding(2);
-            this.btnRefreshFonts.Name = "btnRefreshFonts";
-            this.btnRefreshFonts.Size = new System.Drawing.Size(215, 27);
-            this.btnRefreshFonts.TabIndex = 86;
-            this.btnRefreshFonts.Text = "Refresh";
-            this.btnRefreshFonts.Click += new System.EventHandler(this.btnRefreshFonts_Click);
-            // 
-            // panel8
-            // 
-            this.panel8.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.panel8.Controls.Add(this.listFonts);
-            this.panel8.Location = new System.Drawing.Point(11, 160);
-            this.panel8.Margin = new System.Windows.Forms.Padding(2);
-            this.panel8.Name = "panel8";
-            this.panel8.Size = new System.Drawing.Size(271, 313);
-            this.panel8.TabIndex = 85;
-            // 
-            // listFonts
-            // 
-            this.listFonts.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.listFonts.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.listFonts.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.listFonts.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawVariable;
-            this.listFonts.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.listFonts.ForeColor = System.Drawing.Color.White;
-            this.listFonts.FormattingEnabled = true;
-            this.listFonts.HorizontalScrollbar = true;
-            this.listFonts.ItemHeight = 21;
-            this.listFonts.Location = new System.Drawing.Point(0, 0);
-            this.listFonts.Margin = new System.Windows.Forms.Padding(2);
-            this.listFonts.Name = "listFonts";
-            this.listFonts.Size = new System.Drawing.Size(269, 311);
-            this.listFonts.TabIndex = 79;
-            // 
-            // fontSetTitle
-            // 
-            this.fontSetTitle.AutoSize = true;
-            this.fontSetTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.fontSetTitle.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.fontSetTitle.Location = new System.Drawing.Point(6, 10);
-            this.fontSetTitle.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.fontSetTitle.Name = "fontSetTitle";
-            this.fontSetTitle.Size = new System.Drawing.Size(436, 28);
-            this.fontSetTitle.TabIndex = 6;
-            this.fontSetTitle.Tag = "themeable";
-            this.fontSetTitle.Text = "Set your favorite font as Windows default font";
-            // 
-            // optionsTab
-            // 
-            this.optionsTab.AutoScroll = true;
-            this.optionsTab.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.optionsTab.Controls.Add(this.linkLabel7);
-            this.optionsTab.Controls.Add(this.pictureBox7);
-            this.optionsTab.Controls.Add(this.linkLabel6);
-            this.optionsTab.Controls.Add(this.linkLabel4);
-            this.optionsTab.Controls.Add(this.pictureBox6);
-            this.optionsTab.Controls.Add(this.pictureBox5);
-            this.optionsTab.Controls.Add(this.pictureBox3);
-            this.optionsTab.Controls.Add(this.linkLabel3);
-            this.optionsTab.Controls.Add(this.pictureBox17);
-            this.optionsTab.Controls.Add(this.linkLabel2);
-            this.optionsTab.Controls.Add(this.pictureBox14);
-            this.optionsTab.Controls.Add(this.pictureBox13);
-            this.optionsTab.Controls.Add(this.pictureBox12);
-            this.optionsTab.Controls.Add(this.linkLabel1);
-            this.optionsTab.Controls.Add(this.pictureBox85);
-            this.optionsTab.Controls.Add(this.panel9);
-            this.optionsTab.Controls.Add(this.languagesL);
-            this.optionsTab.Controls.Add(this.linkLabel5);
-            this.optionsTab.Controls.Add(this.l2);
-            this.optionsTab.Controls.Add(this.optionsLayout);
-            this.optionsTab.Location = new System.Drawing.Point(4, 25);
-            this.optionsTab.Margin = new System.Windows.Forms.Padding(2);
-            this.optionsTab.Name = "optionsTab";
-            this.optionsTab.Padding = new System.Windows.Forms.Padding(0, 0, 0, 13);
-            this.optionsTab.Size = new System.Drawing.Size(1274, 675);
-            this.optionsTab.TabIndex = 6;
-            this.optionsTab.Text = "Options";
-            // 
-            // linkLabel7
-            // 
-            this.linkLabel7.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.linkLabel7.AutoSize = true;
-            this.linkLabel7.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkLabel7.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.linkLabel7.LinkColor = System.Drawing.Color.DodgerBlue;
-            this.linkLabel7.Location = new System.Drawing.Point(1131, 494);
-            this.linkLabel7.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkLabel7.Name = "linkLabel7";
-            this.linkLabel7.Size = new System.Drawing.Size(98, 21);
-            this.linkLabel7.TabIndex = 107;
-            this.linkLabel7.TabStop = true;
-            this.linkLabel7.Tag = "themeable";
-            this.linkLabel7.Text = "FAQs && help";
-            this.linkLabel7.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel7_LinkClicked);
-            // 
-            // pictureBox7
-            // 
-            this.pictureBox7.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.pictureBox7.ErrorImage = null;
-            this.pictureBox7.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox7.Image")));
-            this.pictureBox7.Location = new System.Drawing.Point(1236, 494);
-            this.pictureBox7.Name = "pictureBox7";
-            this.pictureBox7.Size = new System.Drawing.Size(24, 24);
-            this.pictureBox7.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox7.TabIndex = 106;
-            this.pictureBox7.TabStop = false;
-            // 
-            // linkLabel6
-            // 
-            this.linkLabel6.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.linkLabel6.AutoSize = true;
-            this.linkLabel6.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkLabel6.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.linkLabel6.LinkColor = System.Drawing.Color.DodgerBlue;
-            this.linkLabel6.Location = new System.Drawing.Point(38, 642);
-            this.linkLabel6.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkLabel6.Name = "linkLabel6";
-            this.linkLabel6.Size = new System.Drawing.Size(139, 21);
-            this.linkLabel6.TabIndex = 102;
-            this.linkLabel6.TabStop = true;
-            this.linkLabel6.Tag = "themeable";
-            this.linkLabel6.Text = "Request a feature";
-            this.linkLabel6.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel6_LinkClicked);
-            // 
-            // linkLabel4
-            // 
-            this.linkLabel4.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.linkLabel4.AutoSize = true;
-            this.linkLabel4.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkLabel4.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.linkLabel4.LinkColor = System.Drawing.Color.DodgerBlue;
-            this.linkLabel4.Location = new System.Drawing.Point(38, 616);
-            this.linkLabel4.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkLabel4.Name = "linkLabel4";
-            this.linkLabel4.Size = new System.Drawing.Size(106, 21);
-            this.linkLabel4.TabIndex = 101;
-            this.linkLabel4.TabStop = true;
-            this.linkLabel4.Tag = "themeable";
-            this.linkLabel4.Text = "Report a bug";
-            this.linkLabel4.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel4_LinkClicked_1);
-            // 
-            // pictureBox6
-            // 
-            this.pictureBox6.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.pictureBox6.ErrorImage = null;
-            this.pictureBox6.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox6.Image")));
-            this.pictureBox6.Location = new System.Drawing.Point(13, 642);
-            this.pictureBox6.Name = "pictureBox6";
-            this.pictureBox6.Size = new System.Drawing.Size(20, 20);
-            this.pictureBox6.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox6.TabIndex = 100;
-            this.pictureBox6.TabStop = false;
-            // 
-            // pictureBox5
-            // 
-            this.pictureBox5.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.pictureBox5.ErrorImage = null;
-            this.pictureBox5.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox5.Image")));
-            this.pictureBox5.Location = new System.Drawing.Point(13, 616);
-            this.pictureBox5.Name = "pictureBox5";
-            this.pictureBox5.Size = new System.Drawing.Size(20, 20);
-            this.pictureBox5.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox5.TabIndex = 99;
-            this.pictureBox5.TabStop = false;
-            // 
-            // pictureBox3
-            // 
-            this.pictureBox3.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.pictureBox3.ErrorImage = null;
-            this.pictureBox3.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox3.Image")));
-            this.pictureBox3.Location = new System.Drawing.Point(1236, 523);
-            this.pictureBox3.Name = "pictureBox3";
-            this.pictureBox3.Size = new System.Drawing.Size(24, 24);
-            this.pictureBox3.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox3.TabIndex = 96;
-            this.pictureBox3.TabStop = false;
-            // 
-            // linkLabel3
-            // 
-            this.linkLabel3.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.linkLabel3.AutoSize = true;
-            this.linkLabel3.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkLabel3.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.linkLabel3.LinkColor = System.Drawing.Color.DodgerBlue;
-            this.linkLabel3.Location = new System.Drawing.Point(1134, 523);
-            this.linkLabel3.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkLabel3.Name = "linkLabel3";
-            this.linkLabel3.Size = new System.Drawing.Size(97, 21);
-            this.linkLabel3.TabIndex = 95;
-            this.linkLabel3.TabStop = true;
-            this.linkLabel3.Tag = "themeable";
-            this.linkLabel3.Text = "Support me";
-            this.linkLabel3.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel3_LinkClicked_1);
-            // 
-            // pictureBox17
-            // 
-            this.pictureBox17.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.pictureBox17.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox17.Image")));
-            this.pictureBox17.Location = new System.Drawing.Point(1236, 582);
-            this.pictureBox17.Name = "pictureBox17";
-            this.pictureBox17.Size = new System.Drawing.Size(24, 24);
-            this.pictureBox17.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox17.TabIndex = 94;
-            this.pictureBox17.TabStop = false;
-            // 
-            // linkLabel2
-            // 
-            this.linkLabel2.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.linkLabel2.AutoSize = true;
-            this.linkLabel2.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkLabel2.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.linkLabel2.LinkColor = System.Drawing.Color.DodgerBlue;
-            this.linkLabel2.Location = new System.Drawing.Point(1126, 582);
-            this.linkLabel2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkLabel2.Name = "linkLabel2";
-            this.linkLabel2.Size = new System.Drawing.Size(105, 21);
-            this.linkLabel2.TabIndex = 93;
-            this.linkLabel2.TabStop = true;
-            this.linkLabel2.Tag = "themeable";
-            this.linkLabel2.Text = "Open Source";
-            this.linkLabel2.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel2_LinkClicked_1);
-            // 
-            // pictureBox14
-            // 
-            this.pictureBox14.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.pictureBox14.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox14.Image")));
-            this.pictureBox14.Location = new System.Drawing.Point(1236, 642);
-            this.pictureBox14.Name = "pictureBox14";
-            this.pictureBox14.Size = new System.Drawing.Size(24, 24);
-            this.pictureBox14.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox14.TabIndex = 92;
-            this.pictureBox14.TabStop = false;
-            // 
-            // pictureBox13
-            // 
-            this.pictureBox13.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.pictureBox13.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox13.Image")));
-            this.pictureBox13.Location = new System.Drawing.Point(1236, 552);
-            this.pictureBox13.Name = "pictureBox13";
-            this.pictureBox13.Size = new System.Drawing.Size(24, 24);
-            this.pictureBox13.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox13.TabIndex = 91;
-            this.pictureBox13.TabStop = false;
-            // 
-            // pictureBox12
-            // 
-            this.pictureBox12.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.pictureBox12.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox12.Image")));
-            this.pictureBox12.Location = new System.Drawing.Point(1236, 612);
-            this.pictureBox12.Name = "pictureBox12";
-            this.pictureBox12.Size = new System.Drawing.Size(24, 24);
-            this.pictureBox12.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox12.TabIndex = 90;
-            this.pictureBox12.TabStop = false;
-            // 
-            // linkLabel1
-            // 
-            this.linkLabel1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.linkLabel1.AutoSize = true;
-            this.linkLabel1.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkLabel1.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.linkLabel1.LinkColor = System.Drawing.Color.DodgerBlue;
-            this.linkLabel1.Location = new System.Drawing.Point(1103, 611);
-            this.linkLabel1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkLabel1.Name = "linkLabel1";
-            this.linkLabel1.Size = new System.Drawing.Size(128, 21);
-            this.linkLabel1.TabIndex = 89;
-            this.linkLabel1.TabStop = true;
-            this.linkLabel1.Tag = "themeable";
-            this.linkLabel1.Text = "Discord support";
-            this.linkLabel1.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel1_LinkClicked_1);
-            // 
-            // pictureBox85
-            // 
-            this.pictureBox85.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.pictureBox85.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox85.Image")));
-            this.pictureBox85.Location = new System.Drawing.Point(1224, 14);
-            this.pictureBox85.Name = "pictureBox85";
-            this.pictureBox85.Size = new System.Drawing.Size(32, 32);
-            this.pictureBox85.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox85.TabIndex = 74;
-            this.pictureBox85.TabStop = false;
-            // 
-            // panel9
-            // 
-            this.panel9.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.panel9.Controls.Add(this.boxLang);
-            this.panel9.Controls.Add(this.picFlag);
-            this.panel9.Location = new System.Drawing.Point(914, 51);
-            this.panel9.Name = "panel9";
-            this.panel9.Size = new System.Drawing.Size(341, 113);
-            this.panel9.TabIndex = 73;
-            // 
-            // boxLang
-            // 
-            this.boxLang.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.boxLang.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(40)))), ((int)(((byte)(40)))));
-            this.boxLang.BorderColor = System.Drawing.Color.Blue;
-            this.boxLang.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.boxLang.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.boxLang.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.boxLang.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.boxLang.ForeColor = System.Drawing.Color.White;
-            this.boxLang.FormattingEnabled = true;
-            this.boxLang.Location = new System.Drawing.Point(92, 3);
-            this.boxLang.Name = "boxLang";
-            this.boxLang.Size = new System.Drawing.Size(212, 29);
-            this.boxLang.TabIndex = 95;
-            this.boxLang.SelectedIndexChanged += new System.EventHandler(this.boxLang_SelectedIndexChanged);
-            // 
-            // picFlag
-            // 
-            this.picFlag.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.picFlag.Image = global::AIO_PC_Doctor.Properties.Resources.united_kingdom;
-            this.picFlag.Location = new System.Drawing.Point(309, 9);
-            this.picFlag.Name = "picFlag";
-            this.picFlag.Size = new System.Drawing.Size(32, 19);
-            this.picFlag.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.picFlag.TabIndex = 75;
-            this.picFlag.TabStop = false;
-            // 
-            // languagesL
-            // 
-            this.languagesL.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.languagesL.Font = new System.Drawing.Font("Segoe UI Semibold", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.languagesL.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.languagesL.Location = new System.Drawing.Point(973, 18);
-            this.languagesL.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.languagesL.Name = "languagesL";
-            this.languagesL.Size = new System.Drawing.Size(246, 28);
-            this.languagesL.TabIndex = 71;
-            this.languagesL.Tag = "themeable";
-            this.languagesL.Text = "Choose language";
-            this.languagesL.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // linkLabel5
-            // 
-            this.linkLabel5.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.linkLabel5.AutoSize = true;
-            this.linkLabel5.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.linkLabel5.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.linkLabel5.LinkColor = System.Drawing.Color.DodgerBlue;
-            this.linkLabel5.Location = new System.Drawing.Point(1075, 642);
-            this.linkLabel5.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.linkLabel5.Name = "linkLabel5";
-            this.linkLabel5.Size = new System.Drawing.Size(156, 21);
-            this.linkLabel5.TabIndex = 65;
-            this.linkLabel5.TabStop = true;
-            this.linkLabel5.Tag = "themeable";
-            this.linkLabel5.Text = "GNU GPL 3.0 license";
-            this.linkLabel5.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel5_LinkClicked);
-            // 
-            // l2
-            // 
-            this.l2.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.l2.AutoSize = true;
-            this.l2.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.l2.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.l2.LinkColor = System.Drawing.Color.DodgerBlue;
-            this.l2.Location = new System.Drawing.Point(1106, 552);
-            this.l2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.l2.Name = "l2";
-            this.l2.Size = new System.Drawing.Size(125, 21);
-            this.l2.TabIndex = 59;
-            this.l2.TabStop = true;
-            this.l2.Tag = "themeable";
-            this.l2.Text = "Nguyen The Phuong";
-            this.l2.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.l2_LinkClicked);
-            // 
-            // tpanel
-            // 
-            this.tpanel.Controls.Add(this.restartAndApply);
-            this.tpanel.Controls.Add(this.picRestartNeeded);
-            this.tpanel.Controls.Add(this.picLab);
-            this.tpanel.Controls.Add(this.lblUpdateAvailable);
-            this.tpanel.Controls.Add(this.picUpdate);
-            this.tpanel.Controls.Add(this.txtNetFw);
-            this.tpanel.Controls.Add(this.txtBitness);
-            this.tpanel.Controls.Add(this.txtOS);
-            this.tpanel.Controls.Add(this.txtVersion);
-            this.tpanel.Controls.Add(this.pictureBox1);
-            this.tpanel.Controls.Add(this.label2);
-            this.tpanel.Dock = System.Windows.Forms.DockStyle.Top;
-            this.tpanel.Location = new System.Drawing.Point(0, 0);
-            this.tpanel.Margin = new System.Windows.Forms.Padding(2);
-            this.tpanel.Name = "tpanel";
-            this.tpanel.Size = new System.Drawing.Size(1283, 66);
-            this.tpanel.TabIndex = 1;
-            // 
-            // restartAndApply
-            // 
-            this.restartAndApply.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.restartAndApply.Font = new System.Drawing.Font("Segoe UI Semibold", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.restartAndApply.ForeColor = System.Drawing.Color.White;
-            this.restartAndApply.Location = new System.Drawing.Point(842, 12);
-            this.restartAndApply.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.restartAndApply.Name = "restartAndApply";
-            this.restartAndApply.Size = new System.Drawing.Size(394, 25);
-            this.restartAndApply.TabIndex = 74;
-            this.restartAndApply.Tag = "themeable";
-            this.restartAndApply.Text = "Restart needed";
-            this.restartAndApply.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.restartAndApply.Visible = false;
-            this.restartAndApply.Click += new System.EventHandler(this.restartAndApply_Click);
-            this.restartAndApply.MouseEnter += new System.EventHandler(this.restartAndApply_MouseEnter);
-            this.restartAndApply.MouseLeave += new System.EventHandler(this.restartAndApply_MouseLeave);
-            this.restartAndApply.MouseHover += new System.EventHandler(this.restartAndApply_MouseHover);
-            // 
-            // picRestartNeeded
-            // 
-            this.picRestartNeeded.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.picRestartNeeded.Image = ((System.Drawing.Image)(resources.GetObject("picRestartNeeded.Image")));
-            this.picRestartNeeded.Location = new System.Drawing.Point(1241, 11);
-            this.picRestartNeeded.Name = "picRestartNeeded";
-            this.picRestartNeeded.Size = new System.Drawing.Size(30, 30);
-            this.picRestartNeeded.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.picRestartNeeded.TabIndex = 73;
-            this.picRestartNeeded.TabStop = false;
-            this.picRestartNeeded.Visible = false;
-            this.picRestartNeeded.Click += new System.EventHandler(this.picRestartNeeded_Click);
-            // 
-            // picLab
-            // 
-            this.picLab.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.picLab.Image = ((System.Drawing.Image)(resources.GetObject("picLab.Image")));
-            this.picLab.Location = new System.Drawing.Point(1241, 11);
-            this.picLab.Name = "picLab";
-            this.picLab.Size = new System.Drawing.Size(30, 30);
-            this.picLab.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.picLab.TabIndex = 72;
-            this.picLab.TabStop = false;
-            this.picLab.Visible = false;
-            this.picLab.Click += new System.EventHandler(this.picLab_Click);
-            // 
-            // lblUpdateAvailable
-            // 
-            this.lblUpdateAvailable.ActiveLinkColor = System.Drawing.Color.DeepSkyBlue;
-            this.lblUpdateAvailable.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblUpdateAvailable.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.lblUpdateAvailable.Font = new System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblUpdateAvailable.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline;
-            this.lblUpdateAvailable.LinkColor = System.Drawing.Color.DodgerBlue;
-            this.lblUpdateAvailable.Location = new System.Drawing.Point(1025, 14);
-            this.lblUpdateAvailable.Name = "lblUpdateAvailable";
-            this.lblUpdateAvailable.Size = new System.Drawing.Size(200, 24);
-            this.lblUpdateAvailable.TabIndex = 75;
-            this.lblUpdateAvailable.TabStop = true;
-            this.lblUpdateAvailable.Text = "Update available";
-            this.lblUpdateAvailable.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.lblUpdateAvailable.UseMnemonic = false;
-            this.lblUpdateAvailable.VisitedLinkColor = System.Drawing.Color.DodgerBlue;
-            this.lblUpdateAvailable.Visible = false;
-            this.lblUpdateAvailable.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lblUpdateAvailable_LinkClicked);
-            // 
-            // picUpdate
-            // 
-            this.picUpdate.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.picUpdate.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.picUpdate.Image = ((System.Drawing.Image)(resources.GetObject("picUpdate.Image")));
-            this.picUpdate.Location = new System.Drawing.Point(1241, 11);
-            this.picUpdate.Name = "picUpdate";
-            this.picUpdate.Size = new System.Drawing.Size(30, 30);
-            this.picUpdate.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.picUpdate.TabIndex = 71;
-            this.picUpdate.TabStop = false;
-            this.picUpdate.Visible = false;
-            this.picUpdate.Click += new System.EventHandler(this.picUpdate_Click);
-            // 
-            // txtNetFw
-            // 
-            this.txtNetFw.AutoSize = true;
-            this.txtNetFw.Font = new System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtNetFw.ForeColor = System.Drawing.Color.Silver;
-            this.txtNetFw.Location = new System.Drawing.Point(188, 42);
-            this.txtNetFw.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.txtNetFw.Name = "txtNetFw";
-            this.txtNetFw.Size = new System.Drawing.Size(42, 17);
-            this.txtNetFw.TabIndex = 70;
-            this.txtNetFw.Text = "netfw";
-            // 
-            // txtBitness
-            // 
-            this.txtBitness.AutoSize = true;
-            this.txtBitness.Font = new System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtBitness.ForeColor = System.Drawing.Color.Silver;
-            this.txtBitness.Location = new System.Drawing.Point(188, 23);
-            this.txtBitness.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.txtBitness.Name = "txtBitness";
-            this.txtBitness.Size = new System.Drawing.Size(51, 17);
-            this.txtBitness.TabIndex = 4;
-            this.txtBitness.Text = "bitness";
-            // 
-            // txtOS
-            // 
-            this.txtOS.AutoSize = true;
-            this.txtOS.Font = new System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtOS.ForeColor = System.Drawing.Color.Silver;
-            this.txtOS.Location = new System.Drawing.Point(188, 3);
-            this.txtOS.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.txtOS.Name = "txtOS";
-            this.txtOS.Size = new System.Drawing.Size(22, 17);
-            this.txtOS.TabIndex = 3;
-            this.txtOS.Text = "os";
-            // 
-            // txtVersion
-            // 
-            this.txtVersion.AutoSize = true;
-            this.txtVersion.Font = new System.Drawing.Font("Segoe UI Semibold", 9.5F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtVersion.ForeColor = System.Drawing.Color.Silver;
-            this.txtVersion.Location = new System.Drawing.Point(70, 36);
-            this.txtVersion.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.txtVersion.Name = "txtVersion";
-            this.txtVersion.Size = new System.Drawing.Size(85, 17);
-            this.txtVersion.TabIndex = 1;
-            this.txtVersion.Text = "Version: {VN}";
-            // 
-            // pictureBox1
-            // 
-            this.pictureBox1.Cursor = System.Windows.Forms.Cursors.Default;
-            this.pictureBox1.Image = global::AIO_PC_Doctor.Properties.Resources.logo;
-            this.pictureBox1.Location = new System.Drawing.Point(10, 10);
-            this.pictureBox1.Margin = new System.Windows.Forms.Padding(2);
-            this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(44, 44);
-            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox1.TabIndex = 1;
-            this.pictureBox1.TabStop = false;
-            this.pictureBox1.Click += new System.EventHandler(this.pictureBox1_Click);
-            // 
-            // label2
-            // 
-            this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Segoe UI Semibold", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.ForeColor = System.Drawing.Color.White;
-            this.label2.Location = new System.Drawing.Point(67, 7);
-            this.label2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(97, 25);
-            this.label2.TabIndex = 2;
-            this.label2.Text = "AIO_PC_Doctor";
-            // 
-            // bpanel
-            // 
-            this.bpanel.Controls.Add(this.tabCollection);
-            this.bpanel.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.bpanel.Location = new System.Drawing.Point(240, 119);
-            this.bpanel.Margin = new System.Windows.Forms.Padding(2);
-            this.bpanel.Name = "bpanel";
-            this.bpanel.Size = new System.Drawing.Size(1043, 651);
-            this.bpanel.TabIndex = 2;
-            // 
-            // imagesHw
-            // 
-            this.imagesHw.ImageStream = ((System.Windows.Forms.ImageListStreamer)(resources.GetObject("imagesHw.ImageStream")));
-            this.imagesHw.TransparentColor = System.Drawing.Color.Transparent;
-            this.imagesHw.Images.SetKeyName(0, "cpu.png");
-            this.imagesHw.Images.SetKeyName(1, "ram.png");
-            this.imagesHw.Images.SetKeyName(2, "gpu.png");
-            this.imagesHw.Images.SetKeyName(3, "mobo.png");
-            this.imagesHw.Images.SetKeyName(4, "1608923_hdd_o_icon.png");
-            this.imagesHw.Images.SetKeyName(5, "inet.png");
-            this.imagesHw.Images.SetKeyName(6, "audio.png");
-            this.imagesHw.Images.SetKeyName(7, "dev.png");
-            this.imagesHw.Images.SetKeyName(8, "os.png");
-            // 
-            // defineCommandDialog
-            // 
-            this.defineCommandDialog.Filter = "Executables [*.exe]|*.exe";
-            this.defineCommandDialog.Title = "AIO_PC_Doctor";
-            this.defineCommandDialog.FileOk += new System.ComponentModel.CancelEventHandler(this.DefineCmd_FileOk);
-            // 
-            // defineProgramDialog
-            // 
-            this.defineProgramDialog.Filter = "Executables [*.exe]|*.exe";
-            this.defineProgramDialog.Title = "AIO_PC_Doctor";
-            this.defineProgramDialog.FileOk += new System.ComponentModel.CancelEventHandler(this.DefineProgramDialog_FileOk);
-            // 
-            // 
-            // defineFileDialog
-            // 
-            this.defineFileDialog.Filter = "All files [*.*]|*.*";
-            this.defineFileDialog.Title = "AIO_PC_Doctor";
-            this.defineFileDialog.FileOk += new System.ComponentModel.CancelEventHandler(this.DefineFileDialog_FileOk);
-            // 
-            // DefineProgramIconDialog
-            // 
-            this.DefineProgramIconDialog.Filter = "Icon [*.ico]|*.ico|Executable [*.exe]|*.exe";
-            this.DefineProgramIconDialog.Title = "AIO_PC_Doctor";
-            this.DefineProgramIconDialog.FileOk += new System.ComponentModel.CancelEventHandler(this.DefineProgramIconDialog_FileOk);
-            // 
-            // DefineFolderIconDialog
-            // 
-            this.DefineFolderIconDialog.Filter = "Icon [*.ico]|*.ico|Executable [*.exe]|*.exe";
-            this.DefineFolderIconDialog.Title = "AIO_PC_Doctor";
-            this.DefineFolderIconDialog.FileOk += new System.ComponentModel.CancelEventHandler(this.DefineFolderIconDialog_FileOk);
-            // 
-            // DefineURLIconDialog
-            // 
-            this.DefineURLIconDialog.Filter = "Icon [*.ico]|*.ico|Executable [*.exe]|*.exe";
-            this.DefineURLIconDialog.Title = "AIO_PC_Doctor";
-            this.DefineURLIconDialog.FileOk += new System.ComponentModel.CancelEventHandler(this.DefineURLIconDialog_FileOk);
-            // 
-            // DefineFileIconDialog
-            // 
-            this.DefineFileIconDialog.Filter = "Icon [*.ico]|*.ico|Executable [*.exe]|*.exe";
-            this.DefineFileIconDialog.Title = "AIO_PC_Doctor";
-            this.DefineFileIconDialog.FileOk += new System.ComponentModel.CancelEventHandler(this.DefineFileIconDialog_FileOk);
-            // 
-            // DefineCommandIconDialog
-            // 
-            this.DefineCommandIconDialog.Filter = "Icon [*.ico]|*.ico|Executable [*.exe]|*.exe";
-            this.DefineCommandIconDialog.Title = "AIO_PC_Doctor";
-            this.DefineCommandIconDialog.FileOk += new System.ComponentModel.CancelEventHandler(this.DefineCommandIconDialog_FileOk);
-            // 
-            // ExportDialog
-            // 
-            this.ExportDialog.Filter = "Text [*.txt]|*.txt";
-            this.ExportDialog.Title = "AIO_PC_Doctor";
-            // 
-            // launcherMenu
-            // 
-            this.launcherMenu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(10)))), ((int)(((byte)(10)))));
-            this.launcherMenu.Font = new System.Drawing.Font("Segoe UI Semibold", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.launcherMenu.ImageScalingSize = new System.Drawing.Size(20, 20);
-            this.launcherMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.trayStartup,
-            this.trayCleaner,
-            this.trayPinger,
-            this.trayHosts,
-            this.trayAD,
-            this.trayHW,
-            this.trayRegistry,
-            this.toolStripSeparator1,
-            this.trayOptions,
-            this.trayRestartExplorer,
-            this.trayUnlocker,
-            this.toolStripSeparator2,
-            this.trayExit});
-            this.launcherMenu.Name = "launcherMenu";
-            this.launcherMenu.RenderMode = System.Windows.Forms.ToolStripRenderMode.System;
-            this.launcherMenu.Size = new System.Drawing.Size(221, 302);
-            // 
-            // trayStartup
-            // 
-            this.trayStartup.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.trayStartup.ForeColor = System.Drawing.Color.White;
-            this.trayStartup.Image = ((System.Drawing.Image)(resources.GetObject("trayStartup.Image")));
-            this.trayStartup.Name = "trayStartup";
-            this.trayStartup.Size = new System.Drawing.Size(220, 26);
-            this.trayStartup.Text = "Startup Manager";
-            this.trayStartup.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.trayStartup.Click += new System.EventHandler(this.startupItem_Click);
-            // 
-            // trayCleaner
-            // 
-            this.trayCleaner.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.trayCleaner.ForeColor = System.Drawing.Color.White;
-            this.trayCleaner.Image = ((System.Drawing.Image)(resources.GetObject("trayCleaner.Image")));
-            this.trayCleaner.Name = "trayCleaner";
-            this.trayCleaner.Size = new System.Drawing.Size(220, 26);
-            this.trayCleaner.Text = "PC Cleaner";
-            this.trayCleaner.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.trayCleaner.Click += new System.EventHandler(this.cleanerItem_Click);
-            // 
-            // trayPinger
-            // 
-            this.trayPinger.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.trayPinger.ForeColor = System.Drawing.Color.White;
-            this.trayPinger.Image = ((System.Drawing.Image)(resources.GetObject("trayPinger.Image")));
-            this.trayPinger.Name = "trayPinger";
-            this.trayPinger.Size = new System.Drawing.Size(220, 26);
-            this.trayPinger.Text = "Pinger Tool";
-            this.trayPinger.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.trayPinger.Click += new System.EventHandler(this.pingerItem_Click);
-            // 
-            // trayHosts
-            // 
-            this.trayHosts.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.trayHosts.ForeColor = System.Drawing.Color.White;
-            this.trayHosts.Image = ((System.Drawing.Image)(resources.GetObject("trayHosts.Image")));
-            this.trayHosts.Name = "trayHosts";
-            this.trayHosts.Size = new System.Drawing.Size(220, 26);
-            this.trayHosts.Text = "HOSTS Editor";
-            this.trayHosts.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.trayHosts.Click += new System.EventHandler(this.hostsItem_Click);
-            // 
-            // trayAD
-            // 
-            this.trayAD.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.trayAD.ForeColor = System.Drawing.Color.White;
-            this.trayAD.Image = ((System.Drawing.Image)(resources.GetObject("trayAD.Image")));
-            this.trayAD.Name = "trayAD";
-            this.trayAD.Size = new System.Drawing.Size(220, 26);
-            this.trayAD.Text = "Apps Downloader";
-            this.trayAD.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.trayAD.Click += new System.EventHandler(this.appsItem_Click);
-            // 
-            // trayHW
-            // 
-            this.trayHW.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.trayHW.ForeColor = System.Drawing.Color.White;
-            this.trayHW.Image = ((System.Drawing.Image)(resources.GetObject("trayHW.Image")));
-            this.trayHW.Name = "trayHW";
-            this.trayHW.Size = new System.Drawing.Size(220, 26);
-            this.trayHW.Text = "Hardware Information";
-            this.trayHW.Click += new System.EventHandler(this.trayHW_Click);
-            // 
-            // trayRegistry
-            // 
-            this.trayRegistry.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.trayRegistry.ForeColor = System.Drawing.Color.White;
-            this.trayRegistry.Image = ((System.Drawing.Image)(resources.GetObject("trayRegistry.Image")));
-            this.trayRegistry.Name = "trayRegistry";
-            this.trayRegistry.Size = new System.Drawing.Size(220, 26);
-            this.trayRegistry.Text = "Registry Repair";
-            this.trayRegistry.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.trayRegistry.Click += new System.EventHandler(this.trayRegistry_Click);
-            // 
-            // toolStripSeparator1
-            // 
-            this.toolStripSeparator1.BackColor = System.Drawing.Color.DodgerBlue;
-            this.toolStripSeparator1.ForeColor = System.Drawing.Color.White;
-            this.toolStripSeparator1.Name = "toolStripSeparator1";
-            this.toolStripSeparator1.Size = new System.Drawing.Size(217, 6);
-            this.toolStripSeparator1.Tag = "";
-            // 
-            // trayOptions
-            // 
-            this.trayOptions.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.trayOptions.ForeColor = System.Drawing.Color.White;
-            this.trayOptions.Image = ((System.Drawing.Image)(resources.GetObject("trayOptions.Image")));
-            this.trayOptions.Name = "trayOptions";
-            this.trayOptions.Size = new System.Drawing.Size(220, 26);
-            this.trayOptions.Text = "Options";
-            this.trayOptions.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.trayOptions.Click += new System.EventHandler(this.trayOptions_Click);
-            // 
-            // trayRestartExplorer
-            // 
-            this.trayRestartExplorer.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.trayRestartExplorer.ForeColor = System.Drawing.Color.White;
-            this.trayRestartExplorer.Image = ((System.Drawing.Image)(resources.GetObject("trayRestartExplorer.Image")));
-            this.trayRestartExplorer.Name = "trayRestartExplorer";
-            this.trayRestartExplorer.Size = new System.Drawing.Size(220, 26);
-            this.trayRestartExplorer.Text = "Restart Explorer";
-            this.trayRestartExplorer.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
-            this.trayRestartExplorer.Click += new System.EventHandler(this.restartExpolorerItem_Click);
-            // 
-            // trayUnlocker
-            // 
-            this.trayUnlocker.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold);
-            this.trayUnlocker.ForeColor = System.Drawing.Color.White;
-            this.trayUnlocker.Image = ((System.Drawing.Image)(resources.GetObject("trayUnlocker.Image")));
-            this.trayUnlocker.Name = "trayUnlocker";
-            this.trayUnlocker.Size = new System.Drawing.Size(220, 26);
-            this.trayUnlocker.Text = "Find Handles";
-            this.trayUnlocker.Click += new System.EventHandler(this.trayUnlocker_Click);
-            // 
-            // toolStripSeparator2
-            // 
-            this.toolStripSeparator2.Name = "toolStripSeparator2";
-            this.toolStripSeparator2.Size = new System.Drawing.Size(217, 6);
-            // 
-            // trayExit
-            // 
-            this.trayExit.Font = new System.Drawing.Font("Segoe UI Semibold", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.trayExit.ForeColor = System.Drawing.Color.White;
-            this.trayExit.Image = ((System.Drawing.Image)(resources.GetObject("trayExit.Image")));
-            this.trayExit.Name = "trayExit";
-            this.trayExit.Size = new System.Drawing.Size(220, 26);
-            this.trayExit.Text = "Exit";
-            this.trayExit.Click += new System.EventHandler(this.exitItem_Click);
-            // 
-            // launcherIcon
-            // 
-            this.launcherIcon.ContextMenuStrip = this.launcherMenu;
-            this.launcherIcon.Icon = ((System.Drawing.Icon)(resources.GetObject("launcherIcon.Icon")));
-            this.launcherIcon.Text = "AIO_PC_Doctor";
-            this.launcherIcon.MouseDoubleClick += new System.Windows.Forms.MouseEventHandler(this.launcherIcon_MouseDoubleClick);
-            // 
-            // MainForm
-            // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.ClientSize = new System.Drawing.Size(1283, 770);
-            this.Controls.Add(this.bpanel);
-            this.Controls.Add(this.lblPageTitle);
-            this.Controls.Add(this.sidebarNav);
-            this.Controls.Add(this.tpanel);
-            this.DoubleBuffered = true;
-            this.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-            this.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
-            this.MinimumSize = new System.Drawing.Size(1123, 728);
-            this.Name = "MainForm";
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "AIO_PC_Doctor";
-            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.Main_FormClosing);
-            this.Load += new System.EventHandler(this.Main_Load);
-            this.ResizeBegin += new System.EventHandler(this.MainForm_ResizeBegin);
-            this.ResizeEnd += new System.EventHandler(this.MainForm_ResizeEnd);
-            this.optionsLayout.ResumeLayout(false);
-            this.optionsLayout.PerformLayout();
-            this.cardSoundVideo.ResumeLayout(false);
-            this.cardCoding.ResumeLayout(false);
-            this.cardInternet.ResumeLayout(false);
-            this.cardSystemTools.ResumeLayout(false);
-            this.tableApps.ResumeLayout(false);
-            this.tableApps.PerformLayout();
-            this.cardUwp.ResumeLayout(false);
-            this.advancedTabSection1.ResumeLayout(false);
-            this.advancedTabLayout.ResumeLayout(false);
-            this.win11Section2.ResumeLayout(false);
-            this.win11Section2.PerformLayout();
-            this.win11Section1.ResumeLayout(false);
-            this.win11Section1.PerformLayout();
-            this.windows10TabSection5.ResumeLayout(false);
-            this.windows10TabSection5.PerformLayout();
-            this.windows10TabSection4.ResumeLayout(false);
-            this.windows10TabSection4.PerformLayout();
-            this.windows10TabSection3.ResumeLayout(false);
-            this.windows10TabSection3.PerformLayout();
-            this.windows10TabSection2.ResumeLayout(false);
-            this.windows10TabSection2.PerformLayout();
-            this.windows10TabSection1.ResumeLayout(false);
-            this.windows10TabSection1.PerformLayout();
-            this.windows10TabLayout.ResumeLayout(false);
-            this.panelWin11Tweaks.ResumeLayout(false);
-            this.universalTabSection4.ResumeLayout(false);
-            this.universalTabSection4.PerformLayout();
-            this.universalTabSection3.ResumeLayout(false);
-            this.universalTabSection3.PerformLayout();
-            this.universalTabSection2.ResumeLayout(false);
-            this.universalTabSection2.PerformLayout();
-            this.universalTabSection1.ResumeLayout(false);
-            this.universalTabSection1.PerformLayout();
-            this.universalTabLayout.ResumeLayout(false);
-            this.tabCollection.ResumeLayout(false);
-            this.universalTab.ResumeLayout(false);
-            this.windows10Tab.ResumeLayout(false);
-            this.advancedTab.ResumeLayout(false);
-            this.modernAppsTab.ResumeLayout(false);
-            this.modernAppsTab.PerformLayout();
-            this.startupTab.ResumeLayout(false);
-            this.startupTab.PerformLayout();
-            this.startupFooter.ResumeLayout(false);
-            this.startupFooter.PerformLayout();
-            this.startupBackupStrip.ResumeLayout(false);
-            this.startupBackupStrip.PerformLayout();
-            this.appsTab.ResumeLayout(false);
-            this.panel10.ResumeLayout(false);
-            this.panel10.PerformLayout();
-            this.panelCommonApps.ResumeLayout(false);
-            this.panelCommonApps.PerformLayout();
-            this.cleanerTab.ResumeLayout(false);
-            this.panel14.ResumeLayout(false);
-            this.panel13.ResumeLayout(false);
-            this.panel13.PerformLayout();
-            this.panel1.ResumeLayout(false);
-            this.panel1.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox4)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox11)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox10)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox9)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox8)).EndInit();
-            this.pingerTab.ResumeLayout(false);
-            this.netTools.ResumeLayout(false);
-            this.tabPage2.ResumeLayout(false);
-            this.tabPage2.PerformLayout();
-            this.tabPage1.ResumeLayout(false);
-            this.tabPage1.PerformLayout();
-            this.panel7.ResumeLayout(false);
-            this.hostsEditorTab.ResumeLayout(false);
-            this.hostsEditorTab.PerformLayout();
-            this.panel4.ResumeLayout(false);
-            this.panel4.PerformLayout();
-            this.panelList.ResumeLayout(false);
-            this.registryFixerTab.ResumeLayout(false);
-            this.registryFixerTab.PerformLayout();
-            this.panel2.ResumeLayout(false);
-            this.panel2.PerformLayout();
-            this.indiciumTab.ResumeLayout(false);
-            this.panel12.ResumeLayout(false);
-            this.indiciumMenu.ResumeLayout(false);
-            this.panel11.ResumeLayout(false);
-            this.integratorTab.ResumeLayout(false);
-            this.synapse.ResumeLayout(false);
-            this.integratorInfoTab.ResumeLayout(false);
-            this.integratorInfoTab.PerformLayout();
-            this.tabPage8.ResumeLayout(false);
-            this.tabPage8.PerformLayout();
-            this.itemnamegroup.ResumeLayout(false);
-            this.itemnamegroup.PerformLayout();
-            this.security.ResumeLayout(false);
-            this.security.PerformLayout();
-            this.itemposition.ResumeLayout(false);
-            this.itemposition.PerformLayout();
-            this.icontoaddgroup.ResumeLayout(false);
-            this.icontoaddgroup.PerformLayout();
-            this.itemtoaddgroup.ResumeLayout(false);
-            this.itemtoaddgroup.PerformLayout();
-            this.itemtype.ResumeLayout(false);
-            this.itemtype.PerformLayout();
-            this.tabPage9.ResumeLayout(false);
-            this.tabPage9.PerformLayout();
-            this.panel5.ResumeLayout(false);
-            this.tabPage10.ResumeLayout(false);
-            this.tabPage10.PerformLayout();
-            this.tabPage11.ResumeLayout(false);
-            this.tabPage11.PerformLayout();
-            this.panel6.ResumeLayout(false);
-            this.tabPage4.ResumeLayout(false);
-            this.tabPage4.PerformLayout();
-            this.panel15.ResumeLayout(false);
-            this.tabPage3.ResumeLayout(false);
-            this.tabPage3.PerformLayout();
-            this.panel8.ResumeLayout(false);
-            this.optionsTab.ResumeLayout(false);
-            this.optionsTab.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox7)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox6)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox5)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox3)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox17)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox14)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox13)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox12)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox85)).EndInit();
-            this.panel9.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.picFlag)).EndInit();
-            this.tpanel.ResumeLayout(false);
-            this.tpanel.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.picRestartNeeded)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.picLab)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.picUpdate)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
-            this.bpanel.ResumeLayout(false);
-            this.launcherMenu.ResumeLayout(false);
-            this.ResumeLayout(false);
-
-        }
-
-        #endregion
-
-        private System.Windows.Forms.Panel tpanel;
-        private System.Windows.Forms.Label txtBitness;
-        private System.Windows.Forms.Label txtOS;
-        private System.Windows.Forms.Label txtVersion;
-        private System.Windows.Forms.PictureBox pictureBox1;
-        private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.Panel bpanel;
-        private AIO_PC_Doctor.MoonTabs tabCollection;
-        private System.Windows.Forms.TabPage universalTab;
-        private System.Windows.Forms.TabPage windows10Tab;
-        private System.Windows.Forms.TabPage cleanerTab;
-        private System.Windows.Forms.TabPage startupTab;
-        private System.Windows.Forms.Label startupTitle;
-        private AIO_PC_Doctor.FluentButton removeStartupItemB;
-        private System.Windows.Forms.TabPage registryFixerTab;
-        private System.Windows.Forms.Label registryTitle;
-        private AIO_PC_Doctor.FluentButton regFixB;
-        private System.Windows.Forms.Panel panel2;
+namespace AIO_PC_Doctor {
+    partial class MainForm {
+        // Designer-owned controls.  Field names and types are the
+        // contract the rest of the partial class (and the
+        // translation tables, which key off control names) rely on.
+        private IContainer components = null;
+        private Panel tpanel;
+        private Label txtBitness;
+        private Label txtOS;
+        private Label txtVersion;
+        private PictureBox pictureBox1;
+        private Label label2;
+        private Panel bpanel;
+        private MoonTabs tabCollection;
+        private TabPage universalTab;
+        private TabPage windows10Tab;
+        private TabPage cleanerTab;
+        private TabPage startupTab;
+        private Label startupTitle;
+        private FluentButton removeStartupItemB;
+        private TabPage registryFixerTab;
+        private Label registryTitle;
+        private FluentButton regFixB;
+        private Panel panel2;
         private MoonCheck checkRegistryEditor;
         private MoonCheck checkEnableAll;
         private MoonCheck checkContextMenu;
@@ -7494,150 +41,150 @@ namespace AIO_PC_Doctor
         private MoonCheck checkFolderOptions;
         private MoonCheck checkControlPanel;
         private MoonCheck checkRestartExplorer;
-        private System.Windows.Forms.Label regLbl;
-        private AIO_PC_Doctor.FluentButton refreshStartupB;
-        private System.Windows.Forms.TextBox txtStartupSearch;
-        private AIO_PC_Doctor.MoonSelect cmbStartupFilter;
-        private AIO_PC_Doctor.MoonSelect cmbStartupStatus;
-        private AIO_PC_Doctor.MoonSelect cmbStartupSort;
-        private AIO_PC_Doctor.FluentButton sortDirStartupB;
-        private AIO_PC_Doctor.CardPanel startupBackupStrip;
-        private AIO_PC_Doctor.StartupList panelStartup;
-        private AIO_PC_Doctor.CardPanel startupFooter;
-        private AIO_PC_Doctor.MoonCheck chkStartupSelectAll;
-        private System.Windows.Forms.Label lblStartupSelected;
-        private AIO_PC_Doctor.FluentButton clearStartupSelB;
-        private AIO_PC_Doctor.FluentButton enableStartupB;
-        private AIO_PC_Doctor.FluentButton disableStartupB;
-        private System.Windows.Forms.TabPage hostsEditorTab;
-        private System.Windows.Forms.Label hostsTitle;
-        private System.Windows.Forms.LinkLabel linkLocate;
-        private System.Windows.Forms.LinkLabel linkAdvancedEdit;
-        private System.Windows.Forms.LinkLabel linkRestoreDefault;
+        private Label regLbl;
+        private FluentButton refreshStartupB;
+        private TextBox txtStartupSearch;
+        private MoonSelect cmbStartupFilter;
+        private MoonSelect cmbStartupStatus;
+        private MoonSelect cmbStartupSort;
+        private FluentButton sortDirStartupB;
+        private CardPanel startupBackupStrip;
+        private StartupList panelStartup;
+        private CardPanel startupFooter;
+        private MoonCheck chkStartupSelectAll;
+        private Label lblStartupSelected;
+        private FluentButton clearStartupSelB;
+        private FluentButton enableStartupB;
+        private FluentButton disableStartupB;
+        private TabPage hostsEditorTab;
+        private Label hostsTitle;
+        private LinkLabel linkLocate;
+        private LinkLabel linkAdvancedEdit;
+        private LinkLabel linkRestoreDefault;
         private MoonList listHostEntries;
-        private System.Windows.Forms.Panel panel4;
-        private AIO_PC_Doctor.FluentButton removeAllHostsB;
-        private AIO_PC_Doctor.FluentButton refreshHostsB;
-        private AIO_PC_Doctor.FluentButton removeHostB;
-        private System.Windows.Forms.TextBox txtDomain;
-        private System.Windows.Forms.Label lblDomain;
-        private System.Windows.Forms.Label lblIP;
-        private AIO_PC_Doctor.FluentButton addHostB;
-        private System.Windows.Forms.TextBox txtIP;
-        private System.Windows.Forms.TabPage integratorTab;
-        private AIO_PC_Doctor.MoonTabs synapse;
-        private System.Windows.Forms.TabPage integratorInfoTab;
-        private System.Windows.Forms.TabPage tabPage8;
-        private System.Windows.Forms.TabPage tabPage9;
-        private System.Windows.Forms.TabPage tabPage10;
-        private System.Windows.Forms.TabPage tabPage11;
-        private System.Windows.Forms.Label integrator7;
-        private System.Windows.Forms.Label integrator6;
-        private System.Windows.Forms.Label integrator5;
-        private System.Windows.Forms.Label integrator4;
-        private System.Windows.Forms.Label integrator3;
-        private System.Windows.Forms.Label integrator2;
-        private System.Windows.Forms.Label integrator1;
-        private AIO_PC_Doctor.FluentButton button48;
-        private System.Windows.Forms.TextBox txtRunKeyword;
-        private System.Windows.Forms.Label ccKeywordL;
-        private System.Windows.Forms.TextBox txtRunFile;
-        private System.Windows.Forms.Label ccFileL;
-        private System.Windows.Forms.Label ccL;
-        private AIO_PC_Doctor.FluentButton btnCreateCustomCommand;
-        internal System.Windows.Forms.OpenFileDialog defineCommandDialog;
-        private System.Windows.Forms.Label readyMenusL;
+        private Panel panel4;
+        private FluentButton removeAllHostsB;
+        private FluentButton refreshHostsB;
+        private FluentButton removeHostB;
+        private TextBox txtDomain;
+        private Label lblDomain;
+        private Label lblIP;
+        private FluentButton addHostB;
+        private TextBox txtIP;
+        private TabPage integratorTab;
+        private MoonTabs synapse;
+        private TabPage integratorInfoTab;
+        private TabPage tabPage8;
+        private TabPage tabPage9;
+        private TabPage tabPage10;
+        private TabPage tabPage11;
+        private Label integrator7;
+        private Label integrator6;
+        private Label integrator5;
+        private Label integrator4;
+        private Label integrator3;
+        private Label integrator2;
+        private Label integrator1;
+        private FluentButton button48;
+        private TextBox txtRunKeyword;
+        private Label ccKeywordL;
+        private TextBox txtRunFile;
+        private Label ccFileL;
+        private Label ccL;
+        private FluentButton btnCreateCustomCommand;
+        internal OpenFileDialog defineCommandDialog;
+        private Label readyMenusL;
         private MoonList listDesktopItems;
-        private System.Windows.Forms.Label removeIntegratorItemsL;
-        private AIO_PC_Doctor.FluentButton refreshIIB;
-        private AIO_PC_Doctor.FluentButton removeDIB;
-        private AIO_PC_Doctor.FluentButton removeAllIIB;
-        private System.Windows.Forms.GroupBox itemtype;
+        private Label removeIntegratorItemsL;
+        private FluentButton refreshIIB;
+        private FluentButton removeDIB;
+        private FluentButton removeAllIIB;
+        private GroupBox itemtype;
         private MoonRadio radioCommand;
         private MoonRadio radioProgram;
         private MoonRadio radioFile;
         private MoonRadio radioFolder;
         private MoonRadio radioLink;
-        private System.Windows.Forms.Label addItemL;
-        private System.Windows.Forms.GroupBox icontoaddgroup;
+        private Label addItemL;
+        private GroupBox icontoaddgroup;
         private MoonCheck checkDefaultIcon;
-        private AIO_PC_Doctor.FluentButton btnBrowseIcon;
-        private System.Windows.Forms.TextBox txtIcon;
-        private System.Windows.Forms.GroupBox itemtoaddgroup;
-        private AIO_PC_Doctor.FluentButton btnBrowseItem;
-        private System.Windows.Forms.TextBox txtItem;
-        private System.Windows.Forms.GroupBox security;
+        private FluentButton btnBrowseIcon;
+        private TextBox txtIcon;
+        private GroupBox itemtoaddgroup;
+        private FluentButton btnBrowseItem;
+        private TextBox txtItem;
+        private GroupBox security;
         private MoonCheck checkShift;
-        private System.Windows.Forms.GroupBox itemposition;
+        private GroupBox itemposition;
         private MoonRadio radioTop;
         private MoonRadio radioMiddle;
         private MoonRadio radioBottom;
-        private System.Windows.Forms.GroupBox itemnamegroup;
-        private System.Windows.Forms.TextBox txtItemName;
-        private AIO_PC_Doctor.FluentButton btnAddItem;
-        internal System.Windows.Forms.OpenFileDialog defineProgramDialog;
-        internal System.Windows.Forms.OpenFileDialog defineFileDialog;
-        internal System.Windows.Forms.OpenFileDialog DefineProgramIconDialog;
-        internal System.Windows.Forms.OpenFileDialog DefineFolderIconDialog;
-        internal System.Windows.Forms.OpenFileDialog DefineURLIconDialog;
-        internal System.Windows.Forms.OpenFileDialog DefineFileIconDialog;
-        internal System.Windows.Forms.OpenFileDialog DefineCommandIconDialog;
-        private System.Windows.Forms.TabPage optionsTab;
-        private System.Windows.Forms.Label lblTheming;
+        private GroupBox itemnamegroup;
+        private TextBox txtItemName;
+        private FluentButton btnAddItem;
+        internal OpenFileDialog defineProgramDialog;
+        internal OpenFileDialog defineFileDialog;
+        internal OpenFileDialog DefineProgramIconDialog;
+        internal OpenFileDialog DefineFolderIconDialog;
+        internal OpenFileDialog DefineURLIconDialog;
+        internal OpenFileDialog DefineFileIconDialog;
+        internal OpenFileDialog DefineCommandIconDialog;
+        private TabPage optionsTab;
+        private Label lblTheming;
         private MoonList listCustomCommands;
-        private System.Windows.Forms.Label removeCCL;
-        private AIO_PC_Doctor.FluentButton removeCCB;
-        private AIO_PC_Doctor.FluentButton refreshCCB;
-        private System.Windows.Forms.Panel panel5;
-        private System.Windows.Forms.Panel panel6;
-        private System.Windows.Forms.Panel panelList;
-        private System.Windows.Forms.TabPage modernAppsTab;
-        private System.Windows.Forms.Label txtModernAppsTitle;
-        private AIO_PC_Doctor.FluentButton uninstallModernAppsButton;
-        private AIO_PC_Doctor.FluentButton refreshModernAppsButton;
+        private Label removeCCL;
+        private FluentButton removeCCB;
+        private FluentButton refreshCCB;
+        private Panel panel5;
+        private Panel panel6;
+        private Panel panelList;
+        private TabPage modernAppsTab;
+        private Label txtModernAppsTitle;
+        private FluentButton uninstallModernAppsButton;
+        private FluentButton refreshModernAppsButton;
         private MoonCheck chkSelectAllModernApps;
-        private AIO_PC_Doctor.FluentButton btnResetConfig;
-        private AIO_PC_Doctor.FluentButton btnUpdate;
+        private FluentButton btnResetConfig;
+        private FluentButton btnUpdate;
         private MoonCheck chkReadOnly;
-        private System.Windows.Forms.Label lblLock;
+        private Label lblLock;
         private MoonCheck chkBlock;
-        private System.Windows.Forms.TabPage appsTab;
-        private AIO_PC_Doctor.FluentButton btnDownloadApps;
-        private System.Windows.Forms.Label appsTitle;
-        private System.Windows.Forms.Label setDownDirLbl;
-        private System.Windows.Forms.TextBox txtDownloadFolder;
-        private AIO_PC_Doctor.FluentButton changeDownDirB;
-        private System.Windows.Forms.Label txtDownloadStatus;
-        private System.Windows.Forms.Label bitPref;
+        private TabPage appsTab;
+        private FluentButton btnDownloadApps;
+        private Label appsTitle;
+        private Label setDownDirLbl;
+        private TextBox txtDownloadFolder;
+        private FluentButton changeDownDirB;
+        private Label txtDownloadStatus;
+        private Label bitPref;
         private MoonRadio c32;
-        private AIO_PC_Doctor.FluentButton goToDownloadsB;
-        private System.Windows.Forms.LinkLabel linkWarnings;
+        private FluentButton goToDownloadsB;
+        private LinkLabel linkWarnings;
         private MoonCheck cAutoInstall;
         private MoonCheck chkOnlyRemovable;
         private MoonProgress progressDownloader;
-        private AIO_PC_Doctor.FluentButton btnGetFeed;
-        private System.Windows.Forms.Panel panelCommonApps;
-        private System.Windows.Forms.LinkLabel l2;
-        private System.Windows.Forms.Panel groupSystemTools;
-        private AIO_PC_Doctor.FluentButton btnViewLog;
-        private System.Windows.Forms.Label lblTroubleshoot;
-        private System.Windows.Forms.Label lblUpdating;
-        private AIO_PC_Doctor.FluentButton btnOpenConf;
-        private System.Windows.Forms.TabPage pingerTab;
-        internal System.Windows.Forms.SaveFileDialog ExportDialog;
-        private System.Windows.Forms.ContextMenuStrip launcherMenu;
-        private System.Windows.Forms.NotifyIcon launcherIcon;
-        private System.Windows.Forms.ToolStripMenuItem trayStartup;
-        private System.Windows.Forms.ToolStripMenuItem trayCleaner;
-        private System.Windows.Forms.ToolStripMenuItem trayPinger;
-        private System.Windows.Forms.ToolStripMenuItem trayHosts;
-        private System.Windows.Forms.ToolStripMenuItem trayAD;
-        private System.Windows.Forms.ToolStripMenuItem trayExit;
-        private System.Windows.Forms.LinkLabel linkLabel5;
-        private System.Windows.Forms.ToolStripMenuItem trayRestartExplorer;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
+        private FluentButton btnGetFeed;
+        private Panel panelCommonApps;
+        private LinkLabel l2;
+        private Panel groupSystemTools;
+        private FluentButton btnViewLog;
+        private Label lblTroubleshoot;
+        private Label lblUpdating;
+        private FluentButton btnOpenConf;
+        private TabPage pingerTab;
+        internal SaveFileDialog ExportDialog;
+        private ContextMenuStrip launcherMenu;
+        private NotifyIcon launcherIcon;
+        private ToolStripMenuItem trayStartup;
+        private ToolStripMenuItem trayCleaner;
+        private ToolStripMenuItem trayPinger;
+        private ToolStripMenuItem trayHosts;
+        private ToolStripMenuItem trayAD;
+        private ToolStripMenuItem trayExit;
+        private LinkLabel linkLabel5;
+        private ToolStripMenuItem trayRestartExplorer;
+        private ToolStripSeparator toolStripSeparator1;
         private MoonRadio c64;
-        private System.Windows.Forms.Panel panel10;
+        private Panel panel10;
         private TextBox txtBackupTitle;
         private Label lblBackupTitle;
         private Label languagesL;
@@ -7652,7 +199,7 @@ namespace AIO_PC_Doctor
         private Label lblCoding;
         private Label lblSystemTools;
         private Label lblInternet;
-        private AIO_PC_Doctor.StackPanel panelWin11Tweaks;
+        private StackPanel panelWin11Tweaks;
         private ToolStripMenuItem trayRegistry;
         private ToolStripMenuItem trayOptions;
         private Label txtFeedError;
@@ -7735,7 +282,7 @@ namespace AIO_PC_Doctor
         private PictureBox pictureBox2;
         private Label label8;
         private Panel panel13;
-        private AIO_PC_Doctor.CardPanel panel14;
+        private CardPanel panel14;
         private MoonCheckList listCleanPreview;
         private LinkLabel checkSelectAll;
         private ToggleCard gameModeSw;
@@ -7779,7 +326,7 @@ namespace AIO_PC_Doctor
         private MoonSelect boxDNS;
         private Controls.ColorPicker colorPicker1;
         private ToggleCard autoStartToggle;
-        private AIO_PC_Doctor.MoonTabs netTools;
+        private MoonTabs netTools;
         private Label dnsTitle;
         private ToggleCard vbsSw;
         private Label label14;
@@ -7794,25 +341,25 @@ namespace AIO_PC_Doctor
         private ToggleCard edgeTelemetrySw;
         private ToggleCard loginVerboseSw;
         private ToggleCard hpetSw;
-        private AIO_PC_Doctor.FluentButton backupStartupB;
-        private AIO_PC_Doctor.FluentButton restoreStartupB;
-        private AIO_PC_Doctor.FluentButton doBackup;
-        private AIO_PC_Doctor.FluentButton cancelBackup;
-        private AIO_PC_Doctor.FluentButton btnCopyHW;
-        private AIO_PC_Doctor.FluentButton btnSaveHW;
-        private AIO_PC_Doctor.FluentButton cleanDriveB;
-        private AIO_PC_Doctor.FluentButton analyzeDriveB;
-        private AIO_PC_Doctor.FluentButton btnWinClean;
-        private AIO_PC_Doctor.FluentButton btnExport;
-        private AIO_PC_Doctor.FluentButton copyB;
-        private AIO_PC_Doctor.FluentButton copyIPB;
-        private AIO_PC_Doctor.FluentButton btnShodan;
-        private AIO_PC_Doctor.FluentButton btnPing;
-        private AIO_PC_Doctor.FluentButton btnOpenNetwork;
-        private AIO_PC_Doctor.FluentButton flushCacheB;
-        private AIO_PC_Doctor.FluentButton btnRestoreUwp;
-        private AIO_PC_Doctor.FluentButton btnRestart;
-        private AIO_PC_Doctor.FluentButton btnRestartSafe;
+        private FluentButton backupStartupB;
+        private FluentButton restoreStartupB;
+        private FluentButton doBackup;
+        private FluentButton cancelBackup;
+        private FluentButton btnCopyHW;
+        private FluentButton btnSaveHW;
+        private FluentButton cleanDriveB;
+        private FluentButton analyzeDriveB;
+        private FluentButton btnWinClean;
+        private FluentButton btnExport;
+        private FluentButton copyB;
+        private FluentButton copyIPB;
+        private FluentButton btnShodan;
+        private FluentButton btnPing;
+        private FluentButton btnOpenNetwork;
+        private FluentButton flushCacheB;
+        private FluentButton btnRestoreUwp;
+        private FluentButton btnRestart;
+        private FluentButton btnRestartSafe;
         private ToggleCard classicPhotoViewerSw;
         private ToggleCard winSearchSw;
         private Label label13;
@@ -7851,11 +398,11 @@ namespace AIO_PC_Doctor
         private Label fontSetTitle;
         private Panel panel8;
         private MoonList listFonts;
-        private AIO_PC_Doctor.FluentButton btnRefreshFonts;
+        private FluentButton btnRefreshFonts;
         private Label lblCurrentFont;
         private Label label11;
-        private AIO_PC_Doctor.FluentButton btnRestoreFont;
-        private AIO_PC_Doctor.FluentButton btnSetGlobalFont;
+        private FluentButton btnRestoreFont;
+        private FluentButton btnSetGlobalFont;
         private TextBox txtSearchFonts;
         private Label lblFontsCount;
         private Label lblFontsNumber;
@@ -7867,8 +414,8 @@ namespace AIO_PC_Doctor
         private TextBox txtDns4B;
         private TextBox txtDns4A;
         private Label label10;
-        private AIO_PC_Doctor.FluentButton btnSetDns;
-        private AIO_PC_Doctor.FluentButton btnReinforce;
+        private FluentButton btnSetDns;
+        private FluentButton btnReinforce;
         private ToggleCard copilotSw;
         private ToggleCard autoUpdateToggle;
         private LinkLabel linkLabel7;
@@ -7885,39 +432,6586 @@ namespace AIO_PC_Doctor
         private TabPage tabPage4;
         private Panel panel15;
         private MoonList listSystemVariables;
-        private AIO_PC_Doctor.FluentButton button1;
-        private AIO_PC_Doctor.FluentButton button2;
+        private FluentButton button1;
+        private FluentButton button2;
         private Label label21;
-        private AIO_PC_Doctor.FluentButton button3;
+        private FluentButton button3;
         private TextBox txtSysVar;
         private Label label23;
         private Label label24;
         private ToggleCard regBackupSw;
-        private AIO_PC_Doctor.SidebarNav sidebarNav;
-        private System.Windows.Forms.Label lblPageTitle;
-        private AIO_PC_Doctor.ColumnsPanel universalTabLayout;
-        private AIO_PC_Doctor.StackPanel universalTabSection1;
-        private AIO_PC_Doctor.StackPanel universalTabSection2;
-        private AIO_PC_Doctor.StackPanel universalTabSection3;
-        private AIO_PC_Doctor.StackPanel universalTabSection4;
-        private AIO_PC_Doctor.ColumnsPanel windows10TabLayout;
-        private AIO_PC_Doctor.StackPanel windows10TabSection1;
-        private AIO_PC_Doctor.StackPanel windows10TabSection2;
-        private AIO_PC_Doctor.StackPanel windows10TabSection3;
-        private AIO_PC_Doctor.StackPanel windows10TabSection4;
-        private AIO_PC_Doctor.StackPanel windows10TabSection5;
-        private AIO_PC_Doctor.StackPanel win11Section1;
-        private AIO_PC_Doctor.StackPanel win11Section2;
-        private AIO_PC_Doctor.ColumnsPanel advancedTabLayout;
-        private AIO_PC_Doctor.StackPanel advancedTabSection1;
-        private AIO_PC_Doctor.CardPanel cardUwp;
-        private System.Windows.Forms.TableLayoutPanel tableApps;
-        private AIO_PC_Doctor.CardPanel cardSystemTools;
-        private AIO_PC_Doctor.CardPanel cardInternet;
-        private AIO_PC_Doctor.CardPanel cardCoding;
-        private AIO_PC_Doctor.CardPanel cardSoundVideo;
-        private AIO_PC_Doctor.ToggleCard themeModeToggle;
-        private AIO_PC_Doctor.StackPanel optionsLayout;
+        private SidebarNav sidebarNav;
+        private Label lblPageTitle;
+        private ColumnsPanel universalTabLayout;
+        private StackPanel universalTabSection1;
+        private StackPanel universalTabSection2;
+        private StackPanel universalTabSection3;
+        private StackPanel universalTabSection4;
+        private ColumnsPanel windows10TabLayout;
+        private StackPanel windows10TabSection1;
+        private StackPanel windows10TabSection2;
+        private StackPanel windows10TabSection3;
+        private StackPanel windows10TabSection4;
+        private StackPanel windows10TabSection5;
+        private StackPanel win11Section1;
+        private StackPanel win11Section2;
+        private ColumnsPanel advancedTabLayout;
+        private StackPanel advancedTabSection1;
+        private CardPanel cardUwp;
+        private TableLayoutPanel tableApps;
+        private CardPanel cardSystemTools;
+        private CardPanel cardInternet;
+        private CardPanel cardCoding;
+        private CardPanel cardSoundVideo;
+        private ToggleCard themeModeToggle;
+        private StackPanel optionsLayout;
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _startupIconLoad++;
+                _startupItemsLoad++;
+                _availableFontsLoad++;
+                _modernAppsLoad++;
+
+                if (_startupTips != null)
+                {
+                    _startupTips.Dispose();
+                    _startupTips = null;
+                }
+                if (_modernTips != null)
+                {
+                    _modernTips.Dispose();
+                    _modernTips = null;
+                }
+                if (_cleanCheckTimer != null)
+                {
+                    _cleanCheckTimer.Stop();
+                    _cleanCheckTimer.Dispose();
+                    _cleanCheckTimer = null;
+                }
+                if (_intPreviewFont != null)
+                {
+                    _intPreviewFont.Dispose();
+                    _intPreviewFont = null;
+                }
+                if (components != null)
+                {
+                    components.Dispose();
+                    components = null;
+                }
+            }
+            base.Dispose(disposing);
+            if (disposing)
+            {
+                if (_installedSoftware != null)
+                {
+                    DisposeSoftwareIcons(_installedSoftware);
+                    _installedSoftware.Clear();
+                }
+                StartupIcons.DisposeCache();
+            }
+        }
+
+        // Build the designer surface in the original statement
+        // order: create every control first, then configure them
+        // section by section, then resume layout.  Splitting the
+        // work into phase methods changes nothing at runtime -
+        // the phases run back to back in declaration order.
+        private void InitializeComponent()
+        {
+            var resources = new ComponentResourceManager(typeof(MainForm));
+            var hardwareNodes = new[]
+            {
+                new TreeNode("Processors", 0, 0),
+                new TreeNode("Memory", 1, 1),
+                new TreeNode("Graphics", 2, 2),
+                new TreeNode("Motherboard", 3, 3),
+                new TreeNode("Storage", 4, 4),
+                new TreeNode("Network Adapters", 5, 5),
+                new TreeNode("Audio", 6, 6),
+                new TreeNode("Peripherals", 7, 7),
+            };
+            DesignerPhase01();
+            DesignerPhase02();
+            DesignerPhase03();
+            DesignerPhase04();
+            DesignerPhase05();
+            DesignerPhase06();
+            DesignerPhase07();
+            DesignerPhase08(resources);
+            DesignerPhase09(resources);
+            DesignerPhase10();
+            DesignerPhase11(resources, hardwareNodes);
+            DesignerPhase12();
+            DesignerPhase13();
+            DesignerPhase14(resources);
+            DesignerPhase15(resources);
+        }
+
+        // Create the controls and suspend layout.
+        private void DesignerPhase01()
+        {
+            components = new Container();
+            optionsLayout = new StackPanel();
+            quickAccessToggle = new ToggleCard();
+            autoStartToggle = new ToggleCard();
+            autoUpdateToggle = new ToggleCard();
+            lblTheming = new Label();
+            themeModeToggle = new ToggleCard();
+            colorPicker1 = new Controls.ColorPicker();
+            lblUpdating = new Label();
+            btnUpdate = new FluentButton();
+            lblTroubleshoot = new Label();
+            btnViewLog = new FluentButton();
+            btnOpenConf = new FluentButton();
+            btnResetConfig = new FluentButton();
+            btnReinforce = new FluentButton();
+            cardSoundVideo = new CardPanel();
+            groupSoundVideo = new Panel();
+            cardCoding = new CardPanel();
+            groupCoding = new Panel();
+            cardInternet = new CardPanel();
+            groupInternet = new Panel();
+            cardSystemTools = new CardPanel();
+            groupSystemTools = new Panel();
+            tableApps = new TableLayoutPanel();
+            lblSystemTools = new Label();
+            lblInternet = new Label();
+            lblCoding = new Label();
+            lblVideoSound = new Label();
+            cardUwp = new CardPanel();
+            panelUwp = new Panel();
+            advancedTabSection1 = new StackPanel();
+            hpetSw = new ToggleCard();
+            loginVerboseSw = new ToggleCard();
+            uODSw = new ToggleCard();
+            regBackupSw = new ToggleCard();
+            btnRestartSafe = new FluentButton();
+            btnRestart = new FluentButton();
+            advancedTabLayout = new ColumnsPanel();
+            win11Section2 = new StackPanel();
+            label20 = new Label();
+            snapAssistSw = new ToggleCard();
+            classicContextSw = new ToggleCard();
+            compactModeSw = new ToggleCard();
+            copilotSw = new ToggleCard();
+            win11Section1 = new StackPanel();
+            label19 = new Label();
+            leftTaskbarSw = new ToggleCard();
+            widgetsSw = new ToggleCard();
+            chatSw = new ToggleCard();
+            stickersSw = new ToggleCard();
+            windows10TabSection5 = new StackPanel();
+            label15 = new Label();
+            autoUpdatesSw = new ToggleCard();
+            storeUpdatesSw = new ToggleCard();
+            insiderSw = new ToggleCard();
+            driversSw = new ToggleCard();
+            windows10TabSection4 = new StackPanel();
+            label18 = new Label();
+            inkSw = new ToggleCard();
+            spellSw = new ToggleCard();
+            ccSw = new ToggleCard();
+            windows10TabSection3 = new StackPanel();
+            label17 = new Label();
+            gameModeSw = new ToggleCard();
+            xboxSw = new ToggleCard();
+            gameBarSw = new ToggleCard();
+            windows10TabSection2 = new StackPanel();
+            label16 = new Label();
+            telemetryServicesSw = new ToggleCard();
+            cortanaSw = new ToggleCard();
+            privacySw = new ToggleCard();
+            newsInterestsSw = new ToggleCard();
+            adsSw = new ToggleCard();
+            edgeTelemetrySw = new ToggleCard();
+            edgeAiSw = new ToggleCard();
+            windows10TabSection1 = new StackPanel();
+            label14 = new Label();
+            oldExplorerSw = new ToggleCard();
+            hideWeatherSw = new ToggleCard();
+            hideSearchSw = new ToggleCard();
+            peopleSw = new ToggleCard();
+            longPathsSw = new ToggleCard();
+            tpmSw = new ToggleCard();
+            sensorSw = new ToggleCard();
+            castSw = new ToggleCard();
+            oldMixerSw = new ToggleCard();
+            vbsSw = new ToggleCard();
+            classicPhotoViewerSw = new ToggleCard();
+            modernStandbySw = new ToggleCard();
+            windows10TabLayout = new ColumnsPanel();
+            panelWin11Tweaks = new StackPanel();
+            universalTabSection4 = new StackPanel();
+            drives = new Label();
+            systemRestoreSw = new ToggleCard();
+            superfetchSw = new ToggleCard();
+            hibernateSw = new ToggleCard();
+            ntfsStampSw = new ToggleCard();
+            winSearchSw = new ToggleCard();
+            universalTabSection3 = new StackPanel();
+            label13 = new Label();
+            telemetryTasksSw = new ToggleCard();
+            mediaSharingSw = new ToggleCard();
+            homegroupSw = new ToggleCard();
+            smb1Sw = new ToggleCard();
+            smb2Sw = new ToggleCard();
+            disableOneDriveSw = new ToggleCard();
+            universalTabSection2 = new StackPanel();
+            label4a = new Label();
+            officeTelemetrySw = new ToggleCard();
+            ffTelemetrySw = new ToggleCard();
+            chromeTelemetrySw = new ToggleCard();
+            nvidiaTelemetrySw = new ToggleCard();
+            vsSw = new ToggleCard();
+            universalTabSection1 = new StackPanel();
+            label14s = new Label();
+            performanceSw = new ToggleCard();
+            allTrayIconsSw = new ToggleCard();
+            noMenuDelaySw = new ToggleCard();
+            networkSw = new ToggleCard();
+            reportingSw = new ToggleCard();
+            compatSw = new ToggleCard();
+            printSw = new ToggleCard();
+            faxSw = new ToggleCard();
+            stickySw = new ToggleCard();
+            smartScreenSw = new ToggleCard();
+            enableUtcSw = new ToggleCard();
+            defenderTelemetrySw = new ToggleCard();
+            universalTabLayout = new ColumnsPanel();
+            lblPageTitle = new Label();
+            sidebarNav = new SidebarNav();
+            tabCollection = new MoonTabs();
+            universalTab = new TabPage();
+            windows10Tab = new TabPage();
+            advancedTab = new TabPage();
+            modernAppsTab = new TabPage();
+            btnRestoreUwp = new FluentButton();
+            uninstallModernAppsButton = new FluentButton();
+            refreshModernAppsButton = new FluentButton();
+            txtModernAppsTitle = new Label();
+            chkOnlyRemovable = new MoonCheck();
+            chkSelectAllModernApps = new MoonCheck();
+            startupTab = new TabPage();
+            startupFooter = new CardPanel();
+            chkStartupSelectAll = new MoonCheck();
+            lblStartupSelected = new Label();
+            clearStartupSelB = new FluentButton();
+            enableStartupB = new FluentButton();
+            disableStartupB = new FluentButton();
+            removeStartupItemB = new FluentButton();
+            panelStartup = new StartupList();
+            startupBackupStrip = new CardPanel();
+            lblBackupTitle = new Label();
+            txtBackupTitle = new TextBox();
+            doBackup = new FluentButton();
+            cancelBackup = new FluentButton();
+            backupStartupB = new FluentButton();
+            restoreStartupB = new FluentButton();
+            refreshStartupB = new FluentButton();
+            sortDirStartupB = new FluentButton();
+            cmbStartupSort = new MoonSelect();
+            cmbStartupFilter = new MoonSelect();
+            cmbStartupStatus = new MoonSelect();
+            txtStartupSearch = new TextBox();
+            startupTitle = new Label();
+            appsTab = new TabPage();
+            txtFeedError = new Label();
+            panel10 = new Panel();
+            appsTitle = new Label();
+            btnGetFeed = new FluentButton();
+            panelCommonApps = new Panel();
+            cAutoInstall = new MoonCheck();
+            progressDownloader = new MoonProgress();
+            c64 = new MoonRadio();
+            c32 = new MoonRadio();
+            btnDownloadApps = new FluentButton();
+            setDownDirLbl = new Label();
+            txtDownloadFolder = new TextBox();
+            changeDownDirB = new FluentButton();
+            txtDownloadStatus = new Label();
+            linkWarnings = new LinkLabel();
+            bitPref = new Label();
+            goToDownloadsB = new FluentButton();
+            cleanerTab = new TabPage();
+            panel14 = new CardPanel();
+            listCleanPreview = new MoonCheckList();
+            panel13 = new Panel();
+            btnWinClean = new FluentButton();
+            analyzeDriveB = new FluentButton();
+            checkSelectAll = new LinkLabel();
+            lblPretext = new Label();
+            cleanDriveB = new FluentButton();
+            lblFootprint = new Label();
+            panel1 = new Panel();
+            bravePasswords = new MoonCheck();
+            braveSession = new MoonCheck();
+            braveHistory = new MoonCheck();
+            braveCookies = new MoonCheck();
+            braveCache = new MoonCheck();
+            label9 = new Label();
+            pictureBox4 = new PictureBox();
+            label8 = new Label();
+            pictureBox2 = new PictureBox();
+            edgeSession = new MoonCheck();
+            edgeHistory = new MoonCheck();
+            edgeCookies = new MoonCheck();
+            edgeCache = new MoonCheck();
+            IECache = new MoonCheck();
+            firefoxHistory = new MoonCheck();
+            firefoxCookies = new MoonCheck();
+            firefoxCache = new MoonCheck();
+            chromePws = new MoonCheck();
+            chromeSession = new MoonCheck();
+            chromeHistory = new MoonCheck();
+            chromeCookies = new MoonCheck();
+            chromeCache = new MoonCheck();
+            label7 = new Label();
+            label6 = new Label();
+            label5 = new Label();
+            label4 = new Label();
+            pictureBox11 = new PictureBox();
+            pictureBox10 = new PictureBox();
+            pictureBox9 = new PictureBox();
+            pictureBox8 = new PictureBox();
+            checkErrorReports = new MoonCheck();
+            checkTemp = new MoonCheck();
+            checkBin = new MoonCheck();
+            checkMiniDumps = new MoonCheck();
+            pingerTab = new TabPage();
+            netTools = new MoonTabs();
+            tabPage2 = new TabPage();
+            btnSetDns = new FluentButton();
+            txtDns6B = new TextBox();
+            txtDns6A = new TextBox();
+            label12 = new Label();
+            txtDns4B = new TextBox();
+            txtDns4A = new TextBox();
+            label10 = new Label();
+            chkCustomDns = new MoonCheck();
+            chkAllNics = new MoonCheck();
+            dnsTitle = new Label();
+            linkDNSv6A = new LinkLabel();
+            linkDNSv4A = new LinkLabel();
+            linkDNSv6 = new LinkLabel();
+            linkDNSv4 = new LinkLabel();
+            label3 = new Label();
+            label1 = new Label();
+            btnOpenNetwork = new FluentButton();
+            flushCacheB = new FluentButton();
+            boxAdapter = new MoonSelect();
+            boxDNS = new MoonSelect();
+            tabPage1 = new TabPage();
+            btnExport = new FluentButton();
+            copyB = new FluentButton();
+            copyIPB = new FluentButton();
+            panel7 = new Panel();
+            listPingResults = new MoonList();
+            lblResults = new Label();
+            btnShodan = new FluentButton();
+            btnPing = new FluentButton();
+            txtPingInput = new TextBox();
+            lblPinger = new Label();
+            pingerTitle = new Label();
+            hostsEditorTab = new TabPage();
+            panel4 = new Panel();
+            chkIncludeWww = new MoonCheck();
+            linkAdvancedEdit = new LinkLabel();
+            linkRestoreDefault = new LinkLabel();
+            lblLock = new Label();
+            chkReadOnly = new MoonCheck();
+            panelList = new Panel();
+            listHostEntries = new MoonList();
+            chkBlock = new MoonCheck();
+            refreshHostsB = new FluentButton();
+            removeHostB = new FluentButton();
+            removeAllHostsB = new FluentButton();
+            addHostB = new FluentButton();
+            txtIP = new TextBox();
+            txtDomain = new TextBox();
+            lblDomain = new Label();
+            lblIP = new Label();
+            hostsTitle = new Label();
+            linkLocate = new LinkLabel();
+            registryFixerTab = new TabPage();
+            panel2 = new Panel();
+            regFixB = new FluentButton();
+            regLbl = new Label();
+            checkRestartExplorer = new MoonCheck();
+            checkRegistryEditor = new MoonCheck();
+            checkEnableAll = new MoonCheck();
+            checkContextMenu = new MoonCheck();
+            checkTaskManager = new MoonCheck();
+            checkCommandPrompt = new MoonCheck();
+            checkFirewall = new MoonCheck();
+            checkRunDialog = new MoonCheck();
+            checkFolderOptions = new MoonCheck();
+            checkControlPanel = new MoonCheck();
+            registryTitle = new Label();
+            indiciumTab = new TabPage();
+            panel12 = new Panel();
+            specsTree = new MoonTree();
+            indiciumMenu = new ContextMenuStrip(components);
+            toolHWCopy = new ToolStripMenuItem();
+            toolHWGoogle = new ToolStripMenuItem();
+            toolHWDuck = new ToolStripMenuItem();
+            panel11 = new Panel();
+            btnCopyHW = new FluentButton();
+            btnSaveHW = new FluentButton();
+            hwDetailed = new ToggleCard();
+            integratorTab = new TabPage();
+            synapse = new MoonTabs();
+            integratorInfoTab = new TabPage();
+            integrator7 = new Label();
+            integrator6 = new Label();
+            integrator5 = new Label();
+            integrator4 = new Label();
+            integrator3 = new Label();
+            integrator2 = new Label();
+            integrator1 = new Label();
+            tabPage8 = new TabPage();
+            btnAddItem = new FluentButton();
+            itemnamegroup = new GroupBox();
+            txtItemName = new TextBox();
+            security = new GroupBox();
+            checkShift = new MoonCheck();
+            itemposition = new GroupBox();
+            radioTop = new MoonRadio();
+            radioMiddle = new MoonRadio();
+            radioBottom = new MoonRadio();
+            icontoaddgroup = new GroupBox();
+            checkDefaultIcon = new MoonCheck();
+            btnBrowseIcon = new FluentButton();
+            txtIcon = new TextBox();
+            itemtoaddgroup = new GroupBox();
+            btnBrowseItem = new FluentButton();
+            txtItem = new TextBox();
+            itemtype = new GroupBox();
+            radioCommand = new MoonRadio();
+            radioProgram = new MoonRadio();
+            radioFolder = new MoonRadio();
+            radioLink = new MoonRadio();
+            radioFile = new MoonRadio();
+            addItemL = new Label();
+            tabPage9 = new TabPage();
+            panel5 = new Panel();
+            listDesktopItems = new MoonList();
+            refreshIIB = new FluentButton();
+            removeDIB = new FluentButton();
+            removeAllIIB = new FluentButton();
+            removeIntegratorItemsL = new Label();
+            tabPage10 = new TabPage();
+            WAB = new ToggleCard();
+            AddCMDB = new ToggleCard();
+            AddOwnerB = new ToggleCard();
+            DSB = new ToggleCard();
+            SSB = new ToggleCard();
+            STB = new ToggleCard();
+            PMB = new ToggleCard();
+            readyMenusL = new Label();
+            tabPage11 = new TabPage();
+            panel6 = new Panel();
+            listCustomCommands = new MoonList();
+            removeCCB = new FluentButton();
+            refreshCCB = new FluentButton();
+            removeCCL = new Label();
+            btnCreateCustomCommand = new FluentButton();
+            button48 = new FluentButton();
+            txtRunKeyword = new TextBox();
+            ccKeywordL = new Label();
+            txtRunFile = new TextBox();
+            ccFileL = new Label();
+            ccL = new Label();
+            tabPage4 = new TabPage();
+            panel15 = new Panel();
+            listSystemVariables = new MoonList();
+            button1 = new FluentButton();
+            button2 = new FluentButton();
+            label21 = new Label();
+            button3 = new FluentButton();
+            txtSysVar = new TextBox();
+            label23 = new Label();
+            label24 = new Label();
+            tabPage3 = new TabPage();
+            lblFontsNumber = new Label();
+            lblFontsCount = new Label();
+            txtSearchFonts = new TextBox();
+            btnRestoreFont = new FluentButton();
+            btnSetGlobalFont = new FluentButton();
+            lblCurrentFont = new Label();
+            label11 = new Label();
+            btnRefreshFonts = new FluentButton();
+            panel8 = new Panel();
+            listFonts = new MoonList();
+            fontSetTitle = new Label();
+            optionsTab = new TabPage();
+            linkLabel7 = new LinkLabel();
+            pictureBox7 = new PictureBox();
+            linkLabel6 = new LinkLabel();
+            linkLabel4 = new LinkLabel();
+            pictureBox6 = new PictureBox();
+            pictureBox5 = new PictureBox();
+            pictureBox3 = new PictureBox();
+            linkLabel3 = new LinkLabel();
+            pictureBox17 = new PictureBox();
+            linkLabel2 = new LinkLabel();
+            pictureBox14 = new PictureBox();
+            pictureBox13 = new PictureBox();
+            pictureBox12 = new PictureBox();
+            linkLabel1 = new LinkLabel();
+            pictureBox85 = new PictureBox();
+            panel9 = new Panel();
+            boxLang = new MoonSelect();
+            picFlag = new PictureBox();
+            languagesL = new Label();
+            linkLabel5 = new LinkLabel();
+            l2 = new LinkLabel();
+            tpanel = new Panel();
+            restartAndApply = new Label();
+            picRestartNeeded = new PictureBox();
+            picLab = new PictureBox();
+            picUpdate = new PictureBox();
+            lblUpdateAvailable = new LinkLabel();
+            txtNetFw = new Label();
+            txtBitness = new Label();
+            txtOS = new Label();
+            txtVersion = new Label();
+            pictureBox1 = new PictureBox();
+            label2 = new Label();
+            bpanel = new Panel();
+            imagesHw = new ImageList(components);
+            defineCommandDialog = new OpenFileDialog();
+            defineProgramDialog = new OpenFileDialog();
+            defineFileDialog = new OpenFileDialog();
+            DefineProgramIconDialog = new OpenFileDialog();
+            DefineFolderIconDialog = new OpenFileDialog();
+            DefineURLIconDialog = new OpenFileDialog();
+            DefineFileIconDialog = new OpenFileDialog();
+            DefineCommandIconDialog = new OpenFileDialog();
+            ExportDialog = new SaveFileDialog();
+            launcherMenu = new ContextMenuStrip(components);
+            trayStartup = new ToolStripMenuItem();
+            trayCleaner = new ToolStripMenuItem();
+            trayPinger = new ToolStripMenuItem();
+            trayHosts = new ToolStripMenuItem();
+            trayAD = new ToolStripMenuItem();
+            trayHW = new ToolStripMenuItem();
+            trayRegistry = new ToolStripMenuItem();
+            toolStripSeparator1 = new ToolStripSeparator();
+            trayOptions = new ToolStripMenuItem();
+            trayRestartExplorer = new ToolStripMenuItem();
+            trayUnlocker = new ToolStripMenuItem();
+            toolStripSeparator2 = new ToolStripSeparator();
+            trayExit = new ToolStripMenuItem();
+            launcherIcon = new NotifyIcon(components);
+            optionsLayout.SuspendLayout();
+            cardSoundVideo.SuspendLayout();
+            cardCoding.SuspendLayout();
+            cardInternet.SuspendLayout();
+            cardSystemTools.SuspendLayout();
+            tableApps.SuspendLayout();
+            cardUwp.SuspendLayout();
+            advancedTabSection1.SuspendLayout();
+            advancedTabLayout.SuspendLayout();
+            win11Section2.SuspendLayout();
+            win11Section1.SuspendLayout();
+            windows10TabSection5.SuspendLayout();
+            windows10TabSection4.SuspendLayout();
+            windows10TabSection3.SuspendLayout();
+            windows10TabSection2.SuspendLayout();
+            windows10TabSection1.SuspendLayout();
+            windows10TabLayout.SuspendLayout();
+            panelWin11Tweaks.SuspendLayout();
+            universalTabSection4.SuspendLayout();
+            universalTabSection3.SuspendLayout();
+            universalTabSection2.SuspendLayout();
+            universalTabSection1.SuspendLayout();
+            universalTabLayout.SuspendLayout();
+            tabCollection.SuspendLayout();
+            universalTab.SuspendLayout();
+            windows10Tab.SuspendLayout();
+            advancedTab.SuspendLayout();
+            modernAppsTab.SuspendLayout();
+            startupTab.SuspendLayout();
+            startupFooter.SuspendLayout();
+            startupBackupStrip.SuspendLayout();
+            appsTab.SuspendLayout();
+            panel10.SuspendLayout();
+            panelCommonApps.SuspendLayout();
+            cleanerTab.SuspendLayout();
+            panel14.SuspendLayout();
+            panel13.SuspendLayout();
+            panel1.SuspendLayout();
+            ((ISupportInitialize)pictureBox4).BeginInit();
+            ((ISupportInitialize)pictureBox2).BeginInit();
+            ((ISupportInitialize)pictureBox11).BeginInit();
+            ((ISupportInitialize)pictureBox10).BeginInit();
+            ((ISupportInitialize)pictureBox9).BeginInit();
+            ((ISupportInitialize)pictureBox8).BeginInit();
+            pingerTab.SuspendLayout();
+            netTools.SuspendLayout();
+            tabPage2.SuspendLayout();
+            tabPage1.SuspendLayout();
+            panel7.SuspendLayout();
+            hostsEditorTab.SuspendLayout();
+            panel4.SuspendLayout();
+            panelList.SuspendLayout();
+            registryFixerTab.SuspendLayout();
+            panel2.SuspendLayout();
+            indiciumTab.SuspendLayout();
+            panel12.SuspendLayout();
+            indiciumMenu.SuspendLayout();
+            panel11.SuspendLayout();
+            integratorTab.SuspendLayout();
+            synapse.SuspendLayout();
+            integratorInfoTab.SuspendLayout();
+            tabPage8.SuspendLayout();
+            itemnamegroup.SuspendLayout();
+            security.SuspendLayout();
+            itemposition.SuspendLayout();
+            icontoaddgroup.SuspendLayout();
+            itemtoaddgroup.SuspendLayout();
+            itemtype.SuspendLayout();
+            tabPage9.SuspendLayout();
+            panel5.SuspendLayout();
+            tabPage10.SuspendLayout();
+            tabPage11.SuspendLayout();
+            panel6.SuspendLayout();
+            tabPage4.SuspendLayout();
+            panel15.SuspendLayout();
+            tabPage3.SuspendLayout();
+            panel8.SuspendLayout();
+            optionsTab.SuspendLayout();
+            ((ISupportInitialize)pictureBox7).BeginInit();
+            ((ISupportInitialize)pictureBox6).BeginInit();
+            ((ISupportInitialize)pictureBox5).BeginInit();
+            ((ISupportInitialize)pictureBox3).BeginInit();
+            ((ISupportInitialize)pictureBox17).BeginInit();
+            ((ISupportInitialize)pictureBox14).BeginInit();
+            ((ISupportInitialize)pictureBox13).BeginInit();
+            ((ISupportInitialize)pictureBox12).BeginInit();
+            ((ISupportInitialize)pictureBox85).BeginInit();
+            panel9.SuspendLayout();
+            ((ISupportInitialize)picFlag).BeginInit();
+            tpanel.SuspendLayout();
+            ((ISupportInitialize)picRestartNeeded).BeginInit();
+            ((ISupportInitialize)picLab).BeginInit();
+            ((ISupportInitialize)picUpdate).BeginInit();
+            ((ISupportInitialize)pictureBox1).BeginInit();
+            bpanel.SuspendLayout();
+            launcherMenu.SuspendLayout();
+            SuspendLayout();
+        }
+
+        // Configure optionsLayout through regBackupSw.
+        private void DesignerPhase02()
+        {
+            // -- optionsLayout --
+            optionsLayout.Controls.Add(quickAccessToggle);
+            optionsLayout.Controls.Add(autoStartToggle);
+            optionsLayout.Controls.Add(autoUpdateToggle);
+            optionsLayout.Controls.Add(lblTheming);
+            optionsLayout.Controls.Add(themeModeToggle);
+            optionsLayout.Controls.Add(colorPicker1);
+            optionsLayout.Controls.Add(lblUpdating);
+            optionsLayout.Controls.Add(btnUpdate);
+            optionsLayout.Controls.Add(lblTroubleshoot);
+            optionsLayout.Controls.Add(btnViewLog);
+            optionsLayout.Controls.Add(btnOpenConf);
+            optionsLayout.Controls.Add(btnResetConfig);
+            optionsLayout.Controls.Add(btnReinforce);
+            optionsLayout.Location = new Point(16, 10);
+            optionsLayout.Margin = new Padding(0);
+            optionsLayout.Name = "optionsLayout";
+            optionsLayout.Size = new Size(512, 611);
+            optionsLayout.TabIndex = 0;
+            // -- quickAccessToggle --
+            quickAccessToggle.AccessibleName = "Show Quick Access Menu";
+            quickAccessToggle.AccessibleRole = AccessibleRole.CheckButton;
+            quickAccessToggle.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            quickAccessToggle.BackColor = Color.FromArgb(43, 43, 43);
+            quickAccessToggle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            quickAccessToggle.LabelText = "Show Quick Access Menu";
+            quickAccessToggle.Location = new Point(0, 0);
+            quickAccessToggle.Margin = new Padding(0, 0, 0, 4);
+            quickAccessToggle.Name = "quickAccessToggle";
+            quickAccessToggle.Padding = new Padding(11, 3, 6, 3);
+            quickAccessToggle.Size = new Size(512, 42);
+            quickAccessToggle.TabIndex = 88;
+            quickAccessToggle.Tag = "themeable";
+            quickAccessToggle.ToggleChecked = false;
+            quickAccessToggle.ToggleClicked += quickAccessToggle_ToggleClicked;
+            // -- autoStartToggle --
+            autoStartToggle.AccessibleName = "Start with Windows";
+            autoStartToggle.AccessibleRole = AccessibleRole.CheckButton;
+            autoStartToggle.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            autoStartToggle.BackColor = Color.FromArgb(43, 43, 43);
+            autoStartToggle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            autoStartToggle.LabelText = "Start with Windows";
+            autoStartToggle.Location = new Point(0, 46);
+            autoStartToggle.Margin = new Padding(0, 0, 0, 4);
+            autoStartToggle.Name = "autoStartToggle";
+            autoStartToggle.Padding = new Padding(11, 3, 6, 3);
+            autoStartToggle.Size = new Size(512, 42);
+            autoStartToggle.TabIndex = 98;
+            autoStartToggle.Tag = "themeable";
+            autoStartToggle.ToggleChecked = false;
+            autoStartToggle.ToggleClicked += autoStartToggle_ToggleClicked;
+            // -- autoUpdateToggle --
+            autoUpdateToggle.AccessibleName = "Update on launch";
+            autoUpdateToggle.AccessibleRole = AccessibleRole.CheckButton;
+            autoUpdateToggle.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            autoUpdateToggle.BackColor = Color.FromArgb(43, 43, 43);
+            autoUpdateToggle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            autoUpdateToggle.LabelText = "Update on launch";
+            autoUpdateToggle.Location = new Point(0, 92);
+            autoUpdateToggle.Margin = new Padding(0, 0, 0, 4);
+            autoUpdateToggle.Name = "autoUpdateToggle";
+            autoUpdateToggle.Padding = new Padding(11, 3, 6, 3);
+            autoUpdateToggle.Size = new Size(512, 42);
+            autoUpdateToggle.TabIndex = 105;
+            autoUpdateToggle.Tag = "themeable";
+            autoUpdateToggle.ToggleChecked = false;
+            autoUpdateToggle.ToggleClicked += autoUpdateToggle_ToggleClicked;
+            // -- lblTheming --
+            lblTheming.AutoSize = true;
+            lblTheming.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            lblTheming.ForeColor = Color.DodgerBlue;
+            lblTheming.Location = new Point(2, 152);
+            lblTheming.Margin = new Padding(2, 14, 0, 8);
+            lblTheming.Name = "lblTheming";
+            lblTheming.Size = new Size(153, 21);
+            lblTheming.TabIndex = 55;
+            lblTheming.Tag = "themeable";
+            lblTheming.Text = "Pick a theme";
+            // -- themeModeToggle --
+            themeModeToggle.AccessibleName = "Dark mode";
+            themeModeToggle.AccessibleRole = AccessibleRole.CheckButton;
+            themeModeToggle.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            themeModeToggle.BackColor = Color.FromArgb(43, 43, 43);
+            themeModeToggle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            themeModeToggle.LabelText = "Dark mode";
+            themeModeToggle.Location = new Point(0, 181);
+            themeModeToggle.Margin = new Padding(0, 0, 0, 4);
+            themeModeToggle.Name = "themeModeToggle";
+            themeModeToggle.Padding = new Padding(11, 3, 6, 3);
+            themeModeToggle.Size = new Size(512, 42);
+            themeModeToggle.TabIndex = 89;
+            themeModeToggle.ToggleChecked = false;
+            themeModeToggle.ToggleClicked += themeModeToggle_ToggleClicked;
+            // -- colorPicker1 --
+            colorPicker1.Color = Color.FromArgb(0, 0, 0);
+            colorPicker1.Location = new Point(3, 232);
+            colorPicker1.Margin = new Padding(3, 5, 0, 0);
+            colorPicker1.Name = "colorPicker1";
+            colorPicker1.Size = new Size(139, 98);
+            colorPicker1.TabIndex = 97;
+            colorPicker1.Text = "colorPicker1";
+            colorPicker1.ColorChanged += colorPicker1_ColorChanged;
+            // -- lblUpdating --
+            lblUpdating.AutoSize = true;
+            lblUpdating.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            lblUpdating.ForeColor = Color.DodgerBlue;
+            lblUpdating.Location = new Point(2, 344);
+            lblUpdating.Margin = new Padding(2, 14, 0, 8);
+            lblUpdating.Name = "lblUpdating";
+            lblUpdating.Size = new Size(125, 21);
+            lblUpdating.TabIndex = 61;
+            lblUpdating.Tag = "themeable";
+            lblUpdating.Text = "Check && update";
+            // -- btnUpdate --
+            btnUpdate.BackColor = Color.FromArgb(20, 20, 20);
+            btnUpdate.Cursor = Cursors.Hand;
+            btnUpdate.FlatStyle = FlatStyle.Flat;
+            btnUpdate.Font = new Font("Segoe UI Semibold", 10F);
+            btnUpdate.Kind = ButtonKind.Primary;
+            btnUpdate.Location = new Point(0, 373);
+            btnUpdate.Margin = new Padding(0, 0, 0, 5);
+            btnUpdate.Name = "btnUpdate";
+            btnUpdate.Size = new Size(288, 34);
+            btnUpdate.TabIndex = 57;
+            btnUpdate.Text = "Look for updates";
+            btnUpdate.UseVisualStyleBackColor = false;
+            btnUpdate.Click += btnUpdate_Click;
+            // -- lblTroubleshoot --
+            lblTroubleshoot.AutoSize = true;
+            lblTroubleshoot.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            lblTroubleshoot.ForeColor = Color.DodgerBlue;
+            lblTroubleshoot.Location = new Point(2, 426);
+            lblTroubleshoot.Margin = new Padding(2, 14, 0, 8);
+            lblTroubleshoot.Name = "lblTroubleshoot";
+            lblTroubleshoot.Size = new Size(131, 21);
+            lblTroubleshoot.TabIndex = 62;
+            lblTroubleshoot.Tag = "themeable";
+            lblTroubleshoot.Text = "Troubleshooting";
+            // -- btnViewLog --
+            btnViewLog.BackColor = Color.FromArgb(20, 20, 20);
+            btnViewLog.Cursor = Cursors.Hand;
+            btnViewLog.FlatStyle = FlatStyle.Flat;
+            btnViewLog.Location = new Point(0, 455);
+            btnViewLog.Margin = new Padding(0, 0, 0, 5);
+            btnViewLog.Name = "btnViewLog";
+            btnViewLog.Size = new Size(288, 34);
+            btnViewLog.TabIndex = 60;
+            btnViewLog.Text = "View errors";
+            btnViewLog.UseVisualStyleBackColor = false;
+            btnViewLog.Click += btnViewLog_Click;
+            // -- btnOpenConf --
+            btnOpenConf.BackColor = Color.FromArgb(20, 20, 20);
+            btnOpenConf.Cursor = Cursors.Hand;
+            btnOpenConf.FlatStyle = FlatStyle.Flat;
+            btnOpenConf.Location = new Point(0, 494);
+            btnOpenConf.Margin = new Padding(0, 0, 0, 5);
+            btnOpenConf.Name = "btnOpenConf";
+            btnOpenConf.Size = new Size(288, 34);
+            btnOpenConf.TabIndex = 63;
+            btnOpenConf.Text = "Open settings folder";
+            btnOpenConf.UseVisualStyleBackColor = false;
+            btnOpenConf.Click += btnOpenConf_Click;
+            // -- btnResetConfig --
+            btnResetConfig.BackColor = Color.FromArgb(20, 20, 20);
+            btnResetConfig.Cursor = Cursors.Hand;
+            btnResetConfig.FlatStyle = FlatStyle.Flat;
+            btnResetConfig.Location = new Point(0, 533);
+            btnResetConfig.Margin = new Padding(0, 0, 0, 5);
+            btnResetConfig.Name = "btnResetConfig";
+            btnResetConfig.Size = new Size(288, 34);
+            btnResetConfig.TabIndex = 56;
+            btnResetConfig.Text = "Repair";
+            btnResetConfig.UseVisualStyleBackColor = false;
+            btnResetConfig.Click += btnResetConfig_Click;
+            // -- btnReinforce --
+            btnReinforce.BackColor = Color.FromArgb(20, 20, 20);
+            btnReinforce.Cursor = Cursors.Hand;
+            btnReinforce.FlatStyle = FlatStyle.Flat;
+            btnReinforce.Location = new Point(0, 572);
+            btnReinforce.Margin = new Padding(0, 0, 0, 5);
+            btnReinforce.Name = "btnReinforce";
+            btnReinforce.Size = new Size(288, 34);
+            btnReinforce.TabIndex = 103;
+            btnReinforce.Text = "Reinforce policies";
+            btnReinforce.UseVisualStyleBackColor = false;
+            btnReinforce.Click += btnReinforce_Click;
+            // -- cardSoundVideo --
+            cardSoundVideo.Controls.Add(groupSoundVideo);
+            cardSoundVideo.Dock = DockStyle.Fill;
+            cardSoundVideo.Location = new Point(772, 34);
+            cardSoundVideo.Margin = new Padding(5, 0, 5, 0);
+            cardSoundVideo.Name = "cardSoundVideo";
+            cardSoundVideo.Padding = new Padding(5, 5, 5, 5);
+            cardSoundVideo.Size = new Size(244, 410);
+            cardSoundVideo.TabIndex = 3;
+            // -- groupSoundVideo --
+            groupSoundVideo.AutoScroll = true;
+            groupSoundVideo.Dock = DockStyle.Fill;
+            groupSoundVideo.Location = new Point(5, 5);
+            groupSoundVideo.Margin = new Padding(2, 2, 2, 2);
+            groupSoundVideo.Name = "groupSoundVideo";
+            groupSoundVideo.Size = new Size(234, 400);
+            groupSoundVideo.TabIndex = 166;
+            // -- cardCoding --
+            cardCoding.Controls.Add(groupCoding);
+            cardCoding.Dock = DockStyle.Fill;
+            cardCoding.Location = new Point(519, 34);
+            cardCoding.Margin = new Padding(5, 0, 5, 0);
+            cardCoding.Name = "cardCoding";
+            cardCoding.Padding = new Padding(5, 5, 5, 5);
+            cardCoding.Size = new Size(243, 410);
+            cardCoding.TabIndex = 2;
+            // -- groupCoding --
+            groupCoding.AutoScroll = true;
+            groupCoding.Dock = DockStyle.Fill;
+            groupCoding.Location = new Point(5, 5);
+            groupCoding.Margin = new Padding(2, 2, 2, 2);
+            groupCoding.Name = "groupCoding";
+            groupCoding.Size = new Size(233, 400);
+            groupCoding.TabIndex = 165;
+            // -- cardInternet --
+            cardInternet.Controls.Add(groupInternet);
+            cardInternet.Dock = DockStyle.Fill;
+            cardInternet.Location = new Point(266, 34);
+            cardInternet.Margin = new Padding(5, 0, 5, 0);
+            cardInternet.Name = "cardInternet";
+            cardInternet.Padding = new Padding(5, 5, 5, 5);
+            cardInternet.Size = new Size(243, 410);
+            cardInternet.TabIndex = 1;
+            // -- groupInternet --
+            groupInternet.AutoScroll = true;
+            groupInternet.Dock = DockStyle.Fill;
+            groupInternet.Location = new Point(5, 5);
+            groupInternet.Margin = new Padding(2, 2, 2, 2);
+            groupInternet.Name = "groupInternet";
+            groupInternet.Size = new Size(233, 400);
+            groupInternet.TabIndex = 164;
+            // -- cardSystemTools --
+            cardSystemTools.Controls.Add(groupSystemTools);
+            cardSystemTools.Dock = DockStyle.Fill;
+            cardSystemTools.Location = new Point(13, 34);
+            cardSystemTools.Margin = new Padding(5, 0, 5, 0);
+            cardSystemTools.Name = "cardSystemTools";
+            cardSystemTools.Padding = new Padding(5, 5, 5, 5);
+            cardSystemTools.Size = new Size(243, 410);
+            cardSystemTools.TabIndex = 0;
+            // -- groupSystemTools --
+            groupSystemTools.AutoScroll = true;
+            groupSystemTools.Dock = DockStyle.Fill;
+            groupSystemTools.Location = new Point(5, 5);
+            groupSystemTools.Margin = new Padding(2, 2, 2, 2);
+            groupSystemTools.Name = "groupSystemTools";
+            groupSystemTools.Size = new Size(233, 400);
+            groupSystemTools.TabIndex = 162;
+            // -- tableApps --
+            tableApps.ColumnCount = 4;
+            tableApps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tableApps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tableApps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tableApps.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tableApps.Controls.Add(lblSystemTools, 0, 0);
+            tableApps.Controls.Add(cardSystemTools, 0, 1);
+            tableApps.Controls.Add(lblInternet, 1, 0);
+            tableApps.Controls.Add(cardInternet, 1, 1);
+            tableApps.Controls.Add(lblCoding, 2, 0);
+            tableApps.Controls.Add(cardCoding, 2, 1);
+            tableApps.Controls.Add(lblVideoSound, 3, 0);
+            tableApps.Controls.Add(cardSoundVideo, 3, 1);
+            tableApps.Dock = DockStyle.Fill;
+            tableApps.Location = new Point(3, 47);
+            tableApps.Margin = new Padding(0);
+            tableApps.Name = "tableApps";
+            tableApps.Padding = new Padding(8, 5, 8, 8);
+            tableApps.RowCount = 2;
+            tableApps.RowStyles.Add(new RowStyle());
+            tableApps.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tableApps.Size = new Size(1268, 505);
+            tableApps.TabIndex = 164;
+            // -- lblSystemTools --
+            lblSystemTools.AutoSize = true;
+            lblSystemTools.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            lblSystemTools.ForeColor = Color.Silver;
+            lblSystemTools.Location = new Point(14, 8);
+            lblSystemTools.Margin = new Padding(6, 3, 5, 6);
+            lblSystemTools.Name = "lblSystemTools";
+            lblSystemTools.Size = new Size(111, 20);
+            lblSystemTools.TabIndex = 162;
+            lblSystemTools.Tag = "";
+            lblSystemTools.Text = "System && Tools";
+            // -- lblInternet --
+            lblInternet.AutoSize = true;
+            lblInternet.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            lblInternet.ForeColor = Color.Silver;
+            lblInternet.Location = new Point(267, 8);
+            lblInternet.Margin = new Padding(6, 3, 5, 6);
+            lblInternet.Name = "lblInternet";
+            lblInternet.Size = new Size(63, 20);
+            lblInternet.TabIndex = 167;
+            lblInternet.Tag = "";
+            lblInternet.Text = "Internet";
+            // -- lblCoding --
+            lblCoding.AutoSize = true;
+            lblCoding.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            lblCoding.ForeColor = Color.Silver;
+            lblCoding.Location = new Point(520, 8);
+            lblCoding.Margin = new Padding(6, 3, 5, 6);
+            lblCoding.Name = "lblCoding";
+            lblCoding.Size = new Size(58, 20);
+            lblCoding.TabIndex = 168;
+            lblCoding.Tag = "";
+            lblCoding.Text = "Coding";
+            // -- lblVideoSound --
+            lblVideoSound.AutoSize = true;
+            lblVideoSound.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            lblVideoSound.ForeColor = Color.Silver;
+            lblVideoSound.Location = new Point(773, 8);
+            lblVideoSound.Margin = new Padding(6, 3, 5, 6);
+            lblVideoSound.Name = "lblVideoSound";
+            lblVideoSound.Size = new Size(112, 20);
+            lblVideoSound.TabIndex = 169;
+            lblVideoSound.Tag = "";
+            lblVideoSound.Text = "Video && Sound";
+            // -- cardUwp --
+            cardUwp.Anchor = (((AnchorStyles.Top | AnchorStyles.Bottom) | AnchorStyles.Left) | AnchorStyles.Right);
+            cardUwp.Controls.Add(panelUwp);
+            cardUwp.Location = new Point(13, 45);
+            cardUwp.Margin = new Padding(0);
+            cardUwp.Name = "cardUwp";
+            cardUwp.Padding = new Padding(5, 5, 5, 5);
+            cardUwp.Size = new Size(1018, 618);
+            cardUwp.TabIndex = 0;
+            // -- panelUwp --
+            panelUwp.AutoScroll = true;
+            panelUwp.Dock = DockStyle.Fill;
+            panelUwp.Location = new Point(5, 5);
+            panelUwp.Name = "panelUwp";
+            panelUwp.Size = new Size(1008, 608);
+            panelUwp.TabIndex = 54;
+            // -- advancedTabSection1 --
+            advancedTabSection1.Controls.Add(hpetSw);
+            advancedTabSection1.Controls.Add(loginVerboseSw);
+            advancedTabSection1.Controls.Add(uODSw);
+            advancedTabSection1.Controls.Add(regBackupSw);
+            advancedTabSection1.Controls.Add(btnRestartSafe);
+            advancedTabSection1.Controls.Add(btnRestart);
+            advancedTabSection1.Location = new Point(22, 6);
+            advancedTabSection1.Margin = new Padding(0);
+            advancedTabSection1.Name = "advancedTabSection1";
+            advancedTabSection1.Size = new Size(483, 301);
+            advancedTabSection1.TabIndex = 0;
+            // -- hpetSw --
+            hpetSw.AccessibleName = "Disable HPET";
+            hpetSw.AccessibleRole = AccessibleRole.CheckButton;
+            hpetSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            hpetSw.BackColor = Color.FromArgb(20, 20, 20);
+            hpetSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            hpetSw.ForeColor = Color.White;
+            hpetSw.LabelText = "Disable HPET";
+            hpetSw.Location = new Point(0, 0);
+            hpetSw.Margin = new Padding(0, 0, 0, 4);
+            hpetSw.Name = "hpetSw";
+            hpetSw.Padding = new Padding(11, 3, 6, 3);
+            hpetSw.Size = new Size(483, 42);
+            hpetSw.TabIndex = 84;
+            hpetSw.Tag = "themeable";
+            hpetSw.ToggleChecked = false;
+            // -- loginVerboseSw --
+            loginVerboseSw.AccessibleName = "Enable Detailed Login Screen";
+            loginVerboseSw.AccessibleRole = AccessibleRole.CheckButton;
+            loginVerboseSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            loginVerboseSw.BackColor = Color.FromArgb(20, 20, 20);
+            loginVerboseSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            loginVerboseSw.ForeColor = Color.White;
+            loginVerboseSw.LabelText = "Enable Detailed Login Screen";
+            loginVerboseSw.Location = new Point(0, 46);
+            loginVerboseSw.Margin = new Padding(0, 0, 0, 4);
+            loginVerboseSw.Name = "loginVerboseSw";
+            loginVerboseSw.Padding = new Padding(11, 3, 6, 3);
+            loginVerboseSw.Size = new Size(483, 42);
+            loginVerboseSw.TabIndex = 85;
+            loginVerboseSw.Tag = "themeable";
+            loginVerboseSw.ToggleChecked = false;
+            // -- uODSw --
+            uODSw.AccessibleName = "Uninstall OneDrive";
+            uODSw.AccessibleRole = AccessibleRole.CheckButton;
+            uODSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            uODSw.BackColor = Color.FromArgb(20, 20, 20);
+            uODSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            uODSw.ForeColor = Color.White;
+            uODSw.LabelText = "Uninstall OneDrive";
+            uODSw.Location = new Point(0, 92);
+            uODSw.Margin = new Padding(0, 0, 0, 4);
+            uODSw.Name = "uODSw";
+            uODSw.Padding = new Padding(11, 3, 6, 3);
+            uODSw.Size = new Size(483, 42);
+            uODSw.TabIndex = 89;
+            uODSw.Tag = "themeable";
+            uODSw.ToggleChecked = false;
+            // -- regBackupSw --
+            regBackupSw.AccessibleName = "Enable Registry Backups";
+            regBackupSw.AccessibleRole = AccessibleRole.CheckButton;
+            regBackupSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            regBackupSw.BackColor = Color.FromArgb(20, 20, 20);
+            regBackupSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            regBackupSw.ForeColor = Color.White;
+            regBackupSw.LabelText = "Enable Registry Backups";
+            regBackupSw.Location = new Point(0, 138);
+            regBackupSw.Margin = new Padding(0, 0, 0, 4);
+            regBackupSw.Name = "regBackupSw";
+            regBackupSw.Padding = new Padding(11, 3, 6, 3);
+            regBackupSw.Size = new Size(483, 42);
+            regBackupSw.TabIndex = 90;
+            regBackupSw.Tag = "themeable";
+            regBackupSw.ToggleChecked = false;
+        }
+
+        // Configure btnRestartSafe through gameModeSw.
+        private void DesignerPhase03()
+        {
+            // -- btnRestartSafe --
+            btnRestartSafe.BackColor = Color.FromArgb(20, 20, 20);
+            btnRestartSafe.Cursor = Cursors.Hand;
+            btnRestartSafe.FlatStyle = FlatStyle.Flat;
+            btnRestartSafe.Location = new Point(0, 184);
+            btnRestartSafe.Margin = new Padding(0, 0, 0, 5);
+            btnRestartSafe.Name = "btnRestartSafe";
+            btnRestartSafe.Size = new Size(288, 34);
+            btnRestartSafe.TabIndex = 86;
+            btnRestartSafe.Text = "Restart into Safe Mode";
+            btnRestartSafe.UseVisualStyleBackColor = false;
+            btnRestartSafe.Click += btnRestartSafe_Click;
+            // -- btnRestart --
+            btnRestart.BackColor = Color.FromArgb(20, 20, 20);
+            btnRestart.Cursor = Cursors.Hand;
+            btnRestart.FlatStyle = FlatStyle.Flat;
+            btnRestart.Kind = ButtonKind.Primary;
+            btnRestart.Location = new Point(0, 223);
+            btnRestart.Margin = new Padding(0, 0, 0, 5);
+            btnRestart.Name = "btnRestart";
+            btnRestart.Size = new Size(288, 34);
+            btnRestart.TabIndex = 87;
+            btnRestart.Text = "Restart into Normal Mode";
+            btnRestart.UseVisualStyleBackColor = false;
+            btnRestart.Click += btnRestart_Click;
+            // -- advancedTabLayout --
+            advancedTabLayout.Controls.Add(advancedTabSection1);
+            advancedTabLayout.Dock = DockStyle.Fill;
+            advancedTabLayout.Location = new Point(0, 0);
+            advancedTabLayout.Margin = new Padding(2, 2, 2, 2);
+            advancedTabLayout.Name = "advancedTabLayout";
+            advancedTabLayout.Padding = new Padding(22, 6, 22, 22);
+            advancedTabLayout.Size = new Size(1035, 622);
+            advancedTabLayout.TabIndex = 0;
+            // -- win11Section2 --
+            win11Section2.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            win11Section2.Controls.Add(label20);
+            win11Section2.Controls.Add(snapAssistSw);
+            win11Section2.Controls.Add(classicContextSw);
+            win11Section2.Controls.Add(compactModeSw);
+            win11Section2.Controls.Add(copilotSw);
+            win11Section2.Location = new Point(0, 232);
+            win11Section2.Margin = new Padding(0);
+            win11Section2.Name = "win11Section2";
+            win11Section2.Size = new Size(475, 216);
+            win11Section2.TabIndex = 0;
+            // -- label20 --
+            label20.AutoSize = true;
+            label20.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            label20.ForeColor = Color.Silver;
+            label20.Location = new Point(2, 3);
+            label20.Margin = new Padding(2, 3, 0, 8);
+            label20.Name = "label20";
+            label20.Size = new Size(53, 21);
+            label20.TabIndex = 178;
+            label20.Tag = "";
+            label20.Text = "Extras";
+            // -- snapAssistSw --
+            snapAssistSw.AccessibleName = "Disable Snap Assist";
+            snapAssistSw.AccessibleRole = AccessibleRole.CheckButton;
+            snapAssistSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            snapAssistSw.BackColor = Color.FromArgb(20, 20, 20);
+            snapAssistSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            snapAssistSw.ForeColor = Color.White;
+            snapAssistSw.LabelText = "Disable Snap Assist";
+            snapAssistSw.Location = new Point(0, 32);
+            snapAssistSw.Margin = new Padding(0, 0, 0, 4);
+            snapAssistSw.Name = "snapAssistSw";
+            snapAssistSw.Padding = new Padding(11, 3, 6, 3);
+            snapAssistSw.Size = new Size(475, 42);
+            snapAssistSw.TabIndex = 106;
+            snapAssistSw.Tag = "themeable";
+            snapAssistSw.ToggleChecked = false;
+            // -- classicContextSw --
+            classicContextSw.AccessibleName = "Enable Classic Right-Click Menu";
+            classicContextSw.AccessibleRole = AccessibleRole.CheckButton;
+            classicContextSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            classicContextSw.BackColor = Color.FromArgb(20, 20, 20);
+            classicContextSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            classicContextSw.ForeColor = Color.White;
+            classicContextSw.LabelText = "Enable Classic Right-Click Menu";
+            classicContextSw.Location = new Point(0, 78);
+            classicContextSw.Margin = new Padding(0, 0, 0, 4);
+            classicContextSw.Name = "classicContextSw";
+            classicContextSw.Padding = new Padding(11, 3, 6, 3);
+            classicContextSw.Size = new Size(475, 42);
+            classicContextSw.TabIndex = 110;
+            classicContextSw.Tag = "themeable";
+            classicContextSw.ToggleChecked = false;
+            // -- compactModeSw --
+            compactModeSw.AccessibleName = "Enable Compact Mode in Explorer";
+            compactModeSw.AccessibleRole = AccessibleRole.CheckButton;
+            compactModeSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            compactModeSw.BackColor = Color.FromArgb(20, 20, 20);
+            compactModeSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            compactModeSw.ForeColor = Color.White;
+            compactModeSw.LabelText = "Enable Compact Mode in Explorer";
+            compactModeSw.Location = new Point(0, 124);
+            compactModeSw.Margin = new Padding(0, 0, 0, 4);
+            compactModeSw.Name = "compactModeSw";
+            compactModeSw.Padding = new Padding(11, 3, 6, 3);
+            compactModeSw.Size = new Size(475, 42);
+            compactModeSw.TabIndex = 112;
+            compactModeSw.Tag = "themeable";
+            compactModeSw.ToggleChecked = false;
+            // -- copilotSw --
+            copilotSw.AccessibleName = "Disable CoPilot AI";
+            copilotSw.AccessibleRole = AccessibleRole.CheckButton;
+            copilotSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            copilotSw.BackColor = Color.FromArgb(20, 20, 20);
+            copilotSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            copilotSw.ForeColor = Color.White;
+            copilotSw.LabelText = "Disable CoPilot AI";
+            copilotSw.Location = new Point(0, 170);
+            copilotSw.Margin = new Padding(0, 0, 0, 4);
+            copilotSw.Name = "copilotSw";
+            copilotSw.Padding = new Padding(11, 3, 6, 3);
+            copilotSw.Size = new Size(475, 42);
+            copilotSw.TabIndex = 179;
+            copilotSw.Tag = "themeable";
+            copilotSw.ToggleChecked = false;
+            // -- win11Section1 --
+            win11Section1.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            win11Section1.Controls.Add(label19);
+            win11Section1.Controls.Add(leftTaskbarSw);
+            win11Section1.Controls.Add(widgetsSw);
+            win11Section1.Controls.Add(chatSw);
+            win11Section1.Controls.Add(stickersSw);
+            win11Section1.Location = new Point(0, 0);
+            win11Section1.Margin = new Padding(0, 0, 0, 16);
+            win11Section1.Name = "win11Section1";
+            win11Section1.Size = new Size(475, 216);
+            win11Section1.TabIndex = 0;
+            // -- label19 --
+            label19.AutoSize = true;
+            label19.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            label19.ForeColor = Color.Silver;
+            label19.Location = new Point(2, 3);
+            label19.Margin = new Padding(2, 3, 0, 8);
+            label19.Name = "label19";
+            label19.Size = new Size(64, 21);
+            label19.TabIndex = 177;
+            label19.Tag = "";
+            label19.Text = "Taskbar";
+            // -- leftTaskbarSw --
+            leftTaskbarSw.AccessibleName = "Align Taskbar to Left";
+            leftTaskbarSw.AccessibleRole = AccessibleRole.CheckButton;
+            leftTaskbarSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            leftTaskbarSw.BackColor = Color.FromArgb(20, 20, 20);
+            leftTaskbarSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            leftTaskbarSw.ForeColor = Color.White;
+            leftTaskbarSw.LabelText = "Align Taskbar to Left";
+            leftTaskbarSw.Location = new Point(0, 32);
+            leftTaskbarSw.Margin = new Padding(0, 0, 0, 4);
+            leftTaskbarSw.Name = "leftTaskbarSw";
+            leftTaskbarSw.Padding = new Padding(11, 3, 6, 3);
+            leftTaskbarSw.Size = new Size(475, 42);
+            leftTaskbarSw.TabIndex = 105;
+            leftTaskbarSw.Tag = "themeable";
+            leftTaskbarSw.ToggleChecked = false;
+            // -- widgetsSw --
+            widgetsSw.AccessibleName = "Disable Widgets";
+            widgetsSw.AccessibleRole = AccessibleRole.CheckButton;
+            widgetsSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            widgetsSw.BackColor = Color.FromArgb(20, 20, 20);
+            widgetsSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            widgetsSw.ForeColor = Color.White;
+            widgetsSw.LabelText = "Disable Widgets";
+            widgetsSw.Location = new Point(0, 78);
+            widgetsSw.Margin = new Padding(0, 0, 0, 4);
+            widgetsSw.Name = "widgetsSw";
+            widgetsSw.Padding = new Padding(11, 3, 6, 3);
+            widgetsSw.Size = new Size(475, 42);
+            widgetsSw.TabIndex = 108;
+            widgetsSw.Tag = "themeable";
+            widgetsSw.ToggleChecked = false;
+            // -- chatSw --
+            chatSw.AccessibleName = "Disable Chat";
+            chatSw.AccessibleRole = AccessibleRole.CheckButton;
+            chatSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            chatSw.BackColor = Color.FromArgb(20, 20, 20);
+            chatSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            chatSw.ForeColor = Color.White;
+            chatSw.LabelText = "Disable Chat";
+            chatSw.Location = new Point(0, 124);
+            chatSw.Margin = new Padding(0, 0, 0, 4);
+            chatSw.Name = "chatSw";
+            chatSw.Padding = new Padding(11, 3, 6, 3);
+            chatSw.Size = new Size(475, 42);
+            chatSw.TabIndex = 107;
+            chatSw.Tag = "themeable";
+            chatSw.ToggleChecked = false;
+            // -- stickersSw --
+            stickersSw.AccessibleName = "Disable Stickers";
+            stickersSw.AccessibleRole = AccessibleRole.CheckButton;
+            stickersSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            stickersSw.BackColor = Color.FromArgb(20, 20, 20);
+            stickersSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            stickersSw.ForeColor = Color.White;
+            stickersSw.LabelText = "Disable Stickers";
+            stickersSw.Location = new Point(0, 170);
+            stickersSw.Margin = new Padding(0, 0, 0, 4);
+            stickersSw.Name = "stickersSw";
+            stickersSw.Padding = new Padding(11, 3, 6, 3);
+            stickersSw.Size = new Size(475, 42);
+            stickersSw.TabIndex = 113;
+            stickersSw.Tag = "themeable";
+            stickersSw.ToggleChecked = false;
+            // -- windows10TabSection5 --
+            windows10TabSection5.Controls.Add(label15);
+            windows10TabSection5.Controls.Add(autoUpdatesSw);
+            windows10TabSection5.Controls.Add(storeUpdatesSw);
+            windows10TabSection5.Controls.Add(insiderSw);
+            windows10TabSection5.Controls.Add(driversSw);
+            windows10TabSection5.Location = new Point(22, 614);
+            windows10TabSection5.Margin = new Padding(0);
+            windows10TabSection5.Name = "windows10TabSection5";
+            windows10TabSection5.Size = new Size(475, 216);
+            windows10TabSection5.TabIndex = 0;
+            // -- label15 --
+            label15.AutoSize = true;
+            label15.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            label15.ForeColor = Color.Silver;
+            label15.Location = new Point(2, 3);
+            label15.Margin = new Padding(2, 3, 0, 8);
+            label15.Name = "label15";
+            label15.Size = new Size(135, 21);
+            label15.TabIndex = 173;
+            label15.Tag = "";
+            label15.Text = "Windows Update";
+            // -- autoUpdatesSw --
+            autoUpdatesSw.AccessibleName = "Disable Automatic Updates";
+            autoUpdatesSw.AccessibleRole = AccessibleRole.CheckButton;
+            autoUpdatesSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            autoUpdatesSw.BackColor = Color.FromArgb(20, 20, 20);
+            autoUpdatesSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            autoUpdatesSw.ForeColor = Color.White;
+            autoUpdatesSw.LabelText = "Disable Automatic Updates";
+            autoUpdatesSw.Location = new Point(0, 32);
+            autoUpdatesSw.Margin = new Padding(0, 0, 0, 4);
+            autoUpdatesSw.Name = "autoUpdatesSw";
+            autoUpdatesSw.Padding = new Padding(11, 3, 6, 3);
+            autoUpdatesSw.Size = new Size(475, 42);
+            autoUpdatesSw.TabIndex = 93;
+            autoUpdatesSw.Tag = "themeable";
+            autoUpdatesSw.ToggleChecked = false;
+            // -- storeUpdatesSw --
+            storeUpdatesSw.AccessibleName = "Disable Microsoft Store Updates";
+            storeUpdatesSw.AccessibleRole = AccessibleRole.CheckButton;
+            storeUpdatesSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            storeUpdatesSw.BackColor = Color.FromArgb(20, 20, 20);
+            storeUpdatesSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            storeUpdatesSw.ForeColor = Color.White;
+            storeUpdatesSw.LabelText = "Disable Microsoft Store Updates";
+            storeUpdatesSw.Location = new Point(0, 78);
+            storeUpdatesSw.Margin = new Padding(0, 0, 0, 4);
+            storeUpdatesSw.Name = "storeUpdatesSw";
+            storeUpdatesSw.Padding = new Padding(11, 3, 6, 3);
+            storeUpdatesSw.Size = new Size(475, 42);
+            storeUpdatesSw.TabIndex = 104;
+            storeUpdatesSw.Tag = "themeable";
+            storeUpdatesSw.ToggleChecked = false;
+            // -- insiderSw --
+            insiderSw.AccessibleName = "Disable Insider Service";
+            insiderSw.AccessibleRole = AccessibleRole.CheckButton;
+            insiderSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            insiderSw.BackColor = Color.FromArgb(20, 20, 20);
+            insiderSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            insiderSw.ForeColor = Color.White;
+            insiderSw.LabelText = "Disable Insider Service";
+            insiderSw.Location = new Point(0, 124);
+            insiderSw.Margin = new Padding(0, 0, 0, 4);
+            insiderSw.Name = "insiderSw";
+            insiderSw.Padding = new Padding(11, 3, 6, 3);
+            insiderSw.Size = new Size(475, 42);
+            insiderSw.TabIndex = 102;
+            insiderSw.Tag = "themeable";
+            insiderSw.ToggleChecked = false;
+            // -- driversSw --
+            driversSw.AccessibleName = "Exclude Drivers from Update";
+            driversSw.AccessibleRole = AccessibleRole.CheckButton;
+            driversSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            driversSw.BackColor = Color.FromArgb(20, 20, 20);
+            driversSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            driversSw.ForeColor = Color.White;
+            driversSw.LabelText = "Exclude Drivers from Update";
+            driversSw.Location = new Point(0, 170);
+            driversSw.Margin = new Padding(0, 0, 0, 4);
+            driversSw.Name = "driversSw";
+            driversSw.Padding = new Padding(11, 3, 6, 3);
+            driversSw.Size = new Size(475, 42);
+            driversSw.TabIndex = 95;
+            driversSw.Tag = "themeable";
+            driversSw.ToggleChecked = false;
+            // -- windows10TabSection4 --
+            windows10TabSection4.Controls.Add(label18);
+            windows10TabSection4.Controls.Add(inkSw);
+            windows10TabSection4.Controls.Add(spellSw);
+            windows10TabSection4.Controls.Add(ccSw);
+            windows10TabSection4.Location = new Point(521, 578);
+            windows10TabSection4.Margin = new Padding(0);
+            windows10TabSection4.Name = "windows10TabSection4";
+            windows10TabSection4.Size = new Size(475, 170);
+            windows10TabSection4.TabIndex = 0;
+            // -- label18 --
+            label18.AutoSize = true;
+            label18.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            label18.ForeColor = Color.Silver;
+            label18.Location = new Point(2, 3);
+            label18.Margin = new Padding(2, 3, 0, 8);
+            label18.Name = "label18";
+            label18.Size = new Size(53, 21);
+            label18.TabIndex = 176;
+            label18.Tag = "";
+            label18.Text = "Touch";
+            // -- inkSw --
+            inkSw.AccessibleName = "Disable Windows Ink";
+            inkSw.AccessibleRole = AccessibleRole.CheckButton;
+            inkSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            inkSw.BackColor = Color.FromArgb(20, 20, 20);
+            inkSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            inkSw.ForeColor = Color.White;
+            inkSw.LabelText = "Disable Windows Ink";
+            inkSw.Location = new Point(0, 32);
+            inkSw.Margin = new Padding(0, 0, 0, 4);
+            inkSw.Name = "inkSw";
+            inkSw.Padding = new Padding(11, 3, 6, 3);
+            inkSw.Size = new Size(475, 42);
+            inkSw.TabIndex = 89;
+            inkSw.Tag = "themeable";
+            inkSw.ToggleChecked = false;
+            // -- spellSw --
+            spellSw.AccessibleName = "Disable Spell Checking";
+            spellSw.AccessibleRole = AccessibleRole.CheckButton;
+            spellSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            spellSw.BackColor = Color.FromArgb(20, 20, 20);
+            spellSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            spellSw.ForeColor = Color.White;
+            spellSw.LabelText = "Disable Spell Checking";
+            spellSw.Location = new Point(0, 78);
+            spellSw.Margin = new Padding(0, 0, 0, 4);
+            spellSw.Name = "spellSw";
+            spellSw.Padding = new Padding(11, 3, 6, 3);
+            spellSw.Size = new Size(475, 42);
+            spellSw.TabIndex = 88;
+            spellSw.Tag = "themeable";
+            spellSw.ToggleChecked = false;
+            // -- ccSw --
+            ccSw.AccessibleName = "Disable Cloud Clipboard";
+            ccSw.AccessibleRole = AccessibleRole.CheckButton;
+            ccSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            ccSw.BackColor = Color.FromArgb(20, 20, 20);
+            ccSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            ccSw.ForeColor = Color.White;
+            ccSw.LabelText = "Disable Cloud Clipboard";
+            ccSw.Location = new Point(0, 124);
+            ccSw.Margin = new Padding(0, 0, 0, 4);
+            ccSw.Name = "ccSw";
+            ccSw.Padding = new Padding(11, 3, 6, 3);
+            ccSw.Size = new Size(475, 42);
+            ccSw.TabIndex = 98;
+            ccSw.Tag = "themeable";
+            ccSw.ToggleChecked = false;
+            // -- windows10TabSection3 --
+            windows10TabSection3.Controls.Add(label17);
+            windows10TabSection3.Controls.Add(gameModeSw);
+            windows10TabSection3.Controls.Add(xboxSw);
+            windows10TabSection3.Controls.Add(gameBarSw);
+            windows10TabSection3.Location = new Point(521, 384);
+            windows10TabSection3.Margin = new Padding(0);
+            windows10TabSection3.Name = "windows10TabSection3";
+            windows10TabSection3.Size = new Size(475, 170);
+            windows10TabSection3.TabIndex = 0;
+            // -- label17 --
+            label17.AutoSize = true;
+            label17.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            label17.ForeColor = Color.Silver;
+            label17.Location = new Point(2, 3);
+            label17.Margin = new Padding(2, 3, 0, 8);
+            label17.Name = "label17";
+            label17.Size = new Size(66, 21);
+            label17.TabIndex = 175;
+            label17.Tag = "";
+            label17.Text = "Gaming";
+            // -- gameModeSw --
+            gameModeSw.AccessibleName = "Enable Gaming Mode";
+            gameModeSw.AccessibleRole = AccessibleRole.CheckButton;
+            gameModeSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            gameModeSw.BackColor = Color.FromArgb(20, 20, 20);
+            gameModeSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            gameModeSw.ForeColor = Color.White;
+            gameModeSw.LabelText = "Enable Gaming Mode";
+            gameModeSw.Location = new Point(0, 32);
+            gameModeSw.Margin = new Padding(0, 0, 0, 4);
+            gameModeSw.Name = "gameModeSw";
+            gameModeSw.Padding = new Padding(11, 3, 6, 3);
+            gameModeSw.Size = new Size(475, 42);
+            gameModeSw.TabIndex = 105;
+            gameModeSw.Tag = "themeable";
+            gameModeSw.ToggleChecked = false;
+        }
+
+        // Configure xboxSw through modernStandbySw.
+        private void DesignerPhase04()
+        {
+            // -- xboxSw --
+            xboxSw.AccessibleName = "Disable Xbox Live";
+            xboxSw.AccessibleRole = AccessibleRole.CheckButton;
+            xboxSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            xboxSw.BackColor = Color.FromArgb(20, 20, 20);
+            xboxSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            xboxSw.ForeColor = Color.White;
+            xboxSw.LabelText = "Disable Xbox Live";
+            xboxSw.Location = new Point(0, 78);
+            xboxSw.Margin = new Padding(0, 0, 0, 4);
+            xboxSw.Name = "xboxSw";
+            xboxSw.Padding = new Padding(11, 3, 6, 3);
+            xboxSw.Size = new Size(475, 42);
+            xboxSw.TabIndex = 90;
+            xboxSw.Tag = "themeable";
+            xboxSw.ToggleChecked = false;
+            // -- gameBarSw --
+            gameBarSw.AccessibleName = "Disable Game Bar";
+            gameBarSw.AccessibleRole = AccessibleRole.CheckButton;
+            gameBarSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            gameBarSw.BackColor = Color.FromArgb(20, 20, 20);
+            gameBarSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            gameBarSw.ForeColor = Color.White;
+            gameBarSw.LabelText = "Disable Game Bar";
+            gameBarSw.Location = new Point(0, 124);
+            gameBarSw.Margin = new Padding(0, 0, 0, 4);
+            gameBarSw.Name = "gameBarSw";
+            gameBarSw.Padding = new Padding(11, 3, 6, 3);
+            gameBarSw.Size = new Size(475, 42);
+            gameBarSw.TabIndex = 100;
+            gameBarSw.Tag = "themeable";
+            gameBarSw.ToggleChecked = false;
+            // -- windows10TabSection2 --
+            windows10TabSection2.Controls.Add(label16);
+            windows10TabSection2.Controls.Add(telemetryServicesSw);
+            windows10TabSection2.Controls.Add(cortanaSw);
+            windows10TabSection2.Controls.Add(privacySw);
+            windows10TabSection2.Controls.Add(newsInterestsSw);
+            windows10TabSection2.Controls.Add(adsSw);
+            windows10TabSection2.Controls.Add(edgeTelemetrySw);
+            windows10TabSection2.Controls.Add(edgeAiSw);
+            windows10TabSection2.Location = new Point(521, 6);
+            windows10TabSection2.Margin = new Padding(0);
+            windows10TabSection2.Name = "windows10TabSection2";
+            windows10TabSection2.Size = new Size(475, 354);
+            windows10TabSection2.TabIndex = 0;
+            // -- label16 --
+            label16.AutoSize = true;
+            label16.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            label16.ForeColor = Color.Silver;
+            label16.Location = new Point(2, 3);
+            label16.Margin = new Padding(2, 3, 0, 8);
+            label16.Name = "label16";
+            label16.Size = new Size(61, 21);
+            label16.TabIndex = 174;
+            label16.Tag = "";
+            label16.Text = "Privacy";
+            // -- telemetryServicesSw --
+            telemetryServicesSw.AccessibleName = "Disable Telemetry Services";
+            telemetryServicesSw.AccessibleRole = AccessibleRole.CheckButton;
+            telemetryServicesSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            telemetryServicesSw.BackColor = Color.FromArgb(20, 20, 20);
+            telemetryServicesSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            telemetryServicesSw.ForeColor = Color.White;
+            telemetryServicesSw.LabelText = "Disable Telemetry Services";
+            telemetryServicesSw.Location = new Point(0, 32);
+            telemetryServicesSw.Margin = new Padding(0, 0, 0, 4);
+            telemetryServicesSw.Name = "telemetryServicesSw";
+            telemetryServicesSw.Padding = new Padding(11, 3, 6, 3);
+            telemetryServicesSw.Size = new Size(475, 42);
+            telemetryServicesSw.TabIndex = 94;
+            telemetryServicesSw.Tag = "themeable";
+            telemetryServicesSw.ToggleChecked = false;
+            // -- cortanaSw --
+            cortanaSw.AccessibleName = "Disable Cortana";
+            cortanaSw.AccessibleRole = AccessibleRole.CheckButton;
+            cortanaSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            cortanaSw.BackColor = Color.FromArgb(20, 20, 20);
+            cortanaSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            cortanaSw.ForeColor = Color.White;
+            cortanaSw.LabelText = "Disable Cortana";
+            cortanaSw.Location = new Point(0, 78);
+            cortanaSw.Margin = new Padding(0, 0, 0, 4);
+            cortanaSw.Name = "cortanaSw";
+            cortanaSw.Padding = new Padding(11, 3, 6, 3);
+            cortanaSw.Size = new Size(475, 42);
+            cortanaSw.TabIndex = 97;
+            cortanaSw.Tag = "themeable";
+            cortanaSw.ToggleChecked = false;
+            // -- privacySw --
+            privacySw.AccessibleName = "Enhance Privacy";
+            privacySw.AccessibleRole = AccessibleRole.CheckButton;
+            privacySw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            privacySw.BackColor = Color.FromArgb(20, 20, 20);
+            privacySw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            privacySw.ForeColor = Color.White;
+            privacySw.LabelText = "Enhance Privacy";
+            privacySw.Location = new Point(0, 124);
+            privacySw.Margin = new Padding(0, 0, 0, 4);
+            privacySw.Name = "privacySw";
+            privacySw.Padding = new Padding(11, 3, 6, 3);
+            privacySw.Size = new Size(475, 42);
+            privacySw.TabIndex = 96;
+            privacySw.Tag = "themeable";
+            privacySw.ToggleChecked = false;
+            // -- newsInterestsSw --
+            newsInterestsSw.AccessibleName = "Disable News && Interests";
+            newsInterestsSw.AccessibleRole = AccessibleRole.CheckButton;
+            newsInterestsSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            newsInterestsSw.BackColor = Color.FromArgb(20, 20, 20);
+            newsInterestsSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            newsInterestsSw.ForeColor = Color.White;
+            newsInterestsSw.LabelText = "Disable News && Interests";
+            newsInterestsSw.Location = new Point(0, 170);
+            newsInterestsSw.Margin = new Padding(0, 0, 0, 4);
+            newsInterestsSw.Name = "newsInterestsSw";
+            newsInterestsSw.Padding = new Padding(11, 3, 6, 3);
+            newsInterestsSw.Size = new Size(475, 42);
+            newsInterestsSw.TabIndex = 237;
+            newsInterestsSw.Tag = "themeable";
+            newsInterestsSw.ToggleChecked = false;
+            // -- adsSw --
+            adsSw.AccessibleName = "Disable Start Menu Ads";
+            adsSw.AccessibleRole = AccessibleRole.CheckButton;
+            adsSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            adsSw.BackColor = Color.FromArgb(20, 20, 20);
+            adsSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            adsSw.ForeColor = Color.White;
+            adsSw.LabelText = "Disable Start Menu Ads";
+            adsSw.Location = new Point(0, 216);
+            adsSw.Margin = new Padding(0, 0, 0, 4);
+            adsSw.Name = "adsSw";
+            adsSw.Padding = new Padding(11, 3, 6, 3);
+            adsSw.Size = new Size(475, 42);
+            adsSw.TabIndex = 82;
+            adsSw.Tag = "themeable";
+            adsSw.ToggleChecked = false;
+            // -- edgeTelemetrySw --
+            edgeTelemetrySw.AccessibleName = "Disable Edge Telemetry";
+            edgeTelemetrySw.AccessibleRole = AccessibleRole.CheckButton;
+            edgeTelemetrySw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            edgeTelemetrySw.BackColor = Color.FromArgb(20, 20, 20);
+            edgeTelemetrySw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            edgeTelemetrySw.ForeColor = Color.White;
+            edgeTelemetrySw.LabelText = "Disable Edge Telemetry";
+            edgeTelemetrySw.Location = new Point(0, 262);
+            edgeTelemetrySw.Margin = new Padding(0, 0, 0, 4);
+            edgeTelemetrySw.Name = "edgeTelemetrySw";
+            edgeTelemetrySw.Padding = new Padding(11, 3, 6, 3);
+            edgeTelemetrySw.Size = new Size(475, 42);
+            edgeTelemetrySw.TabIndex = 177;
+            edgeTelemetrySw.Tag = "themeable";
+            edgeTelemetrySw.ToggleChecked = false;
+            // -- edgeAiSw --
+            edgeAiSw.AccessibleName = "Disable Edge Discover";
+            edgeAiSw.AccessibleRole = AccessibleRole.CheckButton;
+            edgeAiSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            edgeAiSw.BackColor = Color.FromArgb(20, 20, 20);
+            edgeAiSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            edgeAiSw.ForeColor = Color.White;
+            edgeAiSw.LabelText = "Disable Edge Discover";
+            edgeAiSw.Location = new Point(0, 308);
+            edgeAiSw.Margin = new Padding(0, 0, 0, 4);
+            edgeAiSw.Name = "edgeAiSw";
+            edgeAiSw.Padding = new Padding(11, 3, 6, 3);
+            edgeAiSw.Size = new Size(475, 42);
+            edgeAiSw.TabIndex = 179;
+            edgeAiSw.Tag = "themeable";
+            edgeAiSw.ToggleChecked = false;
+            // -- windows10TabSection1 --
+            windows10TabSection1.Controls.Add(label14);
+            windows10TabSection1.Controls.Add(oldExplorerSw);
+            windows10TabSection1.Controls.Add(hideWeatherSw);
+            windows10TabSection1.Controls.Add(hideSearchSw);
+            windows10TabSection1.Controls.Add(peopleSw);
+            windows10TabSection1.Controls.Add(longPathsSw);
+            windows10TabSection1.Controls.Add(tpmSw);
+            windows10TabSection1.Controls.Add(sensorSw);
+            windows10TabSection1.Controls.Add(castSw);
+            windows10TabSection1.Controls.Add(oldMixerSw);
+            windows10TabSection1.Controls.Add(vbsSw);
+            windows10TabSection1.Controls.Add(classicPhotoViewerSw);
+            windows10TabSection1.Controls.Add(modernStandbySw);
+            windows10TabSection1.Location = new Point(22, 6);
+            windows10TabSection1.Margin = new Padding(0);
+            windows10TabSection1.Name = "windows10TabSection1";
+            windows10TabSection1.Size = new Size(475, 584);
+            windows10TabSection1.TabIndex = 0;
+            // -- label14 --
+            label14.AutoSize = true;
+            label14.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            label14.ForeColor = Color.Silver;
+            label14.Location = new Point(2, 3);
+            label14.Margin = new Padding(2, 3, 0, 8);
+            label14.Name = "label14";
+            label14.Size = new Size(63, 21);
+            label14.TabIndex = 170;
+            label14.Tag = "";
+            label14.Text = "System";
+            // -- oldExplorerSw --
+            oldExplorerSw.AccessibleName = "Restore Classic Windows Explorer";
+            oldExplorerSw.AccessibleRole = AccessibleRole.CheckButton;
+            oldExplorerSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            oldExplorerSw.BackColor = Color.FromArgb(20, 20, 20);
+            oldExplorerSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            oldExplorerSw.ForeColor = Color.White;
+            oldExplorerSw.LabelText = "Restore Classic Windows Explorer";
+            oldExplorerSw.Location = new Point(0, 32);
+            oldExplorerSw.Margin = new Padding(0, 0, 0, 4);
+            oldExplorerSw.Name = "oldExplorerSw";
+            oldExplorerSw.Padding = new Padding(11, 3, 6, 3);
+            oldExplorerSw.Size = new Size(475, 42);
+            oldExplorerSw.TabIndex = 83;
+            oldExplorerSw.Tag = "themeable";
+            oldExplorerSw.ToggleChecked = false;
+            // -- hideWeatherSw --
+            hideWeatherSw.AccessibleName = "Hide Taskbar Weather";
+            hideWeatherSw.AccessibleRole = AccessibleRole.CheckButton;
+            hideWeatherSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            hideWeatherSw.BackColor = Color.FromArgb(20, 20, 20);
+            hideWeatherSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            hideWeatherSw.ForeColor = Color.White;
+            hideWeatherSw.LabelText = "Hide Taskbar Weather";
+            hideWeatherSw.Location = new Point(0, 78);
+            hideWeatherSw.Margin = new Padding(0, 0, 0, 4);
+            hideWeatherSw.Name = "hideWeatherSw";
+            hideWeatherSw.Padding = new Padding(11, 3, 6, 3);
+            hideWeatherSw.Size = new Size(475, 42);
+            hideWeatherSw.TabIndex = 235;
+            hideWeatherSw.Tag = "themeable";
+            hideWeatherSw.ToggleChecked = false;
+            // -- hideSearchSw --
+            hideSearchSw.AccessibleName = "Hide Taskbar Search";
+            hideSearchSw.AccessibleRole = AccessibleRole.CheckButton;
+            hideSearchSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            hideSearchSw.BackColor = Color.FromArgb(20, 20, 20);
+            hideSearchSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            hideSearchSw.ForeColor = Color.White;
+            hideSearchSw.LabelText = "Hide Taskbar Search";
+            hideSearchSw.Location = new Point(0, 124);
+            hideSearchSw.Margin = new Padding(0, 0, 0, 4);
+            hideSearchSw.Name = "hideSearchSw";
+            hideSearchSw.Padding = new Padding(11, 3, 6, 3);
+            hideSearchSw.Size = new Size(475, 42);
+            hideSearchSw.TabIndex = 236;
+            hideSearchSw.Tag = "themeable";
+            hideSearchSw.ToggleChecked = false;
+            // -- peopleSw --
+            peopleSw.AccessibleName = "Disable My People";
+            peopleSw.AccessibleRole = AccessibleRole.CheckButton;
+            peopleSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            peopleSw.BackColor = Color.FromArgb(20, 20, 20);
+            peopleSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            peopleSw.ForeColor = Color.White;
+            peopleSw.LabelText = "Disable My People";
+            peopleSw.Location = new Point(0, 170);
+            peopleSw.Margin = new Padding(0, 0, 0, 4);
+            peopleSw.Name = "peopleSw";
+            peopleSw.Padding = new Padding(11, 3, 6, 3);
+            peopleSw.Size = new Size(475, 42);
+            peopleSw.TabIndex = 85;
+            peopleSw.Tag = "themeable";
+            peopleSw.ToggleChecked = false;
+            // -- longPathsSw --
+            longPathsSw.AccessibleName = "Enable Long Paths";
+            longPathsSw.AccessibleRole = AccessibleRole.CheckButton;
+            longPathsSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            longPathsSw.BackColor = Color.FromArgb(20, 20, 20);
+            longPathsSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            longPathsSw.ForeColor = Color.White;
+            longPathsSw.LabelText = "Enable Long Paths";
+            longPathsSw.Location = new Point(0, 216);
+            longPathsSw.Margin = new Padding(0, 0, 0, 4);
+            longPathsSw.Name = "longPathsSw";
+            longPathsSw.Padding = new Padding(11, 3, 6, 3);
+            longPathsSw.Size = new Size(475, 42);
+            longPathsSw.TabIndex = 87;
+            longPathsSw.Tag = "themeable";
+            longPathsSw.ToggleChecked = false;
+            // -- tpmSw --
+            tpmSw.AccessibleName = "Disable TPM 2.0 Check";
+            tpmSw.AccessibleRole = AccessibleRole.CheckButton;
+            tpmSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            tpmSw.BackColor = Color.FromArgb(20, 20, 20);
+            tpmSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            tpmSw.ForeColor = Color.White;
+            tpmSw.LabelText = "Disable TPM 2.0 Check";
+            tpmSw.Location = new Point(0, 262);
+            tpmSw.Margin = new Padding(0, 0, 0, 4);
+            tpmSw.Name = "tpmSw";
+            tpmSw.Padding = new Padding(11, 3, 6, 3);
+            tpmSw.Size = new Size(475, 42);
+            tpmSw.TabIndex = 92;
+            tpmSw.Tag = "themeable";
+            tpmSw.ToggleChecked = false;
+            // -- sensorSw --
+            sensorSw.AccessibleName = "Disable Sensor Services";
+            sensorSw.AccessibleRole = AccessibleRole.CheckButton;
+            sensorSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            sensorSw.BackColor = Color.FromArgb(20, 20, 20);
+            sensorSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            sensorSw.ForeColor = Color.White;
+            sensorSw.LabelText = "Disable Sensor Services";
+            sensorSw.Location = new Point(0, 308);
+            sensorSw.Margin = new Padding(0, 0, 0, 4);
+            sensorSw.Name = "sensorSw";
+            sensorSw.Padding = new Padding(11, 3, 6, 3);
+            sensorSw.Size = new Size(475, 42);
+            sensorSw.TabIndex = 99;
+            sensorSw.Tag = "themeable";
+            sensorSw.ToggleChecked = false;
+            // -- castSw --
+            castSw.AccessibleName = "Remove Cast to Device";
+            castSw.AccessibleRole = AccessibleRole.CheckButton;
+            castSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            castSw.BackColor = Color.FromArgb(20, 20, 20);
+            castSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            castSw.ForeColor = Color.White;
+            castSw.LabelText = "Remove Cast to Device";
+            castSw.Location = new Point(0, 354);
+            castSw.Margin = new Padding(0, 0, 0, 4);
+            castSw.Name = "castSw";
+            castSw.Padding = new Padding(11, 3, 6, 3);
+            castSw.Size = new Size(475, 42);
+            castSw.TabIndex = 101;
+            castSw.Tag = "themeable";
+            castSw.ToggleChecked = false;
+            // -- oldMixerSw --
+            oldMixerSw.AccessibleName = "Enable Classic Volume Mixer";
+            oldMixerSw.AccessibleRole = AccessibleRole.CheckButton;
+            oldMixerSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            oldMixerSw.BackColor = Color.FromArgb(20, 20, 20);
+            oldMixerSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            oldMixerSw.ForeColor = Color.White;
+            oldMixerSw.LabelText = "Enable Classic Volume Mixer";
+            oldMixerSw.Location = new Point(0, 400);
+            oldMixerSw.Margin = new Padding(0, 0, 0, 4);
+            oldMixerSw.Name = "oldMixerSw";
+            oldMixerSw.Padding = new Padding(11, 3, 6, 3);
+            oldMixerSw.Size = new Size(475, 42);
+            oldMixerSw.TabIndex = 103;
+            oldMixerSw.Tag = "themeable";
+            oldMixerSw.ToggleChecked = false;
+            // -- vbsSw --
+            vbsSw.AccessibleName = "Disable Virtualization Based Security";
+            vbsSw.AccessibleRole = AccessibleRole.CheckButton;
+            vbsSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            vbsSw.BackColor = Color.FromArgb(20, 20, 20);
+            vbsSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            vbsSw.ForeColor = Color.White;
+            vbsSw.LabelText = "Disable Virtualization Based Security";
+            vbsSw.Location = new Point(0, 446);
+            vbsSw.Margin = new Padding(0, 0, 0, 4);
+            vbsSw.Name = "vbsSw";
+            vbsSw.Padding = new Padding(11, 3, 6, 3);
+            vbsSw.Size = new Size(475, 42);
+            vbsSw.TabIndex = 114;
+            vbsSw.Tag = "themeable";
+            vbsSw.ToggleChecked = false;
+            vbsSw.Visible = false;
+            // -- classicPhotoViewerSw --
+            classicPhotoViewerSw.AccessibleName = "Restore Classic Photo Viewer";
+            classicPhotoViewerSw.AccessibleRole = AccessibleRole.CheckButton;
+            classicPhotoViewerSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            classicPhotoViewerSw.BackColor = Color.FromArgb(20, 20, 20);
+            classicPhotoViewerSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            classicPhotoViewerSw.ForeColor = Color.White;
+            classicPhotoViewerSw.LabelText = "Restore Classic Photo Viewer";
+            classicPhotoViewerSw.Location = new Point(0, 492);
+            classicPhotoViewerSw.Margin = new Padding(0, 0, 0, 4);
+            classicPhotoViewerSw.Name = "classicPhotoViewerSw";
+            classicPhotoViewerSw.Padding = new Padding(11, 3, 6, 3);
+            classicPhotoViewerSw.Size = new Size(475, 42);
+            classicPhotoViewerSw.TabIndex = 180;
+            classicPhotoViewerSw.Tag = "themeable";
+            classicPhotoViewerSw.ToggleChecked = false;
+            // -- modernStandbySw --
+            modernStandbySw.AccessibleName = "Disable Modern Standby";
+            modernStandbySw.AccessibleRole = AccessibleRole.CheckButton;
+            modernStandbySw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            modernStandbySw.BackColor = Color.FromArgb(20, 20, 20);
+            modernStandbySw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            modernStandbySw.ForeColor = Color.White;
+            modernStandbySw.LabelText = "Disable Modern Standby";
+            modernStandbySw.Location = new Point(0, 538);
+            modernStandbySw.Margin = new Padding(0, 0, 0, 4);
+            modernStandbySw.Name = "modernStandbySw";
+            modernStandbySw.Padding = new Padding(11, 3, 6, 3);
+            modernStandbySw.Size = new Size(475, 42);
+            modernStandbySw.TabIndex = 238;
+            modernStandbySw.Tag = "themeable";
+            modernStandbySw.ToggleChecked = false;
+        }
+
+        // Configure windows10TabLayout through label14s.
+        private void DesignerPhase05()
+        {
+            // -- windows10TabLayout --
+            windows10TabLayout.Controls.Add(windows10TabSection1);
+            windows10TabLayout.Controls.Add(windows10TabSection2);
+            windows10TabLayout.Controls.Add(windows10TabSection3);
+            windows10TabLayout.Controls.Add(windows10TabSection4);
+            windows10TabLayout.Controls.Add(windows10TabSection5);
+            windows10TabLayout.Controls.Add(panelWin11Tweaks);
+            windows10TabLayout.Dock = DockStyle.Fill;
+            windows10TabLayout.Location = new Point(0, 0);
+            windows10TabLayout.Margin = new Padding(2, 2, 2, 2);
+            windows10TabLayout.Name = "windows10TabLayout";
+            windows10TabLayout.Padding = new Padding(22, 6, 22, 22);
+            windows10TabLayout.Size = new Size(1035, 622);
+            windows10TabLayout.TabIndex = 0;
+            // -- panelWin11Tweaks --
+            panelWin11Tweaks.Controls.Add(win11Section1);
+            panelWin11Tweaks.Controls.Add(win11Section2);
+            panelWin11Tweaks.Location = new Point(521, 772);
+            panelWin11Tweaks.Margin = new Padding(0);
+            panelWin11Tweaks.Name = "panelWin11Tweaks";
+            panelWin11Tweaks.Size = new Size(475, 448);
+            panelWin11Tweaks.TabIndex = 80;
+            panelWin11Tweaks.Visible = false;
+            // -- universalTabSection4 --
+            universalTabSection4.Controls.Add(drives);
+            universalTabSection4.Controls.Add(systemRestoreSw);
+            universalTabSection4.Controls.Add(superfetchSw);
+            universalTabSection4.Controls.Add(hibernateSw);
+            universalTabSection4.Controls.Add(ntfsStampSw);
+            universalTabSection4.Controls.Add(winSearchSw);
+            universalTabSection4.Location = new Point(22, 614);
+            universalTabSection4.Margin = new Padding(0);
+            universalTabSection4.Name = "universalTabSection4";
+            universalTabSection4.Size = new Size(475, 262);
+            universalTabSection4.TabIndex = 0;
+            // -- drives --
+            drives.AutoSize = true;
+            drives.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            drives.ForeColor = Color.Silver;
+            drives.Location = new Point(2, 3);
+            drives.Margin = new Padding(2, 3, 0, 8);
+            drives.Name = "drives";
+            drives.Size = new Size(47, 21);
+            drives.TabIndex = 226;
+            drives.Tag = "";
+            drives.Text = "Disk Drives";
+            // -- systemRestoreSw --
+            systemRestoreSw.AccessibleName = "Disable System Restore";
+            systemRestoreSw.AccessibleRole = AccessibleRole.CheckButton;
+            systemRestoreSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            systemRestoreSw.BackColor = Color.FromArgb(20, 20, 20);
+            systemRestoreSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            systemRestoreSw.ForeColor = Color.White;
+            systemRestoreSw.LabelText = "Disable System Restore";
+            systemRestoreSw.Location = new Point(0, 32);
+            systemRestoreSw.Margin = new Padding(0, 0, 0, 4);
+            systemRestoreSw.Name = "systemRestoreSw";
+            systemRestoreSw.Padding = new Padding(11, 3, 6, 3);
+            systemRestoreSw.Size = new Size(475, 42);
+            systemRestoreSw.TabIndex = 215;
+            systemRestoreSw.Tag = "themeable";
+            systemRestoreSw.ToggleChecked = false;
+            // -- superfetchSw --
+            superfetchSw.AccessibleName = "Disable Superfetch";
+            superfetchSw.AccessibleRole = AccessibleRole.CheckButton;
+            superfetchSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            superfetchSw.BackColor = Color.FromArgb(20, 20, 20);
+            superfetchSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            superfetchSw.ForeColor = Color.White;
+            superfetchSw.LabelText = "Disable Superfetch";
+            superfetchSw.Location = new Point(0, 78);
+            superfetchSw.Margin = new Padding(0, 0, 0, 4);
+            superfetchSw.Name = "superfetchSw";
+            superfetchSw.Padding = new Padding(11, 3, 6, 3);
+            superfetchSw.Size = new Size(475, 42);
+            superfetchSw.TabIndex = 204;
+            superfetchSw.Tag = "themeable";
+            superfetchSw.ToggleChecked = false;
+            // -- hibernateSw --
+            hibernateSw.AccessibleName = "Disable Hibernation";
+            hibernateSw.AccessibleRole = AccessibleRole.CheckButton;
+            hibernateSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            hibernateSw.BackColor = Color.FromArgb(20, 20, 20);
+            hibernateSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            hibernateSw.ForeColor = Color.White;
+            hibernateSw.LabelText = "Disable Hibernation";
+            hibernateSw.Location = new Point(0, 124);
+            hibernateSw.Margin = new Padding(0, 0, 0, 4);
+            hibernateSw.Name = "hibernateSw";
+            hibernateSw.Padding = new Padding(11, 3, 6, 3);
+            hibernateSw.Size = new Size(475, 42);
+            hibernateSw.TabIndex = 220;
+            hibernateSw.Tag = "themeable";
+            hibernateSw.ToggleChecked = false;
+            // -- ntfsStampSw --
+            ntfsStampSw.AccessibleName = "Disable NTFS Timestamp";
+            ntfsStampSw.AccessibleRole = AccessibleRole.CheckButton;
+            ntfsStampSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            ntfsStampSw.BackColor = Color.FromArgb(20, 20, 20);
+            ntfsStampSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            ntfsStampSw.ForeColor = Color.White;
+            ntfsStampSw.LabelText = "Disable NTFS Timestamp";
+            ntfsStampSw.Location = new Point(0, 170);
+            ntfsStampSw.Margin = new Padding(0, 0, 0, 4);
+            ntfsStampSw.Name = "ntfsStampSw";
+            ntfsStampSw.Padding = new Padding(11, 3, 6, 3);
+            ntfsStampSw.Size = new Size(475, 42);
+            ntfsStampSw.TabIndex = 223;
+            ntfsStampSw.Tag = "themeable";
+            ntfsStampSw.ToggleChecked = false;
+            // -- winSearchSw --
+            winSearchSw.AccessibleName = "Disable Search";
+            winSearchSw.AccessibleRole = AccessibleRole.CheckButton;
+            winSearchSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            winSearchSw.BackColor = Color.FromArgb(20, 20, 20);
+            winSearchSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            winSearchSw.ForeColor = Color.White;
+            winSearchSw.LabelText = "Disable Search";
+            winSearchSw.Location = new Point(0, 216);
+            winSearchSw.Margin = new Padding(0, 0, 0, 4);
+            winSearchSw.Name = "winSearchSw";
+            winSearchSw.Padding = new Padding(11, 3, 6, 3);
+            winSearchSw.Size = new Size(475, 42);
+            winSearchSw.TabIndex = 229;
+            winSearchSw.Tag = "themeable";
+            winSearchSw.ToggleChecked = false;
+            // -- universalTabSection3 --
+            universalTabSection3.Controls.Add(label13);
+            universalTabSection3.Controls.Add(telemetryTasksSw);
+            universalTabSection3.Controls.Add(mediaSharingSw);
+            universalTabSection3.Controls.Add(homegroupSw);
+            universalTabSection3.Controls.Add(smb1Sw);
+            universalTabSection3.Controls.Add(smb2Sw);
+            universalTabSection3.Controls.Add(disableOneDriveSw);
+            universalTabSection3.Controls.Add(defenderTelemetrySw);
+            universalTabSection3.Location = new Point(521, 292);
+            universalTabSection3.Margin = new Padding(0);
+            universalTabSection3.Name = "universalTabSection3";
+            universalTabSection3.Size = new Size(475, 354);
+            universalTabSection3.TabIndex = 0;
+            // -- label13 --
+            label13.AutoSize = true;
+            label13.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            label13.ForeColor = Color.Silver;
+            label13.Location = new Point(2, 3);
+            label13.Margin = new Padding(2, 3, 0, 8);
+            label13.Name = "label13";
+            label13.Size = new Size(61, 21);
+            label13.TabIndex = 228;
+            label13.Tag = "";
+            label13.Text = "Privacy";
+            // -- telemetryTasksSw --
+            telemetryTasksSw.AccessibleName = "Disable Telemetry Tasks";
+            telemetryTasksSw.AccessibleRole = AccessibleRole.CheckButton;
+            telemetryTasksSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            telemetryTasksSw.BackColor = Color.FromArgb(20, 20, 20);
+            telemetryTasksSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            telemetryTasksSw.ForeColor = Color.White;
+            telemetryTasksSw.LabelText = "Disable Telemetry Tasks";
+            telemetryTasksSw.Location = new Point(0, 32);
+            telemetryTasksSw.Margin = new Padding(0, 0, 0, 4);
+            telemetryTasksSw.Name = "telemetryTasksSw";
+            telemetryTasksSw.Padding = new Padding(11, 3, 6, 3);
+            telemetryTasksSw.Size = new Size(475, 42);
+            telemetryTasksSw.TabIndex = 211;
+            telemetryTasksSw.Tag = "themeable";
+            telemetryTasksSw.ToggleChecked = false;
+            // -- mediaSharingSw --
+            mediaSharingSw.AccessibleName = "Disable Media Player Sharing";
+            mediaSharingSw.AccessibleRole = AccessibleRole.CheckButton;
+            mediaSharingSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            mediaSharingSw.BackColor = Color.FromArgb(20, 20, 20);
+            mediaSharingSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            mediaSharingSw.ForeColor = Color.White;
+            mediaSharingSw.LabelText = "Disable Media Player Sharing";
+            mediaSharingSw.Location = new Point(0, 78);
+            mediaSharingSw.Margin = new Padding(0, 0, 0, 4);
+            mediaSharingSw.Name = "mediaSharingSw";
+            mediaSharingSw.Padding = new Padding(11, 3, 6, 3);
+            mediaSharingSw.Size = new Size(475, 42);
+            mediaSharingSw.TabIndex = 206;
+            mediaSharingSw.Tag = "themeable";
+            mediaSharingSw.ToggleChecked = false;
+            // -- homegroupSw --
+            homegroupSw.AccessibleName = "Disable HomeGroup";
+            homegroupSw.AccessibleRole = AccessibleRole.CheckButton;
+            homegroupSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            homegroupSw.BackColor = Color.FromArgb(20, 20, 20);
+            homegroupSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            homegroupSw.ForeColor = Color.White;
+            homegroupSw.LabelText = "Disable HomeGroup";
+            homegroupSw.Location = new Point(0, 124);
+            homegroupSw.Margin = new Padding(0, 0, 0, 4);
+            homegroupSw.Name = "homegroupSw";
+            homegroupSw.Padding = new Padding(11, 3, 6, 3);
+            homegroupSw.Size = new Size(475, 42);
+            homegroupSw.TabIndex = 209;
+            homegroupSw.Tag = "themeable";
+            homegroupSw.ToggleChecked = false;
+            // -- smb1Sw --
+            smb1Sw.AccessibleName = "Disable SMBv1 Protocol";
+            smb1Sw.AccessibleRole = AccessibleRole.CheckButton;
+            smb1Sw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            smb1Sw.BackColor = Color.FromArgb(20, 20, 20);
+            smb1Sw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            smb1Sw.ForeColor = Color.White;
+            smb1Sw.LabelText = "Disable SMBv1 Protocol";
+            smb1Sw.Location = new Point(0, 170);
+            smb1Sw.Margin = new Padding(0, 0, 0, 4);
+            smb1Sw.Name = "smb1Sw";
+            smb1Sw.Padding = new Padding(11, 3, 6, 3);
+            smb1Sw.Size = new Size(475, 42);
+            smb1Sw.TabIndex = 221;
+            smb1Sw.Tag = "themeable";
+            smb1Sw.ToggleChecked = false;
+            // -- smb2Sw --
+            smb2Sw.AccessibleName = "Disable SMBv2 Protocol";
+            smb2Sw.AccessibleRole = AccessibleRole.CheckButton;
+            smb2Sw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            smb2Sw.BackColor = Color.FromArgb(20, 20, 20);
+            smb2Sw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            smb2Sw.ForeColor = Color.White;
+            smb2Sw.LabelText = "Disable SMBv2 Protocol";
+            smb2Sw.Location = new Point(0, 216);
+            smb2Sw.Margin = new Padding(0, 0, 0, 4);
+            smb2Sw.Name = "smb2Sw";
+            smb2Sw.Padding = new Padding(11, 3, 6, 3);
+            smb2Sw.Size = new Size(475, 42);
+            smb2Sw.TabIndex = 222;
+            smb2Sw.Tag = "themeable";
+            smb2Sw.ToggleChecked = false;
+            // -- disableOneDriveSw --
+            disableOneDriveSw.AccessibleName = "Disable OneDrive";
+            disableOneDriveSw.AccessibleRole = AccessibleRole.CheckButton;
+            disableOneDriveSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            disableOneDriveSw.BackColor = Color.FromArgb(20, 20, 20);
+            disableOneDriveSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            disableOneDriveSw.ForeColor = Color.White;
+            disableOneDriveSw.LabelText = "Disable OneDrive";
+            disableOneDriveSw.Location = new Point(0, 262);
+            disableOneDriveSw.Margin = new Padding(0, 0, 0, 4);
+            disableOneDriveSw.Name = "disableOneDriveSw";
+            disableOneDriveSw.Padding = new Padding(11, 3, 6, 3);
+            disableOneDriveSw.Size = new Size(475, 42);
+            disableOneDriveSw.TabIndex = 232;
+            disableOneDriveSw.Tag = "themeable";
+            disableOneDriveSw.ToggleChecked = false;
+            // -- defenderTelemetrySw --
+            defenderTelemetrySw.AccessibleName = "Disable Defender Telemetry";
+            defenderTelemetrySw.AccessibleRole = AccessibleRole.CheckButton;
+            defenderTelemetrySw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            defenderTelemetrySw.BackColor = Color.FromArgb(20, 20, 20);
+            defenderTelemetrySw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            defenderTelemetrySw.ForeColor = Color.White;
+            defenderTelemetrySw.LabelText = "Disable Defender Telemetry";
+            defenderTelemetrySw.Location = new Point(0, 308);
+            defenderTelemetrySw.Margin = new Padding(0, 0, 0, 4);
+            defenderTelemetrySw.Name = "defenderTelemetrySw";
+            defenderTelemetrySw.Padding = new Padding(11, 3, 6, 3);
+            defenderTelemetrySw.Size = new Size(475, 42);
+            defenderTelemetrySw.TabIndex = 236;
+            defenderTelemetrySw.Tag = "themeable";
+            defenderTelemetrySw.ToggleChecked = false;
+            // -- universalTabSection2 --
+            universalTabSection2.Controls.Add(label4a);
+            universalTabSection2.Controls.Add(officeTelemetrySw);
+            universalTabSection2.Controls.Add(ffTelemetrySw);
+            universalTabSection2.Controls.Add(chromeTelemetrySw);
+            universalTabSection2.Controls.Add(nvidiaTelemetrySw);
+            universalTabSection2.Controls.Add(vsSw);
+            universalTabSection2.Location = new Point(521, 6);
+            universalTabSection2.Margin = new Padding(0);
+            universalTabSection2.Name = "universalTabSection2";
+            universalTabSection2.Size = new Size(475, 262);
+            universalTabSection2.TabIndex = 0;
+            // -- label4a --
+            label4a.AutoSize = true;
+            label4a.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            label4a.ForeColor = Color.Silver;
+            label4a.Location = new Point(2, 3);
+            label4a.Margin = new Padding(2, 3, 0, 8);
+            label4a.Name = "label4a";
+            label4a.Size = new Size(48, 21);
+            label4a.TabIndex = 227;
+            label4a.Tag = "";
+            label4a.Text = "Apps";
+            // -- officeTelemetrySw --
+            officeTelemetrySw.AccessibleName = "Disable Office 2016 Telemetry";
+            officeTelemetrySw.AccessibleRole = AccessibleRole.CheckButton;
+            officeTelemetrySw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            officeTelemetrySw.BackColor = Color.FromArgb(20, 20, 20);
+            officeTelemetrySw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            officeTelemetrySw.ForeColor = Color.White;
+            officeTelemetrySw.LabelText = "Disable Office 2016 Telemetry";
+            officeTelemetrySw.Location = new Point(0, 32);
+            officeTelemetrySw.Margin = new Padding(0, 0, 0, 4);
+            officeTelemetrySw.Name = "officeTelemetrySw";
+            officeTelemetrySw.Padding = new Padding(11, 3, 6, 3);
+            officeTelemetrySw.Size = new Size(475, 42);
+            officeTelemetrySw.TabIndex = 214;
+            officeTelemetrySw.Tag = "themeable";
+            officeTelemetrySw.ToggleChecked = false;
+            // -- ffTelemetrySw --
+            ffTelemetrySw.AccessibleName = "Disable Mozilla Firefox Telemetry";
+            ffTelemetrySw.AccessibleRole = AccessibleRole.CheckButton;
+            ffTelemetrySw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            ffTelemetrySw.BackColor = Color.FromArgb(20, 20, 20);
+            ffTelemetrySw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            ffTelemetrySw.ForeColor = Color.White;
+            ffTelemetrySw.LabelText = "Disable Mozilla Firefox Telemetry";
+            ffTelemetrySw.Location = new Point(0, 78);
+            ffTelemetrySw.Margin = new Padding(0, 0, 0, 4);
+            ffTelemetrySw.Name = "ffTelemetrySw";
+            ffTelemetrySw.Padding = new Padding(11, 3, 6, 3);
+            ffTelemetrySw.Size = new Size(475, 42);
+            ffTelemetrySw.TabIndex = 218;
+            ffTelemetrySw.Tag = "themeable";
+            ffTelemetrySw.ToggleChecked = false;
+            // -- chromeTelemetrySw --
+            chromeTelemetrySw.AccessibleName = "Disable Google Chrome Telemetry";
+            chromeTelemetrySw.AccessibleRole = AccessibleRole.CheckButton;
+            chromeTelemetrySw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            chromeTelemetrySw.BackColor = Color.FromArgb(20, 20, 20);
+            chromeTelemetrySw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            chromeTelemetrySw.ForeColor = Color.White;
+            chromeTelemetrySw.LabelText = "Disable Google Chrome Telemetry";
+            chromeTelemetrySw.Location = new Point(0, 124);
+            chromeTelemetrySw.Margin = new Padding(0, 0, 0, 4);
+            chromeTelemetrySw.Name = "chromeTelemetrySw";
+            chromeTelemetrySw.Padding = new Padding(11, 3, 6, 3);
+            chromeTelemetrySw.Size = new Size(475, 42);
+            chromeTelemetrySw.TabIndex = 219;
+            chromeTelemetrySw.Tag = "themeable";
+            chromeTelemetrySw.ToggleChecked = false;
+            // -- nvidiaTelemetrySw --
+            nvidiaTelemetrySw.AccessibleName = "Disable NVIDIA Telemetry";
+            nvidiaTelemetrySw.AccessibleRole = AccessibleRole.CheckButton;
+            nvidiaTelemetrySw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            nvidiaTelemetrySw.BackColor = Color.FromArgb(20, 20, 20);
+            nvidiaTelemetrySw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            nvidiaTelemetrySw.ForeColor = Color.White;
+            nvidiaTelemetrySw.LabelText = "Disable NVIDIA Telemetry";
+            nvidiaTelemetrySw.Location = new Point(0, 170);
+            nvidiaTelemetrySw.Margin = new Padding(0, 0, 0, 4);
+            nvidiaTelemetrySw.Name = "nvidiaTelemetrySw";
+            nvidiaTelemetrySw.Padding = new Padding(11, 3, 6, 3);
+            nvidiaTelemetrySw.Size = new Size(475, 42);
+            nvidiaTelemetrySw.TabIndex = 224;
+            nvidiaTelemetrySw.Tag = "themeable";
+            nvidiaTelemetrySw.ToggleChecked = false;
+            // -- vsSw --
+            vsSw.AccessibleName = "Disable Visual Studio Telemetry";
+            vsSw.AccessibleRole = AccessibleRole.CheckButton;
+            vsSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            vsSw.BackColor = Color.FromArgb(20, 20, 20);
+            vsSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            vsSw.ForeColor = Color.White;
+            vsSw.LabelText = "Disable Visual Studio Telemetry";
+            vsSw.Location = new Point(0, 216);
+            vsSw.Margin = new Padding(0, 0, 0, 4);
+            vsSw.Name = "vsSw";
+            vsSw.Padding = new Padding(11, 3, 6, 3);
+            vsSw.Size = new Size(475, 42);
+            vsSw.TabIndex = 217;
+            vsSw.Tag = "themeable";
+            vsSw.ToggleChecked = false;
+            // -- universalTabSection1 --
+            universalTabSection1.Controls.Add(label14s);
+            universalTabSection1.Controls.Add(performanceSw);
+            universalTabSection1.Controls.Add(allTrayIconsSw);
+            universalTabSection1.Controls.Add(noMenuDelaySw);
+            universalTabSection1.Controls.Add(networkSw);
+            universalTabSection1.Controls.Add(reportingSw);
+            universalTabSection1.Controls.Add(compatSw);
+            universalTabSection1.Controls.Add(printSw);
+            universalTabSection1.Controls.Add(faxSw);
+            universalTabSection1.Controls.Add(stickySw);
+            universalTabSection1.Controls.Add(smartScreenSw);
+            universalTabSection1.Controls.Add(enableUtcSw);
+            universalTabSection1.Location = new Point(22, 6);
+            universalTabSection1.Margin = new Padding(0);
+            universalTabSection1.Name = "universalTabSection1";
+            universalTabSection1.Size = new Size(475, 584);
+            universalTabSection1.TabIndex = 0;
+            // -- label14s --
+            label14s.AutoSize = true;
+            label14s.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            label14s.ForeColor = Color.Silver;
+            label14s.Location = new Point(2, 3);
+            label14s.Margin = new Padding(2, 3, 0, 8);
+            label14s.Name = "label14s";
+            label14s.Size = new Size(63, 21);
+            label14s.TabIndex = 225;
+            label14s.Tag = "";
+            label14s.Text = "System";
+        }
+
+        // Configure performanceSw through lblStartupSelected.
+        private void DesignerPhase06()
+        {
+            // -- performanceSw --
+            performanceSw.AccessibleName = "Enable Performance Tweaks";
+            performanceSw.AccessibleRole = AccessibleRole.CheckButton;
+            performanceSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            performanceSw.BackColor = Color.FromArgb(20, 20, 20);
+            performanceSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            performanceSw.ForeColor = Color.White;
+            performanceSw.LabelText = "Enable Performance Tweaks";
+            performanceSw.Location = new Point(0, 32);
+            performanceSw.Margin = new Padding(0, 0, 0, 4);
+            performanceSw.Name = "performanceSw";
+            performanceSw.Padding = new Padding(11, 3, 6, 3);
+            performanceSw.Size = new Size(475, 42);
+            performanceSw.TabIndex = 202;
+            performanceSw.Tag = "themeable";
+            performanceSw.ToggleChecked = false;
+            // -- allTrayIconsSw --
+            allTrayIconsSw.AccessibleName = "Show all notification icons";
+            allTrayIconsSw.AccessibleRole = AccessibleRole.CheckButton;
+            allTrayIconsSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            allTrayIconsSw.BackColor = Color.FromArgb(20, 20, 20);
+            allTrayIconsSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            allTrayIconsSw.ForeColor = Color.White;
+            allTrayIconsSw.LabelText = "Show all notification icons";
+            allTrayIconsSw.Location = new Point(0, 78);
+            allTrayIconsSw.Margin = new Padding(0, 0, 0, 4);
+            allTrayIconsSw.Name = "allTrayIconsSw";
+            allTrayIconsSw.Padding = new Padding(11, 3, 6, 3);
+            allTrayIconsSw.Size = new Size(475, 42);
+            allTrayIconsSw.TabIndex = 233;
+            allTrayIconsSw.Tag = "themeable";
+            allTrayIconsSw.ToggleChecked = false;
+            // -- noMenuDelaySw --
+            noMenuDelaySw.AccessibleName = "Remove menus delay";
+            noMenuDelaySw.AccessibleRole = AccessibleRole.CheckButton;
+            noMenuDelaySw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            noMenuDelaySw.BackColor = Color.FromArgb(20, 20, 20);
+            noMenuDelaySw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            noMenuDelaySw.ForeColor = Color.White;
+            noMenuDelaySw.LabelText = "Remove menus delay";
+            noMenuDelaySw.Location = new Point(0, 124);
+            noMenuDelaySw.Margin = new Padding(0, 0, 0, 4);
+            noMenuDelaySw.Name = "noMenuDelaySw";
+            noMenuDelaySw.Padding = new Padding(11, 3, 6, 3);
+            noMenuDelaySw.Size = new Size(475, 42);
+            noMenuDelaySw.TabIndex = 234;
+            noMenuDelaySw.Tag = "themeable";
+            noMenuDelaySw.ToggleChecked = false;
+            // -- networkSw --
+            networkSw.AccessibleName = "Disable Network Throttling";
+            networkSw.AccessibleRole = AccessibleRole.CheckButton;
+            networkSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            networkSw.BackColor = Color.FromArgb(20, 20, 20);
+            networkSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            networkSw.ForeColor = Color.White;
+            networkSw.LabelText = "Disable Network Throttling";
+            networkSw.Location = new Point(0, 170);
+            networkSw.Margin = new Padding(0, 0, 0, 4);
+            networkSw.Name = "networkSw";
+            networkSw.Padding = new Padding(11, 3, 6, 3);
+            networkSw.Size = new Size(475, 42);
+            networkSw.TabIndex = 212;
+            networkSw.Tag = "themeable";
+            networkSw.ToggleChecked = false;
+            // -- reportingSw --
+            reportingSw.AccessibleName = "Disable Error Reporting";
+            reportingSw.AccessibleRole = AccessibleRole.CheckButton;
+            reportingSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            reportingSw.BackColor = Color.FromArgb(20, 20, 20);
+            reportingSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            reportingSw.ForeColor = Color.White;
+            reportingSw.LabelText = "Disable Error Reporting";
+            reportingSw.Location = new Point(0, 216);
+            reportingSw.Margin = new Padding(0, 0, 0, 4);
+            reportingSw.Name = "reportingSw";
+            reportingSw.Padding = new Padding(11, 3, 6, 3);
+            reportingSw.Size = new Size(475, 42);
+            reportingSw.TabIndex = 216;
+            reportingSw.Tag = "themeable";
+            reportingSw.ToggleChecked = false;
+            // -- compatSw --
+            compatSw.AccessibleName = "Disable Compatibility Assistant";
+            compatSw.AccessibleRole = AccessibleRole.CheckButton;
+            compatSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            compatSw.BackColor = Color.FromArgb(20, 20, 20);
+            compatSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            compatSw.ForeColor = Color.White;
+            compatSw.LabelText = "Disable Compatibility Assistant";
+            compatSw.Location = new Point(0, 262);
+            compatSw.Margin = new Padding(0, 0, 0, 4);
+            compatSw.Name = "compatSw";
+            compatSw.Padding = new Padding(11, 3, 6, 3);
+            compatSw.Size = new Size(475, 42);
+            compatSw.TabIndex = 207;
+            compatSw.Tag = "themeable";
+            compatSw.ToggleChecked = false;
+            // -- printSw --
+            printSw.AccessibleName = "Disable Print Service";
+            printSw.AccessibleRole = AccessibleRole.CheckButton;
+            printSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            printSw.BackColor = Color.FromArgb(20, 20, 20);
+            printSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            printSw.ForeColor = Color.White;
+            printSw.LabelText = "Disable Print Service";
+            printSw.Location = new Point(0, 308);
+            printSw.Margin = new Padding(0, 0, 0, 4);
+            printSw.Name = "printSw";
+            printSw.Padding = new Padding(11, 3, 6, 3);
+            printSw.Size = new Size(475, 42);
+            printSw.TabIndex = 205;
+            printSw.Tag = "themeable";
+            printSw.ToggleChecked = false;
+            // -- faxSw --
+            faxSw.AccessibleName = "Disable Fax Service";
+            faxSw.AccessibleRole = AccessibleRole.CheckButton;
+            faxSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            faxSw.BackColor = Color.FromArgb(20, 20, 20);
+            faxSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            faxSw.ForeColor = Color.White;
+            faxSw.LabelText = "Disable Fax Service";
+            faxSw.Location = new Point(0, 354);
+            faxSw.Margin = new Padding(0, 0, 0, 4);
+            faxSw.Name = "faxSw";
+            faxSw.Padding = new Padding(11, 3, 6, 3);
+            faxSw.Size = new Size(475, 42);
+            faxSw.TabIndex = 203;
+            faxSw.Tag = "themeable";
+            faxSw.ToggleChecked = false;
+            // -- stickySw --
+            stickySw.AccessibleName = "Disable Sticky Keys";
+            stickySw.AccessibleRole = AccessibleRole.CheckButton;
+            stickySw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            stickySw.BackColor = Color.FromArgb(20, 20, 20);
+            stickySw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            stickySw.ForeColor = Color.White;
+            stickySw.LabelText = "Disable Sticky Keys";
+            stickySw.Location = new Point(0, 400);
+            stickySw.Margin = new Padding(0, 0, 0, 4);
+            stickySw.Name = "stickySw";
+            stickySw.Padding = new Padding(11, 3, 6, 3);
+            stickySw.Size = new Size(475, 42);
+            stickySw.TabIndex = 208;
+            stickySw.Tag = "themeable";
+            stickySw.ToggleChecked = false;
+            // -- smartScreenSw --
+            smartScreenSw.AccessibleName = "Disable SmartScreen";
+            smartScreenSw.AccessibleRole = AccessibleRole.CheckButton;
+            smartScreenSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            smartScreenSw.BackColor = Color.FromArgb(20, 20, 20);
+            smartScreenSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            smartScreenSw.ForeColor = Color.White;
+            smartScreenSw.LabelText = "Disable SmartScreen";
+            smartScreenSw.Location = new Point(0, 446);
+            smartScreenSw.Margin = new Padding(0, 0, 0, 4);
+            smartScreenSw.Name = "smartScreenSw";
+            smartScreenSw.Padding = new Padding(11, 3, 6, 3);
+            smartScreenSw.Size = new Size(475, 42);
+            smartScreenSw.TabIndex = 213;
+            smartScreenSw.Tag = "themeable";
+            smartScreenSw.ToggleChecked = false;
+            // -- enableUtcSw --
+            enableUtcSw.AccessibleName = "Enable UTC Time";
+            enableUtcSw.AccessibleRole = AccessibleRole.CheckButton;
+            enableUtcSw.Anchor = ((AnchorStyles.Top | AnchorStyles.Left) | AnchorStyles.Right);
+            enableUtcSw.BackColor = Color.FromArgb(20, 20, 20);
+            enableUtcSw.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            enableUtcSw.ForeColor = Color.White;
+            enableUtcSw.LabelText = "Enable UTC Time";
+            enableUtcSw.Location = new Point(0, 492);
+            enableUtcSw.Margin = new Padding(0, 0, 0, 4);
+            enableUtcSw.Name = "enableUtcSw";
+            enableUtcSw.Padding = new Padding(11, 3, 6, 3);
+            enableUtcSw.Size = new Size(475, 42);
+            enableUtcSw.TabIndex = 235;
+            enableUtcSw.Tag = "themeable";
+            enableUtcSw.ToggleChecked = false;
+            // -- universalTabLayout --
+            universalTabLayout.Controls.Add(universalTabSection1);
+            universalTabLayout.Controls.Add(universalTabSection2);
+            universalTabLayout.Controls.Add(universalTabSection3);
+            universalTabLayout.Controls.Add(universalTabSection4);
+            universalTabLayout.Dock = DockStyle.Fill;
+            universalTabLayout.Location = new Point(0, 0);
+            universalTabLayout.Margin = new Padding(2, 2, 2, 2);
+            universalTabLayout.Name = "universalTabLayout";
+            universalTabLayout.Padding = new Padding(22, 6, 22, 22);
+            universalTabLayout.Size = new Size(1035, 622);
+            universalTabLayout.TabIndex = 0;
+            // -- lblPageTitle --
+            lblPageTitle.Dock = DockStyle.Top;
+            lblPageTitle.Font = new Font("Segoe UI Semibold", 22F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            lblPageTitle.Location = new Point(240, 58);
+            lblPageTitle.Margin = new Padding(2, 0, 2, 0);
+            lblPageTitle.Name = "lblPageTitle";
+            lblPageTitle.Padding = new Padding(24, 0, 0, 0);
+            lblPageTitle.Size = new Size(1043, 61);
+            lblPageTitle.TabIndex = 4;
+            lblPageTitle.TextAlign = ContentAlignment.MiddleLeft;
+            lblPageTitle.UseMnemonic = false;
+            // -- sidebarNav --
+            sidebarNav.Dock = DockStyle.Left;
+            sidebarNav.Font = new Font("Segoe UI Variable Text", 10F);
+            sidebarNav.Location = new Point(0, 66);
+            sidebarNav.Margin = new Padding(2, 2, 2, 2);
+            sidebarNav.Name = "sidebarNav";
+            sidebarNav.Size = new Size(240, 704);
+            sidebarNav.TabControl = tabCollection;
+            sidebarNav.TabIndex = 3;
+            // -- tabCollection --
+            tabCollection.Controls.Add(universalTab);
+            tabCollection.Controls.Add(advancedTab);
+            tabCollection.Controls.Add(modernAppsTab);
+            tabCollection.Controls.Add(startupTab);
+            tabCollection.Controls.Add(appsTab);
+            tabCollection.Controls.Add(cleanerTab);
+            tabCollection.Controls.Add(pingerTab);
+            tabCollection.Controls.Add(hostsEditorTab);
+            tabCollection.Controls.Add(registryFixerTab);
+            tabCollection.Controls.Add(indiciumTab);
+            tabCollection.Controls.Add(integratorTab);
+            tabCollection.Controls.Add(optionsTab);
+            tabCollection.Dock = DockStyle.Fill;
+            tabCollection.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            tabCollection.HideHeaders = true;
+            tabCollection.Location = new Point(0, 0);
+            tabCollection.Margin = new Padding(0);
+            tabCollection.Name = "tabCollection";
+            tabCollection.Padding = new Point(0, 0);
+            tabCollection.SelectedIndex = 0;
+            tabCollection.Size = new Size(1282, 704);
+            tabCollection.SizeMode = TabSizeMode.Fixed;
+            tabCollection.TabIndex = 0;
+            tabCollection.SelectedIndexChanged += aio_SelectedIndexChanged;
+            // -- universalTab --
+            universalTab.BackColor = Color.FromArgb(20, 20, 20);
+            universalTab.Controls.Add(universalTabLayout);
+            universalTab.Location = new Point(4, 25);
+            universalTab.Margin = new Padding(2);
+            universalTab.Name = "universalTab";
+            universalTab.Size = new Size(1274, 675);
+            universalTab.TabIndex = 0;
+            universalTab.Text = "General";
+            // -- windows10Tab --
+            windows10Tab.BackColor = Color.FromArgb(20, 20, 20);
+            windows10Tab.Controls.Add(windows10TabLayout);
+            windows10Tab.Location = new Point(4, 25);
+            windows10Tab.Margin = new Padding(2);
+            windows10Tab.Name = "windows10Tab";
+            windows10Tab.Size = new Size(1274, 675);
+            windows10Tab.TabIndex = 1;
+            windows10Tab.Text = "Windows Features";
+            // -- advancedTab --
+            advancedTab.BackColor = Color.FromArgb(20, 20, 20);
+            advancedTab.Controls.Add(advancedTabLayout);
+            advancedTab.Location = new Point(4, 25);
+            advancedTab.Margin = new Padding(2);
+            advancedTab.Name = "advancedTab";
+            advancedTab.Size = new Size(1274, 675);
+            advancedTab.TabIndex = 15;
+            advancedTab.Text = "Advanced";
+            // -- modernAppsTab --
+            modernAppsTab.AutoScroll = true;
+            modernAppsTab.BackColor = Color.FromArgb(20, 20, 20);
+            modernAppsTab.Controls.Add(btnRestoreUwp);
+            modernAppsTab.Controls.Add(uninstallModernAppsButton);
+            modernAppsTab.Controls.Add(refreshModernAppsButton);
+            modernAppsTab.Controls.Add(txtModernAppsTitle);
+            modernAppsTab.Controls.Add(chkOnlyRemovable);
+            modernAppsTab.Controls.Add(chkSelectAllModernApps);
+            modernAppsTab.Controls.Add(cardUwp);
+            modernAppsTab.Location = new Point(4, 25);
+            modernAppsTab.Name = "modernAppsTab";
+            modernAppsTab.Padding = new Padding(3, 3, 3, 3);
+            modernAppsTab.Size = new Size(1274, 675);
+            modernAppsTab.TabIndex = 11;
+            modernAppsTab.Text = "Uninstall Software";
+            // -- btnRestoreUwp --
+            btnRestoreUwp.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            btnRestoreUwp.Cursor = Cursors.Hand;
+            btnRestoreUwp.FlatStyle = FlatStyle.Flat;
+            btnRestoreUwp.Location = new Point(1044, 629);
+            btnRestoreUwp.Margin = new Padding(0);
+            btnRestoreUwp.Name = "btnRestoreUwp";
+            btnRestoreUwp.Size = new Size(218, 34);
+            btnRestoreUwp.TabIndex = 55;
+            btnRestoreUwp.Text = "Bring back removed Store apps";
+            btnRestoreUwp.Click += btnRestoreUwp_Click;
+            // -- uninstallModernAppsButton --
+            uninstallModernAppsButton.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            uninstallModernAppsButton.Cursor = Cursors.Hand;
+            uninstallModernAppsButton.FlatStyle = FlatStyle.Flat;
+            uninstallModernAppsButton.Kind = ButtonKind.Primary;
+            uninstallModernAppsButton.Location = new Point(1044, 85);
+            uninstallModernAppsButton.Margin = new Padding(0);
+            uninstallModernAppsButton.Name = "uninstallModernAppsButton";
+            uninstallModernAppsButton.Size = new Size(218, 34);
+            uninstallModernAppsButton.TabIndex = 50;
+            uninstallModernAppsButton.Text = "Uninstall";
+            uninstallModernAppsButton.Click += button74_Click;
+            // -- refreshModernAppsButton --
+            refreshModernAppsButton.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            refreshModernAppsButton.Cursor = Cursors.Hand;
+            refreshModernAppsButton.FlatStyle = FlatStyle.Flat;
+            refreshModernAppsButton.Location = new Point(1044, 45);
+            refreshModernAppsButton.Margin = new Padding(0);
+            refreshModernAppsButton.Name = "refreshModernAppsButton";
+            refreshModernAppsButton.Size = new Size(218, 34);
+            refreshModernAppsButton.TabIndex = 49;
+            refreshModernAppsButton.Text = "Refresh";
+            refreshModernAppsButton.Click += button75_Click;
+            // -- txtModernAppsTitle --
+            txtModernAppsTitle.AutoSize = true;
+            txtModernAppsTitle.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtModernAppsTitle.ForeColor = Color.DodgerBlue;
+            txtModernAppsTitle.Location = new Point(10, 10);
+            txtModernAppsTitle.Margin = new Padding(2, 0, 2, 0);
+            txtModernAppsTitle.Name = "txtModernAppsTitle";
+            txtModernAppsTitle.Size = new Size(291, 28);
+            txtModernAppsTitle.TabIndex = 47;
+            txtModernAppsTitle.Tag = "themeable";
+            txtModernAppsTitle.Text = "Uninstall Software";
+            // -- chkOnlyRemovable --
+            chkOnlyRemovable.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            chkOnlyRemovable.AutoSize = true;
+            chkOnlyRemovable.Font = new Font("Segoe UI Semibold", 12F);
+            chkOnlyRemovable.ForeColor = Color.White;
+            chkOnlyRemovable.Location = new Point(1040, 128);
+            chkOnlyRemovable.Margin = new Padding(0);
+            chkOnlyRemovable.Name = "chkOnlyRemovable";
+            chkOnlyRemovable.Size = new Size(177, 25);
+            chkOnlyRemovable.TabIndex = 53;
+            chkOnlyRemovable.Text = "Only uninstallable";
+            chkOnlyRemovable.UseVisualStyleBackColor = true;
+            chkOnlyRemovable.CheckedChanged += chkOnlyRemovable_CheckedChanged;
+            // -- chkSelectAllModernApps --
+            chkSelectAllModernApps.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            chkSelectAllModernApps.AutoSize = true;
+            chkSelectAllModernApps.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            chkSelectAllModernApps.ForeColor = Color.White;
+            chkSelectAllModernApps.Location = new Point(1036, 157);
+            chkSelectAllModernApps.Margin = new Padding(0);
+            chkSelectAllModernApps.Name = "chkSelectAllModernApps";
+            chkSelectAllModernApps.Size = new Size(101, 25);
+            chkSelectAllModernApps.TabIndex = 52;
+            chkSelectAllModernApps.Text = "Select all";
+            chkSelectAllModernApps.UseVisualStyleBackColor = true;
+            chkSelectAllModernApps.CheckedChanged += chkSelectAllModernApps_CheckedChanged;
+            // -- startupTab --
+            startupTab.BackColor = Color.FromArgb(20, 20, 20);
+            startupTab.Controls.Add(startupFooter);
+            startupTab.Controls.Add(panelStartup);
+            startupTab.Controls.Add(startupBackupStrip);
+            startupTab.Controls.Add(backupStartupB);
+            startupTab.Controls.Add(restoreStartupB);
+            startupTab.Controls.Add(refreshStartupB);
+            startupTab.Controls.Add(sortDirStartupB);
+            startupTab.Controls.Add(cmbStartupSort);
+            startupTab.Controls.Add(cmbStartupFilter);
+            startupTab.Controls.Add(cmbStartupStatus);
+            startupTab.Controls.Add(txtStartupSearch);
+            startupTab.Controls.Add(startupTitle);
+            startupTab.Location = new Point(4, 25);
+            startupTab.Margin = new Padding(2);
+            startupTab.Name = "startupTab";
+            startupTab.Size = new Size(1274, 675);
+            startupTab.TabIndex = 7;
+            startupTab.Text = "Startup";
+            startupTab.Layout += startupTab_Layout;
+            // -- startupFooter --
+            startupFooter.Controls.Add(chkStartupSelectAll);
+            startupFooter.Controls.Add(lblStartupSelected);
+            startupFooter.Controls.Add(clearStartupSelB);
+            startupFooter.Controls.Add(enableStartupB);
+            startupFooter.Controls.Add(disableStartupB);
+            startupFooter.Controls.Add(removeStartupItemB);
+            startupFooter.Location = new Point(13, 611);
+            startupFooter.Margin = new Padding(0);
+            startupFooter.Name = "startupFooter";
+            startupFooter.Padding = new Padding(13, 13, 13, 13);
+            startupFooter.Size = new Size(1249, 56);
+            startupFooter.TabIndex = 10;
+            // -- chkStartupSelectAll --
+            chkStartupSelectAll.AutoSize = true;
+            chkStartupSelectAll.BackColor = Color.FromArgb(20, 20, 20);
+            chkStartupSelectAll.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            chkStartupSelectAll.ForeColor = Color.White;
+            chkStartupSelectAll.Location = new Point(16, 16);
+            chkStartupSelectAll.Margin = new Padding(0);
+            chkStartupSelectAll.Name = "chkStartupSelectAll";
+            chkStartupSelectAll.Size = new Size(87, 24);
+            chkStartupSelectAll.TabIndex = 0;
+            chkStartupSelectAll.Text = "Select all";
+            chkStartupSelectAll.UseVisualStyleBackColor = false;
+            chkStartupSelectAll.Click += chkStartupSelectAll_Click;
+            // -- lblStartupSelected --
+            lblStartupSelected.AutoSize = true;
+            lblStartupSelected.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            lblStartupSelected.ForeColor = Color.Silver;
+            lblStartupSelected.Location = new Point(128, 19);
+            lblStartupSelected.Margin = new Padding(0);
+            lblStartupSelected.Name = "lblStartupSelected";
+            lblStartupSelected.Size = new Size(0, 19);
+            lblStartupSelected.TabIndex = 1;
+        }
+
+        // Configure clearStartupSelB through linkWarnings.
+        private void DesignerPhase07()
+        {
+            // -- clearStartupSelB --
+            clearStartupSelB.BackColor = Color.FromArgb(20, 20, 20);
+            clearStartupSelB.Cursor = Cursors.Hand;
+            clearStartupSelB.FlatStyle = FlatStyle.Flat;
+            clearStartupSelB.Kind = ButtonKind.Subtle;
+            clearStartupSelB.Location = new Point(1017, 11);
+            clearStartupSelB.Margin = new Padding(0);
+            clearStartupSelB.Name = "clearStartupSelB";
+            clearStartupSelB.Size = new Size(96, 32);
+            clearStartupSelB.TabIndex = 2;
+            clearStartupSelB.Text = "Clear";
+            clearStartupSelB.UseVisualStyleBackColor = false;
+            clearStartupSelB.Click += clearStartupSelB_Click;
+            // -- enableStartupB --
+            enableStartupB.BackColor = Color.FromArgb(20, 20, 20);
+            enableStartupB.Cursor = Cursors.Hand;
+            enableStartupB.FlatStyle = FlatStyle.Flat;
+            enableStartupB.Location = new Point(809, 11);
+            enableStartupB.Margin = new Padding(0);
+            enableStartupB.Name = "enableStartupB";
+            enableStartupB.Size = new Size(96, 32);
+            enableStartupB.TabIndex = 4;
+            enableStartupB.Text = "Enable";
+            enableStartupB.UseVisualStyleBackColor = false;
+            enableStartupB.Click += enableStartupB_Click;
+            // -- disableStartupB --
+            disableStartupB.BackColor = Color.FromArgb(20, 20, 20);
+            disableStartupB.Cursor = Cursors.Hand;
+            disableStartupB.FlatStyle = FlatStyle.Flat;
+            disableStartupB.Location = new Point(913, 11);
+            disableStartupB.Margin = new Padding(0);
+            disableStartupB.Name = "disableStartupB";
+            disableStartupB.Size = new Size(96, 32);
+            disableStartupB.TabIndex = 5;
+            disableStartupB.Text = "Disable";
+            disableStartupB.UseVisualStyleBackColor = false;
+            disableStartupB.Click += disableStartupB_Click;
+            // -- removeStartupItemB --
+            removeStartupItemB.BackColor = Color.FromArgb(20, 20, 20);
+            removeStartupItemB.Cursor = Cursors.Hand;
+            removeStartupItemB.FlatStyle = FlatStyle.Flat;
+            removeStartupItemB.Kind = ButtonKind.Primary;
+            removeStartupItemB.Location = new Point(1121, 11);
+            removeStartupItemB.Margin = new Padding(0);
+            removeStartupItemB.Name = "removeStartupItemB";
+            removeStartupItemB.Size = new Size(112, 32);
+            removeStartupItemB.TabIndex = 3;
+            removeStartupItemB.Text = "Delete";
+            removeStartupItemB.UseVisualStyleBackColor = false;
+            removeStartupItemB.Click += button32_Click;
+            // -- panelStartup --
+            panelStartup.AutoScroll = true;
+            panelStartup.EmptyText = "";
+            panelStartup.Location = new Point(13, 90);
+            panelStartup.Margin = new Padding(0);
+            panelStartup.Name = "panelStartup";
+            panelStartup.Size = new Size(1249, 512);
+            panelStartup.TabIndex = 9;
+            // -- startupBackupStrip --
+            startupBackupStrip.Controls.Add(lblBackupTitle);
+            startupBackupStrip.Controls.Add(txtBackupTitle);
+            startupBackupStrip.Controls.Add(doBackup);
+            startupBackupStrip.Controls.Add(cancelBackup);
+            startupBackupStrip.Location = new Point(13, 90);
+            startupBackupStrip.Margin = new Padding(0);
+            startupBackupStrip.Name = "startupBackupStrip";
+            startupBackupStrip.Padding = new Padding(13, 13, 13, 13);
+            startupBackupStrip.Size = new Size(1249, 56);
+            startupBackupStrip.TabIndex = 8;
+            startupBackupStrip.Visible = false;
+            // -- lblBackupTitle --
+            lblBackupTitle.AutoSize = true;
+            lblBackupTitle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            lblBackupTitle.ForeColor = Color.White;
+            lblBackupTitle.Location = new Point(16, 18);
+            lblBackupTitle.Margin = new Padding(0);
+            lblBackupTitle.Name = "lblBackupTitle";
+            lblBackupTitle.Size = new Size(83, 19);
+            lblBackupTitle.TabIndex = 0;
+            lblBackupTitle.Tag = "";
+            lblBackupTitle.Text = "Backup title:";
+            // -- txtBackupTitle --
+            txtBackupTitle.BackColor = Color.FromArgb(20, 20, 20);
+            txtBackupTitle.BorderStyle = BorderStyle.FixedSingle;
+            txtBackupTitle.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            txtBackupTitle.ForeColor = Color.White;
+            txtBackupTitle.Location = new Point(107, 14);
+            txtBackupTitle.Margin = new Padding(0);
+            txtBackupTitle.Name = "txtBackupTitle";
+            txtBackupTitle.Size = new Size(288, 25);
+            txtBackupTitle.TabIndex = 1;
+            txtBackupTitle.KeyDown += txtBackupTitle_KeyDown;
+            // -- doBackup --
+            doBackup.BackColor = Color.FromArgb(20, 20, 20);
+            doBackup.Cursor = Cursors.Hand;
+            doBackup.FlatStyle = FlatStyle.Flat;
+            doBackup.Kind = ButtonKind.Primary;
+            doBackup.Location = new Point(405, 11);
+            doBackup.Margin = new Padding(0);
+            doBackup.Name = "doBackup";
+            doBackup.Size = new Size(96, 32);
+            doBackup.TabIndex = 2;
+            doBackup.Text = "OK";
+            doBackup.UseVisualStyleBackColor = false;
+            doBackup.Click += button13_Click;
+            // -- cancelBackup --
+            cancelBackup.BackColor = Color.FromArgb(20, 20, 20);
+            cancelBackup.Cursor = Cursors.Hand;
+            cancelBackup.FlatStyle = FlatStyle.Flat;
+            cancelBackup.Location = new Point(509, 11);
+            cancelBackup.Margin = new Padding(0);
+            cancelBackup.Name = "cancelBackup";
+            cancelBackup.Size = new Size(96, 32);
+            cancelBackup.TabIndex = 3;
+            cancelBackup.Text = "Cancel";
+            cancelBackup.UseVisualStyleBackColor = false;
+            cancelBackup.Click += button14_Click;
+            // -- backupStartupB --
+            backupStartupB.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            backupStartupB.Cursor = Cursors.Hand;
+            backupStartupB.FlatStyle = FlatStyle.Flat;
+            backupStartupB.Kind = ButtonKind.Primary;
+            backupStartupB.Location = new Point(1150, 48);
+            backupStartupB.Margin = new Padding(0);
+            backupStartupB.Name = "backupStartupB";
+            backupStartupB.Size = new Size(112, 32);
+            backupStartupB.TabIndex = 7;
+            backupStartupB.Text = "Backup";
+            backupStartupB.Click += button11_Click;
+            // -- restoreStartupB --
+            restoreStartupB.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            restoreStartupB.Cursor = Cursors.Hand;
+            restoreStartupB.FlatStyle = FlatStyle.Flat;
+            restoreStartupB.Location = new Point(1030, 48);
+            restoreStartupB.Margin = new Padding(0);
+            restoreStartupB.Name = "restoreStartupB";
+            restoreStartupB.Size = new Size(112, 32);
+            restoreStartupB.TabIndex = 6;
+            restoreStartupB.Text = "Restore";
+            restoreStartupB.Click += button12_Click;
+            // -- refreshStartupB --
+            refreshStartupB.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            refreshStartupB.Cursor = Cursors.Hand;
+            refreshStartupB.FlatStyle = FlatStyle.Flat;
+            refreshStartupB.Location = new Point(910, 48);
+            refreshStartupB.Margin = new Padding(0);
+            refreshStartupB.Name = "refreshStartupB";
+            refreshStartupB.Size = new Size(112, 32);
+            refreshStartupB.TabIndex = 5;
+            refreshStartupB.Text = "Refresh";
+            refreshStartupB.Click += button37_Click;
+            // -- sortDirStartupB --
+            sortDirStartupB.Cursor = Cursors.Hand;
+            sortDirStartupB.FlatStyle = FlatStyle.Flat;
+            sortDirStartupB.Location = new Point(621, 50);
+            sortDirStartupB.Margin = new Padding(0);
+            sortDirStartupB.Name = "sortDirStartupB";
+            sortDirStartupB.Size = new Size(32, 32);
+            sortDirStartupB.TabIndex = 4;
+            sortDirStartupB.Text = "↑";
+            sortDirStartupB.Click += sortDirStartupB_Click;
+            // -- cmbStartupSort --
+            cmbStartupSort.BackColor = Color.FromArgb(40, 40, 40);
+            cmbStartupSort.BorderColor = Color.Blue;
+            cmbStartupSort.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbStartupSort.FlatStyle = FlatStyle.Flat;
+            cmbStartupSort.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            cmbStartupSort.ForeColor = Color.White;
+            cmbStartupSort.FormattingEnabled = true;
+            cmbStartupSort.Location = new Point(469, 51);
+            cmbStartupSort.Margin = new Padding(0);
+            cmbStartupSort.Name = "cmbStartupSort";
+            cmbStartupSort.Size = new Size(145, 25);
+            cmbStartupSort.TabIndex = 3;
+            cmbStartupSort.SelectedIndexChanged += cmbStartupSort_SelectedIndexChanged;
+            // -- cmbStartupFilter --
+            cmbStartupFilter.BackColor = Color.FromArgb(40, 40, 40);
+            cmbStartupFilter.BorderColor = Color.Blue;
+            cmbStartupFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbStartupFilter.FlatStyle = FlatStyle.Flat;
+            cmbStartupFilter.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            cmbStartupFilter.ForeColor = Color.White;
+            cmbStartupFilter.FormattingEnabled = true;
+            cmbStartupFilter.Location = new Point(261, 51);
+            cmbStartupFilter.Margin = new Padding(0);
+            cmbStartupFilter.Name = "cmbStartupFilter";
+            cmbStartupFilter.Size = new Size(201, 25);
+            cmbStartupFilter.TabIndex = 2;
+            cmbStartupFilter.SelectedIndexChanged += cmbStartupFilter_SelectedIndexChanged;
+            // -- cmbStartupStatus --
+            cmbStartupStatus.BackColor = Color.FromArgb(40, 40, 40);
+            cmbStartupStatus.BorderColor = Color.Blue;
+            cmbStartupStatus.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbStartupStatus.FlatStyle = FlatStyle.Flat;
+            cmbStartupStatus.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            cmbStartupStatus.ForeColor = Color.White;
+            cmbStartupStatus.FormattingEnabled = true;
+            cmbStartupStatus.Location = new Point(469, 51);
+            cmbStartupStatus.Margin = new Padding(0);
+            cmbStartupStatus.Name = "cmbStartupStatus";
+            cmbStartupStatus.Size = new Size(121, 25);
+            cmbStartupStatus.TabIndex = 3;
+            cmbStartupStatus.SelectedIndexChanged += cmbStartupStatus_SelectedIndexChanged;
+            // -- txtStartupSearch --
+            txtStartupSearch.BackColor = Color.FromArgb(20, 20, 20);
+            txtStartupSearch.BorderStyle = BorderStyle.FixedSingle;
+            txtStartupSearch.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            txtStartupSearch.ForeColor = Color.White;
+            txtStartupSearch.Location = new Point(13, 51);
+            txtStartupSearch.Margin = new Padding(0);
+            txtStartupSearch.Name = "txtStartupSearch";
+            txtStartupSearch.Size = new Size(240, 25);
+            txtStartupSearch.TabIndex = 1;
+            txtStartupSearch.TextChanged += txtStartupSearch_TextChanged;
+            txtStartupSearch.KeyDown += txtStartupSearch_KeyDown;
+            // -- startupTitle --
+            startupTitle.AutoSize = true;
+            startupTitle.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            startupTitle.ForeColor = Color.DodgerBlue;
+            startupTitle.Location = new Point(10, 10);
+            startupTitle.Margin = new Padding(2, 0, 2, 0);
+            startupTitle.Name = "startupTitle";
+            startupTitle.Size = new Size(254, 28);
+            startupTitle.TabIndex = 0;
+            startupTitle.Tag = "themeable";
+            startupTitle.Text = "Starts with Windows";
+            // -- appsTab --
+            appsTab.BackColor = Color.FromArgb(20, 20, 20);
+            appsTab.Controls.Add(txtFeedError);
+            appsTab.Controls.Add(tableApps);
+            appsTab.Controls.Add(panel10);
+            appsTab.Controls.Add(panelCommonApps);
+            appsTab.Location = new Point(4, 25);
+            appsTab.Name = "appsTab";
+            appsTab.Padding = new Padding(3, 3, 3, 3);
+            appsTab.Size = new Size(1274, 675);
+            appsTab.TabIndex = 12;
+            appsTab.Text = "Apps";
+            // -- txtFeedError --
+            txtFeedError.BackColor = Color.Transparent;
+            txtFeedError.Dock = DockStyle.Fill;
+            txtFeedError.Font = new Font("Segoe UI Semibold", 12F, ((FontStyle)((FontStyle.Bold | FontStyle.Italic))), GraphicsUnit.Point, (byte)0);
+            txtFeedError.ForeColor = Color.Gold;
+            txtFeedError.Location = new Point(3, 47);
+            txtFeedError.Name = "txtFeedError";
+            txtFeedError.Size = new Size(1268, 505);
+            txtFeedError.TabIndex = 171;
+            txtFeedError.Text = "Offline. Refresh the links and retry.";
+            txtFeedError.TextAlign = ContentAlignment.MiddleCenter;
+            txtFeedError.Visible = false;
+            // -- panel10 --
+            panel10.Controls.Add(appsTitle);
+            panel10.Controls.Add(btnGetFeed);
+            panel10.Dock = DockStyle.Top;
+            panel10.Location = new Point(3, 3);
+            panel10.Name = "panel10";
+            panel10.Size = new Size(1268, 44);
+            panel10.TabIndex = 163;
+            // -- appsTitle --
+            appsTitle.AutoSize = true;
+            appsTitle.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            appsTitle.ForeColor = Color.DodgerBlue;
+            appsTitle.Location = new Point(5, 7);
+            appsTitle.Margin = new Padding(2, 0, 2, 0);
+            appsTitle.Name = "appsTitle";
+            appsTitle.Size = new Size(365, 28);
+            appsTitle.TabIndex = 53;
+            appsTitle.Tag = "themeable";
+            appsTitle.Text = "Get handy apps, fast";
+            // -- btnGetFeed --
+            btnGetFeed.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            btnGetFeed.BackColor = Color.FromArgb(20, 20, 20);
+            btnGetFeed.Cursor = Cursors.Hand;
+            btnGetFeed.FlatStyle = FlatStyle.Flat;
+            btnGetFeed.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            btnGetFeed.Location = new Point(1058, 7);
+            btnGetFeed.Margin = new Padding(2);
+            btnGetFeed.Name = "btnGetFeed";
+            btnGetFeed.Size = new Size(201, 32);
+            btnGetFeed.TabIndex = 161;
+            btnGetFeed.Text = "Refresh links";
+            btnGetFeed.UseVisualStyleBackColor = false;
+            btnGetFeed.Click += btnGetFeed_Click;
+            // -- panelCommonApps --
+            panelCommonApps.AutoScroll = true;
+            panelCommonApps.Controls.Add(cAutoInstall);
+            panelCommonApps.Controls.Add(progressDownloader);
+            panelCommonApps.Controls.Add(c64);
+            panelCommonApps.Controls.Add(c32);
+            panelCommonApps.Controls.Add(btnDownloadApps);
+            panelCommonApps.Controls.Add(setDownDirLbl);
+            panelCommonApps.Controls.Add(txtDownloadFolder);
+            panelCommonApps.Controls.Add(changeDownDirB);
+            panelCommonApps.Controls.Add(txtDownloadStatus);
+            panelCommonApps.Controls.Add(linkWarnings);
+            panelCommonApps.Controls.Add(bitPref);
+            panelCommonApps.Controls.Add(goToDownloadsB);
+            panelCommonApps.Dock = DockStyle.Bottom;
+            panelCommonApps.Location = new Point(3, 552);
+            panelCommonApps.Name = "panelCommonApps";
+            panelCommonApps.Size = new Size(1268, 120);
+            panelCommonApps.TabIndex = 162;
+            // -- cAutoInstall --
+            cAutoInstall.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            cAutoInstall.BackColor = Color.FromArgb(20, 20, 20);
+            cAutoInstall.BackgroundImageLayout = ImageLayout.Zoom;
+            cAutoInstall.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            cAutoInstall.ImageAlign = ContentAlignment.MiddleLeft;
+            cAutoInstall.Location = new Point(852, 47);
+            cAutoInstall.Name = "cAutoInstall";
+            cAutoInstall.Size = new Size(369, 24);
+            cAutoInstall.TabIndex = 107;
+            cAutoInstall.Text = "Run installer after download";
+            cAutoInstall.UseVisualStyleBackColor = false;
+            // -- progressDownloader --
+            progressDownloader.Anchor = (AnchorStyles.Bottom | AnchorStyles.Left);
+            progressDownloader.Location = new Point(8, 83);
+            progressDownloader.MarqueeAnimationSpeed = 15;
+            progressDownloader.Name = "progressDownloader";
+            progressDownloader.Size = new Size(302, 10);
+            progressDownloader.TabIndex = 160;
+            // -- c64 --
+            c64.AutoSize = true;
+            c64.BackColor = Color.FromArgb(20, 20, 20);
+            c64.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            c64.Location = new Point(373, 28);
+            c64.Name = "c64";
+            c64.Size = new Size(80, 25);
+            c64.TabIndex = 75;
+            c64.TabStop = true;
+            c64.Text = "64-bit";
+            c64.UseVisualStyleBackColor = false;
+            // -- c32 --
+            c32.AutoSize = true;
+            c32.BackColor = Color.FromArgb(20, 20, 20);
+            c32.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            c32.Location = new Point(464, 28);
+            c32.Name = "c32";
+            c32.Size = new Size(80, 25);
+            c32.TabIndex = 76;
+            c32.TabStop = true;
+            c32.Text = "32-bit";
+            c32.UseVisualStyleBackColor = false;
+            // -- btnDownloadApps --
+            btnDownloadApps.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            btnDownloadApps.BackColor = Color.FromArgb(20, 20, 20);
+            btnDownloadApps.Cursor = Cursors.Hand;
+            btnDownloadApps.FlatStyle = FlatStyle.Flat;
+            btnDownloadApps.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            btnDownloadApps.Kind = ButtonKind.Primary;
+            btnDownloadApps.Location = new Point(1058, 76);
+            btnDownloadApps.Margin = new Padding(2);
+            btnDownloadApps.Name = "btnDownloadApps";
+            btnDownloadApps.Size = new Size(203, 35);
+            btnDownloadApps.TabIndex = 50;
+            btnDownloadApps.Text = "Download";
+            btnDownloadApps.UseVisualStyleBackColor = false;
+            btnDownloadApps.Click += btnDownloadApps_Click;
+            // -- setDownDirLbl --
+            setDownDirLbl.AutoSize = true;
+            setDownDirLbl.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            setDownDirLbl.ForeColor = Color.DodgerBlue;
+            setDownDirLbl.Location = new Point(3, 4);
+            setDownDirLbl.Margin = new Padding(2, 0, 2, 0);
+            setDownDirLbl.Name = "setDownDirLbl";
+            setDownDirLbl.Size = new Size(160, 21);
+            setDownDirLbl.TabIndex = 69;
+            setDownDirLbl.Tag = "themeable";
+            setDownDirLbl.Text = "Download folder";
+            // -- txtDownloadFolder --
+            txtDownloadFolder.BackColor = Color.FromArgb(30, 30, 30);
+            txtDownloadFolder.BorderStyle = BorderStyle.FixedSingle;
+            txtDownloadFolder.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtDownloadFolder.ForeColor = Color.Silver;
+            txtDownloadFolder.Location = new Point(8, 30);
+            txtDownloadFolder.Name = "txtDownloadFolder";
+            txtDownloadFolder.ReadOnly = true;
+            txtDownloadFolder.Size = new Size(302, 23);
+            txtDownloadFolder.TabIndex = 70;
+            // -- changeDownDirB --
+            changeDownDirB.BackColor = Color.FromArgb(20, 20, 20);
+            changeDownDirB.Cursor = Cursors.Hand;
+            changeDownDirB.FlatStyle = FlatStyle.Flat;
+            changeDownDirB.Location = new Point(313, 30);
+            changeDownDirB.Margin = new Padding(2);
+            changeDownDirB.Name = "changeDownDirB";
+            changeDownDirB.Size = new Size(30, 23);
+            changeDownDirB.TabIndex = 71;
+            changeDownDirB.Text = "...";
+            changeDownDirB.UseVisualStyleBackColor = false;
+            changeDownDirB.Click += button5_Click;
+            // -- txtDownloadStatus --
+            txtDownloadStatus.Anchor = (AnchorStyles.Bottom | AnchorStyles.Left);
+            txtDownloadStatus.AutoSize = true;
+            txtDownloadStatus.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtDownloadStatus.ForeColor = Color.LightGray;
+            txtDownloadStatus.Location = new Point(4, 58);
+            txtDownloadStatus.Margin = new Padding(2, 0, 2, 0);
+            txtDownloadStatus.Name = "txtDownloadStatus";
+            txtDownloadStatus.Size = new Size(32, 19);
+            txtDownloadStatus.TabIndex = 72;
+            txtDownloadStatus.Tag = "";
+            txtDownloadStatus.Text = "Idle";
+            // -- linkWarnings --
+            linkWarnings.ActiveLinkColor = Color.Gold;
+            linkWarnings.Anchor = (AnchorStyles.Bottom | AnchorStyles.Left);
+            linkWarnings.AutoSize = true;
+            linkWarnings.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkWarnings.ForeColor = Color.Gold;
+            linkWarnings.LinkColor = Color.Gold;
+            linkWarnings.Location = new Point(4, 98);
+            linkWarnings.Margin = new Padding(2, 0, 2, 0);
+            linkWarnings.Name = "linkWarnings";
+            linkWarnings.Size = new Size(92, 19);
+            linkWarnings.TabIndex = 78;
+            linkWarnings.TabStop = true;
+            linkWarnings.Tag = "";
+            linkWarnings.Text = "See warnings";
+            linkWarnings.Visible = false;
+            linkWarnings.VisitedLinkColor = Color.Gold;
+            linkWarnings.LinkClicked += linkLabel1_LinkClicked;
+        }
+
+        // Configure bitPref through chromeHistory.
+        private void DesignerPhase08(ComponentResourceManager resources)
+        {
+            // -- bitPref --
+            bitPref.AutoSize = true;
+            bitPref.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            bitPref.ForeColor = Color.DodgerBlue;
+            bitPref.Location = new Point(368, 5);
+            bitPref.Margin = new Padding(2, 0, 2, 0);
+            bitPref.Name = "bitPref";
+            bitPref.Size = new Size(143, 21);
+            bitPref.TabIndex = 74;
+            bitPref.Tag = "themeable";
+            bitPref.Text = "Preferred app bitness";
+            // -- goToDownloadsB --
+            goToDownloadsB.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            goToDownloadsB.BackColor = Color.FromArgb(20, 20, 20);
+            goToDownloadsB.Cursor = Cursors.Hand;
+            goToDownloadsB.FlatStyle = FlatStyle.Flat;
+            goToDownloadsB.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            goToDownloadsB.Location = new Point(852, 76);
+            goToDownloadsB.Margin = new Padding(2);
+            goToDownloadsB.Name = "goToDownloadsB";
+            goToDownloadsB.Size = new Size(203, 35);
+            goToDownloadsB.TabIndex = 77;
+            goToDownloadsB.Text = "Downloads folder";
+            goToDownloadsB.UseVisualStyleBackColor = false;
+            goToDownloadsB.Click += button6_Click;
+            // -- cleanerTab --
+            cleanerTab.BackColor = Color.FromArgb(20, 20, 20);
+            cleanerTab.Controls.Add(panel14);
+            cleanerTab.Controls.Add(panel13);
+            cleanerTab.Controls.Add(panel1);
+            cleanerTab.Location = new Point(4, 25);
+            cleanerTab.Margin = new Padding(2);
+            cleanerTab.Name = "cleanerTab";
+            cleanerTab.Padding = new Padding(10, 6, 13, 6);
+            cleanerTab.Size = new Size(1274, 675);
+            cleanerTab.TabIndex = 5;
+            cleanerTab.Text = "Cleaner";
+            // -- panel14 --
+            panel14.Controls.Add(listCleanPreview);
+            panel14.Dock = DockStyle.Fill;
+            panel14.Location = new Point(242, 6);
+            panel14.Name = "panel14";
+            panel14.Padding = new Padding(5, 5, 5, 5);
+            panel14.Size = new Size(780, 549);
+            panel14.TabIndex = 51;
+            // -- listCleanPreview --
+            listCleanPreview.BackColor = Color.FromArgb(20, 20, 20);
+            listCleanPreview.BorderStyle = BorderStyle.None;
+            listCleanPreview.Dock = DockStyle.Fill;
+            listCleanPreview.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            listCleanPreview.ForeColor = Color.Silver;
+            listCleanPreview.FormattingEnabled = true;
+            listCleanPreview.HorizontalScrollbar = true;
+            listCleanPreview.Location = new Point(5, 5);
+            listCleanPreview.Name = "listCleanPreview";
+            listCleanPreview.Size = new Size(770, 539);
+            listCleanPreview.TabIndex = 1;
+            // -- panel13 --
+            panel13.AutoScroll = true;
+            panel13.Controls.Add(btnWinClean);
+            panel13.Controls.Add(analyzeDriveB);
+            panel13.Controls.Add(checkSelectAll);
+            panel13.Controls.Add(lblPretext);
+            panel13.Controls.Add(cleanDriveB);
+            panel13.Controls.Add(lblFootprint);
+            panel13.Dock = DockStyle.Bottom;
+            panel13.Location = new Point(242, 555);
+            panel13.Name = "panel13";
+            panel13.Size = new Size(780, 61);
+            panel13.TabIndex = 50;
+            // -- btnWinClean --
+            btnWinClean.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            btnWinClean.BackColor = Color.FromArgb(20, 20, 20);
+            btnWinClean.Cursor = Cursors.Hand;
+            btnWinClean.FlatStyle = FlatStyle.Flat;
+            btnWinClean.Location = new Point(346, 23);
+            btnWinClean.Margin = new Padding(2);
+            btnWinClean.Name = "btnWinClean";
+            btnWinClean.Size = new Size(140, 31);
+            btnWinClean.TabIndex = 90;
+            btnWinClean.Text = "Cleanmgr ...";
+            btnWinClean.UseVisualStyleBackColor = false;
+            btnWinClean.Click += btnWinClean_Click;
+            // -- analyzeDriveB --
+            analyzeDriveB.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            analyzeDriveB.BackColor = Color.FromArgb(20, 20, 20);
+            analyzeDriveB.Cursor = Cursors.Hand;
+            analyzeDriveB.FlatStyle = FlatStyle.Flat;
+            analyzeDriveB.Location = new Point(490, 23);
+            analyzeDriveB.Margin = new Padding(2);
+            analyzeDriveB.Name = "analyzeDriveB";
+            analyzeDriveB.Size = new Size(140, 31);
+            analyzeDriveB.TabIndex = 89;
+            analyzeDriveB.Text = "Analyze";
+            analyzeDriveB.UseVisualStyleBackColor = false;
+            analyzeDriveB.Click += analyzeDriveB_Click;
+            // -- checkSelectAll --
+            checkSelectAll.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            checkSelectAll.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkSelectAll.ForeColor = Color.DodgerBlue;
+            checkSelectAll.LinkColor = Color.DodgerBlue;
+            checkSelectAll.Location = new Point(527, 1);
+            checkSelectAll.Margin = new Padding(2, 0, 2, 0);
+            checkSelectAll.Name = "checkSelectAll";
+            checkSelectAll.Size = new Size(247, 20);
+            checkSelectAll.TabIndex = 88;
+            checkSelectAll.TabStop = true;
+            checkSelectAll.Tag = "themeable";
+            checkSelectAll.Text = "Select all";
+            checkSelectAll.TextAlign = ContentAlignment.TopRight;
+            checkSelectAll.LinkClicked += checkSelectAll_LinkClicked;
+            // -- lblPretext --
+            lblPretext.Anchor = (AnchorStyles.Bottom | AnchorStyles.Left);
+            lblPretext.AutoSize = true;
+            lblPretext.Font = new Font("Segoe UI Semibold", 12F, ((FontStyle)((FontStyle.Bold | FontStyle.Italic))), GraphicsUnit.Point, (byte)0);
+            lblPretext.ForeColor = Color.Silver;
+            lblPretext.Location = new Point(2, 4);
+            lblPretext.Margin = new Padding(2, 0, 2, 0);
+            lblPretext.Name = "lblPretext";
+            lblPretext.Size = new Size(199, 21);
+            lblPretext.TabIndex = 49;
+            lblPretext.Tag = "";
+            lblPretext.Text = "Most space recoverable:";
+            lblPretext.TextAlign = ContentAlignment.MiddleLeft;
+            // -- cleanDriveB --
+            cleanDriveB.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            cleanDriveB.BackColor = Color.FromArgb(20, 20, 20);
+            cleanDriveB.Cursor = Cursors.Hand;
+            cleanDriveB.FlatStyle = FlatStyle.Flat;
+            cleanDriveB.Kind = ButtonKind.Primary;
+            cleanDriveB.Location = new Point(634, 23);
+            cleanDriveB.Margin = new Padding(2);
+            cleanDriveB.Name = "cleanDriveB";
+            cleanDriveB.Size = new Size(140, 31);
+            cleanDriveB.TabIndex = 34;
+            cleanDriveB.Text = "Clean";
+            cleanDriveB.UseVisualStyleBackColor = false;
+            cleanDriveB.Click += cleanDriveB_Click;
+            // -- lblFootprint --
+            lblFootprint.Anchor = (AnchorStyles.Bottom | AnchorStyles.Left);
+            lblFootprint.Font = new Font("Segoe UI Semibold", 13F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            lblFootprint.ForeColor = Color.DodgerBlue;
+            lblFootprint.Location = new Point(1, 26);
+            lblFootprint.Margin = new Padding(2, 0, 2, 0);
+            lblFootprint.Name = "lblFootprint";
+            lblFootprint.Size = new Size(197, 31);
+            lblFootprint.TabIndex = 48;
+            lblFootprint.Tag = "themeable";
+            lblFootprint.Text = "-";
+            lblFootprint.TextAlign = ContentAlignment.MiddleLeft;
+            // -- panel1 --
+            panel1.AutoScroll = true;
+            panel1.Controls.Add(bravePasswords);
+            panel1.Controls.Add(braveSession);
+            panel1.Controls.Add(braveHistory);
+            panel1.Controls.Add(braveCookies);
+            panel1.Controls.Add(braveCache);
+            panel1.Controls.Add(label9);
+            panel1.Controls.Add(pictureBox4);
+            panel1.Controls.Add(label8);
+            panel1.Controls.Add(pictureBox2);
+            panel1.Controls.Add(edgeSession);
+            panel1.Controls.Add(edgeHistory);
+            panel1.Controls.Add(edgeCookies);
+            panel1.Controls.Add(edgeCache);
+            panel1.Controls.Add(IECache);
+            panel1.Controls.Add(firefoxHistory);
+            panel1.Controls.Add(firefoxCookies);
+            panel1.Controls.Add(firefoxCache);
+            panel1.Controls.Add(chromePws);
+            panel1.Controls.Add(chromeSession);
+            panel1.Controls.Add(chromeHistory);
+            panel1.Controls.Add(chromeCookies);
+            panel1.Controls.Add(chromeCache);
+            panel1.Controls.Add(label7);
+            panel1.Controls.Add(label6);
+            panel1.Controls.Add(label5);
+            panel1.Controls.Add(label4);
+            panel1.Controls.Add(pictureBox11);
+            panel1.Controls.Add(pictureBox10);
+            panel1.Controls.Add(pictureBox9);
+            panel1.Controls.Add(pictureBox8);
+            panel1.Controls.Add(checkErrorReports);
+            panel1.Controls.Add(checkTemp);
+            panel1.Controls.Add(checkBin);
+            panel1.Controls.Add(checkMiniDumps);
+            panel1.Dock = DockStyle.Left;
+            panel1.Location = new Point(10, 6);
+            panel1.Margin = new Padding(2);
+            panel1.Name = "panel1";
+            panel1.Size = new Size(232, 610);
+            panel1.TabIndex = 47;
+            // -- bravePasswords --
+            bravePasswords.AutoSize = true;
+            bravePasswords.BackColor = Color.FromArgb(20, 20, 20);
+            bravePasswords.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            bravePasswords.ForeColor = Color.White;
+            bravePasswords.Location = new Point(9, 676);
+            bravePasswords.Margin = new Padding(2);
+            bravePasswords.Name = "bravePasswords";
+            bravePasswords.Size = new Size(100, 24);
+            bravePasswords.TabIndex = 78;
+            bravePasswords.Text = "Passwords";
+            bravePasswords.UseVisualStyleBackColor = false;
+            // -- braveSession --
+            braveSession.AutoSize = true;
+            braveSession.BackColor = Color.FromArgb(20, 20, 20);
+            braveSession.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            braveSession.ForeColor = Color.White;
+            braveSession.Location = new Point(9, 649);
+            braveSession.Margin = new Padding(2);
+            braveSession.Name = "braveSession";
+            braveSession.Size = new Size(82, 24);
+            braveSession.TabIndex = 77;
+            braveSession.Text = "Session";
+            braveSession.UseVisualStyleBackColor = false;
+            // -- braveHistory --
+            braveHistory.AutoSize = true;
+            braveHistory.BackColor = Color.FromArgb(20, 20, 20);
+            braveHistory.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            braveHistory.ForeColor = Color.White;
+            braveHistory.Location = new Point(9, 622);
+            braveHistory.Margin = new Padding(2);
+            braveHistory.Name = "braveHistory";
+            braveHistory.Size = new Size(81, 24);
+            braveHistory.TabIndex = 76;
+            braveHistory.Text = "History";
+            braveHistory.UseVisualStyleBackColor = false;
+            // -- braveCookies --
+            braveCookies.AutoSize = true;
+            braveCookies.BackColor = Color.FromArgb(20, 20, 20);
+            braveCookies.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            braveCookies.ForeColor = Color.White;
+            braveCookies.Location = new Point(9, 595);
+            braveCookies.Margin = new Padding(2);
+            braveCookies.Name = "braveCookies";
+            braveCookies.Size = new Size(84, 24);
+            braveCookies.TabIndex = 75;
+            braveCookies.Text = "Cookies";
+            braveCookies.UseVisualStyleBackColor = false;
+            // -- braveCache --
+            braveCache.AutoSize = true;
+            braveCache.BackColor = Color.FromArgb(20, 20, 20);
+            braveCache.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            braveCache.ForeColor = Color.White;
+            braveCache.Location = new Point(9, 568);
+            braveCache.Margin = new Padding(2);
+            braveCache.Name = "braveCache";
+            braveCache.Size = new Size(73, 24);
+            braveCache.TabIndex = 74;
+            braveCache.Text = "Cache";
+            braveCache.UseVisualStyleBackColor = false;
+            // -- label9 --
+            label9.AutoSize = true;
+            label9.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label9.ForeColor = Color.DarkGray;
+            label9.Location = new Point(30, 543);
+            label9.Margin = new Padding(2, 0, 2, 0);
+            label9.Name = "label9";
+            label9.Size = new Size(107, 20);
+            label9.TabIndex = 73;
+            label9.Tag = "";
+            label9.Text = "Brave Browser";
+            // -- pictureBox4 --
+            pictureBox4.Image = (Image)resources.GetObject("pictureBox4.Image");
+            pictureBox4.Location = new Point(7, 542);
+            pictureBox4.Name = "pictureBox4";
+            pictureBox4.Size = new Size(20, 20);
+            pictureBox4.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox4.TabIndex = 72;
+            pictureBox4.TabStop = false;
+            // -- label8 --
+            label8.AutoSize = true;
+            label8.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label8.ForeColor = Color.DarkGray;
+            label8.Location = new Point(32, 12);
+            label8.Margin = new Padding(2, 0, 2, 0);
+            label8.Name = "label8";
+            label8.Size = new Size(71, 20);
+            label8.TabIndex = 71;
+            label8.Tag = "";
+            label8.Text = "Windows";
+            // -- pictureBox2 --
+            pictureBox2.Image = (Image)resources.GetObject("pictureBox2.Image");
+            pictureBox2.Location = new Point(7, 12);
+            pictureBox2.Name = "pictureBox2";
+            pictureBox2.Size = new Size(20, 20);
+            pictureBox2.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox2.TabIndex = 70;
+            pictureBox2.TabStop = false;
+            // -- edgeSession --
+            edgeSession.AutoSize = true;
+            edgeSession.BackColor = Color.FromArgb(20, 20, 20);
+            edgeSession.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            edgeSession.ForeColor = Color.White;
+            edgeSession.Location = new Point(9, 516);
+            edgeSession.Margin = new Padding(2);
+            edgeSession.Name = "edgeSession";
+            edgeSession.Size = new Size(82, 24);
+            edgeSession.TabIndex = 69;
+            edgeSession.Text = "Session";
+            edgeSession.UseVisualStyleBackColor = false;
+            // -- edgeHistory --
+            edgeHistory.AutoSize = true;
+            edgeHistory.BackColor = Color.FromArgb(20, 20, 20);
+            edgeHistory.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            edgeHistory.ForeColor = Color.White;
+            edgeHistory.Location = new Point(9, 489);
+            edgeHistory.Margin = new Padding(2);
+            edgeHistory.Name = "edgeHistory";
+            edgeHistory.Size = new Size(81, 24);
+            edgeHistory.TabIndex = 68;
+            edgeHistory.Text = "History";
+            edgeHistory.UseVisualStyleBackColor = false;
+            // -- edgeCookies --
+            edgeCookies.AutoSize = true;
+            edgeCookies.BackColor = Color.FromArgb(20, 20, 20);
+            edgeCookies.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            edgeCookies.ForeColor = Color.White;
+            edgeCookies.Location = new Point(9, 462);
+            edgeCookies.Margin = new Padding(2);
+            edgeCookies.Name = "edgeCookies";
+            edgeCookies.Size = new Size(84, 24);
+            edgeCookies.TabIndex = 67;
+            edgeCookies.Text = "Cookies";
+            edgeCookies.UseVisualStyleBackColor = false;
+            // -- edgeCache --
+            edgeCache.AutoSize = true;
+            edgeCache.BackColor = Color.FromArgb(20, 20, 20);
+            edgeCache.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            edgeCache.ForeColor = Color.White;
+            edgeCache.Location = new Point(9, 435);
+            edgeCache.Margin = new Padding(2);
+            edgeCache.Name = "edgeCache";
+            edgeCache.Size = new Size(73, 24);
+            edgeCache.TabIndex = 66;
+            edgeCache.Text = "Cache";
+            edgeCache.UseVisualStyleBackColor = false;
+            // -- IECache --
+            IECache.AutoSize = true;
+            IECache.BackColor = Color.FromArgb(20, 20, 20);
+            IECache.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            IECache.ForeColor = Color.White;
+            IECache.Location = new Point(10, 725);
+            IECache.Margin = new Padding(2);
+            IECache.Name = "IECache";
+            IECache.Size = new Size(73, 24);
+            IECache.TabIndex = 65;
+            IECache.Text = "Cache";
+            IECache.UseVisualStyleBackColor = false;
+            // -- firefoxHistory --
+            firefoxHistory.AutoSize = true;
+            firefoxHistory.BackColor = Color.FromArgb(20, 20, 20);
+            firefoxHistory.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            firefoxHistory.ForeColor = Color.White;
+            firefoxHistory.Location = new Point(9, 384);
+            firefoxHistory.Margin = new Padding(2);
+            firefoxHistory.Name = "firefoxHistory";
+            firefoxHistory.Size = new Size(81, 24);
+            firefoxHistory.TabIndex = 64;
+            firefoxHistory.Text = "History";
+            firefoxHistory.UseVisualStyleBackColor = false;
+            // -- firefoxCookies --
+            firefoxCookies.AutoSize = true;
+            firefoxCookies.BackColor = Color.FromArgb(20, 20, 20);
+            firefoxCookies.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            firefoxCookies.ForeColor = Color.White;
+            firefoxCookies.Location = new Point(9, 357);
+            firefoxCookies.Margin = new Padding(2);
+            firefoxCookies.Name = "firefoxCookies";
+            firefoxCookies.Size = new Size(84, 24);
+            firefoxCookies.TabIndex = 63;
+            firefoxCookies.Text = "Cookies";
+            firefoxCookies.UseVisualStyleBackColor = false;
+            // -- firefoxCache --
+            firefoxCache.AutoSize = true;
+            firefoxCache.BackColor = Color.FromArgb(20, 20, 20);
+            firefoxCache.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            firefoxCache.ForeColor = Color.White;
+            firefoxCache.Location = new Point(9, 330);
+            firefoxCache.Margin = new Padding(2);
+            firefoxCache.Name = "firefoxCache";
+            firefoxCache.Size = new Size(73, 24);
+            firefoxCache.TabIndex = 62;
+            firefoxCache.Text = "Cache";
+            firefoxCache.UseVisualStyleBackColor = false;
+            // -- chromePws --
+            chromePws.AutoSize = true;
+            chromePws.BackColor = Color.FromArgb(20, 20, 20);
+            chromePws.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            chromePws.ForeColor = Color.White;
+            chromePws.Location = new Point(8, 278);
+            chromePws.Margin = new Padding(2);
+            chromePws.Name = "chromePws";
+            chromePws.Size = new Size(100, 24);
+            chromePws.TabIndex = 61;
+            chromePws.Text = "Passwords";
+            chromePws.UseVisualStyleBackColor = false;
+            // -- chromeSession --
+            chromeSession.AutoSize = true;
+            chromeSession.BackColor = Color.FromArgb(20, 20, 20);
+            chromeSession.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            chromeSession.ForeColor = Color.White;
+            chromeSession.Location = new Point(8, 251);
+            chromeSession.Margin = new Padding(2);
+            chromeSession.Name = "chromeSession";
+            chromeSession.Size = new Size(82, 24);
+            chromeSession.TabIndex = 60;
+            chromeSession.Text = "Session";
+            chromeSession.UseVisualStyleBackColor = false;
+            // -- chromeHistory --
+            chromeHistory.AutoSize = true;
+            chromeHistory.BackColor = Color.FromArgb(20, 20, 20);
+            chromeHistory.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            chromeHistory.ForeColor = Color.White;
+            chromeHistory.Location = new Point(8, 224);
+            chromeHistory.Margin = new Padding(2);
+            chromeHistory.Name = "chromeHistory";
+            chromeHistory.Size = new Size(81, 24);
+            chromeHistory.TabIndex = 59;
+            chromeHistory.Text = "History";
+            chromeHistory.UseVisualStyleBackColor = false;
+        }
+
+        // Configure chromeCookies through boxAdapter.
+        private void DesignerPhase09(ComponentResourceManager resources)
+        {
+            // -- chromeCookies --
+            chromeCookies.AutoSize = true;
+            chromeCookies.BackColor = Color.FromArgb(20, 20, 20);
+            chromeCookies.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            chromeCookies.ForeColor = Color.White;
+            chromeCookies.Location = new Point(8, 197);
+            chromeCookies.Margin = new Padding(2);
+            chromeCookies.Name = "chromeCookies";
+            chromeCookies.Size = new Size(84, 24);
+            chromeCookies.TabIndex = 58;
+            chromeCookies.Text = "Cookies";
+            chromeCookies.UseVisualStyleBackColor = false;
+            // -- chromeCache --
+            chromeCache.AutoSize = true;
+            chromeCache.BackColor = Color.FromArgb(20, 20, 20);
+            chromeCache.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            chromeCache.ForeColor = Color.White;
+            chromeCache.Location = new Point(8, 170);
+            chromeCache.Margin = new Padding(2);
+            chromeCache.Name = "chromeCache";
+            chromeCache.Size = new Size(73, 24);
+            chromeCache.TabIndex = 57;
+            chromeCache.Text = "Cache";
+            chromeCache.UseVisualStyleBackColor = false;
+            // -- label7 --
+            label7.AutoSize = true;
+            label7.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label7.ForeColor = Color.DarkGray;
+            label7.Location = new Point(31, 410);
+            label7.Margin = new Padding(2, 0, 2, 0);
+            label7.Name = "label7";
+            label7.Size = new Size(112, 20);
+            label7.TabIndex = 56;
+            label7.Tag = "";
+            label7.Text = "Microsoft Edge";
+            // -- label6 --
+            label6.AutoSize = true;
+            label6.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label6.ForeColor = Color.DarkGray;
+            label6.Location = new Point(33, 701);
+            label6.Margin = new Padding(2, 0, 2, 0);
+            label6.Name = "label6";
+            label6.Size = new Size(125, 20);
+            label6.TabIndex = 55;
+            label6.Tag = "";
+            label6.Text = "Internet Explorer";
+            // -- label5 --
+            label5.AutoSize = true;
+            label5.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label5.ForeColor = Color.DarkGray;
+            label5.Location = new Point(30, 306);
+            label5.Margin = new Padding(2, 0, 2, 0);
+            label5.Name = "label5";
+            label5.Size = new Size(111, 20);
+            label5.TabIndex = 54;
+            label5.Tag = "";
+            label5.Text = "Mozilla Firefox";
+            // -- label4 --
+            label4.AutoSize = true;
+            label4.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label4.ForeColor = Color.DarkGray;
+            label4.Location = new Point(31, 146);
+            label4.Margin = new Padding(2, 0, 2, 0);
+            label4.Name = "label4";
+            label4.Size = new Size(116, 20);
+            label4.TabIndex = 47;
+            label4.Tag = "";
+            label4.Text = "Google Chrome";
+            // -- pictureBox11 --
+            pictureBox11.Image = (Image)resources.GetObject("pictureBox11.Image");
+            pictureBox11.Location = new Point(9, 410);
+            pictureBox11.Name = "pictureBox11";
+            pictureBox11.Size = new Size(20, 20);
+            pictureBox11.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox11.TabIndex = 53;
+            pictureBox11.TabStop = false;
+            // -- pictureBox10 --
+            pictureBox10.Image = (Image)resources.GetObject("pictureBox10.Image");
+            pictureBox10.Location = new Point(9, 700);
+            pictureBox10.Name = "pictureBox10";
+            pictureBox10.Size = new Size(20, 20);
+            pictureBox10.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox10.TabIndex = 52;
+            pictureBox10.TabStop = false;
+            // -- pictureBox9 --
+            pictureBox9.Image = (Image)resources.GetObject("pictureBox9.Image");
+            pictureBox9.Location = new Point(7, 146);
+            pictureBox9.Name = "pictureBox9";
+            pictureBox9.Size = new Size(20, 20);
+            pictureBox9.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox9.TabIndex = 51;
+            pictureBox9.TabStop = false;
+            // -- pictureBox8 --
+            pictureBox8.Image = (Image)resources.GetObject("pictureBox8.Image");
+            pictureBox8.Location = new Point(9, 306);
+            pictureBox8.Name = "pictureBox8";
+            pictureBox8.Size = new Size(20, 20);
+            pictureBox8.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox8.TabIndex = 50;
+            pictureBox8.TabStop = false;
+            // -- checkErrorReports --
+            checkErrorReports.AutoSize = true;
+            checkErrorReports.BackColor = Color.FromArgb(20, 20, 20);
+            checkErrorReports.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkErrorReports.ForeColor = Color.White;
+            checkErrorReports.Location = new Point(8, 91);
+            checkErrorReports.Margin = new Padding(2);
+            checkErrorReports.Name = "checkErrorReports";
+            checkErrorReports.Size = new Size(113, 24);
+            checkErrorReports.TabIndex = 44;
+            checkErrorReports.Text = "Error reports";
+            checkErrorReports.UseVisualStyleBackColor = false;
+            // -- checkTemp --
+            checkTemp.AutoSize = true;
+            checkTemp.BackColor = Color.FromArgb(20, 20, 20);
+            checkTemp.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkTemp.ForeColor = Color.White;
+            checkTemp.Location = new Point(8, 37);
+            checkTemp.Margin = new Padding(2);
+            checkTemp.Name = "checkTemp";
+            checkTemp.Size = new Size(132, 24);
+            checkTemp.TabIndex = 36;
+            checkTemp.Text = "Temporary files";
+            checkTemp.UseVisualStyleBackColor = false;
+            // -- checkBin --
+            checkBin.AutoSize = true;
+            checkBin.BackColor = Color.FromArgb(20, 20, 20);
+            checkBin.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkBin.ForeColor = Color.White;
+            checkBin.Location = new Point(8, 118);
+            checkBin.Margin = new Padding(2);
+            checkBin.Name = "checkBin";
+            checkBin.Size = new Size(107, 24);
+            checkBin.TabIndex = 41;
+            checkBin.Text = "Clear the Recycle Bin";
+            checkBin.UseVisualStyleBackColor = false;
+            // -- checkMiniDumps --
+            checkMiniDumps.AutoSize = true;
+            checkMiniDumps.BackColor = Color.FromArgb(20, 20, 20);
+            checkMiniDumps.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkMiniDumps.ForeColor = Color.White;
+            checkMiniDumps.Location = new Point(8, 64);
+            checkMiniDumps.Margin = new Padding(2);
+            checkMiniDumps.Name = "checkMiniDumps";
+            checkMiniDumps.Size = new Size(147, 24);
+            checkMiniDumps.TabIndex = 39;
+            checkMiniDumps.Text = "BSOD minidumps";
+            checkMiniDumps.UseVisualStyleBackColor = false;
+            // -- pingerTab --
+            pingerTab.BackColor = Color.FromArgb(20, 20, 20);
+            pingerTab.Controls.Add(netTools);
+            pingerTab.Location = new Point(4, 25);
+            pingerTab.Name = "pingerTab";
+            pingerTab.Padding = new Padding(3, 3, 3, 3);
+            pingerTab.Size = new Size(1274, 675);
+            pingerTab.TabIndex = 13;
+            pingerTab.Text = "Network";
+            // -- netTools --
+            netTools.Controls.Add(tabPage2);
+            netTools.Controls.Add(tabPage1);
+            netTools.Dock = DockStyle.Fill;
+            netTools.Location = new Point(3, 3);
+            netTools.Margin = new Padding(0);
+            netTools.Multiline = true;
+            netTools.Name = "netTools";
+            netTools.Padding = new Point(0, 0);
+            netTools.SelectedIndex = 0;
+            netTools.Size = new Size(1029, 616);
+            netTools.SizeMode = TabSizeMode.Fixed;
+            netTools.TabIndex = 104;
+            // -- tabPage2 --
+            tabPage2.AutoScroll = true;
+            tabPage2.BackColor = Color.FromArgb(20, 20, 20);
+            tabPage2.Controls.Add(btnSetDns);
+            tabPage2.Controls.Add(txtDns6B);
+            tabPage2.Controls.Add(txtDns6A);
+            tabPage2.Controls.Add(label12);
+            tabPage2.Controls.Add(txtDns4B);
+            tabPage2.Controls.Add(txtDns4A);
+            tabPage2.Controls.Add(label10);
+            tabPage2.Controls.Add(chkCustomDns);
+            tabPage2.Controls.Add(chkAllNics);
+            tabPage2.Controls.Add(dnsTitle);
+            tabPage2.Controls.Add(linkDNSv6A);
+            tabPage2.Controls.Add(linkDNSv4A);
+            tabPage2.Controls.Add(linkDNSv6);
+            tabPage2.Controls.Add(linkDNSv4);
+            tabPage2.Controls.Add(label3);
+            tabPage2.Controls.Add(label1);
+            tabPage2.Controls.Add(btnOpenNetwork);
+            tabPage2.Controls.Add(flushCacheB);
+            tabPage2.Controls.Add(boxAdapter);
+            tabPage2.Controls.Add(boxDNS);
+            tabPage2.Location = new Point(4, 25);
+            tabPage2.Name = "tabPage2";
+            tabPage2.Padding = new Padding(3, 3, 3, 3);
+            tabPage2.Size = new Size(1021, 587);
+            tabPage2.TabIndex = 1;
+            tabPage2.Text = "DNS";
+            // -- btnSetDns --
+            btnSetDns.Cursor = Cursors.Hand;
+            btnSetDns.FlatStyle = FlatStyle.Flat;
+            btnSetDns.Kind = ButtonKind.Primary;
+            btnSetDns.Location = new Point(428, 521);
+            btnSetDns.Margin = new Padding(2);
+            btnSetDns.Name = "btnSetDns";
+            btnSetDns.Size = new Size(260, 29);
+            btnSetDns.TabIndex = 123;
+            btnSetDns.Text = "Set DNS";
+            btnSetDns.Click += btnSetDns_Click;
+            // -- txtDns6B --
+            txtDns6B.BackColor = Color.FromArgb(20, 20, 20);
+            txtDns6B.BorderStyle = BorderStyle.FixedSingle;
+            txtDns6B.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtDns6B.ForeColor = Color.White;
+            txtDns6B.Location = new Point(359, 268);
+            txtDns6B.Margin = new Padding(2);
+            txtDns6B.Name = "txtDns6B";
+            txtDns6B.Size = new Size(326, 29);
+            txtDns6B.TabIndex = 122;
+            txtDns6B.TextAlign = HorizontalAlignment.Center;
+            txtDns6B.Visible = false;
+            // -- txtDns6A --
+            txtDns6A.BackColor = Color.FromArgb(20, 20, 20);
+            txtDns6A.BorderStyle = BorderStyle.FixedSingle;
+            txtDns6A.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtDns6A.ForeColor = Color.White;
+            txtDns6A.Location = new Point(29, 268);
+            txtDns6A.Margin = new Padding(2);
+            txtDns6A.Name = "txtDns6A";
+            txtDns6A.Size = new Size(326, 29);
+            txtDns6A.TabIndex = 120;
+            txtDns6A.TextAlign = HorizontalAlignment.Center;
+            txtDns6A.Visible = false;
+            // -- label12 --
+            label12.AutoSize = true;
+            label12.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label12.ForeColor = Color.Silver;
+            label12.Location = new Point(25, 245);
+            label12.Margin = new Padding(2, 0, 2, 0);
+            label12.Name = "label12";
+            label12.Size = new Size(36, 19);
+            label12.TabIndex = 121;
+            label12.Tag = "";
+            label12.Text = "IPv6";
+            label12.Visible = false;
+            // -- txtDns4B --
+            txtDns4B.BackColor = Color.FromArgb(20, 20, 20);
+            txtDns4B.BorderStyle = BorderStyle.FixedSingle;
+            txtDns4B.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtDns4B.ForeColor = Color.White;
+            txtDns4B.Location = new Point(359, 212);
+            txtDns4B.Margin = new Padding(2);
+            txtDns4B.Name = "txtDns4B";
+            txtDns4B.Size = new Size(326, 29);
+            txtDns4B.TabIndex = 119;
+            txtDns4B.TextAlign = HorizontalAlignment.Center;
+            txtDns4B.Visible = false;
+            // -- txtDns4A --
+            txtDns4A.BackColor = Color.FromArgb(20, 20, 20);
+            txtDns4A.BorderStyle = BorderStyle.FixedSingle;
+            txtDns4A.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtDns4A.ForeColor = Color.White;
+            txtDns4A.Location = new Point(29, 212);
+            txtDns4A.Margin = new Padding(2);
+            txtDns4A.Name = "txtDns4A";
+            txtDns4A.Size = new Size(326, 29);
+            txtDns4A.TabIndex = 117;
+            txtDns4A.TextAlign = HorizontalAlignment.Center;
+            txtDns4A.Visible = false;
+            // -- label10 --
+            label10.AutoSize = true;
+            label10.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label10.ForeColor = Color.Silver;
+            label10.Location = new Point(26, 189);
+            label10.Margin = new Padding(2, 0, 2, 0);
+            label10.Name = "label10";
+            label10.Size = new Size(36, 19);
+            label10.TabIndex = 118;
+            label10.Tag = "";
+            label10.Text = "IPv4";
+            label10.Visible = false;
+            // -- chkCustomDns --
+            chkCustomDns.AutoSize = true;
+            chkCustomDns.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            chkCustomDns.ForeColor = Color.White;
+            chkCustomDns.Location = new Point(29, 163);
+            chkCustomDns.Margin = new Padding(2);
+            chkCustomDns.Name = "chkCustomDns";
+            chkCustomDns.Size = new Size(103, 24);
+            chkCustomDns.TabIndex = 116;
+            chkCustomDns.Text = "Use custom DNS";
+            chkCustomDns.UseVisualStyleBackColor = true;
+            chkCustomDns.CheckedChanged += chkCustomDns_CheckedChanged;
+            // -- chkAllNics --
+            chkAllNics.AutoSize = true;
+            chkAllNics.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            chkAllNics.ForeColor = Color.White;
+            chkAllNics.Location = new Point(29, 84);
+            chkAllNics.Margin = new Padding(2);
+            chkAllNics.Name = "chkAllNics";
+            chkAllNics.Size = new Size(100, 24);
+            chkAllNics.TabIndex = 115;
+            chkAllNics.Text = "Apply to every network adapter";
+            chkAllNics.UseVisualStyleBackColor = true;
+            // -- dnsTitle --
+            dnsTitle.AutoSize = true;
+            dnsTitle.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            dnsTitle.ForeColor = Color.DodgerBlue;
+            dnsTitle.Location = new Point(5, 3);
+            dnsTitle.Margin = new Padding(2, 0, 2, 0);
+            dnsTitle.Name = "dnsTitle";
+            dnsTitle.Size = new Size(258, 28);
+            dnsTitle.TabIndex = 114;
+            dnsTitle.Tag = "themeable";
+            dnsTitle.Text = "Switch DNS servers quickly";
+            // -- linkDNSv6A --
+            linkDNSv6A.AutoSize = true;
+            linkDNSv6A.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkDNSv6A.ForeColor = Color.DodgerBlue;
+            linkDNSv6A.LinkColor = Color.DodgerBlue;
+            linkDNSv6A.Location = new Point(106, 440);
+            linkDNSv6A.Margin = new Padding(2, 0, 2, 0);
+            linkDNSv6A.Name = "linkDNSv6A";
+            linkDNSv6A.Size = new Size(15, 20);
+            linkDNSv6A.TabIndex = 113;
+            linkDNSv6A.TabStop = true;
+            linkDNSv6A.Tag = "themeable";
+            linkDNSv6A.Text = "-";
+            // -- linkDNSv4A --
+            linkDNSv4A.AutoSize = true;
+            linkDNSv4A.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkDNSv4A.ForeColor = Color.DodgerBlue;
+            linkDNSv4A.LinkColor = Color.DodgerBlue;
+            linkDNSv4A.Location = new Point(105, 383);
+            linkDNSv4A.Margin = new Padding(2, 0, 2, 0);
+            linkDNSv4A.Name = "linkDNSv4A";
+            linkDNSv4A.Size = new Size(15, 20);
+            linkDNSv4A.TabIndex = 112;
+            linkDNSv4A.TabStop = true;
+            linkDNSv4A.Tag = "themeable";
+            linkDNSv4A.Text = "-";
+            // -- linkDNSv6 --
+            linkDNSv6.AutoSize = true;
+            linkDNSv6.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkDNSv6.ForeColor = Color.DodgerBlue;
+            linkDNSv6.LinkColor = Color.DodgerBlue;
+            linkDNSv6.Location = new Point(106, 417);
+            linkDNSv6.Margin = new Padding(2, 0, 2, 0);
+            linkDNSv6.Name = "linkDNSv6";
+            linkDNSv6.Size = new Size(15, 20);
+            linkDNSv6.TabIndex = 111;
+            linkDNSv6.TabStop = true;
+            linkDNSv6.Tag = "themeable";
+            linkDNSv6.Text = "-";
+            // -- linkDNSv4 --
+            linkDNSv4.AutoSize = true;
+            linkDNSv4.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkDNSv4.ForeColor = Color.DodgerBlue;
+            linkDNSv4.LinkColor = Color.DodgerBlue;
+            linkDNSv4.Location = new Point(106, 360);
+            linkDNSv4.Margin = new Padding(2, 0, 2, 0);
+            linkDNSv4.Name = "linkDNSv4";
+            linkDNSv4.Size = new Size(15, 20);
+            linkDNSv4.TabIndex = 110;
+            linkDNSv4.TabStop = true;
+            linkDNSv4.Tag = "themeable";
+            linkDNSv4.Text = "-";
+            // -- label3 --
+            label3.AutoSize = true;
+            label3.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label3.ForeColor = Color.Silver;
+            label3.Location = new Point(24, 418);
+            label3.Margin = new Padding(2, 0, 2, 0);
+            label3.Name = "label3";
+            label3.Size = new Size(77, 20);
+            label3.TabIndex = 109;
+            label3.Tag = "";
+            label3.Text = "DNS IPv6:";
+            // -- label1 --
+            label1.AutoSize = true;
+            label1.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label1.ForeColor = Color.Silver;
+            label1.Location = new Point(24, 361);
+            label1.Margin = new Padding(2, 0, 2, 0);
+            label1.Name = "label1";
+            label1.Size = new Size(78, 20);
+            label1.TabIndex = 108;
+            label1.Tag = "";
+            label1.Text = "DNS IPv4:";
+            // -- btnOpenNetwork --
+            btnOpenNetwork.Cursor = Cursors.Hand;
+            btnOpenNetwork.FlatStyle = FlatStyle.Flat;
+            btnOpenNetwork.Location = new Point(28, 521);
+            btnOpenNetwork.Margin = new Padding(2);
+            btnOpenNetwork.Name = "btnOpenNetwork";
+            btnOpenNetwork.Size = new Size(260, 29);
+            btnOpenNetwork.TabIndex = 105;
+            btnOpenNetwork.Text = "Network Connections settings";
+            btnOpenNetwork.Click += btnOpenNetwork_Click;
+            // -- flushCacheB --
+            flushCacheB.Cursor = Cursors.Hand;
+            flushCacheB.FlatStyle = FlatStyle.Flat;
+            flushCacheB.Location = new Point(28, 488);
+            flushCacheB.Margin = new Padding(2);
+            flushCacheB.Name = "flushCacheB";
+            flushCacheB.Size = new Size(260, 29);
+            flushCacheB.TabIndex = 104;
+            flushCacheB.Text = "Clear DNS cache";
+            flushCacheB.Click += flushCacheB_Click;
+            // -- boxAdapter --
+            boxAdapter.BackColor = Color.FromArgb(40, 40, 40);
+            boxAdapter.BorderColor = Color.Blue;
+            boxAdapter.DropDownStyle = ComboBoxStyle.DropDownList;
+            boxAdapter.FlatStyle = FlatStyle.Flat;
+            boxAdapter.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            boxAdapter.ForeColor = Color.White;
+            boxAdapter.FormattingEnabled = true;
+            boxAdapter.Location = new Point(28, 50);
+            boxAdapter.Name = "boxAdapter";
+            boxAdapter.Size = new Size(660, 29);
+            boxAdapter.TabIndex = 107;
+            boxAdapter.Tag = "themeable";
+        }
+
+        // Configure boxDNS through linkLocate.
+        private void DesignerPhase10()
+        {
+            // -- boxDNS --
+            boxDNS.BackColor = Color.FromArgb(40, 40, 40);
+            boxDNS.BorderColor = Color.Blue;
+            boxDNS.DropDownStyle = ComboBoxStyle.DropDownList;
+            boxDNS.FlatStyle = FlatStyle.Flat;
+            boxDNS.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            boxDNS.ForeColor = Color.White;
+            boxDNS.FormattingEnabled = true;
+            boxDNS.Location = new Point(28, 129);
+            boxDNS.Name = "boxDNS";
+            boxDNS.Size = new Size(660, 29);
+            boxDNS.TabIndex = 106;
+            boxDNS.Tag = "themeable";
+            // -- tabPage1 --
+            tabPage1.AutoScroll = true;
+            tabPage1.BackColor = Color.FromArgb(20, 20, 20);
+            tabPage1.Controls.Add(btnExport);
+            tabPage1.Controls.Add(copyB);
+            tabPage1.Controls.Add(copyIPB);
+            tabPage1.Controls.Add(panel7);
+            tabPage1.Controls.Add(lblResults);
+            tabPage1.Controls.Add(btnShodan);
+            tabPage1.Controls.Add(btnPing);
+            tabPage1.Controls.Add(txtPingInput);
+            tabPage1.Controls.Add(lblPinger);
+            tabPage1.Controls.Add(pingerTitle);
+            tabPage1.Location = new Point(4, 25);
+            tabPage1.Name = "tabPage1";
+            tabPage1.Padding = new Padding(3, 3, 3, 3);
+            tabPage1.Size = new Size(1260, 640);
+            tabPage1.TabIndex = 0;
+            tabPage1.Text = "Pinger";
+            // -- btnExport --
+            btnExport.Cursor = Cursors.Hand;
+            btnExport.FlatStyle = FlatStyle.Flat;
+            btnExport.Location = new Point(27, 487);
+            btnExport.Margin = new Padding(2);
+            btnExport.Name = "btnExport";
+            btnExport.Size = new Size(136, 29);
+            btnExport.TabIndex = 93;
+            btnExport.Text = "Export";
+            btnExport.Click += btnExport_Click;
+            // -- copyB --
+            copyB.Cursor = Cursors.Hand;
+            copyB.FlatStyle = FlatStyle.Flat;
+            copyB.Location = new Point(25, 144);
+            copyB.Margin = new Padding(2);
+            copyB.Name = "copyB";
+            copyB.Size = new Size(185, 31);
+            copyB.TabIndex = 92;
+            copyB.Text = "Copy IP";
+            copyB.Click += copyB_Click;
+            // -- copyIPB --
+            copyIPB.Cursor = Cursors.Hand;
+            copyIPB.FlatStyle = FlatStyle.Flat;
+            copyIPB.Location = new Point(214, 144);
+            copyIPB.Margin = new Padding(2);
+            copyIPB.Name = "copyIPB";
+            copyIPB.Size = new Size(185, 31);
+            copyIPB.TabIndex = 91;
+            copyIPB.Text = "Copy";
+            copyIPB.Click += copyIPB_Click;
+            // -- panel7 --
+            panel7.BorderStyle = BorderStyle.FixedSingle;
+            panel7.Controls.Add(listPingResults);
+            panel7.Location = new Point(27, 212);
+            panel7.Name = "panel7";
+            panel7.Size = new Size(371, 270);
+            panel7.TabIndex = 90;
+            // -- listPingResults --
+            listPingResults.BackColor = Color.FromArgb(20, 20, 20);
+            listPingResults.BorderStyle = BorderStyle.None;
+            listPingResults.Dock = DockStyle.Fill;
+            listPingResults.DrawMode = DrawMode.OwnerDrawVariable;
+            listPingResults.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            listPingResults.ForeColor = Color.White;
+            listPingResults.FormattingEnabled = true;
+            listPingResults.HorizontalScrollbar = true;
+            listPingResults.ItemHeight = 21;
+            listPingResults.Location = new Point(0, 0);
+            listPingResults.Margin = new Padding(2);
+            listPingResults.Name = "listPingResults";
+            listPingResults.Size = new Size(369, 268);
+            listPingResults.TabIndex = 79;
+            // -- lblResults --
+            lblResults.AutoSize = true;
+            lblResults.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            lblResults.ForeColor = Color.Silver;
+            lblResults.Location = new Point(23, 192);
+            lblResults.Margin = new Padding(2, 0, 2, 0);
+            lblResults.Name = "lblResults";
+            lblResults.Size = new Size(54, 19);
+            lblResults.TabIndex = 89;
+            lblResults.Tag = "";
+            lblResults.Text = "Results";
+            // -- btnShodan --
+            btnShodan.Cursor = Cursors.Hand;
+            btnShodan.FlatStyle = FlatStyle.Flat;
+            btnShodan.Location = new Point(25, 109);
+            btnShodan.Margin = new Padding(2);
+            btnShodan.Name = "btnShodan";
+            btnShodan.Size = new Size(185, 31);
+            btnShodan.TabIndex = 88;
+            btnShodan.Text = "Look up on SHODAN.io";
+            btnShodan.Click += btnShodan_Click;
+            // -- btnPing --
+            btnPing.Cursor = Cursors.Hand;
+            btnPing.FlatStyle = FlatStyle.Flat;
+            btnPing.Kind = ButtonKind.Primary;
+            btnPing.Location = new Point(214, 109);
+            btnPing.Margin = new Padding(2);
+            btnPing.Name = "btnPing";
+            btnPing.Size = new Size(185, 31);
+            btnPing.TabIndex = 87;
+            btnPing.Text = "Ping";
+            btnPing.Click += btnPing_Click;
+            // -- txtPingInput --
+            txtPingInput.BackColor = Color.FromArgb(20, 20, 20);
+            txtPingInput.BorderStyle = BorderStyle.FixedSingle;
+            txtPingInput.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtPingInput.ForeColor = Color.White;
+            txtPingInput.Location = new Point(25, 76);
+            txtPingInput.Margin = new Padding(2);
+            txtPingInput.Name = "txtPingInput";
+            txtPingInput.Size = new Size(374, 29);
+            txtPingInput.TabIndex = 85;
+            txtPingInput.TextAlign = HorizontalAlignment.Center;
+            txtPingInput.KeyDown += txtPingInput_KeyDown;
+            // -- lblPinger --
+            lblPinger.AutoSize = true;
+            lblPinger.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            lblPinger.ForeColor = Color.Silver;
+            lblPinger.Location = new Point(22, 53);
+            lblPinger.Margin = new Padding(2, 0, 2, 0);
+            lblPinger.Name = "lblPinger";
+            lblPinger.Size = new Size(122, 19);
+            lblPinger.TabIndex = 86;
+            lblPinger.Tag = "";
+            lblPinger.Text = "IP / host name";
+            // -- pingerTitle --
+            pingerTitle.AutoSize = true;
+            pingerTitle.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            pingerTitle.ForeColor = Color.DodgerBlue;
+            pingerTitle.Location = new Point(5, 3);
+            pingerTitle.Margin = new Padding(2, 0, 2, 0);
+            pingerTitle.Name = "pingerTitle";
+            pingerTitle.Size = new Size(393, 28);
+            pingerTitle.TabIndex = 84;
+            pingerTitle.Tag = "themeable";
+            pingerTitle.Text = "Ping a host, see the delay";
+            // -- hostsEditorTab --
+            hostsEditorTab.AutoScroll = true;
+            hostsEditorTab.BackColor = Color.FromArgb(20, 20, 20);
+            hostsEditorTab.Controls.Add(panel4);
+            hostsEditorTab.Controls.Add(hostsTitle);
+            hostsEditorTab.Controls.Add(linkLocate);
+            hostsEditorTab.Location = new Point(4, 25);
+            hostsEditorTab.Margin = new Padding(2);
+            hostsEditorTab.Name = "hostsEditorTab";
+            hostsEditorTab.Padding = new Padding(2);
+            hostsEditorTab.Size = new Size(1274, 675);
+            hostsEditorTab.TabIndex = 9;
+            hostsEditorTab.Text = "Hosts";
+            // -- panel4 --
+            panel4.Anchor = (((AnchorStyles.Top | AnchorStyles.Bottom) | AnchorStyles.Left) | AnchorStyles.Right);
+            panel4.AutoScroll = true;
+            panel4.Controls.Add(chkIncludeWww);
+            panel4.Controls.Add(linkAdvancedEdit);
+            panel4.Controls.Add(linkRestoreDefault);
+            panel4.Controls.Add(lblLock);
+            panel4.Controls.Add(chkReadOnly);
+            panel4.Controls.Add(panelList);
+            panel4.Controls.Add(chkBlock);
+            panel4.Controls.Add(refreshHostsB);
+            panel4.Controls.Add(removeHostB);
+            panel4.Controls.Add(removeAllHostsB);
+            panel4.Controls.Add(addHostB);
+            panel4.Controls.Add(txtIP);
+            panel4.Controls.Add(txtDomain);
+            panel4.Controls.Add(lblDomain);
+            panel4.Controls.Add(lblIP);
+            panel4.Location = new Point(6, 70);
+            panel4.Margin = new Padding(2);
+            panel4.Name = "panel4";
+            panel4.Size = new Size(1002, 501);
+            panel4.TabIndex = 53;
+            // -- chkIncludeWww --
+            chkIncludeWww.AutoSize = true;
+            chkIncludeWww.BackColor = Color.FromArgb(20, 20, 20);
+            chkIncludeWww.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            chkIncludeWww.ForeColor = Color.White;
+            chkIncludeWww.Location = new Point(329, 136);
+            chkIncludeWww.Margin = new Padding(2);
+            chkIncludeWww.Name = "chkIncludeWww";
+            chkIncludeWww.Size = new Size(141, 25);
+            chkIncludeWww.TabIndex = 63;
+            chkIncludeWww.Text = "WWW CNAME";
+            chkIncludeWww.UseVisualStyleBackColor = false;
+            // -- linkAdvancedEdit --
+            linkAdvancedEdit.ActiveLinkColor = Color.WhiteSmoke;
+            linkAdvancedEdit.AutoSize = true;
+            linkAdvancedEdit.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkAdvancedEdit.ForeColor = Color.Silver;
+            linkAdvancedEdit.LinkColor = Color.Silver;
+            linkAdvancedEdit.Location = new Point(323, 338);
+            linkAdvancedEdit.Margin = new Padding(2, 0, 2, 0);
+            linkAdvancedEdit.Name = "linkAdvancedEdit";
+            linkAdvancedEdit.Size = new Size(132, 21);
+            linkAdvancedEdit.TabIndex = 49;
+            linkAdvancedEdit.TabStop = true;
+            linkAdvancedEdit.Tag = "";
+            linkAdvancedEdit.Text = "Advanced editor";
+            linkAdvancedEdit.TextAlign = ContentAlignment.MiddleCenter;
+            linkAdvancedEdit.VisitedLinkColor = Color.Silver;
+            linkAdvancedEdit.LinkClicked += linkLabel3_LinkClicked;
+            // -- linkRestoreDefault --
+            linkRestoreDefault.ActiveLinkColor = Color.WhiteSmoke;
+            linkRestoreDefault.AutoSize = true;
+            linkRestoreDefault.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkRestoreDefault.ForeColor = Color.Silver;
+            linkRestoreDefault.LinkColor = Color.Silver;
+            linkRestoreDefault.Location = new Point(323, 369);
+            linkRestoreDefault.Margin = new Padding(2, 0, 2, 0);
+            linkRestoreDefault.Name = "linkRestoreDefault";
+            linkRestoreDefault.Size = new Size(123, 21);
+            linkRestoreDefault.TabIndex = 51;
+            linkRestoreDefault.TabStop = true;
+            linkRestoreDefault.Tag = "";
+            linkRestoreDefault.Text = "Restore default";
+            linkRestoreDefault.TextAlign = ContentAlignment.MiddleLeft;
+            linkRestoreDefault.VisitedLinkColor = Color.Silver;
+            linkRestoreDefault.LinkClicked += linkLabel4_LinkClicked;
+            // -- lblLock --
+            lblLock.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            lblLock.ForeColor = Color.Silver;
+            lblLock.Location = new Point(325, 234);
+            lblLock.Margin = new Padding(2, 0, 2, 0);
+            lblLock.Name = "lblLock";
+            lblLock.Size = new Size(315, 55);
+            lblLock.TabIndex = 62;
+            lblLock.Tag = "";
+            lblLock.Text = "Lock the HOSTS file to guard it";
+            // -- chkReadOnly --
+            chkReadOnly.AutoSize = true;
+            chkReadOnly.BackColor = Color.FromArgb(20, 20, 20);
+            chkReadOnly.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            chkReadOnly.ForeColor = Color.White;
+            chkReadOnly.Location = new Point(329, 207);
+            chkReadOnly.Margin = new Padding(2);
+            chkReadOnly.Name = "chkReadOnly";
+            chkReadOnly.Size = new Size(110, 25);
+            chkReadOnly.TabIndex = 61;
+            chkReadOnly.Text = "Read-only";
+            chkReadOnly.UseVisualStyleBackColor = false;
+            chkReadOnly.CheckedChanged += chkReadOnly_CheckedChanged;
+            // -- panelList --
+            panelList.BorderStyle = BorderStyle.FixedSingle;
+            panelList.Controls.Add(listHostEntries);
+            panelList.Location = new Point(5, 3);
+            panelList.Name = "panelList";
+            panelList.Size = new Size(312, 388);
+            panelList.TabIndex = 60;
+            // -- listHostEntries --
+            listHostEntries.BackColor = Color.FromArgb(20, 20, 20);
+            listHostEntries.BorderStyle = BorderStyle.None;
+            listHostEntries.Dock = DockStyle.Fill;
+            listHostEntries.DrawMode = DrawMode.OwnerDrawVariable;
+            listHostEntries.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            listHostEntries.ForeColor = Color.White;
+            listHostEntries.FormattingEnabled = true;
+            listHostEntries.HorizontalScrollbar = true;
+            listHostEntries.ItemHeight = 21;
+            listHostEntries.Location = new Point(0, 0);
+            listHostEntries.Margin = new Padding(2);
+            listHostEntries.Name = "listHostEntries";
+            listHostEntries.Size = new Size(310, 386);
+            listHostEntries.TabIndex = 52;
+            // -- chkBlock --
+            chkBlock.AutoSize = true;
+            chkBlock.BackColor = Color.FromArgb(20, 20, 20);
+            chkBlock.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            chkBlock.ForeColor = Color.White;
+            chkBlock.Location = new Point(329, 110);
+            chkBlock.Margin = new Padding(2);
+            chkBlock.Name = "chkBlock";
+            chkBlock.Size = new Size(76, 25);
+            chkBlock.TabIndex = 59;
+            chkBlock.Text = "Block";
+            chkBlock.UseVisualStyleBackColor = false;
+            chkBlock.CheckedChanged += chkBlock_CheckedChanged;
+            // -- refreshHostsB --
+            refreshHostsB.BackColor = Color.FromArgb(20, 20, 20);
+            refreshHostsB.Cursor = Cursors.Hand;
+            refreshHostsB.FlatStyle = FlatStyle.Flat;
+            refreshHostsB.Location = new Point(5, 395);
+            refreshHostsB.Margin = new Padding(2);
+            refreshHostsB.Name = "refreshHostsB";
+            refreshHostsB.Size = new Size(152, 31);
+            refreshHostsB.TabIndex = 55;
+            refreshHostsB.Text = "Refresh";
+            refreshHostsB.UseVisualStyleBackColor = false;
+            refreshHostsB.Click += button41_Click;
+            // -- removeHostB --
+            removeHostB.BackColor = Color.FromArgb(20, 20, 20);
+            removeHostB.Cursor = Cursors.Hand;
+            removeHostB.FlatStyle = FlatStyle.Flat;
+            removeHostB.Location = new Point(161, 395);
+            removeHostB.Margin = new Padding(2);
+            removeHostB.Name = "removeHostB";
+            removeHostB.Size = new Size(156, 31);
+            removeHostB.TabIndex = 54;
+            removeHostB.Text = "Delete";
+            removeHostB.UseVisualStyleBackColor = false;
+            removeHostB.Click += button42_Click;
+            // -- removeAllHostsB --
+            removeAllHostsB.BackColor = Color.FromArgb(20, 20, 20);
+            removeAllHostsB.Cursor = Cursors.Hand;
+            removeAllHostsB.Enabled = false;
+            removeAllHostsB.FlatStyle = FlatStyle.Flat;
+            removeAllHostsB.Location = new Point(161, 430);
+            removeAllHostsB.Margin = new Padding(2);
+            removeAllHostsB.Name = "removeAllHostsB";
+            removeAllHostsB.Size = new Size(156, 31);
+            removeAllHostsB.TabIndex = 53;
+            removeAllHostsB.Text = "Delete all";
+            removeAllHostsB.UseVisualStyleBackColor = false;
+            removeAllHostsB.Visible = false;
+            removeAllHostsB.Click += button46_Click;
+            // -- addHostB --
+            addHostB.BackColor = Color.FromArgb(20, 20, 20);
+            addHostB.Cursor = Cursors.Hand;
+            addHostB.FlatStyle = FlatStyle.Flat;
+            addHostB.Kind = ButtonKind.Primary;
+            addHostB.Location = new Point(511, 110);
+            addHostB.Margin = new Padding(2);
+            addHostB.Name = "addHostB";
+            addHostB.Size = new Size(127, 31);
+            addHostB.TabIndex = 57;
+            addHostB.Text = "Add";
+            addHostB.UseVisualStyleBackColor = false;
+            addHostB.Click += button47_Click;
+            // -- txtIP --
+            txtIP.BackColor = Color.FromArgb(20, 20, 20);
+            txtIP.BorderStyle = BorderStyle.FixedSingle;
+            txtIP.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtIP.ForeColor = Color.White;
+            txtIP.Location = new Point(328, 23);
+            txtIP.Margin = new Padding(2);
+            txtIP.Name = "txtIP";
+            txtIP.Size = new Size(310, 29);
+            txtIP.TabIndex = 0;
+            txtIP.TextAlign = HorizontalAlignment.Center;
+            // -- txtDomain --
+            txtDomain.BackColor = Color.FromArgb(20, 20, 20);
+            txtDomain.BorderStyle = BorderStyle.FixedSingle;
+            txtDomain.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtDomain.ForeColor = Color.White;
+            txtDomain.Location = new Point(328, 77);
+            txtDomain.Margin = new Padding(2);
+            txtDomain.Name = "txtDomain";
+            txtDomain.Size = new Size(310, 29);
+            txtDomain.TabIndex = 1;
+            txtDomain.TextAlign = HorizontalAlignment.Center;
+            // -- lblDomain --
+            lblDomain.AutoSize = true;
+            lblDomain.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            lblDomain.ForeColor = Color.DodgerBlue;
+            lblDomain.Location = new Point(323, 54);
+            lblDomain.Margin = new Padding(2, 0, 2, 0);
+            lblDomain.Name = "lblDomain";
+            lblDomain.Size = new Size(66, 21);
+            lblDomain.TabIndex = 55;
+            lblDomain.Tag = "themeable";
+            lblDomain.Text = "Domain";
+            // -- lblIP --
+            lblIP.AutoSize = true;
+            lblIP.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            lblIP.ForeColor = Color.DodgerBlue;
+            lblIP.Location = new Point(323, 0);
+            lblIP.Margin = new Padding(2, 0, 2, 0);
+            lblIP.Name = "lblIP";
+            lblIP.Size = new Size(85, 21);
+            lblIP.TabIndex = 53;
+            lblIP.Tag = "themeable";
+            lblIP.Text = "IP address";
+            // -- hostsTitle --
+            hostsTitle.AutoSize = true;
+            hostsTitle.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            hostsTitle.ForeColor = Color.DodgerBlue;
+            hostsTitle.Location = new Point(6, 10);
+            hostsTitle.Margin = new Padding(2, 0, 2, 0);
+            hostsTitle.Name = "hostsTitle";
+            hostsTitle.Size = new Size(182, 28);
+            hostsTitle.TabIndex = 3;
+            hostsTitle.Tag = "themeable";
+            hostsTitle.Text = "Hosts file editor";
+            // -- linkLocate --
+            linkLocate.ActiveLinkColor = Color.WhiteSmoke;
+            linkLocate.AutoSize = true;
+            linkLocate.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkLocate.ForeColor = Color.Silver;
+            linkLocate.LinkColor = Color.Silver;
+            linkLocate.Location = new Point(8, 38);
+            linkLocate.Margin = new Padding(2, 0, 2, 0);
+            linkLocate.Name = "linkLocate";
+            linkLocate.Size = new Size(59, 21);
+            linkLocate.TabIndex = 47;
+            linkLocate.TabStop = true;
+            linkLocate.Tag = "";
+            linkLocate.Text = "Locate";
+            linkLocate.TextAlign = ContentAlignment.MiddleCenter;
+            linkLocate.VisitedLinkColor = Color.Silver;
+            linkLocate.LinkClicked += linkLabel2_LinkClicked;
+        }
+
+        // Configure registryFixerTab through integrator6.
+        private void DesignerPhase11(ComponentResourceManager resources, TreeNode[] hardwareNodes)
+        {
+            // -- registryFixerTab --
+            registryFixerTab.AutoScroll = true;
+            registryFixerTab.BackColor = Color.FromArgb(20, 20, 20);
+            registryFixerTab.Controls.Add(panel2);
+            registryFixerTab.Controls.Add(registryTitle);
+            registryFixerTab.Location = new Point(4, 25);
+            registryFixerTab.Margin = new Padding(2);
+            registryFixerTab.Name = "registryFixerTab";
+            registryFixerTab.Padding = new Padding(2);
+            registryFixerTab.Size = new Size(1274, 675);
+            registryFixerTab.TabIndex = 8;
+            registryFixerTab.Text = "Registry";
+            // -- panel2 --
+            panel2.AutoScroll = true;
+            panel2.Controls.Add(regFixB);
+            panel2.Controls.Add(regLbl);
+            panel2.Controls.Add(checkRestartExplorer);
+            panel2.Controls.Add(checkRegistryEditor);
+            panel2.Controls.Add(checkEnableAll);
+            panel2.Controls.Add(checkContextMenu);
+            panel2.Controls.Add(checkTaskManager);
+            panel2.Controls.Add(checkCommandPrompt);
+            panel2.Controls.Add(checkFirewall);
+            panel2.Controls.Add(checkRunDialog);
+            panel2.Controls.Add(checkFolderOptions);
+            panel2.Controls.Add(checkControlPanel);
+            panel2.Location = new Point(11, 40);
+            panel2.Margin = new Padding(2);
+            panel2.Name = "panel2";
+            panel2.Size = new Size(755, 286);
+            panel2.TabIndex = 48;
+            // -- regFixB --
+            regFixB.BackColor = Color.FromArgb(20, 20, 20);
+            regFixB.Cursor = Cursors.Hand;
+            regFixB.FlatStyle = FlatStyle.Flat;
+            regFixB.Kind = ButtonKind.Primary;
+            regFixB.Location = new Point(29, 252);
+            regFixB.Margin = new Padding(2);
+            regFixB.Name = "regFixB";
+            regFixB.Size = new Size(154, 31);
+            regFixB.TabIndex = 49;
+            regFixB.Text = "Fix";
+            regFixB.UseVisualStyleBackColor = false;
+            regFixB.Click += button33_Click;
+            // -- regLbl --
+            regLbl.AutoSize = true;
+            regLbl.Font = new Font("Segoe UI Semibold", 12F, ((FontStyle)((FontStyle.Bold | FontStyle.Italic))), GraphicsUnit.Point, (byte)0);
+            regLbl.ForeColor = Color.Silver;
+            regLbl.Location = new Point(94, 208);
+            regLbl.Margin = new Padding(2, 0, 2, 0);
+            regLbl.Name = "regLbl";
+            regLbl.Size = new Size(236, 21);
+            regLbl.TabIndex = 51;
+            regLbl.Tag = "";
+            regLbl.Text = "(some fixes may require it)";
+            regLbl.TextAlign = ContentAlignment.MiddleRight;
+            // -- checkRestartExplorer --
+            checkRestartExplorer.AutoSize = true;
+            checkRestartExplorer.BackColor = Color.FromArgb(20, 20, 20);
+            checkRestartExplorer.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkRestartExplorer.ForeColor = Color.White;
+            checkRestartExplorer.Location = new Point(29, 181);
+            checkRestartExplorer.Margin = new Padding(2);
+            checkRestartExplorer.Name = "checkRestartExplorer";
+            checkRestartExplorer.Size = new Size(313, 25);
+            checkRestartExplorer.TabIndex = 50;
+            checkRestartExplorer.Tag = "";
+            checkRestartExplorer.Text = "Restart Explorer too, to apply";
+            checkRestartExplorer.UseVisualStyleBackColor = false;
+            // -- checkRegistryEditor --
+            checkRegistryEditor.AutoSize = true;
+            checkRegistryEditor.BackColor = Color.FromArgb(20, 20, 20);
+            checkRegistryEditor.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkRegistryEditor.ForeColor = Color.White;
+            checkRegistryEditor.Location = new Point(291, 136);
+            checkRegistryEditor.Margin = new Padding(2);
+            checkRegistryEditor.Name = "checkRegistryEditor";
+            checkRegistryEditor.Size = new Size(145, 25);
+            checkRegistryEditor.TabIndex = 38;
+            checkRegistryEditor.Text = "Registry Editor";
+            checkRegistryEditor.UseVisualStyleBackColor = false;
+            // -- checkEnableAll --
+            checkEnableAll.AutoSize = true;
+            checkEnableAll.BackColor = Color.FromArgb(20, 20, 20);
+            checkEnableAll.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkEnableAll.ForeColor = Color.White;
+            checkEnableAll.Location = new Point(29, 14);
+            checkEnableAll.Margin = new Padding(2);
+            checkEnableAll.Name = "checkEnableAll";
+            checkEnableAll.Size = new Size(104, 25);
+            checkEnableAll.TabIndex = 35;
+            checkEnableAll.Tag = "";
+            checkEnableAll.Text = "Enable all";
+            checkEnableAll.UseVisualStyleBackColor = false;
+            checkEnableAll.CheckedChanged += checkEnableAll_CheckedChanged;
+            // -- checkContextMenu --
+            checkContextMenu.AutoSize = true;
+            checkContextMenu.BackColor = Color.FromArgb(20, 20, 20);
+            checkContextMenu.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkContextMenu.ForeColor = Color.White;
+            checkContextMenu.Location = new Point(291, 75);
+            checkContextMenu.Margin = new Padding(2);
+            checkContextMenu.Name = "checkContextMenu";
+            checkContextMenu.Size = new Size(158, 25);
+            checkContextMenu.TabIndex = 43;
+            checkContextMenu.Text = "Right-click menu";
+            checkContextMenu.UseVisualStyleBackColor = false;
+            // -- checkTaskManager --
+            checkTaskManager.AutoSize = true;
+            checkTaskManager.BackColor = Color.FromArgb(20, 20, 20);
+            checkTaskManager.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkTaskManager.ForeColor = Color.White;
+            checkTaskManager.Location = new Point(55, 45);
+            checkTaskManager.Margin = new Padding(2);
+            checkTaskManager.Name = "checkTaskManager";
+            checkTaskManager.Size = new Size(135, 25);
+            checkTaskManager.TabIndex = 36;
+            checkTaskManager.Text = "Task Manager";
+            checkTaskManager.UseVisualStyleBackColor = false;
+            // -- checkCommandPrompt --
+            checkCommandPrompt.AutoSize = true;
+            checkCommandPrompt.BackColor = Color.FromArgb(20, 20, 20);
+            checkCommandPrompt.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkCommandPrompt.ForeColor = Color.White;
+            checkCommandPrompt.Location = new Point(55, 75);
+            checkCommandPrompt.Margin = new Padding(2);
+            checkCommandPrompt.Name = "checkCommandPrompt";
+            checkCommandPrompt.Size = new Size(170, 25);
+            checkCommandPrompt.TabIndex = 42;
+            checkCommandPrompt.Text = "Command Prompt";
+            checkCommandPrompt.UseVisualStyleBackColor = false;
+            // -- checkFirewall --
+            checkFirewall.AutoSize = true;
+            checkFirewall.BackColor = Color.FromArgb(20, 20, 20);
+            checkFirewall.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkFirewall.ForeColor = Color.White;
+            checkFirewall.Location = new Point(291, 106);
+            checkFirewall.Margin = new Padding(2);
+            checkFirewall.Name = "checkFirewall";
+            checkFirewall.Size = new Size(162, 25);
+            checkFirewall.TabIndex = 37;
+            checkFirewall.Text = "Windows Firewall";
+            checkFirewall.UseVisualStyleBackColor = false;
+            // -- checkRunDialog --
+            checkRunDialog.AutoSize = true;
+            checkRunDialog.BackColor = Color.FromArgb(20, 20, 20);
+            checkRunDialog.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkRunDialog.ForeColor = Color.White;
+            checkRunDialog.Location = new Point(291, 45);
+            checkRunDialog.Margin = new Padding(2);
+            checkRunDialog.Name = "checkRunDialog";
+            checkRunDialog.Size = new Size(115, 25);
+            checkRunDialog.TabIndex = 41;
+            checkRunDialog.Text = "Run Dialog";
+            checkRunDialog.UseVisualStyleBackColor = false;
+            // -- checkFolderOptions --
+            checkFolderOptions.AutoSize = true;
+            checkFolderOptions.BackColor = Color.FromArgb(20, 20, 20);
+            checkFolderOptions.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkFolderOptions.ForeColor = Color.White;
+            checkFolderOptions.Location = new Point(55, 136);
+            checkFolderOptions.Margin = new Padding(2);
+            checkFolderOptions.Name = "checkFolderOptions";
+            checkFolderOptions.Size = new Size(145, 25);
+            checkFolderOptions.TabIndex = 39;
+            checkFolderOptions.Text = "Folder Options";
+            checkFolderOptions.UseVisualStyleBackColor = false;
+            // -- checkControlPanel --
+            checkControlPanel.AutoSize = true;
+            checkControlPanel.BackColor = Color.FromArgb(20, 20, 20);
+            checkControlPanel.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            checkControlPanel.ForeColor = Color.White;
+            checkControlPanel.Location = new Point(55, 106);
+            checkControlPanel.Margin = new Padding(2);
+            checkControlPanel.Name = "checkControlPanel";
+            checkControlPanel.Size = new Size(134, 25);
+            checkControlPanel.TabIndex = 40;
+            checkControlPanel.Text = "Control Panel";
+            checkControlPanel.UseVisualStyleBackColor = false;
+            // -- registryTitle --
+            registryTitle.AutoSize = true;
+            registryTitle.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            registryTitle.ForeColor = Color.DodgerBlue;
+            registryTitle.Location = new Point(6, 10);
+            registryTitle.Margin = new Padding(2, 0, 2, 0);
+            registryTitle.Name = "registryTitle";
+            registryTitle.Size = new Size(260, 28);
+            registryTitle.TabIndex = 47;
+            registryTitle.Tag = "themeable";
+            registryTitle.Text = "Repair common registry faults";
+            // -- indiciumTab --
+            indiciumTab.BackColor = Color.FromArgb(20, 20, 20);
+            indiciumTab.Controls.Add(panel12);
+            indiciumTab.Controls.Add(panel11);
+            indiciumTab.Location = new Point(4, 25);
+            indiciumTab.Name = "indiciumTab";
+            indiciumTab.Padding = new Padding(3, 3, 3, 3);
+            indiciumTab.Size = new Size(1274, 675);
+            indiciumTab.TabIndex = 14;
+            indiciumTab.Text = "Hardware";
+            // -- panel12 --
+            panel12.BorderStyle = BorderStyle.FixedSingle;
+            panel12.Controls.Add(specsTree);
+            panel12.Dock = DockStyle.Fill;
+            panel12.Location = new Point(3, 56);
+            panel12.Name = "panel12";
+            panel12.Size = new Size(1029, 563);
+            panel12.TabIndex = 2;
+            // -- specsTree --
+            specsTree.BackColor = Color.FromArgb(20, 20, 20);
+            specsTree.BorderStyle = BorderStyle.None;
+            specsTree.ContextMenuStrip = indiciumMenu;
+            specsTree.Dock = DockStyle.Fill;
+            specsTree.DrawMode = TreeViewDrawMode.OwnerDrawAll;
+            specsTree.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            specsTree.ForeColor = Color.White;
+            specsTree.Location = new Point(0, 0);
+            specsTree.Name = "specsTree";
+            hardwareNodes[0].ImageIndex = 0;
+            hardwareNodes[0].Name = "cpu";
+            hardwareNodes[0].SelectedImageIndex = 0;
+            hardwareNodes[0].Text = "Processors";
+            hardwareNodes[1].ImageIndex = 1;
+            hardwareNodes[1].Name = "ram";
+            hardwareNodes[1].SelectedImageIndex = 1;
+            hardwareNodes[1].Text = "Memory";
+            hardwareNodes[2].ImageIndex = 2;
+            hardwareNodes[2].Name = "gpu";
+            hardwareNodes[2].SelectedImageIndex = 2;
+            hardwareNodes[2].Text = "Graphics";
+            hardwareNodes[3].ImageIndex = 3;
+            hardwareNodes[3].Name = "mobo";
+            hardwareNodes[3].SelectedImageIndex = 3;
+            hardwareNodes[3].Text = "Motherboard";
+            hardwareNodes[4].ImageIndex = 4;
+            hardwareNodes[4].Name = "disk";
+            hardwareNodes[4].SelectedImageIndex = 4;
+            hardwareNodes[4].Text = "Storage";
+            hardwareNodes[5].ImageIndex = 5;
+            hardwareNodes[5].Name = "inet";
+            hardwareNodes[5].SelectedImageIndex = 5;
+            hardwareNodes[5].Text = "Network Adapters";
+            hardwareNodes[6].ImageIndex = 6;
+            hardwareNodes[6].Name = "audio";
+            hardwareNodes[6].SelectedImageIndex = 6;
+            hardwareNodes[6].Text = "Audio";
+            hardwareNodes[7].ImageIndex = 7;
+            hardwareNodes[7].Name = "dev";
+            hardwareNodes[7].SelectedImageIndex = 7;
+            hardwareNodes[7].Text = "Peripherals";
+            specsTree.Nodes.AddRange(new TreeNode[] {
+            hardwareNodes[0],
+            hardwareNodes[1],
+            hardwareNodes[2],
+            hardwareNodes[3],
+            hardwareNodes[4],
+            hardwareNodes[5],
+            hardwareNodes[6],
+            hardwareNodes[7]});
+            specsTree.Size = new Size(1027, 561);
+            specsTree.TabIndex = 0;
+            specsTree.NodeMouseClick += specsTree_NodeMouseClick;
+            // -- indiciumMenu --
+            indiciumMenu.BackColor = Color.FromArgb(10, 10, 10);
+            indiciumMenu.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            indiciumMenu.ImageScalingSize = new Size(20, 20);
+            indiciumMenu.Items.AddRange(new ToolStripItem[] {
+            toolHWCopy,
+            toolHWGoogle,
+            toolHWDuck});
+            indiciumMenu.Name = "launcherMenu";
+            indiciumMenu.RenderMode = ToolStripRenderMode.System;
+            indiciumMenu.ShowImageMargin = false;
+            indiciumMenu.Size = new Size(223, 76);
+            // -- toolHWCopy --
+            toolHWCopy.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            toolHWCopy.ForeColor = Color.White;
+            toolHWCopy.Name = "toolHWCopy";
+            toolHWCopy.Size = new Size(222, 24);
+            toolHWCopy.Text = "Copy";
+            toolHWCopy.TextDirection = ToolStripTextDirection.Horizontal;
+            toolHWCopy.Click += toolStripMenuItem1_Click;
+            // -- toolHWGoogle --
+            toolHWGoogle.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            toolHWGoogle.ForeColor = Color.White;
+            toolHWGoogle.Name = "toolHWGoogle";
+            toolHWGoogle.Size = new Size(222, 24);
+            toolHWGoogle.Text = "Look up via Google";
+            toolHWGoogle.TextDirection = ToolStripTextDirection.Horizontal;
+            toolHWGoogle.Click += toolStripMenuItem2_Click;
+            // -- toolHWDuck --
+            toolHWDuck.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            toolHWDuck.ForeColor = Color.White;
+            toolHWDuck.Name = "toolHWDuck";
+            toolHWDuck.Size = new Size(222, 24);
+            toolHWDuck.Text = "Look up via DuckDuckGo";
+            toolHWDuck.TextDirection = ToolStripTextDirection.Horizontal;
+            toolHWDuck.Click += toolStripMenuItem3_Click;
+            // -- panel11 --
+            panel11.BorderStyle = BorderStyle.FixedSingle;
+            panel11.Controls.Add(btnCopyHW);
+            panel11.Controls.Add(btnSaveHW);
+            panel11.Controls.Add(hwDetailed);
+            panel11.Dock = DockStyle.Top;
+            panel11.Location = new Point(3, 3);
+            panel11.Name = "panel11";
+            panel11.Size = new Size(1029, 53);
+            panel11.TabIndex = 1;
+            // -- btnCopyHW --
+            btnCopyHW.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            btnCopyHW.BackColor = Color.FromArgb(20, 20, 20);
+            btnCopyHW.Cursor = Cursors.Hand;
+            btnCopyHW.FlatStyle = FlatStyle.Flat;
+            btnCopyHW.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            btnCopyHW.Location = new Point(879, 14);
+            btnCopyHW.Margin = new Padding(2);
+            btnCopyHW.Name = "btnCopyHW";
+            btnCopyHW.Size = new Size(146, 24);
+            btnCopyHW.TabIndex = 163;
+            btnCopyHW.Text = "Copy";
+            btnCopyHW.UseVisualStyleBackColor = false;
+            btnCopyHW.Click += btnCopyHW_Click;
+            // -- btnSaveHW --
+            btnSaveHW.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            btnSaveHW.BackColor = Color.FromArgb(20, 20, 20);
+            btnSaveHW.Cursor = Cursors.Hand;
+            btnSaveHW.FlatStyle = FlatStyle.Flat;
+            btnSaveHW.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            btnSaveHW.Location = new Point(727, 14);
+            btnSaveHW.Margin = new Padding(2);
+            btnSaveHW.Name = "btnSaveHW";
+            btnSaveHW.Size = new Size(146, 24);
+            btnSaveHW.TabIndex = 162;
+            btnSaveHW.Text = "Save";
+            btnSaveHW.UseVisualStyleBackColor = false;
+            btnSaveHW.Click += btnSaveHW_Click;
+            // -- hwDetailed --
+            hwDetailed.AccessibleName = "Detailed View";
+            hwDetailed.AccessibleRole = AccessibleRole.CheckButton;
+            hwDetailed.BackColor = Color.FromArgb(20, 20, 20);
+            hwDetailed.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            hwDetailed.ForeColor = Color.White;
+            hwDetailed.LabelText = "Detailed View";
+            hwDetailed.Location = new Point(5, 5);
+            hwDetailed.Margin = new Padding(6, 6, 6, 6);
+            hwDetailed.Name = "hwDetailed";
+            hwDetailed.Padding = new Padding(11, 3, 6, 3);
+            hwDetailed.Size = new Size(374, 42);
+            hwDetailed.TabIndex = 89;
+            hwDetailed.Tag = "themeable";
+            hwDetailed.ToggleChecked = true;
+            hwDetailed.ToggleClicked += hwDetailed_ToggleClicked;
+            // -- integratorTab --
+            integratorTab.BackColor = Color.FromArgb(20, 20, 20);
+            integratorTab.Controls.Add(synapse);
+            integratorTab.Location = new Point(4, 25);
+            integratorTab.Margin = new Padding(2);
+            integratorTab.Name = "integratorTab";
+            integratorTab.Padding = new Padding(2);
+            integratorTab.Size = new Size(1274, 675);
+            integratorTab.TabIndex = 10;
+            integratorTab.Text = "Integrator";
+            // -- synapse --
+            synapse.Controls.Add(integratorInfoTab);
+            synapse.Controls.Add(tabPage8);
+            synapse.Controls.Add(tabPage9);
+            synapse.Controls.Add(tabPage10);
+            synapse.Controls.Add(tabPage11);
+            synapse.Controls.Add(tabPage4);
+            synapse.Controls.Add(tabPage3);
+            synapse.Dock = DockStyle.Fill;
+            synapse.Location = new Point(2, 2);
+            synapse.Margin = new Padding(0);
+            synapse.Multiline = true;
+            synapse.Name = "synapse";
+            synapse.Padding = new Point(0, 0);
+            synapse.SelectedIndex = 0;
+            synapse.Size = new Size(1031, 618);
+            synapse.SizeMode = TabSizeMode.Fixed;
+            synapse.TabIndex = 0;
+            // -- integratorInfoTab --
+            integratorInfoTab.AutoScroll = true;
+            integratorInfoTab.BackColor = Color.FromArgb(20, 20, 20);
+            integratorInfoTab.Controls.Add(integrator7);
+            integratorInfoTab.Controls.Add(integrator6);
+            integratorInfoTab.Controls.Add(integrator5);
+            integratorInfoTab.Controls.Add(integrator4);
+            integratorInfoTab.Controls.Add(integrator3);
+            integratorInfoTab.Controls.Add(integrator2);
+            integratorInfoTab.Controls.Add(integrator1);
+            integratorInfoTab.Location = new Point(4, 25);
+            integratorInfoTab.Margin = new Padding(2);
+            integratorInfoTab.Name = "integratorInfoTab";
+            integratorInfoTab.Padding = new Padding(2);
+            integratorInfoTab.Size = new Size(1023, 589);
+            integratorInfoTab.TabIndex = 0;
+            integratorInfoTab.Text = "Info";
+            // -- integrator7 --
+            integrator7.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            integrator7.ForeColor = Color.Silver;
+            integrator7.Location = new Point(6, 225);
+            integrator7.Margin = new Padding(2, 0, 2, 0);
+            integrator7.Name = "integrator7";
+            integrator7.Size = new Size(763, 309);
+            integrator7.TabIndex = 10;
+            integrator7.Tag = "";
+            integrator7.Text = resources.GetString("integrator7.Text");
+            // -- integrator6 --
+            integrator6.AutoSize = true;
+            integrator6.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            integrator6.ForeColor = Color.Silver;
+            integrator6.Location = new Point(38, 183);
+            integrator6.Margin = new Padding(2, 0, 2, 0);
+            integrator6.Name = "integrator6";
+            integrator6.Size = new Size(103, 21);
+            integrator6.TabIndex = 9;
+            integrator6.Tag = "";
+            integrator6.Text = "• Commands";
+        }
+
+        // Configure integrator5 through removeAllIIB.
+        private void DesignerPhase12()
+        {
+            // -- integrator5 --
+            integrator5.AutoSize = true;
+            integrator5.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            integrator5.ForeColor = Color.Silver;
+            integrator5.Location = new Point(38, 158);
+            integrator5.Margin = new Padding(2, 0, 2, 0);
+            integrator5.Name = "integrator5";
+            integrator5.Size = new Size(133, 21);
+            integrator5.TabIndex = 8;
+            integrator5.Tag = "";
+            integrator5.Text = "• Files of any kind";
+            // -- integrator4 --
+            integrator4.AutoSize = true;
+            integrator4.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            integrator4.ForeColor = Color.Silver;
+            integrator4.Location = new Point(38, 132);
+            integrator4.Margin = new Padding(2, 0, 2, 0);
+            integrator4.Name = "integrator4";
+            integrator4.Size = new Size(156, 21);
+            integrator4.TabIndex = 7;
+            integrator4.Tag = "";
+            integrator4.Text = "• Web links";
+            // -- integrator3 --
+            integrator3.AutoSize = true;
+            integrator3.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            integrator3.ForeColor = Color.Silver;
+            integrator3.Location = new Point(38, 106);
+            integrator3.Margin = new Padding(2, 0, 2, 0);
+            integrator3.Name = "integrator3";
+            integrator3.Size = new Size(167, 21);
+            integrator3.TabIndex = 6;
+            integrator3.Tag = "";
+            integrator3.Text = "• Folder shortcuts";
+            // -- integrator2 --
+            integrator2.AutoSize = true;
+            integrator2.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            integrator2.ForeColor = Color.Silver;
+            integrator2.Location = new Point(38, 81);
+            integrator2.Margin = new Padding(2, 0, 2, 0);
+            integrator2.Name = "integrator2";
+            integrator2.Size = new Size(117, 21);
+            integrator2.TabIndex = 5;
+            integrator2.Tag = "";
+            integrator2.Text = "• Any program";
+            // -- integrator1 --
+            integrator1.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            integrator1.ForeColor = Color.Silver;
+            integrator1.Location = new Point(6, 10);
+            integrator1.Margin = new Padding(2, 0, 2, 0);
+            integrator1.Name = "integrator1";
+            integrator1.Size = new Size(811, 61);
+            integrator1.TabIndex = 4;
+            integrator1.Tag = "";
+            integrator1.Text = "Put your entries in the desktop menu:\n";
+            // -- tabPage8 --
+            tabPage8.AutoScroll = true;
+            tabPage8.BackColor = Color.FromArgb(20, 20, 20);
+            tabPage8.Controls.Add(btnAddItem);
+            tabPage8.Controls.Add(itemnamegroup);
+            tabPage8.Controls.Add(security);
+            tabPage8.Controls.Add(itemposition);
+            tabPage8.Controls.Add(icontoaddgroup);
+            tabPage8.Controls.Add(itemtoaddgroup);
+            tabPage8.Controls.Add(itemtype);
+            tabPage8.Controls.Add(addItemL);
+            tabPage8.Location = new Point(4, 25);
+            tabPage8.Margin = new Padding(2);
+            tabPage8.Name = "tabPage8";
+            tabPage8.Padding = new Padding(2);
+            tabPage8.Size = new Size(1263, 643);
+            tabPage8.TabIndex = 1;
+            tabPage8.Text = "Add/Modify";
+            // -- btnAddItem --
+            btnAddItem.Cursor = Cursors.Hand;
+            btnAddItem.FlatStyle = FlatStyle.Flat;
+            btnAddItem.Kind = ButtonKind.Primary;
+            btnAddItem.Location = new Point(436, 473);
+            btnAddItem.Margin = new Padding(2);
+            btnAddItem.Name = "btnAddItem";
+            btnAddItem.Size = new Size(202, 31);
+            btnAddItem.TabIndex = 85;
+            btnAddItem.Text = "Add/Modify";
+            btnAddItem.Click += btnAddItem_Click;
+            // -- itemnamegroup --
+            itemnamegroup.Controls.Add(txtItemName);
+            itemnamegroup.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            itemnamegroup.ForeColor = Color.Silver;
+            itemnamegroup.Location = new Point(11, 403);
+            itemnamegroup.Margin = new Padding(2);
+            itemnamegroup.Name = "itemnamegroup";
+            itemnamegroup.Padding = new Padding(2);
+            itemnamegroup.Size = new Size(627, 66);
+            itemnamegroup.TabIndex = 84;
+            itemnamegroup.TabStop = false;
+            itemnamegroup.Text = "Menu label";
+            // -- txtItemName --
+            txtItemName.BackColor = Color.FromArgb(20, 20, 20);
+            txtItemName.BorderStyle = BorderStyle.FixedSingle;
+            txtItemName.ForeColor = Color.White;
+            txtItemName.Location = new Point(11, 26);
+            txtItemName.Margin = new Padding(2);
+            txtItemName.Name = "txtItemName";
+            txtItemName.Size = new Size(476, 29);
+            txtItemName.TabIndex = 82;
+            // -- security --
+            security.Controls.Add(checkShift);
+            security.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            security.ForeColor = Color.Silver;
+            security.Location = new Point(11, 338);
+            security.Margin = new Padding(2);
+            security.Name = "security";
+            security.Padding = new Padding(2);
+            security.Size = new Size(627, 61);
+            security.TabIndex = 83;
+            security.TabStop = false;
+            security.Text = "Security";
+            // -- checkShift --
+            checkShift.AutoSize = true;
+            checkShift.BackColor = Color.FromArgb(20, 20, 20);
+            checkShift.ForeColor = Color.White;
+            checkShift.Location = new Point(11, 26);
+            checkShift.Margin = new Padding(2);
+            checkShift.Name = "checkShift";
+            checkShift.Size = new Size(307, 25);
+            checkShift.TabIndex = 83;
+            checkShift.Text = "Visible only with SHIFT held";
+            checkShift.UseVisualStyleBackColor = false;
+            // -- itemposition --
+            itemposition.Controls.Add(radioTop);
+            itemposition.Controls.Add(radioMiddle);
+            itemposition.Controls.Add(radioBottom);
+            itemposition.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            itemposition.ForeColor = Color.Silver;
+            itemposition.Location = new Point(11, 272);
+            itemposition.Margin = new Padding(2);
+            itemposition.Name = "itemposition";
+            itemposition.Padding = new Padding(2);
+            itemposition.Size = new Size(627, 62);
+            itemposition.TabIndex = 82;
+            itemposition.TabStop = false;
+            itemposition.Text = "Item position";
+            // -- radioTop --
+            radioTop.AutoSize = true;
+            radioTop.BackColor = Color.FromArgb(20, 20, 20);
+            radioTop.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
+            radioTop.ForeColor = Color.White;
+            radioTop.Location = new Point(11, 26);
+            radioTop.Margin = new Padding(2);
+            radioTop.Name = "radioTop";
+            radioTop.Size = new Size(63, 25);
+            radioTop.TabIndex = 83;
+            radioTop.Text = "Top";
+            radioTop.UseVisualStyleBackColor = false;
+            radioTop.CheckedChanged += radioTop_CheckedChanged;
+            // -- radioMiddle --
+            radioMiddle.AutoSize = true;
+            radioMiddle.BackColor = Color.FromArgb(20, 20, 20);
+            radioMiddle.ForeColor = Color.White;
+            radioMiddle.Location = new Point(131, 26);
+            radioMiddle.Margin = new Padding(2);
+            radioMiddle.Name = "radioMiddle";
+            radioMiddle.Size = new Size(88, 25);
+            radioMiddle.TabIndex = 84;
+            radioMiddle.Text = "Middle";
+            radioMiddle.UseVisualStyleBackColor = false;
+            radioMiddle.CheckedChanged += radioMiddle_CheckedChanged;
+            // -- radioBottom --
+            radioBottom.AutoSize = true;
+            radioBottom.BackColor = Color.FromArgb(20, 20, 20);
+            radioBottom.ForeColor = Color.White;
+            radioBottom.Location = new Point(277, 26);
+            radioBottom.Margin = new Padding(2);
+            radioBottom.Name = "radioBottom";
+            radioBottom.Size = new Size(92, 25);
+            radioBottom.TabIndex = 85;
+            radioBottom.Text = "Bottom";
+            radioBottom.UseVisualStyleBackColor = false;
+            radioBottom.CheckedChanged += radioBottom_CheckedChanged;
+            // -- icontoaddgroup --
+            icontoaddgroup.Controls.Add(checkDefaultIcon);
+            icontoaddgroup.Controls.Add(btnBrowseIcon);
+            icontoaddgroup.Controls.Add(txtIcon);
+            icontoaddgroup.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            icontoaddgroup.ForeColor = Color.Silver;
+            icontoaddgroup.Location = new Point(11, 178);
+            icontoaddgroup.Margin = new Padding(2);
+            icontoaddgroup.Name = "icontoaddgroup";
+            icontoaddgroup.Padding = new Padding(2);
+            icontoaddgroup.Size = new Size(627, 90);
+            icontoaddgroup.TabIndex = 81;
+            icontoaddgroup.TabStop = false;
+            icontoaddgroup.Text = "Entry icon";
+            // -- checkDefaultIcon --
+            checkDefaultIcon.AutoSize = true;
+            checkDefaultIcon.BackColor = Color.FromArgb(20, 20, 20);
+            checkDefaultIcon.Font = new Font("Segoe UI Semibold", 12F);
+            checkDefaultIcon.ForeColor = Color.White;
+            checkDefaultIcon.Location = new Point(11, 58);
+            checkDefaultIcon.Margin = new Padding(2);
+            checkDefaultIcon.Name = "checkDefaultIcon";
+            checkDefaultIcon.Size = new Size(176, 25);
+            checkDefaultIcon.TabIndex = 82;
+            checkDefaultIcon.Text = "Use the app icon";
+            checkDefaultIcon.UseVisualStyleBackColor = false;
+            checkDefaultIcon.CheckedChanged += checkDefaultIcon_CheckedChanged;
+            // -- btnBrowseIcon --
+            btnBrowseIcon.Anchor = (AnchorStyles.Bottom | AnchorStyles.Left);
+            btnBrowseIcon.BackColor = Color.FromArgb(20, 20, 20);
+            btnBrowseIcon.Cursor = Cursors.Hand;
+            btnBrowseIcon.Enabled = false;
+            btnBrowseIcon.FlatStyle = FlatStyle.Flat;
+            btnBrowseIcon.Location = new Point(450, 26);
+            btnBrowseIcon.Margin = new Padding(2);
+            btnBrowseIcon.Name = "btnBrowseIcon";
+            btnBrowseIcon.Size = new Size(36, 29);
+            btnBrowseIcon.TabIndex = 82;
+            btnBrowseIcon.Text = "...";
+            btnBrowseIcon.UseVisualStyleBackColor = false;
+            btnBrowseIcon.Click += btnBrowseIcon_Click;
+            // -- txtIcon --
+            txtIcon.BackColor = Color.FromArgb(20, 20, 20);
+            txtIcon.BorderStyle = BorderStyle.FixedSingle;
+            txtIcon.Enabled = false;
+            txtIcon.ForeColor = Color.White;
+            txtIcon.Location = new Point(11, 26);
+            txtIcon.Margin = new Padding(2);
+            txtIcon.Name = "txtIcon";
+            txtIcon.ReadOnly = true;
+            txtIcon.Size = new Size(434, 29);
+            txtIcon.TabIndex = 81;
+            // -- itemtoaddgroup --
+            itemtoaddgroup.Controls.Add(btnBrowseItem);
+            itemtoaddgroup.Controls.Add(txtItem);
+            itemtoaddgroup.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            itemtoaddgroup.ForeColor = Color.Silver;
+            itemtoaddgroup.Location = new Point(11, 107);
+            itemtoaddgroup.Margin = new Padding(2);
+            itemtoaddgroup.Name = "itemtoaddgroup";
+            itemtoaddgroup.Padding = new Padding(2);
+            itemtoaddgroup.Size = new Size(627, 67);
+            itemtoaddgroup.TabIndex = 80;
+            itemtoaddgroup.TabStop = false;
+            itemtoaddgroup.Text = "Program entry";
+            // -- btnBrowseItem --
+            btnBrowseItem.Anchor = (AnchorStyles.Bottom | AnchorStyles.Left);
+            btnBrowseItem.BackColor = Color.FromArgb(20, 20, 20);
+            btnBrowseItem.Cursor = Cursors.Hand;
+            btnBrowseItem.FlatStyle = FlatStyle.Flat;
+            btnBrowseItem.Location = new Point(449, 26);
+            btnBrowseItem.Margin = new Padding(2);
+            btnBrowseItem.Name = "btnBrowseItem";
+            btnBrowseItem.Size = new Size(36, 29);
+            btnBrowseItem.TabIndex = 82;
+            btnBrowseItem.Text = "...";
+            btnBrowseItem.UseVisualStyleBackColor = false;
+            btnBrowseItem.Click += btnBrowseItem_Click;
+            // -- txtItem --
+            txtItem.BackColor = Color.FromArgb(20, 20, 20);
+            txtItem.BorderStyle = BorderStyle.FixedSingle;
+            txtItem.ForeColor = Color.White;
+            txtItem.Location = new Point(11, 26);
+            txtItem.Margin = new Padding(2);
+            txtItem.Name = "txtItem";
+            txtItem.ReadOnly = true;
+            txtItem.Size = new Size(434, 29);
+            txtItem.TabIndex = 81;
+            // -- itemtype --
+            itemtype.Controls.Add(radioCommand);
+            itemtype.Controls.Add(radioProgram);
+            itemtype.Controls.Add(radioFolder);
+            itemtype.Controls.Add(radioLink);
+            itemtype.Controls.Add(radioFile);
+            itemtype.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            itemtype.ForeColor = Color.Silver;
+            itemtype.Location = new Point(11, 40);
+            itemtype.Margin = new Padding(2);
+            itemtype.Name = "itemtype";
+            itemtype.Padding = new Padding(2);
+            itemtype.Size = new Size(627, 63);
+            itemtype.TabIndex = 79;
+            itemtype.TabStop = false;
+            itemtype.Text = "Item Type";
+            // -- radioCommand --
+            radioCommand.AutoSize = true;
+            radioCommand.BackColor = Color.FromArgb(20, 20, 20);
+            radioCommand.ForeColor = Color.White;
+            radioCommand.Location = new Point(481, 26);
+            radioCommand.Margin = new Padding(2);
+            radioCommand.Name = "radioCommand";
+            radioCommand.Size = new Size(111, 25);
+            radioCommand.TabIndex = 84;
+            radioCommand.Text = "Command";
+            radioCommand.UseVisualStyleBackColor = false;
+            radioCommand.CheckedChanged += radioCommand_CheckedChanged;
+            // -- radioProgram --
+            radioProgram.AutoSize = true;
+            radioProgram.BackColor = Color.FromArgb(20, 20, 20);
+            radioProgram.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
+            radioProgram.ForeColor = Color.White;
+            radioProgram.Location = new Point(11, 26);
+            radioProgram.Margin = new Padding(2);
+            radioProgram.Name = "radioProgram";
+            radioProgram.Size = new Size(99, 25);
+            radioProgram.TabIndex = 80;
+            radioProgram.Text = "Program";
+            radioProgram.UseVisualStyleBackColor = false;
+            radioProgram.CheckedChanged += radioProgram_CheckedChanged;
+            // -- radioFolder --
+            radioFolder.AutoSize = true;
+            radioFolder.BackColor = Color.FromArgb(20, 20, 20);
+            radioFolder.ForeColor = Color.White;
+            radioFolder.Location = new Point(139, 26);
+            radioFolder.Margin = new Padding(2);
+            radioFolder.Name = "radioFolder";
+            radioFolder.Size = new Size(83, 25);
+            radioFolder.TabIndex = 81;
+            radioFolder.Text = "Folder";
+            radioFolder.UseVisualStyleBackColor = false;
+            radioFolder.CheckedChanged += radioFolder_CheckedChanged;
+            // -- radioLink --
+            radioLink.AutoSize = true;
+            radioLink.BackColor = Color.FromArgb(20, 20, 20);
+            radioLink.ForeColor = Color.White;
+            radioLink.Location = new Point(254, 26);
+            radioLink.Margin = new Padding(2);
+            radioLink.Name = "radioLink";
+            radioLink.Size = new Size(65, 25);
+            radioLink.TabIndex = 82;
+            radioLink.Text = "Link";
+            radioLink.UseVisualStyleBackColor = false;
+            radioLink.CheckedChanged += radioLink_CheckedChanged;
+            // -- radioFile --
+            radioFile.AutoSize = true;
+            radioFile.BackColor = Color.FromArgb(20, 20, 20);
+            radioFile.ForeColor = Color.White;
+            radioFile.Location = new Point(371, 26);
+            radioFile.Margin = new Padding(2);
+            radioFile.Name = "radioFile";
+            radioFile.Size = new Size(61, 25);
+            radioFile.TabIndex = 83;
+            radioFile.Text = "File";
+            radioFile.UseVisualStyleBackColor = false;
+            radioFile.CheckedChanged += radioFile_CheckedChanged;
+            // -- addItemL --
+            addItemL.AutoSize = true;
+            addItemL.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            addItemL.ForeColor = Color.DodgerBlue;
+            addItemL.Location = new Point(6, 10);
+            addItemL.Margin = new Padding(2, 0, 2, 0);
+            addItemL.Name = "addItemL";
+            addItemL.Size = new Size(219, 28);
+            addItemL.TabIndex = 78;
+            addItemL.Tag = "themeable";
+            addItemL.Text = "New or edited entry";
+            // -- tabPage9 --
+            tabPage9.AutoScroll = true;
+            tabPage9.BackColor = Color.FromArgb(20, 20, 20);
+            tabPage9.Controls.Add(panel5);
+            tabPage9.Controls.Add(refreshIIB);
+            tabPage9.Controls.Add(removeDIB);
+            tabPage9.Controls.Add(removeAllIIB);
+            tabPage9.Controls.Add(removeIntegratorItemsL);
+            tabPage9.Location = new Point(4, 25);
+            tabPage9.Margin = new Padding(2);
+            tabPage9.Name = "tabPage9";
+            tabPage9.Padding = new Padding(2);
+            tabPage9.Size = new Size(1263, 643);
+            tabPage9.TabIndex = 2;
+            tabPage9.Text = "Delete";
+            // -- panel5 --
+            panel5.BorderStyle = BorderStyle.FixedSingle;
+            panel5.Controls.Add(listDesktopItems);
+            panel5.Location = new Point(11, 44);
+            panel5.Margin = new Padding(2);
+            panel5.Name = "panel5";
+            panel5.Size = new Size(293, 435);
+            panel5.TabIndex = 82;
+            // -- listDesktopItems --
+            listDesktopItems.BackColor = Color.FromArgb(20, 20, 20);
+            listDesktopItems.BorderStyle = BorderStyle.None;
+            listDesktopItems.Dock = DockStyle.Fill;
+            listDesktopItems.DrawMode = DrawMode.OwnerDrawVariable;
+            listDesktopItems.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            listDesktopItems.ForeColor = Color.White;
+            listDesktopItems.FormattingEnabled = true;
+            listDesktopItems.HorizontalScrollbar = true;
+            listDesktopItems.ItemHeight = 21;
+            listDesktopItems.Location = new Point(0, 0);
+            listDesktopItems.Margin = new Padding(2);
+            listDesktopItems.Name = "listDesktopItems";
+            listDesktopItems.Size = new Size(291, 433);
+            listDesktopItems.TabIndex = 78;
+            // -- refreshIIB --
+            refreshIIB.Cursor = Cursors.Hand;
+            refreshIIB.FlatStyle = FlatStyle.Flat;
+            refreshIIB.Location = new Point(308, 80);
+            refreshIIB.Margin = new Padding(2);
+            refreshIIB.Name = "refreshIIB";
+            refreshIIB.Size = new Size(185, 31);
+            refreshIIB.TabIndex = 81;
+            refreshIIB.Text = "Refresh";
+            refreshIIB.Click += button60_Click;
+            // -- removeDIB --
+            removeDIB.Cursor = Cursors.Hand;
+            removeDIB.FlatStyle = FlatStyle.Flat;
+            removeDIB.Location = new Point(308, 45);
+            removeDIB.Margin = new Padding(2);
+            removeDIB.Name = "removeDIB";
+            removeDIB.Size = new Size(185, 31);
+            removeDIB.TabIndex = 80;
+            removeDIB.Text = "Delete";
+            removeDIB.Click += button61_Click;
+            // -- removeAllIIB --
+            removeAllIIB.Cursor = Cursors.Hand;
+            removeAllIIB.FlatStyle = FlatStyle.Flat;
+            removeAllIIB.Location = new Point(308, 115);
+            removeAllIIB.Margin = new Padding(2);
+            removeAllIIB.Name = "removeAllIIB";
+            removeAllIIB.Size = new Size(185, 31);
+            removeAllIIB.TabIndex = 79;
+            removeAllIIB.Text = "Delete all";
+            removeAllIIB.Click += button62_Click;
+        }
+
+        // Configure removeIntegratorItemsL through tabPage3.
+        private void DesignerPhase13()
+        {
+            // -- removeIntegratorItemsL --
+            removeIntegratorItemsL.AutoSize = true;
+            removeIntegratorItemsL.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            removeIntegratorItemsL.ForeColor = Color.DodgerBlue;
+            removeIntegratorItemsL.Location = new Point(6, 10);
+            removeIntegratorItemsL.Margin = new Padding(2, 0, 2, 0);
+            removeIntegratorItemsL.Name = "removeIntegratorItemsL";
+            removeIntegratorItemsL.Size = new Size(300, 28);
+            removeIntegratorItemsL.TabIndex = 77;
+            removeIntegratorItemsL.Tag = "themeable";
+            removeIntegratorItemsL.Text = "Clear current desktop entries";
+            // -- tabPage10 --
+            tabPage10.AutoScroll = true;
+            tabPage10.BackColor = Color.FromArgb(20, 20, 20);
+            tabPage10.Controls.Add(WAB);
+            tabPage10.Controls.Add(AddCMDB);
+            tabPage10.Controls.Add(AddOwnerB);
+            tabPage10.Controls.Add(DSB);
+            tabPage10.Controls.Add(SSB);
+            tabPage10.Controls.Add(STB);
+            tabPage10.Controls.Add(PMB);
+            tabPage10.Controls.Add(readyMenusL);
+            tabPage10.Location = new Point(4, 25);
+            tabPage10.Margin = new Padding(2);
+            tabPage10.Name = "tabPage10";
+            tabPage10.Padding = new Padding(2);
+            tabPage10.Size = new Size(1263, 643);
+            tabPage10.TabIndex = 3;
+            tabPage10.Text = "Ready Menus";
+            // -- WAB --
+            WAB.AccessibleName = "Add \"Windows Apps\"";
+            WAB.AccessibleRole = AccessibleRole.CheckButton;
+            WAB.BackColor = Color.FromArgb(20, 20, 20);
+            WAB.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            WAB.ForeColor = Color.White;
+            WAB.LabelText = "Add \"Windows Apps\"";
+            WAB.Location = new Point(32, 153);
+            WAB.Margin = new Padding(6, 6, 6, 6);
+            WAB.Name = "WAB";
+            WAB.Padding = new Padding(11, 3, 6, 3);
+            WAB.Size = new Size(374, 42);
+            WAB.TabIndex = 95;
+            WAB.Tag = "themeable";
+            WAB.ToggleChecked = false;
+            // -- AddCMDB --
+            AddCMDB.AccessibleName = "Add \"Open with CMD\"";
+            AddCMDB.AccessibleRole = AccessibleRole.CheckButton;
+            AddCMDB.BackColor = Color.FromArgb(20, 20, 20);
+            AddCMDB.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            AddCMDB.ForeColor = Color.White;
+            AddCMDB.LabelText = "Add \"Open with CMD\"";
+            AddCMDB.Location = new Point(32, 358);
+            AddCMDB.Margin = new Padding(6, 6, 6, 6);
+            AddCMDB.Name = "AddCMDB";
+            AddCMDB.Padding = new Padding(11, 3, 6, 3);
+            AddCMDB.Size = new Size(374, 42);
+            AddCMDB.TabIndex = 94;
+            AddCMDB.Tag = "themeable";
+            AddCMDB.ToggleChecked = false;
+            // -- AddOwnerB --
+            AddOwnerB.AccessibleName = "Add \"Take Ownership\"";
+            AddOwnerB.AccessibleRole = AccessibleRole.CheckButton;
+            AddOwnerB.BackColor = Color.FromArgb(20, 20, 20);
+            AddOwnerB.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            AddOwnerB.ForeColor = Color.White;
+            AddOwnerB.LabelText = "Add \"Take Ownership\"";
+            AddOwnerB.Location = new Point(32, 311);
+            AddOwnerB.Margin = new Padding(6, 6, 6, 6);
+            AddOwnerB.Name = "AddOwnerB";
+            AddOwnerB.Padding = new Padding(11, 3, 6, 3);
+            AddOwnerB.Size = new Size(374, 42);
+            AddOwnerB.TabIndex = 93;
+            AddOwnerB.Tag = "themeable";
+            AddOwnerB.ToggleChecked = false;
+            // -- DSB --
+            DSB.AccessibleName = "Add \"Desktop Shortcuts\"";
+            DSB.AccessibleRole = AccessibleRole.CheckButton;
+            DSB.BackColor = Color.FromArgb(20, 20, 20);
+            DSB.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            DSB.ForeColor = Color.White;
+            DSB.LabelText = "Add \"Desktop Shortcuts\"";
+            DSB.Location = new Point(32, 246);
+            DSB.Margin = new Padding(6, 6, 6, 6);
+            DSB.Name = "DSB";
+            DSB.Padding = new Padding(11, 3, 6, 3);
+            DSB.Size = new Size(374, 42);
+            DSB.TabIndex = 92;
+            DSB.Tag = "themeable";
+            DSB.ToggleChecked = false;
+            // -- SSB --
+            SSB.AccessibleName = "Add \"System Shortcuts\"";
+            SSB.AccessibleRole = AccessibleRole.CheckButton;
+            SSB.BackColor = Color.FromArgb(20, 20, 20);
+            SSB.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            SSB.ForeColor = Color.White;
+            SSB.LabelText = "Add \"System Shortcuts\"";
+            SSB.Location = new Point(32, 199);
+            SSB.Margin = new Padding(6, 6, 6, 6);
+            SSB.Name = "SSB";
+            SSB.Padding = new Padding(11, 3, 6, 3);
+            SSB.Size = new Size(374, 42);
+            SSB.TabIndex = 91;
+            SSB.Tag = "themeable";
+            SSB.ToggleChecked = false;
+            // -- STB --
+            STB.AccessibleName = "Add \"System Tools\"";
+            STB.AccessibleRole = AccessibleRole.CheckButton;
+            STB.BackColor = Color.FromArgb(20, 20, 20);
+            STB.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            STB.ForeColor = Color.White;
+            STB.LabelText = "Add \"System Tools\"";
+            STB.Location = new Point(32, 106);
+            STB.Margin = new Padding(6, 6, 6, 6);
+            STB.Name = "STB";
+            STB.Padding = new Padding(11, 3, 6, 3);
+            STB.Size = new Size(374, 42);
+            STB.TabIndex = 90;
+            STB.Tag = "themeable";
+            STB.ToggleChecked = false;
+            // -- PMB --
+            PMB.AccessibleName = "Add \"Power Menu\"";
+            PMB.AccessibleRole = AccessibleRole.CheckButton;
+            PMB.BackColor = Color.FromArgb(20, 20, 20);
+            PMB.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            PMB.ForeColor = Color.White;
+            PMB.LabelText = "Add \"Power Menu\"";
+            PMB.Location = new Point(32, 60);
+            PMB.Margin = new Padding(6, 6, 6, 6);
+            PMB.Name = "PMB";
+            PMB.Padding = new Padding(11, 3, 6, 3);
+            PMB.Size = new Size(374, 42);
+            PMB.TabIndex = 89;
+            PMB.Tag = "themeable";
+            PMB.ToggleChecked = false;
+            // -- readyMenusL --
+            readyMenusL.AutoSize = true;
+            readyMenusL.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            readyMenusL.ForeColor = Color.DodgerBlue;
+            readyMenusL.Location = new Point(6, 10);
+            readyMenusL.Margin = new Padding(2, 0, 2, 0);
+            readyMenusL.Name = "readyMenusL";
+            readyMenusL.Size = new Size(232, 28);
+            readyMenusL.TabIndex = 76;
+            readyMenusL.Tag = "themeable";
+            readyMenusL.Text = "Insert ready-made menus";
+            // -- tabPage11 --
+            tabPage11.AutoScroll = true;
+            tabPage11.BackColor = Color.FromArgb(20, 20, 20);
+            tabPage11.Controls.Add(panel6);
+            tabPage11.Controls.Add(removeCCB);
+            tabPage11.Controls.Add(refreshCCB);
+            tabPage11.Controls.Add(removeCCL);
+            tabPage11.Controls.Add(btnCreateCustomCommand);
+            tabPage11.Controls.Add(button48);
+            tabPage11.Controls.Add(txtRunKeyword);
+            tabPage11.Controls.Add(ccKeywordL);
+            tabPage11.Controls.Add(txtRunFile);
+            tabPage11.Controls.Add(ccFileL);
+            tabPage11.Controls.Add(ccL);
+            tabPage11.Location = new Point(4, 25);
+            tabPage11.Margin = new Padding(2);
+            tabPage11.Name = "tabPage11";
+            tabPage11.Padding = new Padding(2);
+            tabPage11.Size = new Size(1263, 643);
+            tabPage11.TabIndex = 4;
+            tabPage11.Text = "Run Dialog";
+            // -- panel6 --
+            panel6.BorderStyle = BorderStyle.FixedSingle;
+            panel6.Controls.Add(listCustomCommands);
+            panel6.Location = new Point(11, 210);
+            panel6.Margin = new Padding(2);
+            panel6.Name = "panel6";
+            panel6.Size = new Size(271, 313);
+            panel6.TabIndex = 84;
+            // -- listCustomCommands --
+            listCustomCommands.BackColor = Color.FromArgb(20, 20, 20);
+            listCustomCommands.BorderStyle = BorderStyle.None;
+            listCustomCommands.Dock = DockStyle.Fill;
+            listCustomCommands.DrawMode = DrawMode.OwnerDrawVariable;
+            listCustomCommands.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            listCustomCommands.ForeColor = Color.White;
+            listCustomCommands.FormattingEnabled = true;
+            listCustomCommands.HorizontalScrollbar = true;
+            listCustomCommands.ItemHeight = 21;
+            listCustomCommands.Location = new Point(0, 0);
+            listCustomCommands.Margin = new Padding(2);
+            listCustomCommands.Name = "listCustomCommands";
+            listCustomCommands.Size = new Size(269, 311);
+            listCustomCommands.TabIndex = 79;
+            // -- removeCCB --
+            removeCCB.Cursor = Cursors.Hand;
+            removeCCB.FlatStyle = FlatStyle.Flat;
+            removeCCB.Location = new Point(286, 210);
+            removeCCB.Margin = new Padding(2);
+            removeCCB.Name = "removeCCB";
+            removeCCB.Size = new Size(162, 27);
+            removeCCB.TabIndex = 82;
+            removeCCB.Text = "Delete";
+            removeCCB.Click += button26_Click;
+            // -- refreshCCB --
+            refreshCCB.Cursor = Cursors.Hand;
+            refreshCCB.FlatStyle = FlatStyle.Flat;
+            refreshCCB.Location = new Point(286, 241);
+            refreshCCB.Margin = new Padding(2);
+            refreshCCB.Name = "refreshCCB";
+            refreshCCB.Size = new Size(162, 27);
+            refreshCCB.TabIndex = 81;
+            refreshCCB.Text = "Refresh";
+            refreshCCB.Click += button8_Click;
+            // -- removeCCL --
+            removeCCL.AutoSize = true;
+            removeCCL.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            removeCCL.ForeColor = Color.DodgerBlue;
+            removeCCL.Location = new Point(6, 173);
+            removeCCL.Margin = new Padding(2, 0, 2, 0);
+            removeCCL.Name = "removeCCL";
+            removeCCL.Size = new Size(254, 28);
+            removeCCL.TabIndex = 80;
+            removeCCL.Tag = "themeable";
+            removeCCL.Text = "Clear current commands";
+            // -- btnCreateCustomCommand --
+            btnCreateCustomCommand.Cursor = Cursors.Hand;
+            btnCreateCustomCommand.FlatStyle = FlatStyle.Flat;
+            btnCreateCustomCommand.Kind = ButtonKind.Primary;
+            btnCreateCustomCommand.Location = new Point(299, 130);
+            btnCreateCustomCommand.Margin = new Padding(2);
+            btnCreateCustomCommand.Name = "btnCreateCustomCommand";
+            btnCreateCustomCommand.Size = new Size(149, 29);
+            btnCreateCustomCommand.TabIndex = 60;
+            btnCreateCustomCommand.Text = "Create";
+            btnCreateCustomCommand.Click += button50_Click;
+            // -- button48 --
+            button48.Cursor = Cursors.Hand;
+            button48.FlatStyle = FlatStyle.Flat;
+            button48.Location = new Point(396, 75);
+            button48.Margin = new Padding(2);
+            button48.Name = "button48";
+            button48.Size = new Size(52, 29);
+            button48.TabIndex = 58;
+            button48.Text = "...";
+            button48.Click += button48_Click;
+            // -- txtRunKeyword --
+            txtRunKeyword.BackColor = Color.FromArgb(20, 20, 20);
+            txtRunKeyword.BorderStyle = BorderStyle.FixedSingle;
+            txtRunKeyword.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtRunKeyword.ForeColor = Color.White;
+            txtRunKeyword.Location = new Point(11, 130);
+            txtRunKeyword.Margin = new Padding(2);
+            txtRunKeyword.Name = "txtRunKeyword";
+            txtRunKeyword.Size = new Size(284, 29);
+            txtRunKeyword.TabIndex = 9;
+            // -- ccKeywordL --
+            ccKeywordL.AutoSize = true;
+            ccKeywordL.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            ccKeywordL.ForeColor = Color.Silver;
+            ccKeywordL.Location = new Point(7, 105);
+            ccKeywordL.Margin = new Padding(2, 0, 2, 0);
+            ccKeywordL.Name = "ccKeywordL";
+            ccKeywordL.Size = new Size(79, 21);
+            ccKeywordL.TabIndex = 8;
+            ccKeywordL.Text = "keyword";
+            // -- txtRunFile --
+            txtRunFile.BackColor = Color.FromArgb(20, 20, 20);
+            txtRunFile.BorderStyle = BorderStyle.FixedSingle;
+            txtRunFile.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtRunFile.ForeColor = Color.White;
+            txtRunFile.Location = new Point(11, 75);
+            txtRunFile.Margin = new Padding(2);
+            txtRunFile.Name = "txtRunFile";
+            txtRunFile.ReadOnly = true;
+            txtRunFile.Size = new Size(381, 29);
+            txtRunFile.TabIndex = 7;
+            // -- ccFileL --
+            ccFileL.AutoSize = true;
+            ccFileL.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            ccFileL.ForeColor = Color.Silver;
+            ccFileL.Location = new Point(7, 50);
+            ccFileL.Margin = new Padding(2, 0, 2, 0);
+            ccFileL.Name = "ccFileL";
+            ccFileL.Size = new Size(102, 21);
+            ccFileL.TabIndex = 6;
+            ccFileL.Text = "File location";
+            // -- ccL --
+            ccL.AutoSize = true;
+            ccL.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            ccL.ForeColor = Color.DodgerBlue;
+            ccL.Location = new Point(6, 10);
+            ccL.Margin = new Padding(2, 0, 2, 0);
+            ccL.Name = "ccL";
+            ccL.Size = new Size(298, 28);
+            ccL.TabIndex = 5;
+            ccL.Tag = "themeable";
+            ccL.Text = "Your own Run keywords";
+            // -- tabPage4 --
+            tabPage4.AutoScroll = true;
+            tabPage4.BackColor = Color.FromArgb(20, 20, 20);
+            tabPage4.Controls.Add(panel15);
+            tabPage4.Controls.Add(button1);
+            tabPage4.Controls.Add(button2);
+            tabPage4.Controls.Add(label21);
+            tabPage4.Controls.Add(button3);
+            tabPage4.Controls.Add(txtSysVar);
+            tabPage4.Controls.Add(label23);
+            tabPage4.Controls.Add(label24);
+            tabPage4.Location = new Point(4, 25);
+            tabPage4.Margin = new Padding(2);
+            tabPage4.Name = "tabPage4";
+            tabPage4.Padding = new Padding(2);
+            tabPage4.Size = new Size(1263, 643);
+            tabPage4.TabIndex = 6;
+            tabPage4.Text = "System Variables";
+            // -- panel15 --
+            panel15.BorderStyle = BorderStyle.FixedSingle;
+            panel15.Controls.Add(listSystemVariables);
+            panel15.Location = new Point(11, 169);
+            panel15.Margin = new Padding(2);
+            panel15.Name = "panel15";
+            panel15.Size = new Size(624, 313);
+            panel15.TabIndex = 84;
+            // -- listSystemVariables --
+            listSystemVariables.BackColor = Color.FromArgb(20, 20, 20);
+            listSystemVariables.BorderStyle = BorderStyle.None;
+            listSystemVariables.Dock = DockStyle.Fill;
+            listSystemVariables.DrawMode = DrawMode.OwnerDrawVariable;
+            listSystemVariables.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            listSystemVariables.ForeColor = Color.White;
+            listSystemVariables.FormattingEnabled = true;
+            listSystemVariables.HorizontalScrollbar = true;
+            listSystemVariables.ItemHeight = 21;
+            listSystemVariables.Location = new Point(0, 0);
+            listSystemVariables.Margin = new Padding(2);
+            listSystemVariables.Name = "listSystemVariables";
+            listSystemVariables.Size = new Size(622, 311);
+            listSystemVariables.TabIndex = 79;
+            // -- button1 --
+            button1.Cursor = Cursors.Hand;
+            button1.FlatStyle = FlatStyle.Flat;
+            button1.Location = new Point(307, 486);
+            button1.Margin = new Padding(2);
+            button1.Name = "button1";
+            button1.Size = new Size(162, 27);
+            button1.TabIndex = 82;
+            button1.Text = "Delete";
+            button1.Click += button1_Click;
+            // -- button2 --
+            button2.Cursor = Cursors.Hand;
+            button2.FlatStyle = FlatStyle.Flat;
+            button2.Location = new Point(473, 486);
+            button2.Margin = new Padding(2);
+            button2.Name = "button2";
+            button2.Size = new Size(162, 27);
+            button2.TabIndex = 81;
+            button2.Text = "Refresh";
+            button2.Click += button2_Click;
+            // -- label21 --
+            label21.AutoSize = true;
+            label21.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label21.ForeColor = Color.DodgerBlue;
+            label21.Location = new Point(6, 132);
+            label21.Margin = new Padding(2, 0, 2, 0);
+            label21.Name = "label21";
+            label21.Size = new Size(165, 28);
+            label21.TabIndex = 80;
+            label21.Tag = "themeable";
+            label21.Text = "System Variables";
+            // -- button3 --
+            button3.Cursor = Cursors.Hand;
+            button3.FlatStyle = FlatStyle.Flat;
+            button3.Location = new Point(473, 75);
+            button3.Margin = new Padding(2);
+            button3.Name = "button3";
+            button3.Size = new Size(162, 29);
+            button3.TabIndex = 60;
+            button3.Text = "Add";
+            button3.Click += button3_Click;
+            // -- txtSysVar --
+            txtSysVar.BackColor = Color.FromArgb(20, 20, 20);
+            txtSysVar.BorderStyle = BorderStyle.FixedSingle;
+            txtSysVar.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtSysVar.ForeColor = Color.White;
+            txtSysVar.Location = new Point(11, 75);
+            txtSysVar.Margin = new Padding(2);
+            txtSysVar.Name = "txtSysVar";
+            txtSysVar.Size = new Size(458, 29);
+            txtSysVar.TabIndex = 7;
+            // -- label23 --
+            label23.AutoSize = true;
+            label23.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label23.ForeColor = Color.Silver;
+            label23.Location = new Point(7, 50);
+            label23.Margin = new Padding(2, 0, 2, 0);
+            label23.Name = "label23";
+            label23.Size = new Size(200, 21);
+            label23.TabIndex = 6;
+            label23.Text = "New system-variable path:";
+            // -- label24 --
+            label24.AutoSize = true;
+            label24.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label24.ForeColor = Color.DodgerBlue;
+            label24.Location = new Point(6, 10);
+            label24.Margin = new Padding(2, 0, 2, 0);
+            label24.Name = "label24";
+            label24.Size = new Size(225, 28);
+            label24.TabIndex = 5;
+            label24.Tag = "themeable";
+            label24.Text = "Editor for system variables";
+            // -- tabPage3 --
+            tabPage3.AutoScroll = true;
+            tabPage3.BackColor = Color.FromArgb(20, 20, 20);
+            tabPage3.Controls.Add(lblFontsNumber);
+            tabPage3.Controls.Add(lblFontsCount);
+            tabPage3.Controls.Add(txtSearchFonts);
+            tabPage3.Controls.Add(btnRestoreFont);
+            tabPage3.Controls.Add(btnSetGlobalFont);
+            tabPage3.Controls.Add(lblCurrentFont);
+            tabPage3.Controls.Add(label11);
+            tabPage3.Controls.Add(btnRefreshFonts);
+            tabPage3.Controls.Add(panel8);
+            tabPage3.Controls.Add(fontSetTitle);
+            tabPage3.Location = new Point(4, 25);
+            tabPage3.Name = "tabPage3";
+            tabPage3.Size = new Size(1263, 643);
+            tabPage3.TabIndex = 5;
+            tabPage3.Text = "Fonts";
+        }
+
+        // Configure lblFontsNumber through tpanel.
+        private void DesignerPhase14(ComponentResourceManager resources)
+        {
+            // -- lblFontsNumber --
+            lblFontsNumber.AutoSize = true;
+            lblFontsNumber.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            lblFontsNumber.ForeColor = Color.DodgerBlue;
+            lblFontsNumber.Location = new Point(8, 502);
+            lblFontsNumber.Margin = new Padding(2, 0, 2, 0);
+            lblFontsNumber.Name = "lblFontsNumber";
+            lblFontsNumber.Size = new Size(16, 21);
+            lblFontsNumber.TabIndex = 93;
+            lblFontsNumber.Tag = "themeable";
+            lblFontsNumber.Text = "-";
+            // -- lblFontsCount --
+            lblFontsCount.AutoSize = true;
+            lblFontsCount.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            lblFontsCount.ForeColor = Color.Silver;
+            lblFontsCount.Location = new Point(8, 481);
+            lblFontsCount.Margin = new Padding(2, 0, 2, 0);
+            lblFontsCount.Name = "lblFontsCount";
+            lblFontsCount.Size = new Size(122, 21);
+            lblFontsCount.TabIndex = 92;
+            lblFontsCount.Tag = "";
+            lblFontsCount.Text = "Available fonts:";
+            // -- txtSearchFonts --
+            txtSearchFonts.BackColor = Color.FromArgb(20, 20, 20);
+            txtSearchFonts.BorderStyle = BorderStyle.FixedSingle;
+            txtSearchFonts.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtSearchFonts.ForeColor = Color.White;
+            txtSearchFonts.Location = new Point(11, 127);
+            txtSearchFonts.Margin = new Padding(2);
+            txtSearchFonts.Name = "txtSearchFonts";
+            txtSearchFonts.Size = new Size(271, 29);
+            txtSearchFonts.TabIndex = 91;
+            txtSearchFonts.TextChanged += txtSearchFonts_TextChanged;
+            // -- btnRestoreFont --
+            btnRestoreFont.Cursor = Cursors.Hand;
+            btnRestoreFont.FlatStyle = FlatStyle.Flat;
+            btnRestoreFont.Location = new Point(286, 445);
+            btnRestoreFont.Margin = new Padding(2);
+            btnRestoreFont.Name = "btnRestoreFont";
+            btnRestoreFont.Size = new Size(215, 27);
+            btnRestoreFont.TabIndex = 90;
+            btnRestoreFont.Text = "Restore default";
+            btnRestoreFont.Click += btnRestoreFont_Click;
+            // -- btnSetGlobalFont --
+            btnSetGlobalFont.Cursor = Cursors.Hand;
+            btnSetGlobalFont.FlatStyle = FlatStyle.Flat;
+            btnSetGlobalFont.Kind = ButtonKind.Primary;
+            btnSetGlobalFont.Location = new Point(286, 161);
+            btnSetGlobalFont.Margin = new Padding(2);
+            btnSetGlobalFont.Name = "btnSetGlobalFont";
+            btnSetGlobalFont.Size = new Size(215, 27);
+            btnSetGlobalFont.TabIndex = 89;
+            btnSetGlobalFont.Text = "Make default";
+            btnSetGlobalFont.Click += btnSetGlobalFont_Click;
+            // -- lblCurrentFont --
+            lblCurrentFont.AutoSize = true;
+            lblCurrentFont.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            lblCurrentFont.ForeColor = Color.DodgerBlue;
+            lblCurrentFont.Location = new Point(8, 75);
+            lblCurrentFont.Margin = new Padding(2, 0, 2, 0);
+            lblCurrentFont.Name = "lblCurrentFont";
+            lblCurrentFont.Size = new Size(16, 21);
+            lblCurrentFont.TabIndex = 88;
+            lblCurrentFont.Tag = "themeable";
+            lblCurrentFont.Text = "-";
+            // -- label11 --
+            label11.AutoSize = true;
+            label11.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label11.ForeColor = Color.Silver;
+            label11.Location = new Point(8, 54);
+            label11.Margin = new Padding(2, 0, 2, 0);
+            label11.Name = "label11";
+            label11.Size = new Size(104, 21);
+            label11.TabIndex = 87;
+            label11.Tag = "";
+            label11.Text = "Current font:";
+            // -- btnRefreshFonts --
+            btnRefreshFonts.Cursor = Cursors.Hand;
+            btnRefreshFonts.FlatStyle = FlatStyle.Flat;
+            btnRefreshFonts.Location = new Point(286, 128);
+            btnRefreshFonts.Margin = new Padding(2);
+            btnRefreshFonts.Name = "btnRefreshFonts";
+            btnRefreshFonts.Size = new Size(215, 27);
+            btnRefreshFonts.TabIndex = 86;
+            btnRefreshFonts.Text = "Refresh";
+            btnRefreshFonts.Click += btnRefreshFonts_Click;
+            // -- panel8 --
+            panel8.BorderStyle = BorderStyle.FixedSingle;
+            panel8.Controls.Add(listFonts);
+            panel8.Location = new Point(11, 160);
+            panel8.Margin = new Padding(2);
+            panel8.Name = "panel8";
+            panel8.Size = new Size(271, 313);
+            panel8.TabIndex = 85;
+            // -- listFonts --
+            listFonts.BackColor = Color.FromArgb(20, 20, 20);
+            listFonts.BorderStyle = BorderStyle.None;
+            listFonts.Dock = DockStyle.Fill;
+            listFonts.DrawMode = DrawMode.OwnerDrawVariable;
+            listFonts.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            listFonts.ForeColor = Color.White;
+            listFonts.FormattingEnabled = true;
+            listFonts.HorizontalScrollbar = true;
+            listFonts.ItemHeight = 21;
+            listFonts.Location = new Point(0, 0);
+            listFonts.Margin = new Padding(2);
+            listFonts.Name = "listFonts";
+            listFonts.Size = new Size(269, 311);
+            listFonts.TabIndex = 79;
+            // -- fontSetTitle --
+            fontSetTitle.AutoSize = true;
+            fontSetTitle.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            fontSetTitle.ForeColor = Color.DodgerBlue;
+            fontSetTitle.Location = new Point(6, 10);
+            fontSetTitle.Margin = new Padding(2, 0, 2, 0);
+            fontSetTitle.Name = "fontSetTitle";
+            fontSetTitle.Size = new Size(436, 28);
+            fontSetTitle.TabIndex = 6;
+            fontSetTitle.Tag = "themeable";
+            fontSetTitle.Text = "Make a favourite font the Windows default";
+            // -- optionsTab --
+            optionsTab.AutoScroll = true;
+            optionsTab.BackColor = Color.FromArgb(20, 20, 20);
+            optionsTab.Controls.Add(linkLabel7);
+            optionsTab.Controls.Add(pictureBox7);
+            optionsTab.Controls.Add(linkLabel6);
+            optionsTab.Controls.Add(linkLabel4);
+            optionsTab.Controls.Add(pictureBox6);
+            optionsTab.Controls.Add(pictureBox5);
+            optionsTab.Controls.Add(pictureBox3);
+            optionsTab.Controls.Add(linkLabel3);
+            optionsTab.Controls.Add(pictureBox17);
+            optionsTab.Controls.Add(linkLabel2);
+            optionsTab.Controls.Add(pictureBox14);
+            optionsTab.Controls.Add(pictureBox13);
+            optionsTab.Controls.Add(pictureBox12);
+            optionsTab.Controls.Add(linkLabel1);
+            optionsTab.Controls.Add(pictureBox85);
+            optionsTab.Controls.Add(panel9);
+            optionsTab.Controls.Add(languagesL);
+            optionsTab.Controls.Add(linkLabel5);
+            optionsTab.Controls.Add(l2);
+            optionsTab.Controls.Add(optionsLayout);
+            optionsTab.Location = new Point(4, 25);
+            optionsTab.Margin = new Padding(2);
+            optionsTab.Name = "optionsTab";
+            optionsTab.Padding = new Padding(0, 0, 0, 13);
+            optionsTab.Size = new Size(1274, 675);
+            optionsTab.TabIndex = 6;
+            optionsTab.Text = "Options";
+            // -- linkLabel7 --
+            linkLabel7.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            linkLabel7.AutoSize = true;
+            linkLabel7.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkLabel7.ForeColor = Color.DodgerBlue;
+            linkLabel7.LinkColor = Color.DodgerBlue;
+            linkLabel7.Location = new Point(1131, 494);
+            linkLabel7.Margin = new Padding(2, 0, 2, 0);
+            linkLabel7.Name = "linkLabel7";
+            linkLabel7.Size = new Size(98, 21);
+            linkLabel7.TabIndex = 107;
+            linkLabel7.TabStop = true;
+            linkLabel7.Tag = "themeable";
+            linkLabel7.Text = "FAQs && help";
+            linkLabel7.LinkClicked += linkLabel7_LinkClicked;
+            // -- pictureBox7 --
+            pictureBox7.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            pictureBox7.ErrorImage = null;
+            pictureBox7.Image = (Image)resources.GetObject("pictureBox7.Image");
+            pictureBox7.Location = new Point(1236, 494);
+            pictureBox7.Name = "pictureBox7";
+            pictureBox7.Size = new Size(24, 24);
+            pictureBox7.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox7.TabIndex = 106;
+            pictureBox7.TabStop = false;
+            // -- linkLabel6 --
+            linkLabel6.Anchor = (AnchorStyles.Bottom | AnchorStyles.Left);
+            linkLabel6.AutoSize = true;
+            linkLabel6.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkLabel6.ForeColor = Color.DodgerBlue;
+            linkLabel6.LinkColor = Color.DodgerBlue;
+            linkLabel6.Location = new Point(38, 642);
+            linkLabel6.Margin = new Padding(2, 0, 2, 0);
+            linkLabel6.Name = "linkLabel6";
+            linkLabel6.Size = new Size(139, 21);
+            linkLabel6.TabIndex = 102;
+            linkLabel6.TabStop = true;
+            linkLabel6.Tag = "themeable";
+            linkLabel6.Text = "Request a feature";
+            linkLabel6.LinkClicked += linkLabel6_LinkClicked;
+            // -- linkLabel4 --
+            linkLabel4.Anchor = (AnchorStyles.Bottom | AnchorStyles.Left);
+            linkLabel4.AutoSize = true;
+            linkLabel4.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkLabel4.ForeColor = Color.DodgerBlue;
+            linkLabel4.LinkColor = Color.DodgerBlue;
+            linkLabel4.Location = new Point(38, 616);
+            linkLabel4.Margin = new Padding(2, 0, 2, 0);
+            linkLabel4.Name = "linkLabel4";
+            linkLabel4.Size = new Size(106, 21);
+            linkLabel4.TabIndex = 101;
+            linkLabel4.TabStop = true;
+            linkLabel4.Tag = "themeable";
+            linkLabel4.Text = "Report a bug";
+            linkLabel4.LinkClicked += linkLabel4_LinkClicked_1;
+            // -- pictureBox6 --
+            pictureBox6.Anchor = (AnchorStyles.Bottom | AnchorStyles.Left);
+            pictureBox6.ErrorImage = null;
+            pictureBox6.Image = (Image)resources.GetObject("pictureBox6.Image");
+            pictureBox6.Location = new Point(13, 642);
+            pictureBox6.Name = "pictureBox6";
+            pictureBox6.Size = new Size(20, 20);
+            pictureBox6.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox6.TabIndex = 100;
+            pictureBox6.TabStop = false;
+            // -- pictureBox5 --
+            pictureBox5.Anchor = (AnchorStyles.Bottom | AnchorStyles.Left);
+            pictureBox5.ErrorImage = null;
+            pictureBox5.Image = (Image)resources.GetObject("pictureBox5.Image");
+            pictureBox5.Location = new Point(13, 616);
+            pictureBox5.Name = "pictureBox5";
+            pictureBox5.Size = new Size(20, 20);
+            pictureBox5.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox5.TabIndex = 99;
+            pictureBox5.TabStop = false;
+            // -- pictureBox3 --
+            pictureBox3.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            pictureBox3.ErrorImage = null;
+            pictureBox3.Image = (Image)resources.GetObject("pictureBox3.Image");
+            pictureBox3.Location = new Point(1236, 523);
+            pictureBox3.Name = "pictureBox3";
+            pictureBox3.Size = new Size(24, 24);
+            pictureBox3.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox3.TabIndex = 96;
+            pictureBox3.TabStop = false;
+            // -- linkLabel3 --
+            linkLabel3.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            linkLabel3.AutoSize = true;
+            linkLabel3.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkLabel3.ForeColor = Color.DodgerBlue;
+            linkLabel3.LinkColor = Color.DodgerBlue;
+            linkLabel3.Location = new Point(1134, 523);
+            linkLabel3.Margin = new Padding(2, 0, 2, 0);
+            linkLabel3.Name = "linkLabel3";
+            linkLabel3.Size = new Size(97, 21);
+            linkLabel3.TabIndex = 95;
+            linkLabel3.TabStop = true;
+            linkLabel3.Tag = "themeable";
+            linkLabel3.Text = "Support me";
+            linkLabel3.LinkClicked += linkLabel3_LinkClicked_1;
+            // -- pictureBox17 --
+            pictureBox17.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            pictureBox17.Image = (Image)resources.GetObject("pictureBox17.Image");
+            pictureBox17.Location = new Point(1236, 582);
+            pictureBox17.Name = "pictureBox17";
+            pictureBox17.Size = new Size(24, 24);
+            pictureBox17.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox17.TabIndex = 94;
+            pictureBox17.TabStop = false;
+            // -- linkLabel2 --
+            linkLabel2.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            linkLabel2.AutoSize = true;
+            linkLabel2.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkLabel2.ForeColor = Color.DodgerBlue;
+            linkLabel2.LinkColor = Color.DodgerBlue;
+            linkLabel2.Location = new Point(1126, 582);
+            linkLabel2.Margin = new Padding(2, 0, 2, 0);
+            linkLabel2.Name = "linkLabel2";
+            linkLabel2.Size = new Size(105, 21);
+            linkLabel2.TabIndex = 93;
+            linkLabel2.TabStop = true;
+            linkLabel2.Tag = "themeable";
+            linkLabel2.Text = "Open Source";
+            linkLabel2.LinkClicked += linkLabel2_LinkClicked_1;
+            // -- pictureBox14 --
+            pictureBox14.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            pictureBox14.Image = (Image)resources.GetObject("pictureBox14.Image");
+            pictureBox14.Location = new Point(1236, 642);
+            pictureBox14.Name = "pictureBox14";
+            pictureBox14.Size = new Size(24, 24);
+            pictureBox14.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox14.TabIndex = 92;
+            pictureBox14.TabStop = false;
+            // -- pictureBox13 --
+            pictureBox13.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            pictureBox13.Image = (Image)resources.GetObject("pictureBox13.Image");
+            pictureBox13.Location = new Point(1236, 552);
+            pictureBox13.Name = "pictureBox13";
+            pictureBox13.Size = new Size(24, 24);
+            pictureBox13.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox13.TabIndex = 91;
+            pictureBox13.TabStop = false;
+            // -- pictureBox12 --
+            pictureBox12.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            pictureBox12.Image = (Image)resources.GetObject("pictureBox12.Image");
+            pictureBox12.Location = new Point(1236, 612);
+            pictureBox12.Name = "pictureBox12";
+            pictureBox12.Size = new Size(24, 24);
+            pictureBox12.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox12.TabIndex = 90;
+            pictureBox12.TabStop = false;
+            // -- linkLabel1 --
+            linkLabel1.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            linkLabel1.AutoSize = true;
+            linkLabel1.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkLabel1.ForeColor = Color.DodgerBlue;
+            linkLabel1.LinkColor = Color.DodgerBlue;
+            linkLabel1.Location = new Point(1103, 611);
+            linkLabel1.Margin = new Padding(2, 0, 2, 0);
+            linkLabel1.Name = "linkLabel1";
+            linkLabel1.Size = new Size(128, 21);
+            linkLabel1.TabIndex = 89;
+            linkLabel1.TabStop = true;
+            linkLabel1.Tag = "themeable";
+            linkLabel1.Text = "Discord support";
+            linkLabel1.LinkClicked += linkLabel1_LinkClicked_1;
+            // -- pictureBox85 --
+            pictureBox85.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            pictureBox85.Image = (Image)resources.GetObject("pictureBox85.Image");
+            pictureBox85.Location = new Point(1224, 14);
+            pictureBox85.Name = "pictureBox85";
+            pictureBox85.Size = new Size(32, 32);
+            pictureBox85.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox85.TabIndex = 74;
+            pictureBox85.TabStop = false;
+            // -- panel9 --
+            panel9.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            panel9.Controls.Add(boxLang);
+            panel9.Controls.Add(picFlag);
+            panel9.Location = new Point(914, 51);
+            panel9.Name = "panel9";
+            panel9.Size = new Size(341, 113);
+            panel9.TabIndex = 73;
+            // -- boxLang --
+            boxLang.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            boxLang.BackColor = Color.FromArgb(40, 40, 40);
+            boxLang.BorderColor = Color.Blue;
+            boxLang.Cursor = Cursors.Hand;
+            boxLang.DropDownStyle = ComboBoxStyle.DropDownList;
+            boxLang.FlatStyle = FlatStyle.Flat;
+            boxLang.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            boxLang.ForeColor = Color.White;
+            boxLang.FormattingEnabled = true;
+            boxLang.Location = new Point(92, 3);
+            boxLang.Name = "boxLang";
+            boxLang.Size = new Size(212, 29);
+            boxLang.TabIndex = 95;
+            boxLang.SelectedIndexChanged += boxLang_SelectedIndexChanged;
+            // -- picFlag --
+            picFlag.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            picFlag.Image = Properties.Resources.united_kingdom;
+            picFlag.Location = new Point(309, 9);
+            picFlag.Name = "picFlag";
+            picFlag.Size = new Size(32, 19);
+            picFlag.SizeMode = PictureBoxSizeMode.StretchImage;
+            picFlag.TabIndex = 75;
+            picFlag.TabStop = false;
+            // -- languagesL --
+            languagesL.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            languagesL.Font = new Font("Segoe UI Semibold", 13F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            languagesL.ForeColor = Color.DodgerBlue;
+            languagesL.Location = new Point(973, 18);
+            languagesL.Margin = new Padding(2, 0, 2, 0);
+            languagesL.Name = "languagesL";
+            languagesL.Size = new Size(246, 28);
+            languagesL.TabIndex = 71;
+            languagesL.Tag = "themeable";
+            languagesL.Text = "Choose language";
+            languagesL.TextAlign = ContentAlignment.MiddleRight;
+            // -- linkLabel5 --
+            linkLabel5.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            linkLabel5.AutoSize = true;
+            linkLabel5.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            linkLabel5.ForeColor = Color.DodgerBlue;
+            linkLabel5.LinkColor = Color.DodgerBlue;
+            linkLabel5.Location = new Point(1075, 642);
+            linkLabel5.Margin = new Padding(2, 0, 2, 0);
+            linkLabel5.Name = "linkLabel5";
+            linkLabel5.Size = new Size(156, 21);
+            linkLabel5.TabIndex = 65;
+            linkLabel5.TabStop = true;
+            linkLabel5.Tag = "themeable";
+            linkLabel5.Text = "GNU GPL 3.0 license";
+            linkLabel5.LinkClicked += linkLabel5_LinkClicked;
+            // -- l2 --
+            l2.Anchor = (AnchorStyles.Bottom | AnchorStyles.Right);
+            l2.AutoSize = true;
+            l2.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            l2.ForeColor = Color.DodgerBlue;
+            l2.LinkColor = Color.DodgerBlue;
+            l2.Location = new Point(1106, 552);
+            l2.Margin = new Padding(2, 0, 2, 0);
+            l2.Name = "l2";
+            l2.Size = new Size(125, 21);
+            l2.TabIndex = 59;
+            l2.TabStop = true;
+            l2.Tag = "themeable";
+            l2.Text = "Nguyen The Phuong";
+            l2.LinkClicked += l2_LinkClicked;
+            // -- tpanel --
+            tpanel.Controls.Add(restartAndApply);
+            tpanel.Controls.Add(picRestartNeeded);
+            tpanel.Controls.Add(picLab);
+            tpanel.Controls.Add(lblUpdateAvailable);
+            tpanel.Controls.Add(picUpdate);
+            tpanel.Controls.Add(txtNetFw);
+            tpanel.Controls.Add(txtBitness);
+            tpanel.Controls.Add(txtOS);
+            tpanel.Controls.Add(txtVersion);
+            tpanel.Controls.Add(pictureBox1);
+            tpanel.Controls.Add(label2);
+            tpanel.Dock = DockStyle.Top;
+            tpanel.Location = new Point(0, 0);
+            tpanel.Margin = new Padding(2);
+            tpanel.Name = "tpanel";
+            tpanel.Size = new Size(1283, 66);
+            tpanel.TabIndex = 1;
+        }
+
+        // Configure restartAndApply through MainForm.
+        private void DesignerPhase15(ComponentResourceManager resources)
+        {
+            // -- restartAndApply --
+            restartAndApply.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            restartAndApply.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            restartAndApply.ForeColor = Color.White;
+            restartAndApply.Location = new Point(842, 12);
+            restartAndApply.Margin = new Padding(2, 0, 2, 0);
+            restartAndApply.Name = "restartAndApply";
+            restartAndApply.Size = new Size(394, 25);
+            restartAndApply.TabIndex = 74;
+            restartAndApply.Tag = "themeable";
+            restartAndApply.Text = "Restart to use the changes";
+            restartAndApply.TextAlign = ContentAlignment.MiddleRight;
+            restartAndApply.Visible = false;
+            restartAndApply.Click += restartAndApply_Click;
+            restartAndApply.MouseEnter += restartAndApply_MouseEnter;
+            restartAndApply.MouseLeave += restartAndApply_MouseLeave;
+            restartAndApply.MouseHover += restartAndApply_MouseHover;
+            // -- picRestartNeeded --
+            picRestartNeeded.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            picRestartNeeded.Image = (Image)resources.GetObject("picRestartNeeded.Image");
+            picRestartNeeded.Location = new Point(1241, 11);
+            picRestartNeeded.Name = "picRestartNeeded";
+            picRestartNeeded.Size = new Size(30, 30);
+            picRestartNeeded.SizeMode = PictureBoxSizeMode.StretchImage;
+            picRestartNeeded.TabIndex = 73;
+            picRestartNeeded.TabStop = false;
+            picRestartNeeded.Visible = false;
+            picRestartNeeded.Click += picRestartNeeded_Click;
+            // -- picLab --
+            picLab.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            picLab.Image = (Image)resources.GetObject("picLab.Image");
+            picLab.Location = new Point(1241, 11);
+            picLab.Name = "picLab";
+            picLab.Size = new Size(30, 30);
+            picLab.SizeMode = PictureBoxSizeMode.StretchImage;
+            picLab.TabIndex = 72;
+            picLab.TabStop = false;
+            picLab.Visible = false;
+            picLab.Click += picLab_Click;
+            // -- lblUpdateAvailable --
+            lblUpdateAvailable.ActiveLinkColor = Color.DeepSkyBlue;
+            lblUpdateAvailable.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            lblUpdateAvailable.Cursor = Cursors.Hand;
+            lblUpdateAvailable.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            lblUpdateAvailable.LinkBehavior = LinkBehavior.HoverUnderline;
+            lblUpdateAvailable.LinkColor = Color.DodgerBlue;
+            lblUpdateAvailable.Location = new Point(1025, 14);
+            lblUpdateAvailable.Name = "lblUpdateAvailable";
+            lblUpdateAvailable.Size = new Size(200, 24);
+            lblUpdateAvailable.TabIndex = 75;
+            lblUpdateAvailable.TabStop = true;
+            lblUpdateAvailable.Text = "Update available";
+            lblUpdateAvailable.TextAlign = ContentAlignment.MiddleRight;
+            lblUpdateAvailable.UseMnemonic = false;
+            lblUpdateAvailable.VisitedLinkColor = Color.DodgerBlue;
+            lblUpdateAvailable.Visible = false;
+            lblUpdateAvailable.LinkClicked += lblUpdateAvailable_LinkClicked;
+            // -- picUpdate --
+            picUpdate.Anchor = (AnchorStyles.Top | AnchorStyles.Right);
+            picUpdate.Cursor = Cursors.Hand;
+            picUpdate.Image = (Image)resources.GetObject("picUpdate.Image");
+            picUpdate.Location = new Point(1241, 11);
+            picUpdate.Name = "picUpdate";
+            picUpdate.Size = new Size(30, 30);
+            picUpdate.SizeMode = PictureBoxSizeMode.Zoom;
+            picUpdate.TabIndex = 71;
+            picUpdate.TabStop = false;
+            picUpdate.Visible = false;
+            picUpdate.Click += picUpdate_Click;
+            // -- txtNetFw --
+            txtNetFw.AutoSize = true;
+            txtNetFw.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtNetFw.ForeColor = Color.Silver;
+            txtNetFw.Location = new Point(188, 42);
+            txtNetFw.Margin = new Padding(2, 0, 2, 0);
+            txtNetFw.Name = "txtNetFw";
+            txtNetFw.Size = new Size(42, 17);
+            txtNetFw.TabIndex = 70;
+            txtNetFw.Text = "netfw";
+            // -- txtBitness --
+            txtBitness.AutoSize = true;
+            txtBitness.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtBitness.ForeColor = Color.Silver;
+            txtBitness.Location = new Point(188, 23);
+            txtBitness.Margin = new Padding(2, 0, 2, 0);
+            txtBitness.Name = "txtBitness";
+            txtBitness.Size = new Size(51, 17);
+            txtBitness.TabIndex = 4;
+            txtBitness.Text = "Running as {BITS}";
+            // -- txtOS --
+            txtOS.AutoSize = true;
+            txtOS.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtOS.ForeColor = Color.Silver;
+            txtOS.Location = new Point(188, 3);
+            txtOS.Margin = new Padding(2, 0, 2, 0);
+            txtOS.Name = "txtOS";
+            txtOS.Size = new Size(22, 17);
+            txtOS.TabIndex = 3;
+            txtOS.Text = "os";
+            // -- txtVersion --
+            txtVersion.AutoSize = true;
+            txtVersion.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            txtVersion.ForeColor = Color.Silver;
+            txtVersion.Location = new Point(70, 36);
+            txtVersion.Margin = new Padding(2, 0, 2, 0);
+            txtVersion.Name = "txtVersion";
+            txtVersion.Size = new Size(85, 17);
+            txtVersion.TabIndex = 1;
+            txtVersion.Text = "Version: {VN}";
+            // -- pictureBox1 --
+            pictureBox1.Cursor = Cursors.Default;
+            pictureBox1.Image = Properties.Resources.logo;
+            pictureBox1.Location = new Point(10, 10);
+            pictureBox1.Margin = new Padding(2);
+            pictureBox1.Name = "pictureBox1";
+            pictureBox1.Size = new Size(44, 44);
+            pictureBox1.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox1.TabIndex = 1;
+            pictureBox1.TabStop = false;
+            pictureBox1.Click += pictureBox1_Click;
+            // -- label2 --
+            label2.AutoSize = true;
+            label2.Font = new Font("Segoe UI Semibold", 14F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            label2.ForeColor = Color.White;
+            label2.Location = new Point(67, 7);
+            label2.Margin = new Padding(2, 0, 2, 0);
+            label2.Name = "label2";
+            label2.Size = new Size(97, 25);
+            label2.TabIndex = 2;
+            label2.Text = "AIO_PC_Doctor";
+            // -- bpanel --
+            bpanel.Controls.Add(tabCollection);
+            bpanel.Dock = DockStyle.Fill;
+            bpanel.Location = new Point(240, 119);
+            bpanel.Margin = new Padding(2);
+            bpanel.Name = "bpanel";
+            bpanel.Size = new Size(1043, 651);
+            bpanel.TabIndex = 2;
+            // -- imagesHw --
+            imagesHw.ImageStream = (ImageListStreamer)resources.GetObject("imagesHw.ImageStream");
+            imagesHw.TransparentColor = Color.Transparent;
+            imagesHw.Images.SetKeyName(0, "cpu.png");
+            imagesHw.Images.SetKeyName(1, "ram.png");
+            imagesHw.Images.SetKeyName(2, "gpu.png");
+            imagesHw.Images.SetKeyName(3, "mobo.png");
+            imagesHw.Images.SetKeyName(4, "1608923_hdd_o_icon.png");
+            imagesHw.Images.SetKeyName(5, "inet.png");
+            imagesHw.Images.SetKeyName(6, "audio.png");
+            imagesHw.Images.SetKeyName(7, "dev.png");
+            imagesHw.Images.SetKeyName(8, "os.png");
+            // -- defineCommandDialog --
+            defineCommandDialog.Filter = "Executables [*.exe]|*.exe";
+            defineCommandDialog.Title = "AIO_PC_Doctor";
+            defineCommandDialog.FileOk += DefineCmd_FileOk;
+            // -- defineProgramDialog --
+            defineProgramDialog.Filter = "Executables [*.exe]|*.exe";
+            defineProgramDialog.Title = "AIO_PC_Doctor";
+            defineProgramDialog.FileOk += DefineProgramDialog_FileOk;
+            // -- defineFileDialog --
+            defineFileDialog.Filter = "All files [*.*]|*.*";
+            defineFileDialog.Title = "AIO_PC_Doctor";
+            defineFileDialog.FileOk += DefineFileDialog_FileOk;
+            // -- DefineProgramIconDialog --
+            DefineProgramIconDialog.Filter = "Icon [*.ico]|*.ico|Executable [*.exe]|*.exe";
+            DefineProgramIconDialog.Title = "AIO_PC_Doctor";
+            DefineProgramIconDialog.FileOk += DefineProgramIconDialog_FileOk;
+            // -- DefineFolderIconDialog --
+            DefineFolderIconDialog.Filter = "Icon [*.ico]|*.ico|Executable [*.exe]|*.exe";
+            DefineFolderIconDialog.Title = "AIO_PC_Doctor";
+            DefineFolderIconDialog.FileOk += DefineFolderIconDialog_FileOk;
+            // -- DefineURLIconDialog --
+            DefineURLIconDialog.Filter = "Icon [*.ico]|*.ico|Executable [*.exe]|*.exe";
+            DefineURLIconDialog.Title = "AIO_PC_Doctor";
+            DefineURLIconDialog.FileOk += DefineURLIconDialog_FileOk;
+            // -- DefineFileIconDialog --
+            DefineFileIconDialog.Filter = "Icon [*.ico]|*.ico|Executable [*.exe]|*.exe";
+            DefineFileIconDialog.Title = "AIO_PC_Doctor";
+            DefineFileIconDialog.FileOk += DefineFileIconDialog_FileOk;
+            // -- DefineCommandIconDialog --
+            DefineCommandIconDialog.Filter = "Icon [*.ico]|*.ico|Executable [*.exe]|*.exe";
+            DefineCommandIconDialog.Title = "AIO_PC_Doctor";
+            DefineCommandIconDialog.FileOk += DefineCommandIconDialog_FileOk;
+            // -- ExportDialog --
+            ExportDialog.Filter = "Text [*.txt]|*.txt";
+            ExportDialog.Title = "AIO_PC_Doctor";
+            // -- launcherMenu --
+            launcherMenu.BackColor = Color.FromArgb(10, 10, 10);
+            launcherMenu.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            launcherMenu.ImageScalingSize = new Size(20, 20);
+            launcherMenu.Items.AddRange(new ToolStripItem[] {
+            trayStartup,
+            trayCleaner,
+            trayPinger,
+            trayHosts,
+            trayAD,
+            trayHW,
+            trayRegistry,
+            toolStripSeparator1,
+            trayOptions,
+            trayRestartExplorer,
+            trayUnlocker,
+            toolStripSeparator2,
+            trayExit});
+            launcherMenu.Name = "launcherMenu";
+            launcherMenu.RenderMode = ToolStripRenderMode.System;
+            launcherMenu.Size = new Size(221, 302);
+            // -- trayStartup --
+            trayStartup.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            trayStartup.ForeColor = Color.White;
+            trayStartup.Image = (Image)resources.GetObject("trayStartup.Image");
+            trayStartup.Name = "trayStartup";
+            trayStartup.Size = new Size(220, 26);
+            trayStartup.Text = "Startup Manager";
+            trayStartup.TextDirection = ToolStripTextDirection.Horizontal;
+            trayStartup.Click += startupItem_Click;
+            // -- trayCleaner --
+            trayCleaner.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            trayCleaner.ForeColor = Color.White;
+            trayCleaner.Image = (Image)resources.GetObject("trayCleaner.Image");
+            trayCleaner.Name = "trayCleaner";
+            trayCleaner.Size = new Size(220, 26);
+            trayCleaner.Text = "Drive Cleaner";
+            trayCleaner.TextDirection = ToolStripTextDirection.Horizontal;
+            trayCleaner.Click += cleanerItem_Click;
+            // -- trayPinger --
+            trayPinger.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            trayPinger.ForeColor = Color.White;
+            trayPinger.Image = (Image)resources.GetObject("trayPinger.Image");
+            trayPinger.Name = "trayPinger";
+            trayPinger.Size = new Size(220, 26);
+            trayPinger.Text = "Network";
+            trayPinger.TextDirection = ToolStripTextDirection.Horizontal;
+            trayPinger.Click += pingerItem_Click;
+            // -- trayHosts --
+            trayHosts.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            trayHosts.ForeColor = Color.White;
+            trayHosts.Image = (Image)resources.GetObject("trayHosts.Image");
+            trayHosts.Name = "trayHosts";
+            trayHosts.Size = new Size(220, 26);
+            trayHosts.Text = "HOSTS Editor";
+            trayHosts.TextDirection = ToolStripTextDirection.Horizontal;
+            trayHosts.Click += hostsItem_Click;
+            // -- trayAD --
+            trayAD.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            trayAD.ForeColor = Color.White;
+            trayAD.Image = (Image)resources.GetObject("trayAD.Image");
+            trayAD.Name = "trayAD";
+            trayAD.Size = new Size(220, 26);
+            trayAD.Text = "Apps Downloader";
+            trayAD.TextDirection = ToolStripTextDirection.Horizontal;
+            trayAD.Click += appsItem_Click;
+            // -- trayHW --
+            trayHW.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            trayHW.ForeColor = Color.White;
+            trayHW.Image = (Image)resources.GetObject("trayHW.Image");
+            trayHW.Name = "trayHW";
+            trayHW.Size = new Size(220, 26);
+            trayHW.Text = "Hardware Information";
+            trayHW.Click += trayHW_Click;
+            // -- trayRegistry --
+            trayRegistry.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            trayRegistry.ForeColor = Color.White;
+            trayRegistry.Image = (Image)resources.GetObject("trayRegistry.Image");
+            trayRegistry.Name = "trayRegistry";
+            trayRegistry.Size = new Size(220, 26);
+            trayRegistry.Text = "Registry Repair";
+            trayRegistry.TextDirection = ToolStripTextDirection.Horizontal;
+            trayRegistry.Click += trayRegistry_Click;
+            // -- toolStripSeparator1 --
+            toolStripSeparator1.BackColor = Color.DodgerBlue;
+            toolStripSeparator1.ForeColor = Color.White;
+            toolStripSeparator1.Name = "toolStripSeparator1";
+            toolStripSeparator1.Size = new Size(217, 6);
+            toolStripSeparator1.Tag = "";
+            // -- trayOptions --
+            trayOptions.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            trayOptions.ForeColor = Color.White;
+            trayOptions.Image = (Image)resources.GetObject("trayOptions.Image");
+            trayOptions.Name = "trayOptions";
+            trayOptions.Size = new Size(220, 26);
+            trayOptions.Text = "Options";
+            trayOptions.TextDirection = ToolStripTextDirection.Horizontal;
+            trayOptions.Click += trayOptions_Click;
+            // -- trayRestartExplorer --
+            trayRestartExplorer.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            trayRestartExplorer.ForeColor = Color.White;
+            trayRestartExplorer.Image = (Image)resources.GetObject("trayRestartExplorer.Image");
+            trayRestartExplorer.Name = "trayRestartExplorer";
+            trayRestartExplorer.Size = new Size(220, 26);
+            trayRestartExplorer.Text = "Restart Explorer";
+            trayRestartExplorer.TextDirection = ToolStripTextDirection.Horizontal;
+            trayRestartExplorer.Click += restartExpolorerItem_Click;
+            // -- trayUnlocker --
+            trayUnlocker.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            trayUnlocker.ForeColor = Color.White;
+            trayUnlocker.Image = (Image)resources.GetObject("trayUnlocker.Image");
+            trayUnlocker.Name = "trayUnlocker";
+            trayUnlocker.Size = new Size(220, 26);
+            trayUnlocker.Text = "File Handles";
+            trayUnlocker.Click += trayUnlocker_Click;
+            // -- toolStripSeparator2 --
+            toolStripSeparator2.Name = "toolStripSeparator2";
+            toolStripSeparator2.Size = new Size(217, 6);
+            // -- trayExit --
+            trayExit.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            trayExit.ForeColor = Color.White;
+            trayExit.Image = (Image)resources.GetObject("trayExit.Image");
+            trayExit.Name = "trayExit";
+            trayExit.Size = new Size(220, 26);
+            trayExit.Text = "Exit";
+            trayExit.Click += exitItem_Click;
+            // -- launcherIcon --
+            launcherIcon.ContextMenuStrip = launcherMenu;
+            launcherIcon.Icon = (Icon)resources.GetObject("launcherIcon.Icon");
+            launcherIcon.Text = "AIO_PC_Doctor";
+            launcherIcon.MouseDoubleClick += launcherIcon_MouseDoubleClick;
+            // -- MainForm --
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            ClientSize = new Size(1283, 770);
+            Controls.Add(bpanel);
+            Controls.Add(lblPageTitle);
+            Controls.Add(sidebarNav);
+            Controls.Add(tpanel);
+            DoubleBuffered = true;
+            Font = new Font("Segoe UI", 9.75F, FontStyle.Regular, GraphicsUnit.Point, (byte)0);
+            Icon = (Icon)resources.GetObject("$this.Icon");
+            Margin = new Padding(2, 3, 2, 3);
+            MinimumSize = new Size(1123, 728);
+            Name = "MainForm";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "AIO_PC_Doctor";
+            FormClosing += Main_FormClosing;
+            Load += Main_Load;
+            ResizeBegin += MainForm_ResizeBegin;
+            ResizeEnd += MainForm_ResizeEnd;
+            optionsLayout.ResumeLayout(false);
+            optionsLayout.PerformLayout();
+            cardSoundVideo.ResumeLayout(false);
+            cardCoding.ResumeLayout(false);
+            cardInternet.ResumeLayout(false);
+            cardSystemTools.ResumeLayout(false);
+            tableApps.ResumeLayout(false);
+            tableApps.PerformLayout();
+            cardUwp.ResumeLayout(false);
+            advancedTabSection1.ResumeLayout(false);
+            advancedTabLayout.ResumeLayout(false);
+            win11Section2.ResumeLayout(false);
+            win11Section2.PerformLayout();
+            win11Section1.ResumeLayout(false);
+            win11Section1.PerformLayout();
+            windows10TabSection5.ResumeLayout(false);
+            windows10TabSection5.PerformLayout();
+            windows10TabSection4.ResumeLayout(false);
+            windows10TabSection4.PerformLayout();
+            windows10TabSection3.ResumeLayout(false);
+            windows10TabSection3.PerformLayout();
+            windows10TabSection2.ResumeLayout(false);
+            windows10TabSection2.PerformLayout();
+            windows10TabSection1.ResumeLayout(false);
+            windows10TabSection1.PerformLayout();
+            windows10TabLayout.ResumeLayout(false);
+            panelWin11Tweaks.ResumeLayout(false);
+            universalTabSection4.ResumeLayout(false);
+            universalTabSection4.PerformLayout();
+            universalTabSection3.ResumeLayout(false);
+            universalTabSection3.PerformLayout();
+            universalTabSection2.ResumeLayout(false);
+            universalTabSection2.PerformLayout();
+            universalTabSection1.ResumeLayout(false);
+            universalTabSection1.PerformLayout();
+            universalTabLayout.ResumeLayout(false);
+            tabCollection.ResumeLayout(false);
+            universalTab.ResumeLayout(false);
+            windows10Tab.ResumeLayout(false);
+            advancedTab.ResumeLayout(false);
+            modernAppsTab.ResumeLayout(false);
+            modernAppsTab.PerformLayout();
+            startupTab.ResumeLayout(false);
+            startupTab.PerformLayout();
+            startupFooter.ResumeLayout(false);
+            startupFooter.PerformLayout();
+            startupBackupStrip.ResumeLayout(false);
+            startupBackupStrip.PerformLayout();
+            appsTab.ResumeLayout(false);
+            panel10.ResumeLayout(false);
+            panel10.PerformLayout();
+            panelCommonApps.ResumeLayout(false);
+            panelCommonApps.PerformLayout();
+            cleanerTab.ResumeLayout(false);
+            panel14.ResumeLayout(false);
+            panel13.ResumeLayout(false);
+            panel13.PerformLayout();
+            panel1.ResumeLayout(false);
+            panel1.PerformLayout();
+            ((ISupportInitialize)pictureBox4).EndInit();
+            ((ISupportInitialize)pictureBox2).EndInit();
+            ((ISupportInitialize)pictureBox11).EndInit();
+            ((ISupportInitialize)pictureBox10).EndInit();
+            ((ISupportInitialize)pictureBox9).EndInit();
+            ((ISupportInitialize)pictureBox8).EndInit();
+            pingerTab.ResumeLayout(false);
+            netTools.ResumeLayout(false);
+            tabPage2.ResumeLayout(false);
+            tabPage2.PerformLayout();
+            tabPage1.ResumeLayout(false);
+            tabPage1.PerformLayout();
+            panel7.ResumeLayout(false);
+            hostsEditorTab.ResumeLayout(false);
+            hostsEditorTab.PerformLayout();
+            panel4.ResumeLayout(false);
+            panel4.PerformLayout();
+            panelList.ResumeLayout(false);
+            registryFixerTab.ResumeLayout(false);
+            registryFixerTab.PerformLayout();
+            panel2.ResumeLayout(false);
+            panel2.PerformLayout();
+            indiciumTab.ResumeLayout(false);
+            panel12.ResumeLayout(false);
+            indiciumMenu.ResumeLayout(false);
+            panel11.ResumeLayout(false);
+            integratorTab.ResumeLayout(false);
+            synapse.ResumeLayout(false);
+            integratorInfoTab.ResumeLayout(false);
+            integratorInfoTab.PerformLayout();
+            tabPage8.ResumeLayout(false);
+            tabPage8.PerformLayout();
+            itemnamegroup.ResumeLayout(false);
+            itemnamegroup.PerformLayout();
+            security.ResumeLayout(false);
+            security.PerformLayout();
+            itemposition.ResumeLayout(false);
+            itemposition.PerformLayout();
+            icontoaddgroup.ResumeLayout(false);
+            icontoaddgroup.PerformLayout();
+            itemtoaddgroup.ResumeLayout(false);
+            itemtoaddgroup.PerformLayout();
+            itemtype.ResumeLayout(false);
+            itemtype.PerformLayout();
+            tabPage9.ResumeLayout(false);
+            tabPage9.PerformLayout();
+            panel5.ResumeLayout(false);
+            tabPage10.ResumeLayout(false);
+            tabPage10.PerformLayout();
+            tabPage11.ResumeLayout(false);
+            tabPage11.PerformLayout();
+            panel6.ResumeLayout(false);
+            tabPage4.ResumeLayout(false);
+            tabPage4.PerformLayout();
+            panel15.ResumeLayout(false);
+            tabPage3.ResumeLayout(false);
+            tabPage3.PerformLayout();
+            panel8.ResumeLayout(false);
+            optionsTab.ResumeLayout(false);
+            optionsTab.PerformLayout();
+            ((ISupportInitialize)pictureBox7).EndInit();
+            ((ISupportInitialize)pictureBox6).EndInit();
+            ((ISupportInitialize)pictureBox5).EndInit();
+            ((ISupportInitialize)pictureBox3).EndInit();
+            ((ISupportInitialize)pictureBox17).EndInit();
+            ((ISupportInitialize)pictureBox14).EndInit();
+            ((ISupportInitialize)pictureBox13).EndInit();
+            ((ISupportInitialize)pictureBox12).EndInit();
+            ((ISupportInitialize)pictureBox85).EndInit();
+            panel9.ResumeLayout(false);
+            ((ISupportInitialize)picFlag).EndInit();
+            tpanel.ResumeLayout(false);
+            tpanel.PerformLayout();
+            ((ISupportInitialize)picRestartNeeded).EndInit();
+            ((ISupportInitialize)picLab).EndInit();
+            ((ISupportInitialize)picUpdate).EndInit();
+            ((ISupportInitialize)pictureBox1).EndInit();
+            bpanel.ResumeLayout(false);
+            launcherMenu.ResumeLayout(false);
+            ResumeLayout(false);
+        }
     }
 }
-

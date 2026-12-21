@@ -1,32 +1,27 @@
 @echo off
-cls
+setlocal EnableExtensions
+rem AIO PC Doctor: uninstall Microsoft OneDrive with the setup program
+rem that ships with Windows. User files are never deleted by this script:
+rem the OneDrive folder and its contents stay on disk for the user to
+rem review. Exit codes: 0 done, 1 setup program not found,
+rem 2 the uninstaller reported a failure.
 
-set x86="%SYSTEMROOT%\System32\OneDriveSetup.exe"
-set x64="%SYSTEMROOT%\SysWOW64\OneDriveSetup.exe"
+rem Stop the sync client so files are not locked during uninstall.
+taskkill /f /im OneDrive.exe >nul 2>&1
 
-echo Closing OneDrive process.
-echo.
-taskkill /f /im OneDrive.exe > NUL 2>&1
-ping 127.0.0.1 -n 5 > NUL 2>&1
+rem 64-bit Windows keeps the working setup program in SysWOW64;
+rem 32-bit Windows keeps it in System32.
+set "SETUP="
+if exist "%SystemRoot%\SysWOW64\OneDriveSetup.exe" set "SETUP=%SystemRoot%\SysWOW64\OneDriveSetup.exe"
+if not defined SETUP if exist "%SystemRoot%\System32\OneDriveSetup.exe" set "SETUP=%SystemRoot%\System32\OneDriveSetup.exe"
+if not defined SETUP exit /b 1
 
-echo Uninstalling OneDrive...
-echo.
-if exist %x64% (
-%x64% /uninstall
-) else (
-%x86% /uninstall
-)
-ping 127.0.0.1 -n 5 > NUL 2>&1
+"%SETUP%" /uninstall
+if errorlevel 1 exit /b 2
 
-echo Removing OneDrive leftovers...
-echo.
-rd "%USERPROFILE%\OneDrive" /Q /S > NUL 2>&1
-rd "C:\OneDriveTemp" /Q /S > NUL 2>&1
-rd "%LOCALAPPDATA%\Microsoft\OneDrive" /Q /S > NUL 2>&1
-rd "%LOCALAPPDATA%\OneDrive" /Q /S > NUL 2>&1
-rd "%PROGRAMDATA%\Microsoft OneDrive" /Q /S > NUL 2>&1 
+rem Hide the OneDrive entry in the Explorer navigation pane without
+rem deleting its class registration, so reinstalling restores it cleanly.
+reg add "HKCR\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}" /v "System.IsPinnedToNameSpaceTree" /t REG_DWORD /d 0 /f >nul 2>&1
+reg add "HKCR\Wow6432Node\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}" /v "System.IsPinnedToNameSpaceTree" /t REG_DWORD /d 0 /f >nul 2>&1
 
-echo Removing OneDrive from the Explorer Side Panel...
-echo.
-REG DELETE "HKEY_CLASSES_ROOT\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}" /f > NUL 2>&1
-REG DELETE "HKEY_CLASSES_ROOT\Wow6432Node\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}" /f > NUL 2>&1
+exit /b 0

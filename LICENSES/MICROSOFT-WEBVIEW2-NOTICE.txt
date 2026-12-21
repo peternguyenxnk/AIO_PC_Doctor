@@ -1,0 +1,29 @@
+Microsoft.Web.WebView2
+Version: 1.0.2903.40 (as pinned in AIO_PC_Doctor/packages.config, targetFramework net48)
+License: Microsoft proprietary SDK terms (not MIT)
+
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+The Microsoft WebView2 SDK components used by this project (the
+Microsoft.Web.WebView2 NuGet package, version 1.0.2903.40) are Microsoft
+proprietary software, licensed under the Microsoft terms that accompany
+that package. This project does not grant any rights in those components
+beyond Microsoft's terms, and they must not be redistributed beyond what
+those terms allow.
+
+The Microsoft Edge WebView2 Runtime is a separate Microsoft component
+installed on the target machine. It is not bundled with or redistributed
+by this project; the application requires a compatible Runtime on the
+target machine for its dashboard and falls back to the native overview
+when the Runtime is absent.
+
+Microsoft, Microsoft Edge, and WebView2 are trademarks of the Microsoft
+group of companies. Their use here is nominative, to identify the
+component this project depends on.
+
+Open item: the exact license text shipped inside the
+Microsoft.Web.WebView2 1.0.2903.40 NuGet package is not recorded in this
+repository. Before redistributing any WebView2 SDK binary, copy that
+license file verbatim from the restored package into this LICENSES/
+directory (or record its exact package path here) so the shipped notice
+is Microsoft's own text, not this summary.

@@ -3,82 +3,69 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
-namespace AIO_PC_Doctor {
-    internal static class Logger {
+namespace AIO_PC_Doctor
+{
+    // Legacy error log (AIO_PC_Doctor.log in the core folder) plus the
+    // silent-mode report buffer. Every error is also mirrored into
+    // AppLog. Logging must never throw into the caller.
+    internal static class Logger
+    {
         internal static string ErrorLogFile = Path.Combine(CoreHelper.CoreFolder, "AIO_PC_Doctor.log");
 
-        static readonly object _logSync = new object();
-        static string _checkedHeaderFile;
-        static StringBuilder _silentReportLog;
+        static readonly object Gate = new object();
+        static string _headerCheckedFor;
+        static StringBuilder _silentReport;
 
-        private static void LogErrorSilent(string functionName, string errorMessage, string errorStackTrace)
+        internal static void InitializeSilentReport()
         {
-            _silentReportLog.AppendLine(string.Format("[ERROR] [{0}] in function [{1}]", DateTime.Now.ToString(), functionName));
-            _silentReportLog.AppendLine();
-            _silentReportLog.AppendLine(errorMessage);
-            _silentReportLog.AppendLine();
-            _silentReportLog.AppendLine(errorStackTrace);
-            _silentReportLog.AppendLine();
-            _silentReportLog.AppendLine();
+            _silentReport = new StringBuilder();
+            _silentReport.AppendLine(Utilities.GetWindowsDetails());
+            _silentReport.AppendLine(VersionLine(Program.GetCurrentVersionTostring()));
+            _silentReport.AppendLine(DateTime.Now.ToLongDateString() + " - " +
+                                     DateTime.Now.ToLongTimeString());
+            _silentReport.AppendLine();
+            _silentReport.AppendLine();
         }
 
         internal static void LogInfoSilent(string message)
         {
-            if (_silentReportLog == null) return;
-            _silentReportLog.AppendLine($"[OK] {message}");
-            _silentReportLog.AppendLine();
-        }
-
-        internal static void InitializeSilentReport()
-        {
-            _silentReportLog = new StringBuilder();
-
-            _silentReportLog.AppendLine(Utilities.GetWindowsDetails());
-            _silentReportLog.AppendLine(string.Format("AIO_PC_Doctor {0} - .NET Framework {1} - Experimental build: {2}", Program.GetCurrentVersionTostring(), Utilities.GetNETFramework(), Program.EXPERIMENTAL_BUILD));
-            _silentReportLog.AppendLine($"{DateTime.Now.ToLongDateString()} - {DateTime.Now.ToLongTimeString()}");
-
-            _silentReportLog.AppendLine();
-            _silentReportLog.AppendLine();
+            if (_silentReport == null) return;
+            _silentReport.AppendLine("[OK] " + message);
+            _silentReport.AppendLine();
         }
 
         internal static void GenerateSilentReport()
         {
             try
             {
-                // Logs folder next to the exe (AppData fallback), never the
-                // unpredictable current directory.
-                File.WriteAllText(Path.Combine(AppLog.LogDirectory, $"AIO_PC_Doctor.SilentReport.{DateTime.Now.ToString("yyyyMMddTHHmm")}.log"), _silentReportLog.ToString());
+                string name = "AIO_PC_Doctor.SilentReport." +
+                    DateTime.Now.ToString("yyyyMMddTHHmm", CultureInfo.InvariantCulture) + ".log";
+                File.WriteAllText(Path.Combine(AppLog.LogDirectory, name),
+                    _silentReport == null ? string.Empty : _silentReport.ToString());
             }
             catch { }
         }
 
         internal static void LogError(string functionName, string errorMessage, string errorStackTrace)
         {
-            // Mirror every legacy error into app.log (exe-folder logs) so
-            // one file tells the whole session story. AppLog redacts
-            // secret-looking values and never throws.
             AppLog.Error(functionName, (errorMessage ?? string.Empty) +
-                (string.IsNullOrEmpty(errorStackTrace) ? string.Empty : Environment.NewLine + errorStackTrace));
+                (string.IsNullOrEmpty(errorStackTrace)
+                    ? string.Empty
+                    : Environment.NewLine + errorStackTrace));
+
             if (Program.SILENT_MODE)
             {
-                LogErrorSilent(functionName, errorMessage, errorStackTrace);
+                if (_silentReport != null) AppendEntry(_silentReport, functionName, errorMessage, errorStackTrace);
                 return;
             }
 
             try
             {
-                lock (_logSync)
+                lock (Gate)
                 {
-                    EnsureLogHeader();
-
+                    EnsureHeader();
                     StringBuilder entry = new StringBuilder();
-                    entry.AppendLine(string.Format("[ERROR] [{0}] in function [{1}]", DateTime.Now.ToString(), functionName));
-                    entry.AppendLine();
-                    entry.AppendLine(errorMessage);
-                    entry.AppendLine();
-                    entry.AppendLine(errorStackTrace);
-                    entry.AppendLine();
-                    entry.AppendLine();
+                    AppendEntry(entry, functionName, errorMessage, errorStackTrace);
                     entry.AppendLine();
                     File.AppendAllText(ErrorLogFile, entry.ToString());
                 }
@@ -86,87 +73,101 @@ namespace AIO_PC_Doctor {
             catch { }
         }
 
-        static void EnsureLogHeader()
+        static void AppendEntry(StringBuilder target, string functionName,
+            string errorMessage, string errorStackTrace)
         {
-            if (string.Equals(_checkedHeaderFile, ErrorLogFile, StringComparison.OrdinalIgnoreCase)) return;
+            target.AppendLine("[ERROR] [" + DateTime.Now + "] in function [" + functionName + "]");
+            target.AppendLine();
+            target.AppendLine(errorMessage);
+            target.AppendLine();
+            target.AppendLine(errorStackTrace);
+            target.AppendLine();
+            target.AppendLine();
+        }
 
-            bool checkedSuccessfully = false;
+        static string VersionLine(string version)
+        {
+            return "AIO_PC_Doctor " + version + " - .NET Framework " +
+                   Utilities.GetNETFramework() + " - Experimental build: " +
+                   Program.EXPERIMENTAL_BUILD;
+        }
+
+        // Writes the header into a new/empty log, and refreshes the
+        // version in an existing header when the app was upgraded.
+        static void EnsureHeader()
+        {
+            if (string.Equals(_headerCheckedFor, ErrorLogFile, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            bool done = false;
             try
             {
-                string currentVersion = Program.Major.ToString(CultureInfo.InvariantCulture) + "." + Program.Minor.ToString(CultureInfo.InvariantCulture);
-                Version parsedCurrent;
-                if (!Version.TryParse(currentVersion, out parsedCurrent)) return;
+                string current = Program.Major.ToString(CultureInfo.InvariantCulture) + "." +
+                                 Program.Minor.ToString(CultureInfo.InvariantCulture);
+                Version currentVersion;
+                if (!Version.TryParse(current, out currentVersion)) return;
 
                 if (!File.Exists(ErrorLogFile) || new FileInfo(ErrorLogFile).Length == 0)
                 {
                     StringBuilder header = new StringBuilder();
                     header.AppendLine(Utilities.GetWindowsDetails());
-                    header.AppendLine(string.Format("AIO_PC_Doctor {0} - .NET Framework {1} - Experimental build: {2}", currentVersion, Utilities.GetNETFramework(), Program.EXPERIMENTAL_BUILD));
+                    header.AppendLine(VersionLine(current));
                     header.AppendLine();
                     header.AppendLine();
                     File.AppendAllText(ErrorLogFile, header.ToString());
-                    checkedSuccessfully = true;
+                    done = true;
                     return;
                 }
 
-                string contents = File.ReadAllText(ErrorLogFile);
-                int lineStart = 0;
-                while (lineStart < contents.Length)
+                string[] lines = File.ReadAllLines(ErrorLogFile);
+                for (int i = 0; i < lines.Length; i++)
                 {
-                    int lineEnd = contents.IndexOf('\n', lineStart);
-                    int lineLength = (lineEnd < 0 ? contents.Length : lineEnd) - lineStart;
-                    string line = contents.Substring(lineStart, lineLength).TrimEnd('\r');
-
                     const string prefix = "AIO_PC_Doctor ";
-                    if (line.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    if (!lines[i].StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
+
+                    int separator = lines[i].IndexOf(" - ", prefix.Length, StringComparison.Ordinal);
+                    if (separator > prefix.Length)
                     {
-                        int versionStart = prefix.Length;
-                        int separator = line.IndexOf(" - ", versionStart, StringComparison.Ordinal);
-                        Version loggedVersion;
-                        string loggedVersionText = separator > versionStart ? line.Substring(versionStart, separator - versionStart) : string.Empty;
-                        bool versionParsed = Version.TryParse(loggedVersionText, out loggedVersion)
-                            || Version.TryParse(loggedVersionText.Replace(',', '.'), out loggedVersion);
-                        if (separator > versionStart && versionParsed && loggedVersion < parsedCurrent)
+                        string loggedText = lines[i].Substring(prefix.Length, separator - prefix.Length);
+                        Version logged;
+                        if ((Version.TryParse(loggedText, out logged) ||
+                             Version.TryParse(loggedText.Replace(',', '.'), out logged)) &&
+                            logged < currentVersion)
                         {
-                            string updatedLine = line.Substring(0, versionStart) + currentVersion + line.Substring(separator);
-                            string updatedContents = contents.Substring(0, lineStart) + updatedLine + contents.Substring(lineStart + line.Length);
-                            WriteLogAtomically(updatedContents);
+                            lines[i] = prefix + current + lines[i].Substring(separator);
+                            WriteAtomically(string.Join(Environment.NewLine, lines) + Environment.NewLine);
                         }
-
-                        break;
                     }
-
-                    if (lineEnd < 0) break;
-                    lineStart = lineEnd + 1;
+                    break;
                 }
-
-                checkedSuccessfully = true;
+                done = true;
             }
             catch { }
             finally
             {
-                if (checkedSuccessfully) _checkedHeaderFile = ErrorLogFile;
+                if (done) _headerCheckedFor = ErrorLogFile;
             }
         }
 
-        static void WriteLogAtomically(string contents)
+        static void WriteAtomically(string contents)
         {
             string directory = Path.GetDirectoryName(ErrorLogFile);
-            string temporaryFile = Path.Combine(directory, Path.GetFileName(ErrorLogFile) + "." + Guid.NewGuid().ToString("N") + ".tmp");
+            string temporary = Path.Combine(directory,
+                Path.GetFileName(ErrorLogFile) + "." + Guid.NewGuid().ToString("N") + ".tmp");
             try
             {
                 byte[] bytes = new UTF8Encoding(false).GetBytes(contents);
-                using (FileStream stream = new FileStream(temporaryFile, FileMode.CreateNew, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
+                using (FileStream stream = new FileStream(temporary, FileMode.CreateNew,
+                    FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
                 {
                     stream.Write(bytes, 0, bytes.Length);
                     stream.Flush(true);
                 }
-
-                File.Replace(temporaryFile, ErrorLogFile, null);
+                File.Replace(temporary, ErrorLogFile, null);
             }
             finally
             {
-                if (File.Exists(temporaryFile)) File.Delete(temporaryFile);
+                if (File.Exists(temporary)) File.Delete(temporary);
             }
         }
     }

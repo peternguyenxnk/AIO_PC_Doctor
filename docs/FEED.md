@@ -1,38 +1,34 @@
-# Including an App in Common Apps using feed.json
+# Common Apps catalog format
 
-To include an app in Common Apps using the `feed.json` file, follow these steps:
+`feed.json` lists the applications shown in Common Apps. Each entry points
+at an installer published by the application's own publisher. Do not add
+repacked installers, unofficial mirrors, referral links, or icons copied
+without permission.
 
-## Prerequisites
+## Entry fields
 
-You will need the following information:
+- `Title`: official application name. A community build must say so in
+  the title (for example, "Chromium (Hibbiki build)").
+- `Link`: 32-bit installer URL, or the only available installer URL.
+- `Link64`: 64-bit installer URL when available.
+- `Tag`: stable identifier beginning with `c`, without spaces. Tags are
+  control names in the UI; do not rename an existing tag.
+- `Image`: icon URL. Only the file name is used; it must match a file in
+  `images/feed/` (and in `images/feed.zip` for the online feed).
+- `Group`: one of `SystemTools`, `Internet`, `Coding`, or
+  `GraphicsSound`. Entries with any other group are not shown.
 
-- Direct download links for both x64 and x86 variants of the app (if one variant is unavailable, provide the
-  available variant).
-- Official app title.
-- A tag, usually the app title without spaces, preceded by a 'c'.
-- A PNG image with a transparent background, up to 256x256 pixels in size and not exceeding 50KB.
-- The group in which the app will be categorized.
+## Rules for download URLs
 
-## Available Groups
+- HTTPS only. The downloader refuses plain HTTP.
+- The URL must return the installer file itself (`.exe` or `.msi`), not
+  an HTML download page: the app saves the response as the installer.
+- Prefer a publisher URL that always serves the current release. When a
+  version is pinned in the URL, update it when the publisher ships a new
+  release and remove the old pin.
+- No version or checksum fields exist in this format; do not add fields
+  the loader does not read.
 
-Choose one of the available groups to categorize your app:
-
-- SystemTools
-- Internet
-- Coding
-- GraphicsSound
-
-## Example
-
-Here's an example of how to structure your entry in the `feed.json` file:
-
-```json
-{
-  "Title": "Google Chrome",
-  "Link": "<link_x86>",
-  "Link64": "<link_x64>",
-  "Tag": "cChrome",
-  "Image": "<link_to_png>",
-  "Group": "Internet"
-}
-```
+Icons should be original, publisher-provided under a clear license, or a
+simple generated initial mark. Keep the existing file name, dimensions,
+and layout when replacing an icon.

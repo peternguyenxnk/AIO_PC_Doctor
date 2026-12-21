@@ -6,9 +6,12 @@ using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
+    /// <summary>One process holding a file open, as shown by <see cref="LockerList"/>.</summary>
     internal sealed class LockerRow {
         internal int Pid;
-        internal DateTime StartTime; // identity guard against PID reuse
+        // Together with Pid this identifies the process instance, so a
+        // recycled PID is never mistaken for the original process.
+        internal DateTime StartTime;
         internal string Name;
         internal string Path;
         internal Bitmap Icon;
@@ -16,50 +19,77 @@ namespace AIO_PC_Doctor {
     }
 
     /// <summary>
-    /// Owner-drawn, checkable process table (Process / PID / Path) with a pinned header row.
+    /// Owner-drawn, checkable process table (process, PID, path) with a
+    /// pinned header. Clicking a row toggles its check; double-clicking
+    /// opens the row instead. The list owns the row icons and disposes
+    /// them when rows are replaced.
     /// </summary>
     internal sealed class LockerList : ScrollableControl, IThemeable {
+        const TextFormatFlags CellText =
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine
+            | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
+        const TextFormatFlags PathText =
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine
+            | TextFormatFlags.PathEllipsis | TextFormatFlags.NoPrefix;
+
         readonly List<LockerRow> _rows = new List<LockerRow>();
         readonly ToolTip _tip = new ToolTip { InitialDelay = 500, ReshowDelay = 100, AutoPopDelay = 15000 };
-        int _hover = -1, _focus = -1;
-        string _tipShown;
-        string _emptyText = string.Empty, _colProcess = "Process", _colPid = "PID", _colPath = "Path";
+
+        string _emptyText = string.Empty;
+        string _processHeading = "Process";
+        string _pidHeading = "PID";
+        string _pathHeading = "Path";
+        string _tipText;
+        int _hover = -1;
+        int _focus = -1;
 
         public event EventHandler CheckedChanged;
         public event EventHandler<LockerRow> RowActivated;
 
         public LockerList()
         {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
-                | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw
+                | ControlStyles.Selectable, true);
             TabStop = true;
             AutoScroll = true;
         }
 
         internal IList<LockerRow> Rows { get { return _rows; } }
-
         internal int RowHeight { get { return Draw.SI(36); } }
         int HeaderHeight { get { return Draw.SI(30); } }
 
         [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string EmptyText { get { return _emptyText; } set { _emptyText = value ?? string.Empty; Invalidate(); } }
+        public string EmptyText
+        {
+            get { return _emptyText; }
+            set { _emptyText = value ?? string.Empty; Invalidate(); }
+        }
 
         internal void SetColumns(string process, string pid, string path)
         {
-            _colProcess = process; _colPid = pid; _colPath = path;
+            _processHeading = process;
+            _pidHeading = pid;
+            _pathHeading = path;
             Invalidate();
         }
 
         internal int CheckedCount
         {
-            get { int n = 0; foreach (LockerRow r in _rows) if (r.Checked) n++; return n; }
+            get
+            {
+                int count = 0;
+                foreach (LockerRow row in _rows) if (row.Checked) count++;
+                return count;
+            }
         }
 
         internal void SetRows(IEnumerable<LockerRow> rows)
         {
-            foreach (LockerRow r in _rows) if (r.Icon != null) r.Icon.Dispose();
+            ReleaseIcons();
             _rows.Clear();
             if (rows != null) _rows.AddRange(rows);
+
             _hover = -1;
             _focus = _rows.Count > 0 ? 0 : -1;
             AutoScrollMinSize = new Size(0, HeaderHeight + _rows.Count * RowHeight);
@@ -70,7 +100,12 @@ namespace AIO_PC_Doctor {
         internal void SetAll(bool on)
         {
             bool changed = false;
-            foreach (LockerRow r in _rows) if (r.Checked != on) { r.Checked = on; changed = true; }
+            foreach (LockerRow row in _rows)
+            {
+                if (row.Checked == on) continue;
+                row.Checked = on;
+                changed = true;
+            }
             if (!changed) return;
             Invalidate();
             CheckedChanged?.Invoke(this, EventArgs.Empty);
@@ -87,56 +122,89 @@ namespace AIO_PC_Doctor {
         {
             if (disposing)
             {
-                foreach (LockerRow r in _rows) if (r.Icon != null) r.Icon.Dispose();
+                ReleaseIcons();
                 _rows.Clear();
                 _tip.Dispose();
             }
             base.Dispose(disposing);
         }
 
-        // the header stays pinned, so a blitted scroll would leave it stale
+        void ReleaseIcons()
+        {
+            foreach (LockerRow row in _rows)
+                if (row.Icon != null) row.Icon.Dispose();
+        }
+
+        // The pinned header would go stale under the native scroll blit,
+        // so every scroll repaints the whole surface.
         protected override void OnScroll(ScrollEventArgs se) { base.OnScroll(se); Invalidate(); }
-        protected override void OnMouseWheel(MouseEventArgs e) { base.OnMouseWheel(e); Invalidate(); UpdateHover(PointToClient(MousePosition)); }
 
-        int RowAt(Point pt)
+        protected override void OnMouseWheel(MouseEventArgs e)
         {
-            if (pt.Y < HeaderHeight) return -1;
-            int i = (pt.Y - HeaderHeight - AutoScrollPosition.Y) / RowHeight;
-            return i >= 0 && i < _rows.Count ? i : -1;
+            base.OnMouseWheel(e);
+            Invalidate();
+            TrackHover(PointToClient(MousePosition));
         }
 
-        void Columns(out int nameX, out int pidX, out int pathX)
-        {
-            int w = ClientSize.Width;
-            nameX = Draw.SI(40);
-            int nameW = Math.Max(Draw.SI(130), Math.Min(Draw.SI(240), (w - nameX) * 30 / 100));
-            pidX = nameX + nameW;
-            pathX = pidX + Draw.SI(76);
+        /// <summary>Left edges of the three columns; the path takes the rest.</summary>
+        struct Columns {
+            internal int Name;
+            internal int Pid;
+            internal int Path;
         }
 
-        void UpdateHover(Point pt)
+        Columns ComputeColumns()
         {
-            int i = RowAt(pt);
-            if (i != _hover) { _hover = i; Invalidate(); }
+            Columns c;
+            c.Name = Draw.SI(40);
+            // The process column grows with the window, within limits, so
+            // the path column keeps the remaining space.
+            int nameWidth = Math.Max(Draw.SI(130),
+                Math.Min(Draw.SI(240), (ClientSize.Width - c.Name) * 30 / 100));
+            c.Pid = c.Name + nameWidth;
+            c.Path = c.Pid + Draw.SI(76);
+            return c;
+        }
 
-            string tip = i >= 0 ? _rows[i].Path : null;
-            if (tip != _tipShown)
+        int RowAt(Point point)
+        {
+            if (point.Y < HeaderHeight) return -1;
+            int index = (point.Y - HeaderHeight - AutoScrollPosition.Y) / RowHeight;
+            return index >= 0 && index < _rows.Count ? index : -1;
+        }
+
+        void TrackHover(Point point)
+        {
+            int row = RowAt(point);
+            if (row != _hover)
             {
-                _tipShown = tip;
+                _hover = row;
+                Invalidate();
+            }
+
+            string tip = row >= 0 ? _rows[row].Path : null;
+            if (tip != _tipText)
+            {
+                _tipText = tip;
                 _tip.SetToolTip(this, string.IsNullOrEmpty(tip) ? null : tip);
             }
-            Cursor = i >= 0 ? Cursors.Hand : Cursors.Default;
+
+            Cursor = row >= 0 ? Cursors.Hand : Cursors.Default;
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            UpdateHover(e.Location);
+            TrackHover(e.Location);
             base.OnMouseMove(e);
         }
 
         protected override void OnMouseLeave(EventArgs e)
         {
-            if (_hover != -1) { _hover = -1; Invalidate(); }
+            if (_hover != -1)
+            {
+                _hover = -1;
+                Invalidate();
+            }
             base.OnMouseLeave(e);
         }
 
@@ -150,53 +218,72 @@ namespace AIO_PC_Doctor {
         {
             base.OnMouseClick(e);
             if (e.Button != MouseButtons.Left) return;
-            int i = RowAt(e.Location);
-            if (i < 0) return;
-            _focus = i;
-            Toggle(i);
+            int row = RowAt(e.Location);
+            if (row < 0) return;
+            _focus = row;
+            Toggle(row);
         }
 
         protected override void OnMouseDoubleClick(MouseEventArgs e)
         {
             base.OnMouseDoubleClick(e);
-            int i = RowAt(e.Location);
-            if (i < 0) return;
-            // the first click of the pair already toggled the row; undo it and open the row instead
-            Toggle(i);
-            RowActivated?.Invoke(this, _rows[i]);
+            int row = RowAt(e.Location);
+            if (row < 0) return;
+            // The first click of the pair already toggled the check;
+            // undo it so opening a row never changes the selection.
+            Toggle(row);
+            RowActivated?.Invoke(this, _rows[row]);
         }
 
-        void Toggle(int i)
+        void Toggle(int index)
         {
-            _rows[i].Checked = !_rows[i].Checked;
+            _rows[index].Checked = !_rows[index].Checked;
             Invalidate();
             CheckedChanged?.Invoke(this, EventArgs.Empty);
         }
 
         protected override bool IsInputKey(Keys keyData)
         {
-            Keys k = keyData & Keys.KeyCode;
-            return k == Keys.Up || k == Keys.Down || k == Keys.Space || base.IsInputKey(keyData);
+            Keys key = keyData & Keys.KeyCode;
+            return key == Keys.Up || key == Keys.Down || key == Keys.Space
+                || base.IsInputKey(keyData);
         }
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
             if (_rows.Count == 0) return;
-            if (e.KeyCode == Keys.Down) { MoveFocus(Math.Min(_rows.Count - 1, _focus + 1)); e.Handled = true; }
-            else if (e.KeyCode == Keys.Up) { MoveFocus(Math.Max(0, _focus - 1)); e.Handled = true; }
-            else if (e.KeyCode == Keys.Space && _focus >= 0) { Toggle(_focus); e.Handled = true; }
-            else if (e.KeyCode == Keys.A && e.Control) { SetAll(true); e.Handled = true; }
+
+            if (e.KeyCode == Keys.Down)
+            {
+                MoveFocus(Math.Min(_rows.Count - 1, _focus + 1));
+                e.Handled = true;
+            }
+            else if (e.KeyCode == Keys.Up)
+            {
+                MoveFocus(Math.Max(0, _focus - 1));
+                e.Handled = true;
+            }
+            else if (e.KeyCode == Keys.Space && _focus >= 0)
+            {
+                Toggle(_focus);
+                e.Handled = true;
+            }
+            else if (e.KeyCode == Keys.A && e.Control)
+            {
+                SetAll(true);
+                e.Handled = true;
+            }
         }
 
-        void MoveFocus(int i)
+        void MoveFocus(int index)
         {
-            _focus = i;
-            int top = HeaderHeight + i * RowHeight + AutoScrollPosition.Y;
-            int y = -AutoScrollPosition.Y;
-            if (top < HeaderHeight) y -= HeaderHeight - top;
-            else if (top + RowHeight > ClientSize.Height) y += top + RowHeight - ClientSize.Height;
-            AutoScrollPosition = new Point(0, Math.Max(0, y));
+            _focus = index;
+            int top = HeaderHeight + index * RowHeight + AutoScrollPosition.Y;
+            int offset = -AutoScrollPosition.Y;
+            if (top < HeaderHeight) offset -= HeaderHeight - top;
+            else if (top + RowHeight > ClientSize.Height) offset += top + RowHeight - ClientSize.Height;
+            AutoScrollPosition = new Point(0, Math.Max(0, offset));
             Invalidate();
         }
 
@@ -205,101 +292,164 @@ namespace AIO_PC_Doctor {
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            Palette p = ThemeManager.Current;
+            Palette palette = ThemeManager.Current;
             Graphics g = e.Graphics;
-            Color back = BackColor;
-            g.Clear(back);
-
-            const TextFormatFlags cell = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
-            Font font = Typography.Get(10f, Typography.Weight.Regular);
-            Font head = Typography.Get(9f, Typography.Weight.Semibold);
-            int w = ClientSize.Width, rowH = RowHeight, headH = HeaderHeight;
-            int nameX, pidX, pathX;
-            Columns(out nameX, out pidX, out pathX);
+            g.Clear(BackColor);
 
             if (_rows.Count == 0)
             {
-                TextRenderer.DrawText(g, _emptyText, Typography.Get(10.5f, Typography.Weight.Regular),
-                    new Rectangle(Draw.SI(16), 0, Math.Max(0, w - Draw.SI(32)), ClientSize.Height), p.TextSecondary,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+                PaintEmpty(g, palette);
                 return;
             }
 
+            Columns columns = ComputeColumns();
+            PaintRows(g, palette, columns, e.ClipRectangle);
+            PaintHeader(g, palette, columns);
+        }
+
+        void PaintEmpty(Graphics g, Palette palette)
+        {
+            Rectangle area = new Rectangle(Draw.SI(16), 0,
+                Math.Max(0, ClientSize.Width - Draw.SI(32)), ClientSize.Height);
+            TextRenderer.DrawText(g, _emptyText, Typography.Get(10.5f, Typography.Weight.Regular),
+                area, palette.TextSecondary,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
+                | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+        }
+
+        void PaintRows(Graphics g, Palette palette, Columns columns, Rectangle clip)
+        {
+            Font font = Typography.Get(10f, Typography.Weight.Regular);
+            int width = ClientSize.Width;
+            int rowHeight = RowHeight;
             int scroll = AutoScrollPosition.Y;
-            g.SetClip(new Rectangle(0, headH, w, Math.Max(0, ClientSize.Height - headH)));
-            int iconS = Draw.SI(20), box = Draw.SI(18);
-            int firstVisibleRow = Math.Max(0, -scroll / rowH);
-            for (int i = firstVisibleRow; i < _rows.Count; i++)
+
+            g.SetClip(new Rectangle(0, HeaderHeight, width,
+                Math.Max(0, ClientSize.Height - HeaderHeight)));
+            int first = Math.Max(0, -scroll / rowHeight);
+            for (int i = first; i < _rows.Count; i++)
             {
-                Rectangle rr = new Rectangle(0, headH + i * rowH + scroll, w, rowH);
-                if (rr.Top > e.ClipRectangle.Bottom) break;
-                LockerRow row = _rows[i];
-
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                Color fill = row.Checked ? ColorMath.Blend(back, p.Accent, 0.12) : (i == _hover ? ColorMath.Blend(back, p.TextPrimary, 0.06) : Color.Empty);
-                if (!fill.IsEmpty)
-                {
-                    using (GraphicsPath hp = Draw.RoundedRect(new RectangleF(rr.X, rr.Y + 1, rr.Width - 1, rr.Height - 2), Draw.S(5)))
-                    using (SolidBrush hb = new SolidBrush(fill))
-                    {
-                        g.FillPath(hb, hp);
-                    }
-                }
-                if (Focused && i == _focus)
-                {
-                    using (GraphicsPath fp = Draw.RoundedRect(new RectangleF(rr.X + 0.5f, rr.Y + 1.5f, rr.Width - 2, rr.Height - 3), Draw.S(5)))
-                    using (Pen fpen = new Pen(p.StrokeStrong))
-                    {
-                        g.DrawPath(fpen, fp);
-                    }
-                }
-
-                RectangleF cb = new RectangleF(Draw.SI(12), rr.Y + (rowH - box) / 2f, box, box);
-                using (GraphicsPath cp = Draw.RoundedRect(cb, Draw.S(4)))
-                {
-                    if (row.Checked)
-                    {
-                        using (SolidBrush fb = new SolidBrush(p.Accent)) g.FillPath(fb, cp);
-                        using (Pen mark = new Pen(p.OnAccent, Draw.S(1.6f)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
-                        {
-                            g.DrawLines(mark, new[]
-                            {
-                                new PointF(cb.X + cb.Width * 0.26f, cb.Y + cb.Height * 0.52f),
-                                new PointF(cb.X + cb.Width * 0.43f, cb.Y + cb.Height * 0.69f),
-                                new PointF(cb.X + cb.Width * 0.75f, cb.Y + cb.Height * 0.33f)
-                            });
-                        }
-                    }
-                    else
-                    {
-                        using (SolidBrush fb = new SolidBrush(i == _hover ? p.ControlHover : p.ControlFill)) g.FillPath(fb, cp);
-                        using (Pen op = new Pen(i == _hover ? p.TextSecondary : p.StrokeStrong)) g.DrawPath(op, cp);
-                    }
-                }
-                g.SmoothingMode = SmoothingMode.None;
-
-                int tx = nameX;
-                if (row.Icon != null)
-                {
-                    InterpolationMode old = g.InterpolationMode;
-                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                    g.DrawImage(row.Icon, new Rectangle(nameX, rr.Y + (rowH - iconS) / 2, iconS, iconS));
-                    g.InterpolationMode = old;
-                }
-                tx += iconS + Draw.SI(10);
-
-                TextRenderer.DrawText(g, row.Name, font, new Rectangle(tx, rr.Y, Math.Max(0, pidX - tx - Draw.SI(8)), rowH), p.TextPrimary, cell);
-                TextRenderer.DrawText(g, row.Pid.ToString(), font, new Rectangle(pidX, rr.Y, Math.Max(0, pathX - pidX - Draw.SI(8)), rowH), p.TextSecondary, cell);
-                TextRenderer.DrawText(g, row.Path ?? string.Empty, font, new Rectangle(pathX, rr.Y, Math.Max(0, w - pathX - Draw.SI(10)), rowH), p.TextSecondary,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.PathEllipsis | TextFormatFlags.NoPrefix);
+                Rectangle row = new Rectangle(0, HeaderHeight + i * rowHeight + scroll, width, rowHeight);
+                if (row.Top > clip.Bottom) break;
+                PaintRow(g, palette, columns, font, _rows[i], row, i);
             }
             g.ResetClip();
+        }
 
-            using (SolidBrush hb = new SolidBrush(back)) g.FillRectangle(hb, 0, 0, w, headH);
-            TextRenderer.DrawText(g, _colProcess, head, new Rectangle(nameX, 0, Math.Max(0, pidX - nameX - Draw.SI(8)), headH), p.TextSecondary, cell);
-            TextRenderer.DrawText(g, _colPid, head, new Rectangle(pidX, 0, Math.Max(0, pathX - pidX - Draw.SI(8)), headH), p.TextSecondary, cell);
-            TextRenderer.DrawText(g, _colPath, head, new Rectangle(pathX, 0, Math.Max(0, w - pathX - Draw.SI(10)), headH), p.TextSecondary, cell);
-            using (Pen line = new Pen(p.Stroke)) g.DrawLine(line, 0, headH - 1, w, headH - 1);
+        void PaintRow(Graphics g, Palette palette, Columns columns, Font font,
+            LockerRow entry, Rectangle row, int index)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Color fill = entry.Checked
+                ? ColorMath.Blend(BackColor, palette.Accent, 0.12)
+                : index == _hover
+                    ? ColorMath.Blend(BackColor, palette.TextPrimary, 0.06)
+                    : Color.Empty;
+            if (!fill.IsEmpty) FillRounded(g, fill,
+                new RectangleF(row.X, row.Y + 1, row.Width - 1, row.Height - 2), Draw.S(5));
+
+            if (Focused && index == _focus)
+            {
+                using (GraphicsPath outline = Draw.RoundedRect(
+                    new RectangleF(row.X + 0.5f, row.Y + 1.5f, row.Width - 2, row.Height - 3), Draw.S(5)))
+                using (Pen pen = new Pen(palette.StrokeStrong))
+                    g.DrawPath(pen, outline);
+            }
+
+            PaintCheckBox(g, palette, entry, row, index);
+            g.SmoothingMode = SmoothingMode.None;
+
+            int iconSide = Draw.SI(20);
+            if (entry.Icon != null)
+            {
+                InterpolationMode previous = g.InterpolationMode;
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.DrawImage(entry.Icon, new Rectangle(columns.Name,
+                    row.Y + (row.Height - iconSide) / 2, iconSide, iconSide));
+                g.InterpolationMode = previous;
+            }
+
+            int nameLeft = columns.Name + iconSide + Draw.SI(10);
+            TextRenderer.DrawText(g, entry.Name, font,
+                new Rectangle(nameLeft, row.Y,
+                    Math.Max(0, columns.Pid - nameLeft - Draw.SI(8)), row.Height),
+                palette.TextPrimary, CellText);
+            TextRenderer.DrawText(g, entry.Pid.ToString(), font,
+                new Rectangle(columns.Pid, row.Y,
+                    Math.Max(0, columns.Path - columns.Pid - Draw.SI(8)), row.Height),
+                palette.TextSecondary, CellText);
+            TextRenderer.DrawText(g, entry.Path ?? string.Empty, font,
+                new Rectangle(columns.Path, row.Y,
+                    Math.Max(0, ClientSize.Width - columns.Path - Draw.SI(10)), row.Height),
+                palette.TextSecondary, PathText);
+        }
+
+        void PaintCheckBox(Graphics g, Palette palette, LockerRow entry, Rectangle row, int index)
+        {
+            int side = Draw.SI(18);
+            RectangleF box = new RectangleF(Draw.SI(12),
+                row.Y + (row.Height - side) / 2f, side, side);
+
+            using (GraphicsPath shape = Draw.RoundedRect(box, Draw.S(4)))
+            {
+                if (entry.Checked)
+                {
+                    using (SolidBrush fill = new SolidBrush(palette.Accent))
+                        g.FillPath(fill, shape);
+                    using (Pen tick = new Pen(palette.OnAccent, Draw.S(1.6f)) {
+                        StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                    {
+                        g.DrawLines(tick, new[] {
+                            new PointF(box.X + box.Width * 0.26f, box.Y + box.Height * 0.52f),
+                            new PointF(box.X + box.Width * 0.43f, box.Y + box.Height * 0.69f),
+                            new PointF(box.X + box.Width * 0.75f, box.Y + box.Height * 0.33f)
+                        });
+                    }
+                }
+                else
+                {
+                    bool hovered = index == _hover;
+                    using (SolidBrush fill = new SolidBrush(
+                        hovered ? palette.ControlHover : palette.ControlFill))
+                        g.FillPath(fill, shape);
+                    using (Pen edge = new Pen(hovered ? palette.TextSecondary : palette.StrokeStrong))
+                        g.DrawPath(edge, shape);
+                }
+            }
+        }
+
+        void PaintHeader(Graphics g, Palette palette, Columns columns)
+        {
+            Font headingFont = Typography.Get(9f, Typography.Weight.Semibold);
+            int width = ClientSize.Width;
+            int height = HeaderHeight;
+
+            using (SolidBrush fill = new SolidBrush(BackColor))
+                g.FillRectangle(fill, 0, 0, width, height);
+
+            TextRenderer.DrawText(g, _processHeading, headingFont,
+                new Rectangle(columns.Name, 0,
+                    Math.Max(0, columns.Pid - columns.Name - Draw.SI(8)), height),
+                palette.TextSecondary, CellText);
+            TextRenderer.DrawText(g, _pidHeading, headingFont,
+                new Rectangle(columns.Pid, 0,
+                    Math.Max(0, columns.Path - columns.Pid - Draw.SI(8)), height),
+                palette.TextSecondary, CellText);
+            TextRenderer.DrawText(g, _pathHeading, headingFont,
+                new Rectangle(columns.Path, 0,
+                    Math.Max(0, width - columns.Path - Draw.SI(10)), height),
+                palette.TextSecondary, CellText);
+
+            using (Pen rule = new Pen(palette.Stroke))
+                g.DrawLine(rule, 0, height - 1, width, height - 1);
+        }
+
+        static void FillRounded(Graphics g, Color color, RectangleF bounds, float radius)
+        {
+            using (GraphicsPath shape = Draw.RoundedRect(bounds, radius))
+            using (SolidBrush brush = new SolidBrush(color))
+                g.FillPath(brush, shape);
         }
     }
 }

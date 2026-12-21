@@ -259,12 +259,17 @@ namespace AIO_PC_Doctor {
             };
         }
 
-        /// <summary>One compact status/description line only. The
-        /// workspace shell already shows the title, so rendering the
-        /// title again here duplicated it ("Utilities" under
-        /// "Utilities", Portable Apps under Portable Apps) and
-        /// stacked banners. Category/title stay in AccessibleName
-        /// for screen readers and call-site compatibility.</summary>
+        /// <summary>Inner banner: category, title and subtitle, all
+        /// rendered (Playbooks dark screenshot: the banner looked
+        /// missing because only the subtitle line was drawn and the
+        /// category/title arguments were silently dropped). One
+        /// compact Layer2 surface, accent category, primary title,
+        /// secondary description (never accent/danger body text).
+        /// Every line is an AutoSize label capped at the banner's
+        /// inner width, so long EN/VI/zh-Hans text wraps and the
+        /// AutoSize rows (here and in the caller's Rows layout)
+        /// grow to the measured height at 100/125/150% DPI instead
+        /// of clipping or overlapping the toolbar below.</summary>
         internal static Panel Header(string category, string title, string subtitle)
         {
             return Header(category, title, subtitle, ModuleKind.Overview);
@@ -276,7 +281,7 @@ namespace AIO_PC_Doctor {
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 1,
+                RowCount = 0,
                 Margin = new Padding(0, 0, 0, Draw.SI(6)),
                 Padding = new Padding(Draw.SI(14), Draw.SI(9), Draw.SI(14), Draw.SI(9)),
                 BackColor = ThemeManager.Current.Layer2,
@@ -285,19 +290,45 @@ namespace AIO_PC_Doctor {
                     ? title : category + " - " + title
             };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            // Shared compact banner: app-color surface, secondary
-            // description text (never accent/danger body text),
-            // wraps to measured height at any width/DPI/language.
-            Label sub = Label(subtitle, Typography.DescPt, Typography.Weight.Regular, true);
-            sub.Margin = new Padding(0);
-            sub.BackColor = ThemeManager.Current.Layer2;
-            root.Controls.Add(sub, 0, 0);
+            List<Label> lines = new List<Label>();
+            if (!string.IsNullOrEmpty(category))
+            {
+                Label cat = Label(category, Typography.DescPt,
+                    Typography.Weight.Semibold, false);
+                // "accent" tag: ApplyTheme recolors it per palette
+                // (light/dark); module stays for call-site compat.
+                cat.Tag = "accent";
+                cat.ForeColor = ThemeManager.Current.AccentText;
+                cat.Margin = new Padding(0, 0, 0, Draw.SI(2));
+                lines.Add(cat);
+            }
+            if (!string.IsNullOrEmpty(title))
+            {
+                Label head = Label(title, Typography.SectionPt,
+                    Typography.Weight.Semibold, false);
+                head.Margin = new Padding(0, 0, 0, Draw.SI(3));
+                lines.Add(head);
+            }
+            if (!string.IsNullOrEmpty(subtitle))
+            {
+                Label sub = Label(subtitle, Typography.DescPt,
+                    Typography.Weight.Regular, true);
+                sub.Margin = new Padding(0);
+                lines.Add(sub);
+            }
+            foreach (Label line in lines)
+            {
+                line.BackColor = ThemeManager.Current.Layer2;
+                root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                root.Controls.Add(line, 0, root.RowCount);
+                root.RowCount++;
+            }
             Action capWidth = () =>
             {
                 int w = Math.Max(Draw.SI(160), root.ClientSize.Width - root.Padding.Horizontal);
-                if (sub.MaximumSize.Width != w)
-                    sub.MaximumSize = new Size(w, 0);
+                foreach (Label line in lines)
+                    if (line.MaximumSize.Width != w)
+                        line.MaximumSize = new Size(w, 0);
             };
             capWidth();
             root.Resize += (s, e) => capWidth();
@@ -492,7 +523,7 @@ namespace AIO_PC_Doctor {
 
         internal static FlowLayoutPanel Toolbar()
         {
-            return new FlowLayoutPanel
+            FlowLayoutPanel bar = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 FlowDirection = FlowDirection.LeftToRight,
@@ -500,6 +531,77 @@ namespace AIO_PC_Doctor {
                 Margin = new Padding(0),
                 Padding = new Padding(0, Draw.SI(2), 0, 0)
             };
+            // A Dock=Fill FlowLayoutPanel inside an AutoSize table
+            // row reports a ONE-row preferred height even when its
+            // buttons wrap at the real column width, so the row
+            // stayed one button tall and the next row (the table)
+            // painted over the wrapped buttons (Playbooks dark
+            // screenshot: 11 buttons, table overlapping/clipping
+            // them). Measure the wrapped height at the actual
+            // width and publish it as MinimumSize: the AutoSize
+            // row then grows to fit every wrapped row and the
+            // table starts below the toolbar at any width, DPI
+            // (button sizes are already DPI-measured) or language
+            // (button widths are already text-measured).
+            bar.Resize += (s, e) => FitToolbarHeight(bar);
+            bar.ControlAdded += (s, e) => FitToolbarHeight(bar);
+            bar.ControlRemoved += (s, e) => FitToolbarHeight(bar);
+            return bar;
+        }
+
+        /// <summary>Wrapped height of a left-to-right wrapping
+        /// toolbar at its current width, simulating the flow
+        /// layout (child width + margins, wrap past the inner
+        /// width, row height = tallest child + its margins).
+        /// Sets MinimumSize.Height to that height, never below
+        /// the floor the caller/Rows already set, and only when
+        /// it changes, so the resulting relayout (same width,
+        /// taller row) converges instead of oscillating.</summary>
+        internal static void FitToolbarHeight(FlowLayoutPanel bar)
+        {
+            if (bar == null || bar.IsDisposed) return;
+            int innerWidth = bar.ClientSize.Width - bar.Padding.Horizontal;
+            if (innerWidth <= 0) return; // not laid out yet; Resize refires
+            int x = 0;
+            int rowHeight = 0;
+            int height = bar.Padding.Vertical;
+            foreach (Control child in bar.Controls)
+            {
+                if (child == null || !child.Visible) continue;
+                int w = child.Width > 0 ? child.Width
+                    : child.GetPreferredSize(Size.Empty).Width;
+                int h = child.Height > 0 ? child.Height
+                    : child.GetPreferredSize(Size.Empty).Height;
+                int outerW = w + child.Margin.Horizontal;
+                int outerH = h + child.Margin.Vertical;
+                if (x > 0 && x + outerW > innerWidth)
+                {
+                    height += rowHeight;
+                    x = 0;
+                    rowHeight = 0;
+                }
+                x += outerW;
+                if (outerH > rowHeight) rowHeight = outerH;
+            }
+            height += rowHeight;
+            // Keep the caller's floor (Rows sets MinimumSize to
+            // the requested row height when the bar is added).
+            // Tag holds {floor, lastNeededWeSet}: a MinimumSize
+            // that differs from lastNeededWeSet was set by the
+            // caller/Rows, so adopt it as the floor; our own
+            // raises must not become the floor, or the row could
+            // never shrink back when the window widens.
+            int[] state = bar.Tag as int[];
+            if (state == null || state.Length != 2)
+                state = new int[] { bar.MinimumSize.Height, -1 };
+            else if (bar.MinimumSize.Height != state[1] &&
+                     bar.MinimumSize.Height > state[0])
+                state[0] = bar.MinimumSize.Height;
+            int needed = Math.Max(state[0], height);
+            state[1] = needed;
+            bar.Tag = state;
+            if (bar.MinimumSize.Height != needed)
+                bar.MinimumSize = new Size(bar.MinimumSize.Width, needed);
         }
 
         /// <summary>Single-column layout from row heights (percent

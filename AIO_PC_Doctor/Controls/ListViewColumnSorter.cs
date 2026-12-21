@@ -1,60 +1,30 @@
-﻿using System;
+// AIO PC Doctor - independently written shell code. GPL-3.0 until proven clean.
+using System;
 using System.Collections;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
+    /// <summary>Numeric-aware, case-insensitive ListView column comparer.</summary>
     internal sealed class ListViewColumnSorter : IComparer {
-        int _columnToSort;
-        SortOrder _sortOrder;
-        CaseInsensitiveComparer _comparer;
+        public int CurrentColumn { get; set; }
+        public SortOrder SortOrder { get; set; }
+        public ListViewColumnSorter() { CurrentColumn = 0; SortOrder = SortOrder.None; }
 
-        public ListViewColumnSorter()
-        {
-            _columnToSort = 0;
-            _sortOrder = SortOrder.None;
-            _comparer = new CaseInsensitiveComparer();
+        public int Compare(object x, object y) {
+            if (SortOrder == SortOrder.None) return 0;
+            ListViewItem a = x as ListViewItem, b = y as ListViewItem;
+            if (a == null || b == null) return 0;
+            string sa = Text(a), sb = Text(b);
+            int result;
+            double na, nb;
+            bool aNum = double.TryParse(sa, out na), bNum = double.TryParse(sb, out nb);
+            if (aNum && bNum) result = na.CompareTo(nb);
+            else result = string.Compare(sa, sb, StringComparison.CurrentCultureIgnoreCase);
+            return SortOrder == SortOrder.Descending ? -result : result;
         }
-
-        public int CurrentColumn
-        {
-            get { return _columnToSort; }
-            set { _columnToSort = value; }
-        }
-
-        public SortOrder SortOrder
-        {
-            get { return _sortOrder; }
-            set { _sortOrder = value; }
-        }
-
-        public int Compare(object x, object y)
-        {
-            int compareResult;
-
-            ListViewItem listViewX = (ListViewItem)x;
-            ListViewItem listViewY = (ListViewItem)y;
-
-            try
-            {
-                compareResult = _comparer.Compare(Convert.ToInt64(listViewX.SubItems[_columnToSort].Text), Convert.ToInt64(listViewY.SubItems[_columnToSort].Text));
-            }
-            catch
-            {
-                compareResult = _comparer.Compare(listViewX.SubItems[_columnToSort].Text, listViewY.SubItems[_columnToSort].Text);
-            }
-
-            if (_sortOrder == SortOrder.Ascending)
-            {
-                return compareResult;
-            }
-            else if (_sortOrder == SortOrder.Descending)
-            {
-                return -compareResult;
-            }
-            else
-            {
-                return 0;
-            }
+        string Text(ListViewItem item) {
+            if (CurrentColumn < 0 || CurrentColumn >= item.SubItems.Count) return item.Text ?? "";
+            return item.SubItems[CurrentColumn].Text ?? "";
         }
     }
 }

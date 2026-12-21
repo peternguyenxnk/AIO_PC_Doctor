@@ -3,8 +3,8 @@
 Deterministic tests for the pure-logic helpers, with no test framework
 and no extra packages:
 
-- `PdfEngine` merge and page operations (extract, reorder, delete,
-  split, rotate, metadata, protect/unlock) on generated PDFs
+- Feature-inventory parity (152 entries, 12 groups, 3 shared Ctrl+K
+  pages), About/catalog safety, and the provenance/license gate
 - `FileHashHelper` hash computation and duplicate detection
 - `SnapshotDiffHelper` diff logic and text/HTML rendering
 - `ReportRedactionHelper` masking rules and toggles

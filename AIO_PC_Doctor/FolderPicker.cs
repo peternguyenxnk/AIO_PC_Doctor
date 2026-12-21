@@ -3,13 +3,20 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-namespace AIO_PC_Doctor {
-    internal static class FolderPicker {
-        const int ErrorCancelled = unchecked((int)0x800704C7);
+namespace AIO_PC_Doctor
+{
+    // Modern Windows folder picker (IFileOpenDialog with the
+    // pick-folders option). Returns the chosen path, or null when the
+    // user cancels. Interface method order below is the COM vtable
+    // order and must not change.
+    internal static class FolderPicker
+    {
+        const int HResultCancelled = unchecked((int)0x800704C7);
         const int SigdnFileSystemPath = unchecked((int)0x80058000);
 
         [Flags]
-        enum FileOpenOptions : uint {
+        enum FileOpenOptions : uint
+        {
             NoChangeDirectory = 0x00000008,
             PickFolders = 0x00000020,
             ForceFileSystem = 0x00000040,
@@ -23,7 +30,8 @@ namespace AIO_PC_Doctor {
         [ComImport]
         [Guid("D57C7288-D4AD-4768-BE02-9D969532D960")]
         [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IFileOpenDialog : IFileDialog {
+        interface IFileOpenDialog : IFileDialog
+        {
             void GetResults(out IntPtr results);
             void GetSelectedItems(out IntPtr selectedItems);
         }
@@ -31,7 +39,8 @@ namespace AIO_PC_Doctor {
         [ComImport]
         [Guid("42F85136-DB7E-439C-85F1-E4075D135FC8")]
         [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IFileDialog {
+        interface IFileDialog
+        {
             [PreserveSig]
             int Show(IntPtr parent);
             void SetFileTypes(uint count, IntPtr filterSpec);
@@ -62,8 +71,10 @@ namespace AIO_PC_Doctor {
         [ComImport]
         [Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE")]
         [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        interface IShellItem {
-            void BindToHandler(IntPtr bindContext, ref Guid handlerId, ref Guid interfaceId, out IntPtr result);
+        interface IShellItem
+        {
+            void BindToHandler(IntPtr bindContext, ref Guid handlerId,
+                ref Guid interfaceId, out IntPtr result);
             void GetParent(out IShellItem parent);
             void GetDisplayName(int displayNameType, out IntPtr name);
             void GetAttributes(uint attributeMask, out uint attributes);
@@ -77,12 +88,14 @@ namespace AIO_PC_Doctor {
             [In] ref Guid interfaceId,
             [Out, MarshalAs(UnmanagedType.Interface)] out IShellItem item);
 
-        internal static string ShowDialog(IWin32Window owner, string title, string initialPath = null) {
+        internal static string ShowDialog(IWin32Window owner, string title,
+            string initialPath = null)
+        {
             IFileOpenDialog dialog = null;
             IShellItem initialFolder = null;
             IShellItem selectedFolder = null;
-
-            try {
+            try
+            {
                 dialog = (IFileOpenDialog)new FileOpenDialog();
 
                 FileOpenOptions options;
@@ -92,38 +105,51 @@ namespace AIO_PC_Doctor {
                     FileOpenOptions.NoChangeDirectory);
                 if (!string.IsNullOrWhiteSpace(title)) dialog.SetTitle(title);
 
-                string path = string.IsNullOrWhiteSpace(initialPath) ? null : initialPath.Trim().Trim('"');
-                if (!string.IsNullOrEmpty(path) && Directory.Exists(path)) {
-                    try {
+                string start = string.IsNullOrWhiteSpace(initialPath)
+                    ? null : initialPath.Trim().Trim('"');
+                if (!string.IsNullOrEmpty(start) && Directory.Exists(start))
+                {
+                    try
+                    {
                         Guid shellItemId = typeof(IShellItem).GUID;
-                        SHCreateItemFromParsingName(path, IntPtr.Zero, ref shellItemId, out initialFolder);
+                        SHCreateItemFromParsingName(start, IntPtr.Zero,
+                            ref shellItemId, out initialFolder);
                         dialog.SetFolder(initialFolder);
                     }
-                    catch (COMException) {
-                        // A stale or inaccessible initial path should not prevent folder selection.
+                    catch (COMException)
+                    {
+                        // A stale start folder must not block picking.
                     }
                 }
 
-                IntPtr ownerHandle = owner == null ? IntPtr.Zero : owner.Handle;
-                int result = dialog.Show(ownerHandle);
-                if (result == ErrorCancelled) return null;
+                int result = dialog.Show(owner == null ? IntPtr.Zero : owner.Handle);
+                if (result == HResultCancelled) return null;
                 Marshal.ThrowExceptionForHR(result);
 
                 dialog.GetResult(out selectedFolder);
                 IntPtr displayName = IntPtr.Zero;
-                try {
+                try
+                {
                     selectedFolder.GetDisplayName(SigdnFileSystemPath, out displayName);
                     return Marshal.PtrToStringUni(displayName);
                 }
-                finally {
+                finally
+                {
                     if (displayName != IntPtr.Zero) Marshal.FreeCoTaskMem(displayName);
                 }
             }
-            finally {
-                if (selectedFolder != null && Marshal.IsComObject(selectedFolder)) Marshal.ReleaseComObject(selectedFolder);
-                if (initialFolder != null && Marshal.IsComObject(initialFolder)) Marshal.ReleaseComObject(initialFolder);
-                if (dialog != null && Marshal.IsComObject(dialog)) Marshal.ReleaseComObject(dialog);
+            finally
+            {
+                Release(selectedFolder);
+                Release(initialFolder);
+                Release(dialog);
             }
+        }
+
+        static void Release(object comObject)
+        {
+            if (comObject != null && Marshal.IsComObject(comObject))
+                Marshal.ReleaseComObject(comObject);
         }
     }
 }

@@ -1,6 +1,10 @@
 Windows Registry Editor Version 5.00
 
-[HKEY_CURRENT_USER\Software\Policies\microsoft\office\16.0\osm\preventedapplications]
+; AIO PC Doctor: Office telemetry (OSM) policy values for Office 16.0.
+; Deleting the values removes the prevention policy again, which
+; is the exact undo of DisableOfficeTelemetry.reg.
+
+[HKEY_CURRENT_USER\Software\Policies\Microsoft\Office\16.0\OSM\PreventedApplications]
 "accesssolution"=-
 "olksolution"=-
 "onenotesolution"=-
@@ -11,7 +15,7 @@ Windows Registry Editor Version 5.00
 "wdsolution"=-
 "xlsolution"=-
 
-[HKEY_CURRENT_USER\Software\Policies\microsoft\office\16.0\osm\preventedsolutiontypes]
+[HKEY_CURRENT_USER\Software\Policies\Microsoft\Office\16.0\OSM\PreventedSolutionTypes]
 "agave"=-
 "appaddins"=-
 "comaddins"=-

@@ -1,8 +1,8 @@
 # AIO_PC_Doctor — Design System & Aesthetics Direction
 
-Status: owner working-UI standard (§11, owner-confirmed working
-2026-12-19 17:45 +07) + safe polish implemented locally in v1.0.3 Preview,
-pending CI + Windows screenshot smoke test for each new batch. This document is the
+Status: the working-UI standard for this project (§11), plus the safe
+polish described in §8. Each new UI batch still needs CI and a Windows
+screenshot smoke test before it is reported done. This document is the
 single reference for future UI work; code tokens live in
 `AIO_PC_Doctor/Theme/Palette.cs` , `AIO_PC_Doctor/Theme/Typography.cs` and
 `AIO_PC_Doctor/Controls/PanelUi.cs` . No rendering hack may contradict it without an
@@ -104,13 +104,14 @@ ensure-visible + clip under pinned menu) and module-colored selected
 bar/glyph; logical tab reorder at startup; Cloud tab glyph; status-bar font
 8.5 → 9.5 pt; EN/VN tab keys for Alerts/Software/Playbooks.
 
-Utilities batch (2026-12-19, pending CI + screenshot smoke): the new
-Utilities tab uses the amber module accent (`ModuleKind.Utilities`) on the
+Utilities tab: uses the amber module accent (`ModuleKind.Utilities`) on the
 sidebar bar/glyph and the `PanelUi.Header(..., ModuleKind.Utilities)` chip,
-with one `MoonTabs` sub-tab per feature (PDF Tools / Screenshot /
-Compression). No new colors, fonts, timers or rendering hacks were added;
-the screenshot region overlay is a plain borderless form over a dimmed
-frozen capture (no layered-window/blur P/Invoke).
+with one `MoonTabs` sub-tab per feature (Screenshot / Capture, File
+Compression, Hash & Duplicates, USB Device History, Copy Queue,
+ISO Mount & Burn, Hex Viewer). No new colors, fonts, timers or rendering
+hacks were added for it; the screenshot region overlay is a plain
+borderless form over a dimmed frozen capture (no layered-window/blur
+P/Invoke).
 
 ## 9. Future (owner-approved batches only)
 
@@ -163,18 +164,16 @@ absolute bounds for wrapping text, `AutoSize` without `MaximumSize`,
 measured height of the element above. Existing instances outside a
 batch's owned files are reported, not silently rewritten.
 
-Status: implemented locally in Integrator Fonts + `PanelUi` guard;
-pending CI + Windows screenshot smoke (100/150 % DPI, light/dark,
-wide and stacked widths, a decorative font selected). No Windows
-verification is claimed until that smoke passes.
+Status: implemented in Integrator Fonts + `PanelUi` guard. Windows
+verification (100/150 % DPI, light/dark, wide and stacked widths, a
+decorative font selected) is claimed only after that smoke passes.
 
 ## 11. Owner working-UI standard (2026-12-19, owner-confirmed working)
 
-Source of truth: the owner's own UI redesign, confirmed working
-2026-12-19 17:45 +07 (`FluentButton`, `ToggleCard`, `SidebarNav`,
-`LayoutPanels`, `MoonToggle`, `Palette`, `ToggleCatalogPanel`,
-`MainForm` shell). Every new/changed panel follows this standard
-project-wide; deviations need an owner-approved batch. Overview
+Source of truth: the project's own UI redesign (`FluentButton`,
+`ToggleCard`, `SidebarNav`, `LayoutPanels`, `MoonToggle`, `Palette`,
+`ToggleCatalogPanel`, `MainForm` shell). Every new/changed panel follows
+this standard project-wide; deviations need an approved batch. Overview
 remains protected: this standard never authorizes Overview edits.
 
 ### Tokens & typography

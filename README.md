@@ -32,8 +32,7 @@
 > **AIO PC Doctor 1.0.2 is a dashboard pilot, not a release.** The revised WebView2
 > overview and the single standard ZIP still need a fresh Windows verification run:
 > startup, elevated WebView2 initialization, live data, navigation, native fallback,
-> DPI scaling and screenshots. Read [CHECKPOINT.md](CHECKPOINT.md) before changing
-> or testing anything. There is no approved public download yet.
+> DPI scaling and screenshots. There is no approved public download yet.
 
 ---
 
@@ -163,30 +162,15 @@ contains `1.0.2`.
 > [!NOTE]
 > There is no approved release download yet. A green CI run proves compilation,
 > core tests and packaging — it does **not** prove the dashboard renders correctly
-> on a real Windows machine. That evidence gate is tracked in
-> [CHECKPOINT.md](CHECKPOINT.md).
+> on a real Windows machine. See Known Limitations below.
 
 ### Start here for contributors
 
-1. Read [CHECKPOINT.md](CHECKPOINT.md) and record the unit you own.
-2. Open [AIO_PC_Doctor.sln](AIO_PC_Doctor.sln), or the offline
-   [ui-demo/index.html](ui-demo/index.html) for a visual reference.
-3. Trace any screen to source with [ui-demo/inventory.md](ui-demo/inventory.md).
-4. Follow the [dashboard guide](docs/DASHBOARD.md) and
-   [design system](docs/DESIGN_SYSTEM.md) — no clipped or overlapped text at
-   DPI 100/125/150%, in any supported language.
-5. At handoff, update [CHECKPOINT.md](CHECKPOINT.md) and
-   [CHANGELOG.md](CHANGELOG.md), preserving failures and unrun checks.
-
-### Work ownership
-
-| Area | Entry points | Coordination |
-|---|---|---|
-| Host & data | [Bridge](AIO_PC_Doctor/Forms/DoctorDashboard.cs), [Overview](AIO_PC_Doctor/Controls/OverviewPanel.cs), [score](AIO_PC_Doctor/OverviewHealthHelper.cs), [live sampler](AIO_PC_Doctor/SystemDashboardHelper.cs) | Collection stays in C#. Agree units, nulls and field names before editing the renderer. |
-| UI | [Preview notes](ui-demo/README.md), [shared template](ui-demo/dashboard.js), [live adapter](ui-demo/live.js), [styles](ui-demo/styles.css), [native theme](docs/DESIGN_SYSTEM.md) | Fixture code stays outside the embedded document. One editor per shared file. |
-| Navigation | [Main window](AIO_PC_Doctor/Forms/MainForm.cs), [workspace routing](AIO_PC_Doctor/Forms/MainForm.ModernTabs.cs) | Reuse native feature gates and handlers. Check every changed route on Windows. |
-| Build & test | [Project](AIO_PC_Doctor/AIO_PC_Doctor.csproj), [core tests](AIO_PC_Doctor.CoreTests/README.md), [fixture tests](scripts/dashboard-test.cjs), [workflow](.github/workflows/build.yml), [packaging](scripts/package-release.ps1) | One integration owner for project files, version and artifacts. Never publish from a review task. |
-| Operations | [FAQ](FAQ.md), [configuration](docs/CONFS.md), [automation](docs/AUTOMATION.md), [app catalog](docs/FEED.md), [bundled tools](tools/README.md), [rules](rules/README.md), [YARA guidance](docs/YARA_BEST_PRACTICE.md) | Inherited references need compatibility checks before operational use. |
+See [CONTRIBUTING.md](CONTRIBUTING.md) for build, test and pull-request
+guidance, and [SECURITY.md](SECURITY.md) for reporting security issues. The
+[feature inventory](ui-demo/inventory.md) traces screens to source, while the
+[dashboard guide](docs/DASHBOARD.md) and [design system](docs/DESIGN_SYSTEM.md)
+cover the WebView2 contract and UI layout rules.
 
 ## ⚠️ Known Limitations
 
@@ -207,7 +191,8 @@ contains `1.0.2`.
 
 | Document | Purpose |
 |---|---|
-| [CHECKPOINT.md](CHECKPOINT.md) | Pilot status, evidence gaps and handoff rules — read first |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Build, test and pull-request guidance |
+| [SECURITY.md](SECURITY.md) | Security reporting and supported scope |
 | [ui-demo/inventory.md](ui-demo/inventory.md) | 154 entries in 12 groups, traced to source |
 | [docs/DASHBOARD.md](docs/DASHBOARD.md) | Dashboard design and validation guide |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | UI tokens, typography, cards and layout rules |
@@ -243,7 +228,7 @@ khôi phục và báo cáo kiểm toán.
 - Thao tác nguy hiểm có cảnh báo, xác nhận và đường hoàn tác khi nền tảng cho phép.
 - **Trạng thái hiện tại: bản thử dashboard, chờ kiểm chứng trên Windows, chưa phát
   hành.** CI xanh chỉ chứng minh biên dịch, kiểm tra lõi và đóng gói một ZIP; chưa
-  chứng minh giao diện thật. Đọc [CHECKPOINT.md](CHECKPOINT.md) trước khi làm việc.
+  chứng minh giao diện thật.
 
 <div align="center">
 

@@ -154,7 +154,7 @@ namespace AIO_PC_Doctor.CoreTests {
 
             int groupTotal = 0;
             foreach (Match group in Regex.Matches(inventory,
-                         @"(?m)^## .* · (\d+)$"))
+                         @"(?m)^## [^\r\n]* · (\d+)\r?$"))
                 groupTotal += int.Parse(group.Groups[1].Value);
             Equal(expected, groupTotal, "inventory group totals");
 

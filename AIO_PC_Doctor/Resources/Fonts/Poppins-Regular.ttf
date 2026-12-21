@@ -1,7 +1,0 @@
-Poppins-Regular.ttf removed in clean-room Phase 1.
-
-This file is intentionally plain UTF-8 text, not a font. The bundled Poppins
-font binary was not referenced by the project file, FontHelper, Typography,
-the dashboard CSS, or the packaging script (checked 2026-12-21); the UI uses
-system fonts (Segoe UI family), which are unchanged. See
-LICENSES/POPPINS-NOTICE.txt for provenance notes.

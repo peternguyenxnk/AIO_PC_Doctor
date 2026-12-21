@@ -1,6 +1,6 @@
 # WebView2 overview pilot
 
-[Project hub](../README.md) · [Checkpoint](../CHECKPOINT.md)
+[Project hub](../README.md)
 
 ## Contract
 

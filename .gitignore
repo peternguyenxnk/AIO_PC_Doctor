@@ -294,6 +294,7 @@ _backup_*/
 # SECURITY, AUTOMATION, FAQ, CONFS, FEED, docs/DESIGN_SYSTEM,
 # docs/YARA_BEST_PRACTICE and tools/README.
 /PROJECT_INSTRUCTIONS.md
+/CHECKPOINT.md
 /CHECKPOINT_*.md
 /WAITING_LIST.md
 /ROADMAP.md
@@ -311,3 +312,20 @@ _backup_*/
 
 # Local tooling configuration
 /.agents/
+
+# AI-agent and local instruction files (keep local, do not publish)
+/AGENTS.md
+/CLAUDE.md
+/GEMINI.md
+/.claude/
+/.cursor/
+/.codex/
+/.github/muse-instructions.md
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12

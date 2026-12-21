@@ -1,11 +1,14 @@
 // AIO PC Doctor - independently written shell code. GPL-3.0 until proven clean.
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
     public sealed class MoonTree : TreeView, IThemeable {
+        string _emptyText = string.Empty;
+        [DefaultValue("")] public string EmptyText { get { return _emptyText; } set { _emptyText = value ?? string.Empty; Invalidate(); } }
         public MoonTree() {
             DrawMode = TreeViewDrawMode.OwnerDrawText;
             BorderStyle = BorderStyle.None;
@@ -42,6 +45,20 @@ namespace AIO_PC_Doctor {
                 TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
                 TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
             e.DrawDefault = false;
+        }
+        protected override void WndProc(ref Message m) {
+            base.WndProc(ref m);
+            const int WM_PAINT = 0x000F;
+            if (m.Msg == WM_PAINT && IsHandleCreated && Nodes.Count == 0 &&
+                !string.IsNullOrEmpty(_emptyText)) {
+                Palette p = ThemeManager.Current;
+                using (Graphics g = CreateGraphics())
+                    TextRenderer.DrawText(g, _emptyText, Font,
+                        new Rectangle(Draw.SI(12), 0, Math.Max(0, Width - Draw.SI(24)), Height),
+                        p.TextSecondary,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                        TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            }
         }
     }
 }

@@ -14,6 +14,8 @@ namespace AIO_PC_Doctor {
         [Browsable(false)] public Func<object, Color> ItemBadgeColor { get; set; }
         [DefaultValue(null)] public string ColumnSeparator { get; set; }
         [DefaultValue(160)] public int FirstColumnWidth { get; set; }
+        string _emptyText = string.Empty;
+        [DefaultValue("")] public string EmptyText { get { return _emptyText; } set { _emptyText = value ?? string.Empty; Invalidate(); } }
 
         public MoonList() {
             DrawMode = DrawMode.OwnerDrawFixed;
@@ -96,6 +98,12 @@ namespace AIO_PC_Doctor {
                 using (Graphics g = CreateGraphics())
                 using (Pen pen = new Pen(Focused ? p.Accent : p.Stroke))
                     g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+                if (Items.Count == 0 && !string.IsNullOrEmpty(_emptyText))
+                    TextRenderer.DrawText(g, _emptyText, Font,
+                        new Rectangle(Draw.SI(12), 0, Math.Max(0, Width - Draw.SI(24)), Height),
+                        p.TextSecondary,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                        TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
             }
         }
     }

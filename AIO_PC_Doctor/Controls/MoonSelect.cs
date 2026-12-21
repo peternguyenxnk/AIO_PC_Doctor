@@ -1,5 +1,6 @@
 // AIO PC Doctor - independently written shell code. GPL-3.0 until proven clean.
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -9,6 +10,8 @@ namespace AIO_PC_Doctor {
     public sealed class MoonSelect : ComboBox, IThemeable {
         bool _hover;
         public Color BorderColor { get; set; }
+        string _emptyText = string.Empty;
+        [DefaultValue("")] public string EmptyText { get { return _emptyText; } set { _emptyText = value ?? string.Empty; Invalidate(); } }
         public MoonSelect() {
             FlatStyle = FlatStyle.Flat;
             BorderColor = ThemeManager.Current.Stroke;
@@ -50,6 +53,12 @@ namespace AIO_PC_Doctor {
                 if (Focused)
                     using (Pen pen = new Pen(p.Accent, Draw.S(2)))
                         g.DrawLine(pen, Draw.S(4), Height - 1, Width - Draw.S(4), Height - 1);
+                if (string.IsNullOrEmpty(Text) && !string.IsNullOrEmpty(_emptyText))
+                    TextRenderer.DrawText(g, _emptyText, Font,
+                        new Rectangle(Draw.SI(8), 0, Math.Max(0, button.X - Draw.SI(12)), Height),
+                        p.TextSecondary,
+                        TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                        TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
                 float cx = button.X + button.Width / 2f, cy = Height / 2f, s = Draw.S(4);
                 using (Pen pen = new Pen(Enabled ? p.TextSecondary : p.TextDisabled, Draw.S(1.3f))) {
                     pen.StartCap = LineCap.Round; pen.EndCap = LineCap.Round; pen.LineJoin = LineJoin.Round;

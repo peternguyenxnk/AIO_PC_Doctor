@@ -1,10 +1,13 @@
 // AIO PC Doctor - independently written shell code. GPL-3.0 until proven clean.
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
     public sealed class MoonCheckList : CheckedListBox, IThemeable {
+        string _emptyText = string.Empty;
+        [DefaultValue("")] public string EmptyText { get { return _emptyText; } set { _emptyText = value ?? string.Empty; Invalidate(); } }
         public MoonCheckList() {
             DrawMode = DrawMode.OwnerDrawFixed;
             BorderStyle = BorderStyle.None;
@@ -63,6 +66,12 @@ namespace AIO_PC_Doctor {
                 using (Graphics g = CreateGraphics())
                 using (Pen pen = new Pen(Focused ? p.Accent : p.Stroke))
                     g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+                if (Items.Count == 0 && !string.IsNullOrEmpty(_emptyText))
+                    TextRenderer.DrawText(g, _emptyText, Font,
+                        new Rectangle(Draw.SI(12), 0, Math.Max(0, Width - Draw.SI(24)), Height),
+                        p.TextSecondary,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                        TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
             }
         }
     }

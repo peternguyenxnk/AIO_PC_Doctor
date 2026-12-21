@@ -10,7 +10,7 @@ namespace AIO_PC_Doctor {
     /// Segoe UI Variable on Windows 11, plain Segoe UI elsewhere. Font instances are cached and shared.
     /// </summary>
     internal static class Typography {
-        internal enum Weight { Regular, Semibold, Display }
+        internal enum Weight { Regular, Semibold, Bold, Display }
 
         // Standard type ramp (owner, 2026-12-19). Point sizes are
         // NEVER multiplied by Draw.SI/DpiScale: a pt size already
@@ -85,6 +85,9 @@ namespace AIO_PC_Doctor {
             {
                 case Weight.Display: return _variable ? VarDisplaySemibold : (_inter ? "Inter SemiBold" : "Segoe UI Semibold");
                 case Weight.Semibold: return _variable ? VarTextSemibold : (_inter ? "Inter SemiBold" : "Segoe UI Semibold");
+                // Bold: base family + FontStyle.Bold (added in Get), so it
+                // renders as a true bold of the text face, not semibold+bold.
+                case Weight.Bold: return _variable ? VarText : (_inter ? "Inter" : "Segoe UI");
                 default: return _variable ? VarText : (_inter ? "Inter" : "Segoe UI");
             }
         }
@@ -105,6 +108,7 @@ namespace AIO_PC_Doctor {
         {
             string family = FamilyFor(weight);
             extra &= FontStyle.Italic | FontStyle.Underline | FontStyle.Strikeout;
+            if (weight == Weight.Bold) extra |= FontStyle.Bold;
             string key = family + "|" + sizeInPoints.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + (int)extra;
 
             Font font;

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -144,6 +144,10 @@ namespace AIO_PC_Doctor.CoreTests {
             string mainFormDesigner = File.ReadAllText(Path.Combine(repo,
                 "AIO_PC_Doctor", "Forms", "MainForm.Designer.cs"),
                 Encoding.UTF8);
+            string coreHelper = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "CoreHelper.cs"), Encoding.UTF8);
+            string systemTuning = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "SystemTuningHelper.cs"), Encoding.UTF8);
 
             Match total = Regex.Match(inventory, @"\*\*(\d+) mục");
             True(total.Success, "inventory declares a feature total");
@@ -191,13 +195,40 @@ namespace AIO_PC_Doctor.CoreTests {
                 "language dropdown card color token");
             NotContains(mainForm, "ThemeManager.Current.Card",
                 "missing palette card token");
-            Contains(mainForm, "_topLangBox", "top language dropdown");
+            Contains(mainForm, "_topLangPanel", "top language selector");
             Contains(mainForm, "Constants.CHINESE", "Chinese language option");
-            Contains(mainForm, "Width = Draw.SI(220)", "wide theme toggle");
-            Contains(mainForm, "Width = Draw.SI(180)", "wide language dropdown");
-            Contains(mainForm, "Constants.GITHUB_REPO", "header GitHub link");
-            Contains(mainForm, "Constants.SUPPORT_WHATSAPP_URL", "header WhatsApp link");
+            Contains(mainForm, "Width = Draw.SI(264)", "large theme selector");
+            Contains(mainForm, "Width = Draw.SI(316)", "large language selector");
+            Contains(mainForm, "Typography.Get(11f, Typography.Weight.Semibold)",
+                "readable top selector text");
+            Contains(mainForm, "ButtonKind.Primary",
+                "clear selected top selector state");
+            Contains(mainForm, "Text = Constants.GITHUB_REPO",
+                "bottom full GitHub path");
+            Contains(mainForm, "Text = Constants.SUPPORT_WHATSAPP_URL",
+                "bottom full WhatsApp path");
+            Contains(mainForm, "txtVersion.Visible = true",
+                "version/build stays top-left");
+            NotContains(mainForm, "_headerGitHubLink",
+                "support links moved out of header");
+            NotContains(mainForm, "_headerWhatsAppLink",
+                "support links moved out of header");
+            Contains(mainForm, "_bottomStatusBar.SetInfo(left);",
+                "bottom status without duplicate version");
+            NotContains(mainForm, "_bottomStatusBar.SetInfo(left, right);",
+                "duplicate bottom version/build");
             NotContains(mainForm, "Utilities (PDF,", "stale PDF hub text");
+            Contains(mainForm, "validInstaller",
+                "installer magic-byte validation");
+            Contains(mainForm, "no fake .exe was saved",
+                "HTML download page is not saved as installer");
+            Contains(coreHelper, "Always refresh deployed payloads",
+                "script payloads refresh on upgrade");
+            Contains(systemTuning, "Never delete the user's OneDrive folders",
+                "OneDrive uninstall preserves user data");
+            Contains(systemTuning,
+                "\"DisableOfficeTelemetryTasks.reg\", Properties.Resources.DisableOfficeTelemetry",
+                "Office telemetry disable fallback");
         }
 
         // ------------------------------------------------------ assertions

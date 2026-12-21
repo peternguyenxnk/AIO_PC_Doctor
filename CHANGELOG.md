@@ -1,5 +1,17 @@
 # Change log
 
+## Clean-room phase 1: scripts, header/footer — 2026-12-21
+
+- Replaced the remaining registry/batch/hosts payloads independently,
+  preserving filenames, menu contracts and apply/undo pairs; provenance
+  table now has 0 pending rows.
+- OneDrive uninstall preserves user folders; deployed scripts refresh on
+  upgrade; telemetry undo mirrors all 33 tasks.
+- Version/build stay top-left; full GitHub and WhatsApp paths are
+  clickable at the bottom-right beside ADMIN. Light/Dark and
+  English/Tiếng Việt/中文 selectors are larger with a clear selected
+  state. Feature total remains 152.
+
 ## Clean-room phase 1: assets, catalog, translations — 2026-12-21
 
 - Redrew flag and logo artwork and replaced feed icons with original

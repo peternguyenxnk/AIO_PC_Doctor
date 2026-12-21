@@ -1,21 +1,13 @@
-# Copyright (c) 1993-2009 Microsoft Corp.
+# AIO PC Doctor default hosts file.
 #
-# This is a sample HOSTS file used by Microsoft TCP/IP for Windows.
+# Restoring this file replaces custom name mappings with the standard
+# local entries below. The app saves a timestamped backup of the previous
+# hosts file before it writes this one.
 #
-# This file contains the mappings of IP addresses to host names. Each
-# entry should be kept on an individual line. The IP address should
-# be placed in the first column followed by the corresponding host name.
-# The IP address and the host name should be separated by at least one
-# space.
-#
-# Additionally, comments (such as these) may be inserted on individual
-# lines or following the machine name denoted by a '#' symbol.
-#
-# For example:
-#
-#      102.54.94.97     rhino.acme.com          # source server
-#       38.25.63.10     x.acme.com              # x client host
+# Each line maps an IP address to one or more host names. Lines starting
+# with # are comments. Custom entries can be added below the defaults,
+# one mapping per line, for example:
+#   192.168.1.10    printer.local
 
-# localhost name resolution is handled within DNS itself.
 127.0.0.1       localhost
 ::1             localhost

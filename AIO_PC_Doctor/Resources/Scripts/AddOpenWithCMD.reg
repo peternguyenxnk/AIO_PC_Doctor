@@ -1,5 +1,18 @@
 Windows Registry Editor Version 5.00
 
+; AIO PC Doctor: add an "Open Command Prompt here" verb for folders,
+; folder backgrounds and drives. The verb key name (OpenWithCMD) and the
+; three locations are checked by the app when it reads the toggle state.
+; Undo is done by the app deleting these three verb keys.
+
+[HKEY_CLASSES_ROOT\Drive\shell\OpenWithCMD]
+@="Open Command Prompt here"
+"Icon"="cmd.exe"
+"NoWorkingDirectory"=""
+
+[HKEY_CLASSES_ROOT\Drive\shell\OpenWithCMD\command]
+@="cmd.exe /s /k pushd \"%V\""
+
 [HKEY_CLASSES_ROOT\Directory\shell\OpenWithCMD]
 @="Open Command Prompt here"
 "Icon"="cmd.exe"
@@ -14,12 +27,4 @@ Windows Registry Editor Version 5.00
 "NoWorkingDirectory"=""
 
 [HKEY_CLASSES_ROOT\Directory\Background\shell\OpenWithCMD\command]
-@="cmd.exe /s /k pushd \"%V\""
-
-[HKEY_CLASSES_ROOT\Drive\shell\OpenWithCMD]
-@="Open Command Prompt here"
-"Icon"="cmd.exe"
-"NoWorkingDirectory"=""
-
-[HKEY_CLASSES_ROOT\Drive\shell\OpenWithCMD\command]
 @="cmd.exe /s /k pushd \"%V\""

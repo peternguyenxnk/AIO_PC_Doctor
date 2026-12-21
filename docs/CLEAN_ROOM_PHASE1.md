@@ -68,3 +68,29 @@ key/placeholder parity restored (696 keys each) and EN fallback merging.
 Registry/batch/hosts script payloads remain pending (batch 4, VM apply/undo
 verification). CI and real-app screenshot approval are still required
 before merge; GPL-3.0 attribution remains required.
+
+
+## Progress note — 2026-12-21 (script payloads and header/footer)
+
+Replaced the remaining 22 registry/batch/hosts payloads independently,
+preserving filenames, resource names, ready-menu top keys, toggle state
+checks and apply/undo pairs. Safety fixes: OneDrive uninstall no longer
+deletes user folders in either the payload or application code; the
+Defender payload no longer deletes the whole policy key; telemetry
+enable now mirrors all 33 disable tasks; deployed payloads refresh on
+upgrade instead of keeping stale copies; the Office telemetry disable
+fallback writes the correct disable files. The remaining 11 provenance
+rows (FAQ, automation/configuration/dashboard/design/YARA docs, cloud
+schemas and version.txt) were audited as independently rewritten or new
+project material, with stale PDF text removed from the design-system
+document. Provenance table: 210 rows, 0 pending.
+
+Header/footer: version/build stay at the top-left under the logo. The
+bottom-right now shows the full clickable GitHub and WhatsApp paths
+beside ADMIN. Light/Dark and English/Tiếng Việt/中文 are large segmented
+selectors with a filled, dotted selected state and 11 pt semibold text.
+App downloader validates installer magic bytes so an HTML publisher page
+is opened officially instead of being saved as a fake .exe. Feature
+total remains 152. CI, VM apply/undo checks and Peter's real-app
+screenshot approval are still required before merge; GPL-3.0 attribution
+remains required.

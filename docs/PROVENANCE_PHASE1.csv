@@ -29,28 +29,28 @@ AIO_PC_Doctor/Resources/Flags/ukraine.png,Upstream exact (unchanged),replace ind
 AIO_PC_Doctor/Resources/Flags/united-kingdom.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 AIO_PC_Doctor/Resources/Flags/vietnam.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 AIO_PC_Doctor/Resources/Fonts/Poppins-Regular.ttf,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
-AIO_PC_Doctor/Resources/Scripts/AddOpenWithCMD.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/DesktopShortcuts.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/DisableClassicPhotoViewer.reg,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/DisableOfficeTelemetry.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/DisableOfficeTelemetryTasks.bat,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/DisableTelemetryTasks.bat,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/DisableXboxTasks.bat,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/EnableDefenderSafeMode1903Plus.bat,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/EnableOfficeTelemetry.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/EnableOfficeTelemetryTasks.bat,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/EnableTelemetryTasks.bat,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/EnableXboxTasks.bat,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/GPEditEnablerInHome.bat,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/InstallTakeOwnership.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/OneDrive_Uninstaller.bin,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/PowerMenu.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/RemoveTakeOwnership.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/RestoreClassicPhotoViewer.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/SystemShortcuts.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/SystemTools.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/WindowsApps.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Scripts/hosts,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
+AIO_PC_Doctor/Resources/Scripts/AddOpenWithCMD.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/DesktopShortcuts.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/DisableClassicPhotoViewer.reg,"Derivative: same path, modified",replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/DisableOfficeTelemetry.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/DisableOfficeTelemetryTasks.bat,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/DisableTelemetryTasks.bat,"Derivative: same path, modified",replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/DisableXboxTasks.bat,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/EnableDefenderSafeMode1903Plus.bat,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/EnableOfficeTelemetry.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/EnableOfficeTelemetryTasks.bat,"Derivative: same path, modified",replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/EnableTelemetryTasks.bat,"Derivative: same path, modified",replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/EnableXboxTasks.bat,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/GPEditEnablerInHome.bat,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/InstallTakeOwnership.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/OneDrive_Uninstaller.bin,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/PowerMenu.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/RemoveTakeOwnership.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/RestoreClassicPhotoViewer.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/SystemShortcuts.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/SystemTools.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/WindowsApps.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
+AIO_PC_Doctor/Resources/Scripts/hosts,Upstream exact (unchanged),replace independently; preserve UI/feature contract,"replaced 2026-12-21; pending CI, VM apply/undo and screenshot approval"
 AIO_PC_Doctor/Resources/i18n/AR.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 AIO_PC_Doctor/Resources/i18n/BG.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 AIO_PC_Doctor/Resources/i18n/CN.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
@@ -79,17 +79,17 @@ AIO_PC_Doctor/Resources/i18n/TW.json,"Derivative: same path, modified",replace i
 AIO_PC_Doctor/Resources/i18n/UA.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 AIO_PC_Doctor/Resources/i18n/UR.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 AIO_PC_Doctor/Resources/i18n/VN.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
-FAQ.md,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-docs/AUTOMATION.md,Unknown/derivative check: same basename elsewhere,replace independently; preserve UI/feature contract,pending
-docs/CONFS.md,Unknown/derivative check: same basename elsewhere,replace independently; preserve UI/feature contract,pending
-docs/DASHBOARD.md,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
-docs/DESIGN_SYSTEM.md,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
+FAQ.md,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21 (independent rewrite audited); pending CI and screenshot approval
+docs/AUTOMATION.md,Unknown/derivative check: same basename elsewhere,replace independently; preserve UI/feature contract,replaced 2026-12-21 (independent rewrite audited); pending CI and screenshot approval
+docs/CONFS.md,Unknown/derivative check: same basename elsewhere,replace independently; preserve UI/feature contract,replaced 2026-12-21 (independent rewrite audited); pending CI and screenshot approval
+docs/DASHBOARD.md,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,"audited 2026-12-21 (new Peter-side, kept as-is); pending CI and screenshot approval"
+docs/DESIGN_SYSTEM.md,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,audited 2026-12-21 (new Peter-side; stale PDF Tools/internal status text removed); pending CI and screenshot approval
 docs/FEED.md,Unknown/derivative check: same basename elsewhere,replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
-docs/YARA_BEST_PRACTICE.md,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
-docs/cloud/alert.schema.json,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
-docs/cloud/audit.schema.json,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
-docs/cloud/fleet-inventory.schema.json,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
-docs/cloud/script-package-manifest.schema.json,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
+docs/YARA_BEST_PRACTICE.md,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,"audited 2026-12-21 (new Peter-side, kept as-is); pending CI and screenshot approval"
+docs/cloud/alert.schema.json,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,"audited 2026-12-21 (new Peter-side, kept as-is); pending CI and screenshot approval"
+docs/cloud/audit.schema.json,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,"audited 2026-12-21 (new Peter-side, kept as-is); pending CI and screenshot approval"
+docs/cloud/fleet-inventory.schema.json,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,"audited 2026-12-21 (new Peter-side, kept as-is); pending CI and screenshot approval"
+docs/cloud/script-package-manifest.schema.json,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,"audited 2026-12-21 (new Peter-side, kept as-is); pending CI and screenshot approval"
 feed.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 images/feed.zip,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 images/feed/7zip.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
@@ -199,7 +199,7 @@ templates/template-windows10.json,"Derivative: same path, modified",replace inde
 templates/template-windows11.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 templates/template-windows7.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 templates/template-windows8.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
-version.txt,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
+version.txt,"Derivative: same path, modified",replace independently; preserve UI/feature contract,"audited 2026-12-21 (version fact, kept as-is; source of truth for packaging); pending CI and screenshot approval"
 .gitattributes,Phase 1 replacement/support file,added or rewritten 2026-12-21; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 AIO_PC_Doctor/Forms/FirstRunForm.cs,Phase 1 replacement/support file,added or rewritten 2026-12-21; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 AIO_PC_Doctor/Forms/MainForm.Startup.cs,Phase 1 replacement/support file,added or rewritten 2026-12-21; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval

@@ -661,29 +661,9 @@ namespace AIO_PC_Doctor {
                 }
             }
 
-            // delete OneDrive folders
-            string[] oneDriveFolders =
-            {
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + "\\OneDrive",
-                Path.GetPathRoot(Environment.GetFolderPath(Environment.SpecialFolder.System)) + "OneDriveTemp",
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + "\\Microsoft\\OneDrive",
-                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) + "\\Microsoft OneDrive"
-            };
-
-            foreach (string x in oneDriveFolders)
-            {
-                if (Directory.Exists(x))
-                {
-                    try
-                    {
-                        Directory.Delete(x, true);
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger.LogError("SystemTuningHelper.UninstallOneDrive", ex.Message, ex.StackTrace);
-                    }
-                }
-            }
+            // Never delete the user's OneDrive folders: unsynced
+            // files may exist only there. Uninstall and hide the
+            // Explorer entry, but leave all user data untouched.
 
             // delete scheduled tasks
             Utilities.RunCommand(@"SCHTASKS /Delete /TN ""OneDrive Standalone Update Task"" /F");
@@ -985,12 +965,12 @@ namespace AIO_PC_Doctor {
             {
                 if (!File.Exists(CoreHelper.ScriptsFolder + "DisableOfficeTelemetryTasks.reg"))
                 {
-                    File.WriteAllText(CoreHelper.ScriptsFolder + "EnableOfficeTelemetryTasks.reg", Properties.Resources.EnableOfficeTelemetry);
+                    File.WriteAllText(CoreHelper.ScriptsFolder + "DisableOfficeTelemetryTasks.reg", Properties.Resources.DisableOfficeTelemetry);
                 }
 
                 if (!File.Exists(CoreHelper.ScriptsFolder + "DisableOfficeTelemetryTasks.bat"))
                 {
-                    File.WriteAllText(CoreHelper.ScriptsFolder + "EnableOfficeTelemetryTasks.bat", Properties.Resources.EnableOfficeTelemetryTasks);
+                    File.WriteAllText(CoreHelper.ScriptsFolder + "DisableOfficeTelemetryTasks.bat", Properties.Resources.DisableOfficeTelemetryTasks);
                 }
             }
             catch (Exception ex)

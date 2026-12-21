@@ -1,4 +1,4 @@
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -105,7 +105,9 @@ namespace AIO_PC_Doctor {
 
         sealed class BottomStatusBar : Panel, IThemeable {
             readonly Label _left;
-            readonly Label _right;
+            readonly FlowLayoutPanel _links;
+            readonly LinkLabel _bottomGitHubLink;
+            readonly LinkLabel _bottomWhatsAppLink;
             readonly Panel _adminBadge;
 
             public BottomStatusBar()
@@ -124,14 +126,50 @@ namespace AIO_PC_Doctor {
                     Font = Typography.GetMono(9f)
                 };
 
-                _right = new Label
+                _bottomGitHubLink = new LinkLabel
+                {
+                    Text = Constants.GITHUB_REPO,
+                    AutoSize = true,
+                    Height = Draw.SI(32),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Font = Typography.GetMono(8.5f),
+                    LinkBehavior = LinkBehavior.HoverUnderline,
+                    TabStop = false,
+                    Margin = new Padding(0, 0, Draw.SI(14), 0)
+                };
+                _bottomGitHubLink.LinkClicked += (sender, e) =>
+                {
+                    try { System.Diagnostics.Process.Start(Constants.GITHUB_REPO); } catch { }
+                };
+
+                _bottomWhatsAppLink = new LinkLabel
+                {
+                    Text = Constants.SUPPORT_WHATSAPP_URL,
+                    AutoSize = true,
+                    Height = Draw.SI(32),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Font = Typography.GetMono(8.5f),
+                    LinkBehavior = LinkBehavior.HoverUnderline,
+                    TabStop = false,
+                    Margin = Padding.Empty
+                };
+                _bottomWhatsAppLink.LinkClicked += (sender, e) =>
+                {
+                    try { System.Diagnostics.Process.Start(Constants.SUPPORT_WHATSAPP_URL); } catch { }
+                };
+
+                _links = new FlowLayoutPanel
                 {
                     Dock = DockStyle.Right,
-                    Width = Draw.SI(240),
-                    TextAlign = ContentAlignment.MiddleRight,
-                    AutoEllipsis = true,
-                    Font = Typography.GetMono(9f)
+                    AutoSize = true,
+                    AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                    FlowDirection = FlowDirection.LeftToRight,
+                    WrapContents = false,
+                    Margin = Padding.Empty,
+                    Padding = Padding.Empty
                 };
+                _links.Controls.Add(_bottomGitHubLink);
+                _links.Controls.Add(_bottomWhatsAppLink);
 
                 _adminBadge = new Panel
                 {
@@ -142,7 +180,7 @@ namespace AIO_PC_Doctor {
                 _adminBadge.Paint += AdminBadge_Paint;
 
                 Controls.Add(_left);
-                Controls.Add(_right);
+                Controls.Add(_links);
                 Controls.Add(_adminBadge);
             }
 
@@ -180,7 +218,7 @@ namespace AIO_PC_Doctor {
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
             }
 
-            public void SetInfo(string leftText, string rightText)
+            public void SetInfo(string leftText)
             {
                 // Strip trailing " • Administrator" since it is rendered as a dedicated semantic badge
                 if (!string.IsNullOrEmpty(leftText))
@@ -189,7 +227,6 @@ namespace AIO_PC_Doctor {
                                        .Replace(" • Administrator", string.Empty);
                 }
                 _left.Text = leftText;
-                _right.Text = rightText;
             }
 
             protected override void OnPaint(PaintEventArgs e)
@@ -206,8 +243,15 @@ namespace AIO_PC_Doctor {
                 BackColor = palette.Sidebar;
                 _left.BackColor = palette.Sidebar;
                 _left.ForeColor = palette.TextSecondary;
-                _right.BackColor = palette.Sidebar;
-                _right.ForeColor = palette.TextSecondary;
+                _links.BackColor = palette.Sidebar;
+                _bottomGitHubLink.BackColor = palette.Sidebar;
+                _bottomGitHubLink.LinkColor = palette.Accent;
+                _bottomGitHubLink.ActiveLinkColor = palette.Accent;
+                _bottomGitHubLink.VisitedLinkColor = palette.Accent;
+                _bottomWhatsAppLink.BackColor = palette.Sidebar;
+                _bottomWhatsAppLink.LinkColor = palette.Accent;
+                _bottomWhatsAppLink.ActiveLinkColor = palette.Accent;
+                _bottomWhatsAppLink.VisitedLinkColor = palette.Accent;
                 _adminBadge.BackColor = palette.Sidebar;
                 _adminBadge.Invalidate();
                 Invalidate();
@@ -4377,13 +4421,13 @@ namespace AIO_PC_Doctor {
                 Title = IsVietnameseUi() ? "Đổi giao diện Sáng / Tối" : "Toggle Light / Dark Theme",
                 Detail = IsVietnameseUi() ? "Giao diện" : "Appearance",
                 Keywords = "theme light dark sang toi giao dien",
-                Go = () => { if (_topThemeBtn != null) _topThemeBtn.PerformClick(); }
+                Go = () => SetTopTheme(OptionsHelper.CurrentOptions.ThemeMode != ThemeMode.Dark)
             });
             entries.Add(new CommandPaletteEntry {
                 Title = IsVietnameseUi() ? "Đổi ngôn ngữ VN / EN" : "Switch Language VN / EN",
                 Detail = IsVietnameseUi() ? "Ngôn ngữ" : "Language",
                 Keywords = "language vn en tieng viet english ngon ngu",
-                Go = () => { if (_topLangBox != null) { _topLangBox.Focus(); _topLangBox.DroppedDown = true; } }
+                Go = () => { if (_topLangPanel != null) _topLangPanel.Focus(); }
             });
             entries.Add(new CommandPaletteEntry {
                 Title = I18n.T("Keyboard shortcuts"),
@@ -4511,9 +4555,13 @@ namespace AIO_PC_Doctor {
         }
 
         private HeroBannerBar _heroBanner;
-        private FluentButton _topThemeBtn;
-        private ComboBox _topLangBox;
-        private bool _topLangSyncing;
+        private Panel _topThemePanel;
+        private Panel _topLangPanel;
+        private FluentButton _topLightBtn;
+        private FluentButton _topDarkBtn;
+        private FluentButton _topEnglishBtn;
+        private FluentButton _topVietnameseBtn;
+        private FluentButton _topChineseBtn;
 
         private void InitHeroBannerAndHubs()
         {
@@ -4643,57 +4691,76 @@ namespace AIO_PC_Doctor {
             sidebarNav.ConfigureHubs(hubs);
         }
 
+        private FluentButton MakeTopSegment(string text, int width)
+        {
+            return new FluentButton
+            {
+                Text = text,
+                Kind = ButtonKind.Standard,
+                Font = Typography.Get(11f, Typography.Weight.Semibold),
+                Height = Draw.SI(40),
+                Width = Draw.SI(width),
+                Dock = DockStyle.Left,
+                TabStop = false,
+                Margin = Padding.Empty
+            };
+        }
+
+        private void SetTopTheme(bool wantDark)
+        {
+            OptionsHelper.CurrentOptions.ThemeMode = wantDark ? ThemeMode.Dark : ThemeMode.Light;
+            if (themeModeToggle != null) themeModeToggle.ToggleChecked = wantDark;
+            RefreshTheme();
+            OptionsHelper.SaveSettings();
+            UpdateTopCornerControls();
+        }
+
+        private void SetTopLanguage(string target)
+        {
+            if (boxLang != null && boxLang.Items.Contains(target))
+                boxLang.SelectedItem = target;
+            UpdateTopCornerControls();
+        }
+
         private void InitTopCornerControls()
         {
-            if (_topThemeBtn != null) return;
+            if (_topThemePanel != null) return;
 
-            _topThemeBtn = new FluentButton
+            _topLightBtn = MakeTopSegment("☀ Sáng", 132);
+            _topDarkBtn = MakeTopSegment("☾ Tối", 132);
+            _topLightBtn.Click += (s, e) => SetTopTheme(false);
+            _topDarkBtn.Click += (s, e) => SetTopTheme(true);
+            _topThemePanel = new Panel
             {
-                Kind = ButtonKind.Standard,
-                Font = Typography.Get(9f, Typography.Weight.Semibold),
-                Height = Draw.SI(30),
-                Width = Draw.SI(220),
+                Height = Draw.SI(40),
+                Width = Draw.SI(264),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 TabStop = false
             };
-            _topThemeBtn.Click += (s, e) =>
-            {
-                bool wantDark = OptionsHelper.CurrentOptions.ThemeMode != ThemeMode.Dark;
-                OptionsHelper.CurrentOptions.ThemeMode = wantDark ? ThemeMode.Dark : ThemeMode.Light;
-                if (themeModeToggle != null) themeModeToggle.ToggleChecked = wantDark;
-                RefreshTheme();
-                OptionsHelper.SaveSettings();
-                UpdateTopCornerControls();
-            };
+            _topThemePanel.Controls.Add(_topDarkBtn);
+            _topThemePanel.Controls.Add(_topLightBtn);
 
-            _topLangBox = new ComboBox
+            _topEnglishBtn = MakeTopSegment("English", 104);
+            _topVietnameseBtn = MakeTopSegment("Tiếng Việt", 124);
+            _topChineseBtn = MakeTopSegment("中文", 88);
+            _topEnglishBtn.Click += (s, e) => SetTopLanguage(Constants.ENGLISH);
+            _topVietnameseBtn.Click += (s, e) => SetTopLanguage(Constants.VIETNAMESE);
+            _topChineseBtn.Click += (s, e) => SetTopLanguage(Constants.CHINESE);
+            _topLangPanel = new Panel
             {
-                DropDownStyle = ComboBoxStyle.DropDownList,
-                Font = Typography.Get(9f, Typography.Weight.Semibold),
-                Height = Draw.SI(30),
-                Width = Draw.SI(180),
+                Height = Draw.SI(40),
+                Width = Draw.SI(316),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 TabStop = false
             };
-            _topLangBox.Items.AddRange(new object[]
-            {
-                Constants.ENGLISH,
-                Constants.VIETNAMESE,
-                Constants.CHINESE
-            });
-            _topLangBox.SelectedIndexChanged += (s, e) =>
-            {
-                if (_topLangSyncing || _topLangBox.SelectedItem == null) return;
-                string target = _topLangBox.SelectedItem.ToString();
-                if (boxLang != null && boxLang.Items.Contains(target))
-                    boxLang.SelectedItem = target;
-                UpdateTopCornerControls();
-            };
+            _topLangPanel.Controls.Add(_topChineseBtn);
+            _topLangPanel.Controls.Add(_topVietnameseBtn);
+            _topLangPanel.Controls.Add(_topEnglishBtn);
 
-            tpanel.Controls.Add(_topThemeBtn);
-            tpanel.Controls.Add(_topLangBox);
-            _topThemeBtn.BringToFront();
-            _topLangBox.BringToFront();
+            tpanel.Controls.Add(_topThemePanel);
+            tpanel.Controls.Add(_topLangPanel);
+            _topThemePanel.BringToFront();
+            _topLangPanel.BringToFront();
             tpanel.Resize += (s, e) => PositionTopCornerControls();
             ThemeManager.ThemeChanged += (s, e) => UpdateTopCornerControls();
             foreach (Control headerAlert in new Control[] { restartAndApply, picRestartNeeded, lblUpdateAvailable, picUpdate, picLab })
@@ -4707,15 +4774,14 @@ namespace AIO_PC_Doctor {
 
         private void PositionTopCornerControls()
         {
-            if (_topThemeBtn == null || _topLangBox == null || tpanel == null) return;
+            if (_topThemePanel == null || _topLangPanel == null || tpanel == null) return;
             int padR = Draw.SI(16);
-            int gap = Draw.SI(8);
-            int y = Math.Max(Draw.SI(8), (tpanel.Height - _topThemeBtn.Height) / 2);
-            _topLangBox.Location = new Point(Math.Max(Draw.SI(300), tpanel.Width - padR - _topLangBox.Width), y);
-            _topThemeBtn.Location = new Point(Math.Max(Draw.SI(180), _topLangBox.Left - gap - _topThemeBtn.Width), y);
+            int gap = Draw.SI(12);
+            int y = Math.Max(Draw.SI(6), (tpanel.Height - _topThemePanel.Height) / 2);
+            _topLangPanel.Location = new Point(Math.Max(Draw.SI(700), tpanel.Width - padR - _topLangPanel.Width), y);
+            _topThemePanel.Location = new Point(Math.Max(Draw.SI(420), _topLangPanel.Left - gap - _topThemePanel.Width), y);
 
-            // Keep Restart-Needed / Update-Available indicators cleanly to the left of Theme/Lang pills
-            int rightCursor = _topThemeBtn.Left - Draw.SI(14);
+            int rightCursor = _topThemePanel.Left - Draw.SI(14);
             int minLeft = Math.Max(label2.Right, txtVersion.Right) + Draw.SI(16);
 
             if (picRestartNeeded != null && picRestartNeeded.Visible)
@@ -4749,40 +4815,34 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        private void StyleTopSegment(FluentButton button, bool selected, string text)
+        {
+            button.Text = (selected ? "● " : "○ ") + text;
+            button.Kind = selected ? ButtonKind.Primary : ButtonKind.Standard;
+            button.Font = Typography.Get(11f, Typography.Weight.Semibold);
+            button.ApplyTheme(ThemeManager.Current);
+            button.Invalidate();
+        }
+
         private void UpdateTopCornerControls()
         {
-            if (_topThemeBtn == null || _topThemeBtn.IsDisposed || _topLangBox == null || _topLangBox.IsDisposed) return;
+            if (_topThemePanel == null || _topThemePanel.IsDisposed ||
+                _topLangPanel == null || _topLangPanel.IsDisposed) return;
             bool isDark = OptionsHelper.CurrentOptions != null && OptionsHelper.CurrentOptions.ThemeMode == ThemeMode.Dark;
             bool vn = IsVietnameseUi();
             bool cn = OptionsHelper.CurrentOptions != null &&
                       OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN;
-            _topThemeBtn.Text = cn
-                ? (isDark ? "浅色  ○—●  深色" : "浅色  ●—○  深色")
-                : vn
-                    ? (isDark ? "☀ Sáng  ○—●  Tối ☾" : "☀ Sáng  ●—○  Tối ☾")
-                    : (isDark ? "☀ Light  ○—●  Dark ☾" : "☀ Light  ●—○  Dark ☾");
-            _topThemeBtn.ApplyTheme(ThemeManager.Current);
-            _topLangSyncing = true;
-            try
-            {
-                _topLangBox.SelectedItem = cn ? Constants.CHINESE
-                    : vn ? Constants.VIETNAMESE : Constants.ENGLISH;
-            }
-            finally { _topLangSyncing = false; }
-            if (_headerGitHubLink != null)
-            {
-                _headerGitHubLink.LinkColor = ThemeManager.Current.Accent;
-                _headerGitHubLink.ActiveLinkColor = ThemeManager.Current.Accent;
-                _headerGitHubLink.VisitedLinkColor = ThemeManager.Current.Accent;
-            }
-            if (_headerWhatsAppLink != null)
-            {
-                _headerWhatsAppLink.LinkColor = ThemeManager.Current.Accent;
-                _headerWhatsAppLink.ActiveLinkColor = ThemeManager.Current.Accent;
-                _headerWhatsAppLink.VisitedLinkColor = ThemeManager.Current.Accent;
-            }
-            _topLangBox.BackColor = ThemeManager.Current.Layer1;
-            _topLangBox.ForeColor = ThemeManager.Current.TextPrimary;
+
+            StyleTopSegment(_topLightBtn, !isDark,
+                cn ? "☀ 浅色" : vn ? "☀ Sáng" : "☀ Light");
+            StyleTopSegment(_topDarkBtn, isDark,
+                cn ? "☾ 深色" : vn ? "☾ Tối" : "☾ Dark");
+            StyleTopSegment(_topEnglishBtn, !vn && !cn, "English");
+            StyleTopSegment(_topVietnameseBtn, vn, "Tiếng Việt");
+            StyleTopSegment(_topChineseBtn, cn, "中文");
+
+            _topThemePanel.BackColor = ThemeManager.Current.WindowBg;
+            _topLangPanel.BackColor = ThemeManager.Current.WindowBg;
             PositionTopCornerControls();
             if (sidebarNav != null && !sidebarNav.IsDisposed) sidebarNav.Invalidate();
             if (_heroBanner != null && ! _heroBanner.IsDisposed) _heroBanner.Invalidate();
@@ -7027,7 +7087,7 @@ namespace AIO_PC_Doctor {
                 if (downloadUri.Scheme != Uri.UriSchemeHttps)
                     throw new InvalidOperationException("Refused non-HTTPS installer download (plain HTTP can be tampered with in transit): " + downloadUri.Host);
 
-                string extension = downloadLink.IndexOf(".msi", StringComparison.OrdinalIgnoreCase) >= 0 ? ".msi" : ".exe";
+                string extension = downloadUri.AbsolutePath.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) ? ".msi" : ".exe";
                 string safeTitle = Utilities.SanitizeFileFolderName(app.Title).Trim();
                 if (string.IsNullOrWhiteSpace(safeTitle)) throw new InvalidOperationException("The application name cannot be used as a file name.");
 
@@ -7049,6 +7109,27 @@ namespace AIO_PC_Doctor {
                     downloader.Encoding = Encoding.UTF8;
                     downloader.DownloadProgressChanged += (sender, e) => Downloader_DownloadProgressChanged(app.Title, appNumber, appCount, e);
                     await downloader.DownloadFileTaskAsync(downloadUri, temporaryFile);
+                }
+
+                // Some publishers only expose an HTML download centre
+                // (for example Foxit). Never save that page as .exe:
+                // verify installer magic bytes, and open the official
+                // page instead when the response is not an installer.
+                byte[] magic = new byte[4];
+                int magicLength;
+                using (FileStream stream = File.OpenRead(temporaryFile))
+                    magicLength = stream.Read(magic, 0, magic.Length);
+                bool validInstaller = extension == ".msi"
+                    ? magicLength >= 4 && magic[0] == 0xD0 && magic[1] == 0xCF &&
+                      magic[2] == 0x11 && magic[3] == 0xE0
+                    : magicLength >= 2 && magic[0] == (byte)'M' && magic[1] == (byte)'Z';
+                if (!validInstaller)
+                {
+                    try { System.Diagnostics.Process.Start(downloadLink); } catch { }
+                    downloadLog += "• " + app.Title + ":" + Environment.NewLine +
+                        "The publisher link returned a web page, not an installer. The official download page was opened instead; no fake .exe was saved." +
+                        Environment.NewLine + Environment.NewLine;
+                    return null;
                 }
 
                 if (File.Exists(destinationFile))
@@ -8333,48 +8414,6 @@ namespace AIO_PC_Doctor {
             diagnosticsTab = AddPanelTab("diagnosticsTab", _diagnosticsPanel);
         }
 
-        LinkLabel _headerGitHubLink;
-        LinkLabel _headerWhatsAppLink;
-
-        void InitHeaderLinks()
-        {
-            if (_headerGitHubLink != null) return;
-            _headerGitHubLink = new LinkLabel
-            {
-                Text = "GitHub",
-                AutoSize = false,
-                Width = Draw.SI(90),
-                Height = Draw.SI(24),
-                Location = new Point(Draw.SI(68), Draw.SI(38)),
-                Font = Typography.Get(9f, Typography.Weight.Semibold),
-                LinkBehavior = LinkBehavior.HoverUnderline,
-                TabStop = false
-            };
-            _headerGitHubLink.LinkClicked += (s, e) =>
-            {
-                try { System.Diagnostics.Process.Start(Constants.GITHUB_REPO); } catch { }
-            };
-            _headerWhatsAppLink = new LinkLabel
-            {
-                Text = "WhatsApp",
-                AutoSize = false,
-                Width = Draw.SI(110),
-                Height = Draw.SI(24),
-                Location = new Point(Draw.SI(164), Draw.SI(38)),
-                Font = Typography.Get(9f, Typography.Weight.Semibold),
-                LinkBehavior = LinkBehavior.HoverUnderline,
-                TabStop = false
-            };
-            _headerWhatsAppLink.LinkClicked += (s, e) =>
-            {
-                try { System.Diagnostics.Process.Start(Constants.SUPPORT_WHATSAPP_URL); } catch { }
-            };
-            tpanel.Controls.Add(_headerGitHubLink);
-            tpanel.Controls.Add(_headerWhatsAppLink);
-            _headerGitHubLink.BringToFront();
-            _headerWhatsAppLink.BringToFront();
-        }
-
         void InitBottomStatusBar()
         {
             // Keep top-left header clean: hide OS/Bitness/.NET labels that collided with the app title and version
@@ -8385,11 +8424,9 @@ namespace AIO_PC_Doctor {
             label2.Location = new Point(Draw.SI(66), Draw.SI(10));
             txtVersion.Location = new Point(Draw.SI(68), Draw.SI(38));
             txtVersion.Font = Typography.GetMono(8.5f);
-            // Version/build already live in the bottom status bar and
-            // Help > About; the header line under the logo is for
-            // useful links instead of repeating them.
-            txtVersion.Visible = false;
-            InitHeaderLinks();
+            // Version/build stay at the top-left under the logo.
+            // Full support links live at the bottom-right instead.
+            txtVersion.Visible = true;
             tpanel.Paint += (s, e) =>
             {
                 using (Pen sep = new Pen(ThemeManager.Current.Stroke, 1f))
@@ -8425,15 +8462,9 @@ namespace AIO_PC_Doctor {
                 "{0}  •  {1}  •  {2}  •  Host: {3}  •  Administrator",
                 os, bits, net, host);
 
-            string build = Program.GetBuildStampString();
-            string right = string.Format(
-                CultureInfo.InvariantCulture,
-                "{0}  v{1}{2}",
-                Constants.APP_NAME,
-                Program.GetCurrentVersionTostring(),
-                build.Length > 0 ? "  •  Build " + build : string.Empty);
-
-            _bottomStatusBar.SetInfo(left, right);
+            // Version/build stay top-left; bottom-right shows the
+            // full GitHub and WhatsApp paths beside ADMIN.
+            _bottomStatusBar.SetInfo(left);
         }
 
         string Translate(string key)

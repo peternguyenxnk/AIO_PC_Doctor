@@ -114,24 +114,17 @@ namespace AIO_PC_Doctor {
                 Directory.CreateDirectory(StartupItemsBackupFolder);
             }
 
+            // Always refresh deployed payloads so upgrades replace
+            // stale scripts from older builds instead of keeping them.
             for (int i = 0; i < readyMadeMenusItems.Length; i++)
-            {
-                if (!File.Exists(readyMadeMenusItems[i])) File.WriteAllText(readyMadeMenusItems[i], readyMadeMenusFiles[i]);
-            }
+                File.WriteAllText(readyMadeMenusItems[i], readyMadeMenusFiles[i]);
 
             for (int i = 0; i < scriptItems.Length; i++)
             {
-                if (!File.Exists(scriptItems[i]))
-                {
-                    if (scriptItems[i].Contains("OneDrive"))
-                    {
-                        File.WriteAllBytes(scriptItems[i], Encoding.UTF8.GetBytes(scriptFiles[i]));
-                    }
-                    else
-                    {
-                        File.WriteAllText(scriptItems[i], scriptFiles[i]);
-                    }
-                }
+                if (scriptItems[i].Contains("OneDrive"))
+                    File.WriteAllBytes(scriptItems[i], Encoding.UTF8.GetBytes(scriptFiles[i]));
+                else
+                    File.WriteAllText(scriptItems[i], scriptFiles[i]);
             }
         }
     }

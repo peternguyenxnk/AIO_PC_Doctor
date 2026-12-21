@@ -1,6 +1,10 @@
 Windows Registry Editor Version 5.00
 
-[HKEY_CURRENT_USER\Software\Policies\microsoft\office\16.0\osm\preventedapplications]
+; AIO PC Doctor: Office telemetry (OSM) policy values for Office 16.0.
+; Setting each prevented application / solution type to 1 stops
+; Office from collecting telemetry for it.
+
+[HKEY_CURRENT_USER\Software\Policies\Microsoft\Office\16.0\OSM\PreventedApplications]
 "accesssolution"=dword:00000001
 "olksolution"=dword:00000001
 "onenotesolution"=dword:00000001
@@ -11,7 +15,7 @@ Windows Registry Editor Version 5.00
 "wdsolution"=dword:00000001
 "xlsolution"=dword:00000001
 
-[HKEY_CURRENT_USER\Software\Policies\microsoft\office\16.0\osm\preventedsolutiontypes]
+[HKEY_CURRENT_USER\Software\Policies\Microsoft\Office\16.0\OSM\PreventedSolutionTypes]
 "agave"=dword:00000001
 "appaddins"=dword:00000001
 "comaddins"=dword:00000001

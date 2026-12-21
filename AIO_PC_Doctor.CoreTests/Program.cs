@@ -245,15 +245,13 @@ namespace AIO_PC_Doctor.CoreTests {
         // ------------------------------------------------------ provenance
 
         // Paths whose blob is still byte-identical to the upstream
-        // project after Batch A/B integration (2026-12-21). This allowlist
+        // project after Batch C integration (2026-12-21). This allowlist
         // may only shrink: removing a path is progress, adding one means
         // upstream material came back and must fail the build. LICENSE
         // stays until the final clean-room audit (Phase 6).
         static readonly string[] ExactUpstreamAllowlist =
         {
             "AIO_PC_Doctor/App.config",
-            "AIO_PC_Doctor/Controls/AppCard.resx",
-            "AIO_PC_Doctor/Controls/ToggleCard.resx",
             "AIO_PC_Doctor/Newtonsoft.Json.dll",
             "AIO_PC_Doctor/Properties/Settings.settings",
             "LICENSE",

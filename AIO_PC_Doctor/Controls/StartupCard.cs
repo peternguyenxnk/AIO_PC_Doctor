@@ -6,74 +6,107 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Windows.Forms;
 
-namespace AIO_PC_Doctor {
-    internal enum StartupCardAction {
+namespace AIO_PC_Doctor
+{
+    // Inline actions a startup row can ask its owner to perform.
+    internal enum StartupCardAction
+    {
         LocateFile,
         LocateKey,
         Delete,
         Toggle
     }
 
-    internal sealed class StartupCardActionEventArgs : EventArgs {
-        internal StartupCardActionEventArgs(StartupCardAction action) { Action = action; }
+    internal sealed class StartupCardActionEventArgs : EventArgs
+    {
+        internal StartupCardActionEventArgs(StartupCardAction action)
+        {
+            Action = action;
+        }
+
         internal StartupCardAction Action { get; private set; }
     }
 
-    /// <summary>
-    /// Owner-drawn row for a single startup entry: selection box, program icon, name and command line,
-    /// source badge and inline actions. Fully painted (no child controls) so long lists stay cheap.
-    /// </summary>
-    internal sealed class StartupCard : Control, IThemeable {
-        const int HitNone = -1;
-        const int HitCheck = 0;
-        const int HitLocate = 1;
-        const int HitRegistry = 2;
-        const int HitDelete = 3;
-        const int HitToggle = 4;
+    // Owner-drawn row for one startup entry: selection box, program
+    // icon, name over command line (plus an impact note when one
+    // is known), a source badge, an enable switch where Windows
+    // supports it, and locate / registry / delete buttons. There
+    // are no child controls, so a long list stays cheap to paint.
+    internal sealed class StartupCard : Control, IThemeable
+    {
+        // Hit zones. The text block reuses the check zone plus an
+        // offset so it can carry its own tooltip.
+        private const int ZoneNone = -1;
+        private const int ZoneCheck = 0;
+        private const int ZoneLocate = 1;
+        private const int ZoneRegistry = 2;
+        private const int ZoneDelete = 3;
+        private const int ZoneToggle = 4;
+        private const int ZoneText = ZoneCheck + 100;
 
-        readonly StartupItem _item;
-        readonly string _badge;
-        readonly string _impactText;
-        bool _checked;
-        bool _hover;
-        int _hot = HitNone;
-        int _pressed = HitNone;
-        Image _icon;
-        bool _missing;
+        private readonly StartupItem entry;
+        private readonly string badgeCaption;
+        private readonly string impactCaption;
 
-        Rectangle _checkRect, _iconRect, _textRect, _badgeRect, _toggleRect;
-        readonly Rectangle[] _actions = new Rectangle[4];
+        private bool ticked;
+        private bool pointerInside;
+        private int hotZone = ZoneNone;
+        private int pressedZone = ZoneNone;
+        private Image entryIcon;
+        private bool targetMissing;
+
+        private Rectangle checkBox;
+        private Rectangle iconBox;
+        private Rectangle textBox;
+        private Rectangle badgeBox;
+        private Rectangle switchBox;
+        private readonly Rectangle[] actionBoxes = new Rectangle[4];
 
         internal event EventHandler CheckedChanged;
         internal event EventHandler<StartupCardActionEventArgs> ActionInvoked;
 
         internal StartupCard(StartupItem item)
         {
-            _item = item;
-            _badge = BadgeText(item);
-            try { _impactText = StartupHelper.ImpactText(StartupHelper.EstimateImpact(item)); }
-            catch { _impactText = string.Empty; }
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
-                | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
+            entry = item;
+            badgeCaption = BadgeText(item);
+            try
+            {
+                impactCaption = StartupHelper.ImpactText(StartupHelper.EstimateImpact(item));
+            }
+            catch
+            {
+                impactCaption = string.Empty;
+            }
+
+            SetStyle(ControlStyles.UserPaint
+                | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.ResizeRedraw
+                | ControlStyles.Selectable, true);
             TabStop = true;
             Height = Draw.SI(84);
             Margin = new Padding(0);
         }
 
-        internal StartupItem Item { get { return _item; } }
+        internal StartupItem Item { get { return entry; } }
 
-        internal string Badge { get { return _badge; } }
+        internal string Badge { get { return badgeCaption; } }
 
-        internal bool CanLocateKey { get { return _item is RegistryStartupItem; } }
+        internal bool CanLocateKey { get { return entry is RegistryStartupItem; } }
 
-        internal bool CanToggle { get { return _item.CanToggle; } }
+        internal bool CanToggle { get { return entry.CanToggle; } }
 
-        internal bool IsItemEnabled { get { return !_item.CanToggle || _item.Enabled; } }
+        // Entries Windows cannot switch count as enabled.
+        internal bool IsItemEnabled { get { return !entry.CanToggle || entry.Enabled; } }
 
-        /// <summary>Call after the item's Enabled state was changed or re-read.</summary>
-        internal void RefreshState() { Invalidate(); }
+        /// <summary>Repaint after the entry's Enabled state changed.</summary>
+        internal void RefreshState()
+        {
+            Invalidate();
+        }
 
-        /// <summary>Tooltip texts for the inline actions (translated by the owner).</summary>
+        // Captions for the inline actions and states. The owner
+        // overwrites these with translations before showing rows.
         internal static string LocateFileText = "Locate file";
         internal static string LocateKeyText = "Find in Registry";
         internal static string DeleteText = "Delete";
@@ -86,55 +119,62 @@ namespace AIO_PC_Doctor {
 
         internal bool Checked
         {
-            get { return _checked; }
+            get { return ticked; }
             set
             {
-                if (_checked == value) return;
-                _checked = value;
+                if (ticked == value) return;
+                ticked = value;
                 Invalidate();
-                EventHandler h = CheckedChanged;
-                if (h != null) h(this, EventArgs.Empty);
+                EventHandler handler = CheckedChanged;
+                if (handler != null) handler(this, EventArgs.Empty);
             }
         }
 
-        /// <summary>Sets a caller-owned icon copy; ownership transfers to this card.</summary>
+        /// <summary>
+        /// Hand the card an icon copy; ownership passes to the card,
+        /// which disposes the previous one.
+        /// </summary>
         internal void SetIcon(Image icon, bool missing)
         {
-            if (ReferenceEquals(_icon, icon))
+            if (!ReferenceEquals(entryIcon, icon))
             {
-                _missing = missing;
-                Invalidate();
-                return;
+                Image previous = entryIcon;
+                entryIcon = icon;
+                if (previous != null) previous.Dispose();
             }
-
-            Image previous = _icon;
-            _icon = icon;
-            _missing = missing;
-            if (previous != null) previous.Dispose();
+            targetMissing = missing;
             Invalidate();
         }
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && _icon != null)
+            if (disposing && entryIcon != null)
             {
-                _icon.Dispose();
-                _icon = null;
+                entryIcon.Dispose();
+                entryIcon = null;
             }
             base.Dispose(disposing);
         }
 
+        // Short origin label shown in the badge, e.g. which hive
+        // and Run/RunOnce key, or which Startup folder.
         internal static string BadgeText(StartupItem item)
         {
-            string type = item.StartupType == StartupItemType.RunOnce ? "RunOnce" : "Run";
+            string kind = item.StartupType == StartupItemType.RunOnce ? "RunOnce" : "Run";
             switch (item.RegistryLocation)
             {
-                case StartupItemLocation.HKCU: return "HKCU \u00b7 " + type;
-                case StartupItemLocation.HKLM: return "HKLM \u00b7 " + type;
-                case StartupItemLocation.HKLMWoW: return "HKLM 32-bit \u00b7 " + type;
-                case StartupItemLocation.CUStartupFolder: return "Startup folder \u00b7 User";
-                case StartupItemLocation.LMStartupFolder: return "Startup folder \u00b7 All users";
-                default: return item.ToString();
+                case StartupItemLocation.HKCU:
+                    return "HKCU \u00b7 " + kind;
+                case StartupItemLocation.HKLM:
+                    return "HKLM \u00b7 " + kind;
+                case StartupItemLocation.HKLMWoW:
+                    return "HKLM 32-bit \u00b7 " + kind;
+                case StartupItemLocation.CUStartupFolder:
+                    return "Startup folder \u00b7 User";
+                case StartupItemLocation.LMStartupFolder:
+                    return "Startup folder \u00b7 All users";
+                default:
+                    return item.ToString();
             }
         }
 
@@ -153,108 +193,147 @@ namespace AIO_PC_Doctor {
         protected override void OnSizeChanged(EventArgs e)
         {
             base.OnSizeChanged(e);
-            UpdateRects();
+            ComputeZones();
         }
 
-        void UpdateRects()
+        // Lay out every painted region for the current size. The
+        // right-hand cluster (badge, switch, three buttons) is
+        // anchored to the right edge; text takes what remains.
+        private void ComputeZones()
         {
             int h = Height;
             int pad = Draw.SI(14);
 
             int box = Draw.SI(18);
-            _checkRect = new Rectangle(pad, (h - box) / 2, box, box);
+            checkBox = new Rectangle(pad, (h - box) / 2, box, box);
 
             int icon = Draw.SI(32);
-            _iconRect = new Rectangle(_checkRect.Right + Draw.SI(14), (h - icon) / 2, icon, icon);
+            iconBox = new Rectangle(checkBox.Right + Draw.SI(14), (h - icon) / 2, icon, icon);
 
             int btn = Draw.SI(32);
             int gap = Draw.SI(4);
+            int btnTop = (h - btn) / 2;
             int right = Width - Draw.SI(10);
-            _actions[HitDelete] = new Rectangle(right - btn, (h - btn) / 2, btn, btn);
-            _actions[HitRegistry] = new Rectangle(_actions[HitDelete].Left - gap - btn, (h - btn) / 2, btn, btn);
-            _actions[HitLocate] = new Rectangle(_actions[HitRegistry].Left - gap - btn, (h - btn) / 2, btn, btn);
+            actionBoxes[ZoneDelete] = new Rectangle(right - btn, btnTop, btn, btn);
+            actionBoxes[ZoneRegistry] = new Rectangle(
+                actionBoxes[ZoneDelete].Left - gap - btn, btnTop, btn, btn);
+            actionBoxes[ZoneLocate] = new Rectangle(
+                actionBoxes[ZoneRegistry].Left - gap - btn, btnTop, btn, btn);
 
-            // the switch column is reserved whenever the OS supports it, so badges stay aligned across rows
-            int badgeRight = _actions[HitLocate].Left - Draw.SI(16);
+            // Reserve the switch column whenever the OS supports
+            // it, even for rows that cannot toggle, so badges form
+            // a straight column down the list.
+            int badgeRight = actionBoxes[ZoneLocate].Left - Draw.SI(16);
             if (StartupApproval.IsSupported)
             {
-                int tw = Draw.SI(40), th = Draw.SI(20);
-                _toggleRect = new Rectangle(badgeRight - tw, (h - th) / 2, tw, th);
-                badgeRight = _toggleRect.Left - Draw.SI(20);
+                int tw = Draw.SI(40);
+                int th = Draw.SI(20);
+                switchBox = new Rectangle(badgeRight - tw, (h - th) / 2, tw, th);
+                badgeRight = switchBox.Left - Draw.SI(20);
             }
             else
             {
-                _toggleRect = Rectangle.Empty;
+                switchBox = Rectangle.Empty;
             }
 
-            Size badge = TextRenderer.MeasureText(_badge, BadgeFont, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
-            int bw = badge.Width + Draw.SI(20);
-            int bh = Draw.SI(24);
-            // fixed-width slot keeps badges aligned as a column; long texts simply grow left
-            int slot = Math.Max(bw, Draw.SI(176));
-            int bx = badgeRight - slot;
-            _badgeRect = new Rectangle(bx, (h - bh) / 2, bw, bh);
+            Size measured = TextRenderer.MeasureText(badgeCaption, BadgeFont,
+                Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+            int badgeW = measured.Width + Draw.SI(20);
+            int badgeH = Draw.SI(24);
+            // Fixed-width slot keeps badges aligned; a longer
+            // caption simply grows leftwards out of the slot.
+            int slot = Math.Max(badgeW, Draw.SI(176));
+            int badgeX = badgeRight - slot;
+            badgeBox = new Rectangle(badgeX, (h - badgeH) / 2, badgeW, badgeH);
 
-            int tx = _iconRect.Right + Draw.SI(14);
-            _textRect = new Rectangle(tx, 0, Math.Max(0, bx - Draw.SI(16) - tx), h);
+            int textX = iconBox.Right + Draw.SI(14);
+            textBox = new Rectangle(textX, 0,
+                Math.Max(0, badgeX - Draw.SI(16) - textX), h);
         }
 
-        static Font NameFont { get { return Typography.Get(10.5f, Typography.Weight.Semibold); } }
-        static Font DetailFont { get { return Typography.Get(9f, Typography.Weight.Regular); } }
-        static Font BadgeFont { get { return Typography.Get(8.5f, Typography.Weight.Regular); } }
-
-        int HitTest(Point pt)
+        private static Font NameFont
         {
-            if (_actions[HitDelete].Contains(pt)) return HitDelete;
-            if (CanLocateKey && _actions[HitRegistry].Contains(pt)) return HitRegistry;
-            if (_actions[HitLocate].Contains(pt)) return HitLocate;
-            if (CanToggle && Rectangle.Inflate(_toggleRect, Draw.SI(6), Draw.SI(8)).Contains(pt)) return HitToggle;
-            return ClientRectangle.Contains(pt) ? HitCheck : HitNone;
+            get { return Typography.Get(10.5f, Typography.Weight.Semibold); }
         }
 
-        string TipFor(int hit)
+        private static Font DetailFont
         {
-            switch (hit)
+            get { return Typography.Get(9f, Typography.Weight.Regular); }
+        }
+
+        private static Font BadgeFont
+        {
+            get { return Typography.Get(8.5f, Typography.Weight.Regular); }
+        }
+
+        private int ZoneAt(Point pt)
+        {
+            if (actionBoxes[ZoneDelete].Contains(pt)) return ZoneDelete;
+            if (CanLocateKey && actionBoxes[ZoneRegistry].Contains(pt)) return ZoneRegistry;
+            if (actionBoxes[ZoneLocate].Contains(pt)) return ZoneLocate;
+            if (CanToggle
+                && Rectangle.Inflate(switchBox, Draw.SI(6), Draw.SI(8)).Contains(pt))
+                return ZoneToggle;
+            return ClientRectangle.Contains(pt) ? ZoneCheck : ZoneNone;
+        }
+
+        private string TipForZone(int zone)
+        {
+            switch (zone)
             {
-                case HitLocate: return LocateFileText;
-                case HitRegistry: return LocateKeyText;
-                case HitDelete: return DeleteText;
-                case HitToggle: return _item.Enabled ? EnabledTipText : DisabledTipText;
+                case ZoneLocate: return LocateFileText;
+                case ZoneRegistry: return LocateKeyText;
+                case ZoneDelete: return DeleteText;
+                case ZoneToggle:
+                    return entry.Enabled ? EnabledTipText : DisabledTipText;
             }
-            if (_textRect.Contains(PointToClient(Cursor.Position)))
+            if (textBox.Contains(PointToClient(Cursor.Position)))
             {
-                return (_missing ? MissingText + Environment.NewLine + _item.FileLocation : _item.FileLocation) +
-                       (_impactText.Length > 0 ? Environment.NewLine + _impactText : string.Empty);
+                string head = targetMissing
+                    ? MissingText + Environment.NewLine + entry.FileLocation
+                    : entry.FileLocation;
+                return impactCaption.Length > 0
+                    ? head + Environment.NewLine + impactCaption
+                    : head;
             }
             return null;
         }
 
-        void SetHot(int hot)
+        private void SetHotZone(int zone)
         {
-            if (_hot == hot) return;
-            _hot = hot;
-            if (Tips != null) Tips.SetToolTip(this, TipFor(hot));
+            if (hotZone == zone) return;
+            hotZone = zone;
+            if (Tips != null) Tips.SetToolTip(this, TipForZone(zone));
             Invalidate();
         }
 
-        protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            pointerInside = true;
+            Invalidate();
+            base.OnMouseEnter(e);
+        }
 
         protected override void OnMouseLeave(EventArgs e)
         {
-            _hover = false;
-            _pressed = HitNone;
-            SetHot(HitNone);
+            pointerInside = false;
+            pressedZone = ZoneNone;
+            SetHotZone(ZoneNone);
             Invalidate();
             base.OnMouseLeave(e);
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            int hit = HitTest(e.Location);
-            // the text area shows its own tooltip, so treat it as a separate hot zone
-            if (hit == HitCheck && _textRect.Contains(e.Location)) hit = HitCheck + 100;
-            SetHot(hit);
-            Cursor = hit == HitLocate || hit == HitRegistry || hit == HitDelete || hit == HitToggle ? Cursors.Hand : Cursors.Default;
+            int zone = ZoneAt(e.Location);
+            // Text carries its own tooltip, so it counts as a
+            // separate hot zone from the rest of the row.
+            if (zone == ZoneCheck && textBox.Contains(e.Location)) zone = ZoneText;
+            SetHotZone(zone);
+            Cursor = zone == ZoneLocate || zone == ZoneRegistry
+                || zone == ZoneDelete || zone == ZoneToggle
+                ? Cursors.Hand
+                : Cursors.Default;
             base.OnMouseMove(e);
         }
 
@@ -263,7 +342,7 @@ namespace AIO_PC_Doctor {
             if (e.Button == MouseButtons.Left)
             {
                 Focus();
-                _pressed = HitTest(e.Location);
+                pressedZone = ZoneAt(e.Location);
                 Invalidate();
             }
             base.OnMouseDown(e);
@@ -271,21 +350,32 @@ namespace AIO_PC_Doctor {
 
         protected override void OnMouseUp(MouseEventArgs e)
         {
-            int pressed = _pressed;
-            _pressed = HitNone;
+            int pressed = pressedZone;
+            pressedZone = ZoneNone;
             Invalidate();
 
-            if (e.Button == MouseButtons.Left && pressed != HitNone && pressed == HitTest(e.Location))
+            bool clickLanded = e.Button == MouseButtons.Left
+                && pressed != ZoneNone
+                && pressed == ZoneAt(e.Location);
+            if (clickLanded)
             {
                 switch (pressed)
                 {
-                    case HitCheck: Checked = !Checked; break;
-                    case HitLocate: Raise(StartupCardAction.LocateFile); break;
-                    case HitRegistry: Raise(StartupCardAction.LocateKey); break;
-                    case HitDelete: Raise(StartupCardAction.Delete); break;
-                    case HitToggle:
-                        Raise(StartupCardAction.Toggle);
-                        if (Tips != null) Tips.SetToolTip(this, TipFor(HitToggle));
+                    case ZoneCheck:
+                        Checked = !Checked;
+                        break;
+                    case ZoneLocate:
+                        RaiseAction(StartupCardAction.LocateFile);
+                        break;
+                    case ZoneRegistry:
+                        RaiseAction(StartupCardAction.LocateKey);
+                        break;
+                    case ZoneDelete:
+                        RaiseAction(StartupCardAction.Delete);
+                        break;
+                    case ZoneToggle:
+                        RaiseAction(StartupCardAction.Toggle);
+                        if (Tips != null) Tips.SetToolTip(this, TipForZone(ZoneToggle));
                         break;
                 }
             }
@@ -294,18 +384,35 @@ namespace AIO_PC_Doctor {
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Space) { Checked = !Checked; e.Handled = true; }
-            else if (e.KeyCode == Keys.Delete) { Raise(StartupCardAction.Delete); e.Handled = true; }
+            if (e.KeyCode == Keys.Space)
+            {
+                Checked = !Checked;
+                e.Handled = true;
+            }
+            else if (e.KeyCode == Keys.Delete)
+            {
+                RaiseAction(StartupCardAction.Delete);
+                e.Handled = true;
+            }
             base.OnKeyDown(e);
         }
 
-        protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
-        protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
-
-        void Raise(StartupCardAction action)
+        protected override void OnGotFocus(EventArgs e)
         {
-            EventHandler<StartupCardActionEventArgs> h = ActionInvoked;
-            if (h != null) h(this, new StartupCardActionEventArgs(action));
+            Invalidate();
+            base.OnGotFocus(e);
+        }
+
+        protected override void OnLostFocus(EventArgs e)
+        {
+            Invalidate();
+            base.OnLostFocus(e);
+        }
+
+        private void RaiseAction(StartupCardAction action)
+        {
+            EventHandler<StartupCardActionEventArgs> handler = ActionInvoked;
+            if (handler != null) handler(this, new StartupCardActionEventArgs(action));
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -315,290 +422,400 @@ namespace AIO_PC_Doctor {
             g.Clear(Parent != null ? Parent.BackColor : p.WindowBg);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
-            Color fill = _hover ? p.Layer1Hover : p.Layer1;
-
-            RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
-            using (GraphicsPath path = Draw.RoundedRect(r, Draw.S(6)))
-            using (SolidBrush b = new SolidBrush(fill))
+            Color fill = pointerInside ? p.Layer1Hover : p.Layer1;
+            var outline = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
+            using (GraphicsPath path = Draw.RoundedRect(outline, Draw.S(6)))
+            using (var brush = new SolidBrush(fill))
             {
-                g.FillPath(b, path);
+                g.FillPath(brush, path);
             }
 
             if (Focused && ShowFocusCues)
             {
-                RectangleF fr = new RectangleF(1.5f, 1.5f, Width - 3.5f, Height - 3.5f);
-                using (GraphicsPath path = Draw.RoundedRect(fr, Draw.S(5)))
-                using (Pen pen = new Pen(p.TextPrimary, Draw.S(1.5f)))
+                var focus = new RectangleF(1.5f, 1.5f, Width - 3.5f, Height - 3.5f);
+                using (GraphicsPath path = Draw.RoundedRect(focus, Draw.S(5)))
+                using (var pen = new Pen(p.TextPrimary, Draw.S(1.5f)))
                 {
                     g.DrawPath(pen, path);
                 }
             }
 
-            PaintCheck(g, p);
-            PaintIcon(g, p);
-            PaintText(g, p, fill);
-            PaintBadge(g, p);
-            if (CanToggle) PaintToggle(g, p, fill);
+            DrawCheckBox(g, p);
+            DrawIcon(g, p);
+            DrawTextBlock(g, p, fill);
+            DrawBadge(g, p);
+            if (CanToggle) DrawSwitch(g, p, fill);
 
-            PaintAction(g, p, HitLocate, fill);
-            if (CanLocateKey) PaintAction(g, p, HitRegistry, fill);
-            PaintAction(g, p, HitDelete, fill);
+            DrawActionButton(g, p, ZoneLocate, fill);
+            if (CanLocateKey) DrawActionButton(g, p, ZoneRegistry, fill);
+            DrawActionButton(g, p, ZoneDelete, fill);
         }
 
-        void PaintCheck(Graphics g, Palette p)
+        private void DrawCheckBox(Graphics g, Palette p)
         {
-            RectangleF r = new RectangleF(_checkRect.X + 0.5f, _checkRect.Y + 0.5f, _checkRect.Width - 1f, _checkRect.Height - 1f);
+            var r = new RectangleF(checkBox.X + 0.5f, checkBox.Y + 0.5f,
+                checkBox.Width - 1f, checkBox.Height - 1f);
             using (GraphicsPath path = Draw.RoundedRect(r, Draw.S(4)))
             {
-                if (_checked)
+                if (ticked)
                 {
-                    using (SolidBrush b = new SolidBrush(_hover ? p.AccentHover : p.Accent)) g.FillPath(b, path);
-                    float s = _checkRect.Width;
-                    using (Pen pen = new Pen(p.OnAccent, Draw.S(1.6f)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                    using (var brush = new SolidBrush(pointerInside ? p.AccentHover : p.Accent))
+                        g.FillPath(brush, path);
+
+                    float s = checkBox.Width;
+                    using (var pen = new Pen(p.OnAccent, Draw.S(1.6f))
                     {
-                        g.DrawLines(pen, new[] {
-                            new PointF(_checkRect.X + s * 0.26f, _checkRect.Y + s * 0.52f),
-                            new PointF(_checkRect.X + s * 0.43f, _checkRect.Y + s * 0.69f),
-                            new PointF(_checkRect.X + s * 0.75f, _checkRect.Y + s * 0.33f) });
+                        StartCap = LineCap.Round,
+                        EndCap = LineCap.Round,
+                        LineJoin = LineJoin.Round
+                    })
+                    {
+                        g.DrawLines(pen, new[]
+                        {
+                            new PointF(checkBox.X + s * 0.26f, checkBox.Y + s * 0.52f),
+                            new PointF(checkBox.X + s * 0.43f, checkBox.Y + s * 0.69f),
+                            new PointF(checkBox.X + s * 0.75f, checkBox.Y + s * 0.33f)
+                        });
                     }
                 }
                 else
                 {
-                    using (SolidBrush b = new SolidBrush(_hover ? p.ControlHover : p.ControlFill)) g.FillPath(b, path);
-                    using (Pen pen = new Pen(_hover ? p.TextSecondary : p.StrokeStrong)) g.DrawPath(pen, path);
+                    using (var brush = new SolidBrush(
+                        pointerInside ? p.ControlHover : p.ControlFill))
+                        g.FillPath(brush, path);
+                    using (var pen = new Pen(pointerInside ? p.TextSecondary : p.StrokeStrong))
+                        g.DrawPath(pen, path);
                 }
             }
         }
 
-        void PaintIcon(Graphics g, Palette p)
+        private void DrawIcon(Graphics g, Palette p)
         {
-            if (_icon != null)
+            if (entryIcon != null)
             {
-                InterpolationMode old = g.InterpolationMode;
+                InterpolationMode previous = g.InterpolationMode;
                 g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 if (IsItemEnabled)
                 {
-                    g.DrawImage(_icon, _iconRect);
+                    g.DrawImage(entryIcon, iconBox);
                 }
                 else
                 {
-                    using (ImageAttributes ia = new ImageAttributes())
+                    // Disabled entries fade to 40% opacity.
+                    using (var attrs = new ImageAttributes())
                     {
-                        ia.SetColorMatrix(new ColorMatrix { Matrix33 = 0.4f });
-                        g.DrawImage(_icon, _iconRect, 0, 0, _icon.Width, _icon.Height, GraphicsUnit.Pixel, ia);
+                        attrs.SetColorMatrix(new ColorMatrix { Matrix33 = 0.4f });
+                        g.DrawImage(entryIcon, iconBox, 0, 0,
+                            entryIcon.Width, entryIcon.Height,
+                            GraphicsUnit.Pixel, attrs);
                     }
                 }
-                g.InterpolationMode = old;
+                g.InterpolationMode = previous;
                 return;
             }
 
-            // generic application glyph while loading or when no icon could be extracted
-            Rectangle r = Rectangle.Inflate(_iconRect, -Draw.SI(3), -Draw.SI(4));
+            // Placeholder window glyph while the real icon loads,
+            // or when none could be extracted.
+            Rectangle r = Rectangle.Inflate(iconBox, -Draw.SI(3), -Draw.SI(4));
             using (GraphicsPath path = Draw.RoundedRect(r, Draw.S(3)))
-            using (SolidBrush b = new SolidBrush(p.ControlFill))
-            using (Pen pen = new Pen(p.TextSecondary, Draw.S(1.2f)))
+            using (var brush = new SolidBrush(p.ControlFill))
+            using (var pen = new Pen(p.TextSecondary, Draw.S(1.2f)))
             {
-                g.FillPath(b, path);
+                g.FillPath(brush, path);
                 g.DrawPath(pen, path);
-                float bar = r.Top + Draw.S(6);
-                g.DrawLine(pen, r.Left, bar, r.Right, bar);
+                float titleBar = r.Top + Draw.S(6);
+                g.DrawLine(pen, r.Left, titleBar, r.Right, titleBar);
             }
         }
 
-        void PaintText(Graphics g, Palette p, Color fill)
+        private void DrawTextBlock(Graphics g, Palette p, Color fill)
         {
-            if (_textRect.Width <= 0) return;
+            if (textBox.Width <= 0) return;
 
             Font nameFont = NameFont;
             Font detailFont = DetailFont;
-            int nameH = TextRenderer.MeasureText(g, "Ag", nameFont, Size.Empty, TextFormatFlags.NoPadding).Height;
-            int detailH = TextRenderer.MeasureText(g, "Ag", detailFont, Size.Empty, TextFormatFlags.NoPadding).Height;
+            int nameH = TextRenderer.MeasureText(g, "Ag", nameFont,
+                Size.Empty, TextFormatFlags.NoPadding).Height;
+            int detailH = TextRenderer.MeasureText(g, "Ag", detailFont,
+                Size.Empty, TextFormatFlags.NoPadding).Height;
             int gap = Draw.SI(2);
             int top = (Height - nameH - gap - detailH * 2 - gap) / 2;
 
-            const TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.SingleLine
-                | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
+            const TextFormatFlags lineFlags = TextFormatFlags.Left
+                | TextFormatFlags.Top | TextFormatFlags.SingleLine
+                | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding
+                | TextFormatFlags.NoPrefix;
 
-            Rectangle nameRect = new Rectangle(_textRect.Left, top, _textRect.Width, nameH);
+            var nameRect = new Rectangle(textBox.Left, top, textBox.Width, nameH);
             if (IsItemEnabled)
             {
-                TextRenderer.DrawText(g, _item.Name, nameFont, nameRect, p.TextPrimary, fill, flags);
+                TextRenderer.DrawText(g, entry.Name, nameFont, nameRect,
+                    p.TextPrimary, fill, lineFlags);
             }
             else
             {
-                // dimmed name followed by a small "Disabled" pill
-                Font pillFont = BadgeFont;
-                Size pill = TextRenderer.MeasureText(g, DisabledText, pillFont, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
-                int pw = pill.Width + Draw.SI(14);
-                int ph = Math.Min(nameH, pill.Height + Draw.SI(4));
-                int pillGap = Draw.SI(8);
-                int maxName = Math.Max(0, nameRect.Width - pw - pillGap);
-                int nameW = Math.Min(maxName, TextRenderer.MeasureText(g, _item.Name, nameFont, Size.Empty,
-                    TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width + 1);
-                TextRenderer.DrawText(g, _item.Name, nameFont, new Rectangle(nameRect.Left, nameRect.Top, nameW, nameH), p.TextSecondary, fill, flags);
-
-                if (nameRect.Width >= pw)
-                {
-                    Rectangle pr = new Rectangle(nameRect.Left + nameW + (nameW > 0 ? pillGap : 0), nameRect.Top + (nameH - ph) / 2, pw, ph);
-                    Color pf = p.IsDark ? ColorMath.Blend(fill, Color.White, 0.08) : ColorMath.Blend(fill, Color.Black, 0.06);
-                    using (GraphicsPath path = Draw.RoundedRect(new RectangleF(pr.X + 0.5f, pr.Y + 0.5f, pr.Width - 1f, pr.Height - 1f), Draw.S(4)))
-                    using (SolidBrush b = new SolidBrush(pf))
-                    {
-                        g.FillPath(b, path);
-                    }
-                    TextRenderer.DrawText(g, DisabledText, pillFont, pr, p.TextSecondary, pf,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
-                }
+                DrawDisabledName(g, p, fill, nameFont, nameH, nameRect, lineFlags);
             }
 
-            Rectangle detailRect = new Rectangle(_textRect.Left, nameRect.Bottom + gap, _textRect.Width, detailH);
-            if (_missing)
+            var detailRect = new Rectangle(textBox.Left, nameRect.Bottom + gap,
+                textBox.Width, detailH);
+            if (targetMissing)
             {
                 string tag = MissingText + "  \u00b7  ";
-                int tw = TextRenderer.MeasureText(g, tag, detailFont, Size.Empty, TextFormatFlags.SingleLine | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width;
-                TextRenderer.DrawText(g, tag, detailFont, detailRect, p.Danger, fill, flags);
-                detailRect = new Rectangle(detailRect.Left + tw, detailRect.Top, Math.Max(0, detailRect.Width - tw), detailRect.Height);
+                int tagW = TextRenderer.MeasureText(g, tag, detailFont, Size.Empty,
+                    TextFormatFlags.SingleLine | TextFormatFlags.NoPadding
+                    | TextFormatFlags.NoPrefix).Width;
+                TextRenderer.DrawText(g, tag, detailFont, detailRect,
+                    p.Danger, fill, lineFlags);
+                detailRect = new Rectangle(detailRect.Left + tagW, detailRect.Top,
+                    Math.Max(0, detailRect.Width - tagW), detailRect.Height);
             }
-            TextRenderer.DrawText(g, _item.FileLocation, detailFont, detailRect, p.TextSecondary, fill, flags | TextFormatFlags.PathEllipsis);
+            TextRenderer.DrawText(g, entry.FileLocation, detailFont, detailRect,
+                p.TextSecondary, fill, lineFlags | TextFormatFlags.PathEllipsis);
 
-            if (_impactText.Length > 0)
+            if (impactCaption.Length > 0)
             {
-                Rectangle impactRect = new Rectangle(_textRect.Left, detailRect.Bottom + gap,
-                    _textRect.Width, detailH);
-                TextRenderer.DrawText(g, _impactText, detailFont, impactRect, p.TextSecondary, fill, flags);
+                var impactRect = new Rectangle(textBox.Left, detailRect.Bottom + gap,
+                    textBox.Width, detailH);
+                TextRenderer.DrawText(g, impactCaption, detailFont, impactRect,
+                    p.TextSecondary, fill, lineFlags);
             }
         }
 
-        void PaintBadge(Graphics g, Palette p)
+        // Dimmed name followed by a small Disabled pill.
+        private void DrawDisabledName(Graphics g, Palette p, Color fill,
+            Font nameFont, int nameH, Rectangle nameRect, TextFormatFlags lineFlags)
         {
-            if (_badgeRect.Left < _textRect.Left) return;
+            Font pillFont = BadgeFont;
+            Size pillText = TextRenderer.MeasureText(g, DisabledText, pillFont,
+                Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+            int pillW = pillText.Width + Draw.SI(14);
+            int pillH = Math.Min(nameH, pillText.Height + Draw.SI(4));
+            int pillGap = Draw.SI(8);
 
-            Color fill = p.IsDark ? ColorMath.Blend(p.Layer1, Color.White, 0.06) : ColorMath.Blend(p.Layer1, Color.Black, 0.04);
-            RectangleF r = new RectangleF(_badgeRect.X + 0.5f, _badgeRect.Y + 0.5f, _badgeRect.Width - 1f, _badgeRect.Height - 1f);
+            int maxNameW = Math.Max(0, nameRect.Width - pillW - pillGap);
+            int nameW = Math.Min(maxNameW,
+                TextRenderer.MeasureText(g, entry.Name, nameFont, Size.Empty,
+                    TextFormatFlags.SingleLine | TextFormatFlags.NoPadding
+                    | TextFormatFlags.NoPrefix).Width + 1);
+            TextRenderer.DrawText(g, entry.Name, nameFont,
+                new Rectangle(nameRect.Left, nameRect.Top, nameW, nameH),
+                p.TextSecondary, fill, lineFlags);
+
+            if (nameRect.Width < pillW) return;
+
+            var pill = new Rectangle(
+                nameRect.Left + nameW + (nameW > 0 ? pillGap : 0),
+                nameRect.Top + (nameH - pillH) / 2, pillW, pillH);
+            Color pillFill = p.IsDark
+                ? ColorMath.Blend(fill, Color.White, 0.08)
+                : ColorMath.Blend(fill, Color.Black, 0.06);
+            var pillOutline = new RectangleF(pill.X + 0.5f, pill.Y + 0.5f,
+                pill.Width - 1f, pill.Height - 1f);
+            using (GraphicsPath path = Draw.RoundedRect(pillOutline, Draw.S(4)))
+            using (var brush = new SolidBrush(pillFill))
+            {
+                g.FillPath(brush, path);
+            }
+            TextRenderer.DrawText(g, DisabledText, pillFont, pill,
+                p.TextSecondary, pillFill,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
+                | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+        }
+
+        private void DrawBadge(Graphics g, Palette p)
+        {
+            // Too narrow to show the badge without covering text.
+            if (badgeBox.Left < textBox.Left) return;
+
+            Color fill = p.IsDark
+                ? ColorMath.Blend(p.Layer1, Color.White, 0.06)
+                : ColorMath.Blend(p.Layer1, Color.Black, 0.04);
+            var r = new RectangleF(badgeBox.X + 0.5f, badgeBox.Y + 0.5f,
+                badgeBox.Width - 1f, badgeBox.Height - 1f);
             using (GraphicsPath path = Draw.RoundedRect(r, r.Height / 2f))
-            using (SolidBrush b = new SolidBrush(fill))
+            using (var brush = new SolidBrush(fill))
             {
-                g.FillPath(b, path);
+                g.FillPath(brush, path);
             }
 
-            TextRenderer.DrawText(g, _badge, BadgeFont, _badgeRect, p.TextSecondary, fill,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+            TextRenderer.DrawText(g, badgeCaption, BadgeFont, badgeBox,
+                p.TextSecondary, fill,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
+                | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         }
 
-        void PaintToggle(Graphics g, Palette p, Color cardFill)
+        private void DrawSwitch(Graphics g, Palette p, Color cardFill)
         {
-            bool on = _item.Enabled;
-            bool hot = _hot == HitToggle;
-            bool pressed = hot && _pressed == HitToggle;
+            bool on = entry.Enabled;
+            bool hot = hotZone == ZoneToggle;
+            bool pressed = hot && pressedZone == ZoneToggle;
 
-            RectangleF track = new RectangleF(_toggleRect.X + 0.5f, _toggleRect.Y + 0.5f, _toggleRect.Width - 1f, _toggleRect.Height - 1f);
-            float radius = track.Height / 2f;
+            var track = new RectangleF(switchBox.X + 0.5f, switchBox.Y + 0.5f,
+                switchBox.Width - 1f, switchBox.Height - 1f);
             float knob = track.Height * (pressed ? 0.70f : (hot ? 0.62f : 0.54f));
             float inset = (track.Height - knob) / 2f;
             float knobY = track.Y + inset;
 
-            using (GraphicsPath path = Draw.RoundedRect(track, radius))
+            using (GraphicsPath path = Draw.RoundedRect(track, track.Height / 2f))
             {
                 if (on)
                 {
-                    using (SolidBrush b = new SolidBrush(pressed ? p.AccentPressed : (hot ? p.AccentHover : p.Accent))) g.FillPath(b, path);
-                    using (SolidBrush b = new SolidBrush(p.OnAccent)) g.FillEllipse(b, track.Right - inset - knob, knobY, knob, knob);
+                    Color trackColour = pressed ? p.AccentPressed
+                        : (hot ? p.AccentHover : p.Accent);
+                    using (var brush = new SolidBrush(trackColour))
+                        g.FillPath(brush, path);
+                    using (var brush = new SolidBrush(p.OnAccent))
+                        g.FillEllipse(brush, track.Right - inset - knob, knobY, knob, knob);
                 }
                 else
                 {
-                    Color fill = hot ? ColorMath.Blend(cardFill, p.ControlHover, 0.8) : ColorMath.Blend(cardFill, p.InputFill, 0.5);
-                    using (SolidBrush b = new SolidBrush(fill)) g.FillPath(b, path);
-                    using (Pen pen = new Pen(p.ToggleOff)) g.DrawPath(pen, path);
-                    using (SolidBrush b = new SolidBrush(p.ToggleOff)) g.FillEllipse(b, track.X + inset, knobY, knob, knob);
+                    Color trackColour = hot
+                        ? ColorMath.Blend(cardFill, p.ControlHover, 0.8)
+                        : ColorMath.Blend(cardFill, p.InputFill, 0.5);
+                    using (var brush = new SolidBrush(trackColour))
+                        g.FillPath(brush, path);
+                    using (var pen = new Pen(p.ToggleOff))
+                        g.DrawPath(pen, path);
+                    using (var brush = new SolidBrush(p.ToggleOff))
+                        g.FillEllipse(brush, track.X + inset, knobY, knob, knob);
                 }
             }
         }
 
-        void PaintAction(Graphics g, Palette p, int hit, Color cardFill)
+        private void DrawActionButton(Graphics g, Palette p, int zone, Color cardFill)
         {
-            Rectangle r = _actions[hit];
-            bool hot = _hot == hit;
-            bool pressed = hot && _pressed == hit;
+            Rectangle r = actionBoxes[zone];
+            bool hot = hotZone == zone;
+            bool pressed = hot && pressedZone == zone;
 
             if (hot)
             {
-                RectangleF rf = new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1f, r.Height - 1f);
+                var rf = new RectangleF(r.X + 0.5f, r.Y + 0.5f, r.Width - 1f, r.Height - 1f);
+                Color hoverFill = pressed
+                    ? p.ControlPressed
+                    : (p.IsDark
+                        ? ColorMath.Blend(cardFill, Color.White, 0.08)
+                        : ColorMath.Blend(cardFill, Color.Black, 0.06));
                 using (GraphicsPath path = Draw.RoundedRect(rf, Draw.S(4)))
-                using (SolidBrush b = new SolidBrush(pressed ? p.ControlPressed : (p.IsDark ? ColorMath.Blend(cardFill, Color.White, 0.08) : ColorMath.Blend(cardFill, Color.Black, 0.06))))
+                using (var brush = new SolidBrush(hoverFill))
                 {
-                    g.FillPath(b, path);
+                    g.FillPath(brush, path);
                 }
             }
 
-            Color c = hot ? (hit == HitDelete ? p.Danger : p.TextPrimary) : p.TextSecondary;
+            Color ink = hot
+                ? (zone == ZoneDelete ? p.Danger : p.TextPrimary)
+                : p.TextSecondary;
             int s = Draw.SI(16);
-            Rectangle glyph = new Rectangle(r.X + (r.Width - s) / 2, r.Y + (r.Height - s) / 2, s, s);
+            var glyph = new Rectangle(r.X + (r.Width - s) / 2, r.Y + (r.Height - s) / 2, s, s);
 
-            using (Pen pen = new Pen(c, Draw.S(1.3f)) { LineJoin = LineJoin.Round, StartCap = LineCap.Round, EndCap = LineCap.Round })
+            using (var pen = new Pen(ink, Draw.S(1.3f))
             {
-                float x = glyph.X, y = glyph.Y, w = glyph.Width, h = glyph.Height;
-                switch (hit)
-                {
-                    case HitLocate:
-                        // folder
-                        using (GraphicsPath gp = new GraphicsPath())
-                        {
-                            gp.AddLines(new[] {
-                                new PointF(x + 1, y + h * 0.82f), new PointF(x + 1, y + h * 0.18f), new PointF(x + w * 0.38f, y + h * 0.18f),
-                                new PointF(x + w * 0.5f, y + h * 0.32f), new PointF(x + w - 1, y + h * 0.32f), new PointF(x + w - 1, y + h * 0.82f) });
-                            gp.CloseFigure();
-                            g.DrawPath(pen, gp);
-                        }
-                        g.DrawLine(pen, x + 1, y + h * 0.45f, x + w - 1, y + h * 0.45f);
-                        break;
-                    case HitRegistry:
-                        // registry editor "cubes"
-                        {
-                            float q = w * 0.36f;
-                            g.DrawRectangle(pen, x + 1, y + h - 1 - q, q, q);
-                            g.DrawRectangle(pen, x + 1 + q, y + h - 1 - q, q, q);
-                            g.DrawRectangle(pen, x + 1, y + h - 1 - 2 * q, q, q);
-                            g.DrawRectangle(pen, x + w - 1 - q, y + 1, q, q);
-                        }
-                        break;
-                    case HitDelete:
-                        // trash can
-                        g.DrawLine(pen, x + 1, y + h * 0.22f, x + w - 1, y + h * 0.22f);
-                        g.DrawLines(pen, new[] { new PointF(x + w * 0.36f, y + h * 0.22f), new PointF(x + w * 0.36f, y + 1), new PointF(x + w * 0.64f, y + 1), new PointF(x + w * 0.64f, y + h * 0.22f) });
-                        g.DrawLines(pen, new[] { new PointF(x + w * 0.18f, y + h * 0.22f), new PointF(x + w * 0.25f, y + h - 1), new PointF(x + w * 0.75f, y + h - 1), new PointF(x + w * 0.82f, y + h * 0.22f) });
-                        g.DrawLine(pen, x + w * 0.42f, y + h * 0.4f, x + w * 0.42f, y + h * 0.8f);
-                        g.DrawLine(pen, x + w * 0.58f, y + h * 0.4f, x + w * 0.58f, y + h * 0.8f);
-                        break;
-                }
+                LineJoin = LineJoin.Round,
+                StartCap = LineCap.Round,
+                EndCap = LineCap.Round
+            })
+            {
+                float x = glyph.X;
+                float y = glyph.Y;
+                float w = glyph.Width;
+                float h = glyph.Height;
+                if (zone == ZoneLocate) DrawFolderGlyph(g, pen, x, y, w, h);
+                else if (zone == ZoneRegistry) DrawCubesGlyph(g, pen, x, y, w, h);
+                else if (zone == ZoneDelete) DrawTrashGlyph(g, pen, x, y, w, h);
             }
+        }
+
+        private static void DrawFolderGlyph(Graphics g, Pen pen,
+            float x, float y, float w, float h)
+        {
+            using (var outline = new GraphicsPath())
+            {
+                outline.AddLines(new[]
+                {
+                    new PointF(x + 1, y + h * 0.82f),
+                    new PointF(x + 1, y + h * 0.18f),
+                    new PointF(x + w * 0.38f, y + h * 0.18f),
+                    new PointF(x + w * 0.5f, y + h * 0.32f),
+                    new PointF(x + w - 1, y + h * 0.32f),
+                    new PointF(x + w - 1, y + h * 0.82f)
+                });
+                outline.CloseFigure();
+                g.DrawPath(pen, outline);
+            }
+            g.DrawLine(pen, x + 1, y + h * 0.45f, x + w - 1, y + h * 0.45f);
+        }
+
+        private static void DrawCubesGlyph(Graphics g, Pen pen,
+            float x, float y, float w, float h)
+        {
+            float q = w * 0.36f;
+            g.DrawRectangle(pen, x + 1, y + h - 1 - q, q, q);
+            g.DrawRectangle(pen, x + 1 + q, y + h - 1 - q, q, q);
+            g.DrawRectangle(pen, x + 1, y + h - 1 - 2 * q, q, q);
+            g.DrawRectangle(pen, x + w - 1 - q, y + 1, q, q);
+        }
+
+        private static void DrawTrashGlyph(Graphics g, Pen pen,
+            float x, float y, float w, float h)
+        {
+            // Lid, handle, tapered bin and two ribs.
+            g.DrawLine(pen, x + 1, y + h * 0.22f, x + w - 1, y + h * 0.22f);
+            g.DrawLines(pen, new[]
+            {
+                new PointF(x + w * 0.36f, y + h * 0.22f),
+                new PointF(x + w * 0.36f, y + 1),
+                new PointF(x + w * 0.64f, y + 1),
+                new PointF(x + w * 0.64f, y + h * 0.22f)
+            });
+            g.DrawLines(pen, new[]
+            {
+                new PointF(x + w * 0.18f, y + h * 0.22f),
+                new PointF(x + w * 0.25f, y + h - 1),
+                new PointF(x + w * 0.75f, y + h - 1),
+                new PointF(x + w * 0.82f, y + h * 0.22f)
+            });
+            g.DrawLine(pen, x + w * 0.42f, y + h * 0.4f, x + w * 0.42f, y + h * 0.8f);
+            g.DrawLine(pen, x + w * 0.58f, y + h * 0.4f, x + w * 0.58f, y + h * 0.8f);
         }
     }
 
-    /// <summary>
-    /// Scrollable vertical list of <see cref="StartupCard"/>s. Cards always span the client width
-    /// (so no horizontal scrolling); hidden cards are skipped and an empty-state message is painted instead.
-    /// </summary>
-    public sealed class StartupList : Panel, IThemeable {
-        string _emptyText = string.Empty;
-        readonly List<Control> _order = new List<Control>();
+    // Scrollable column of startup rows. Rows always span the
+    // client width so there is never horizontal scrolling; hidden
+    // rows take no space and an empty-state message is painted
+    // when nothing is visible.
+    public sealed class StartupList : Panel, IThemeable
+    {
+        private string emptyCaption = string.Empty;
+        private readonly List<Control> displayOrder = new List<Control>();
 
         public StartupList()
         {
-            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.ResizeRedraw, true);
+            SetStyle(ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.ResizeRedraw, true);
             AutoScroll = true;
         }
 
         public string EmptyText
         {
-            get { return _emptyText; }
-            set { _emptyText = value ?? string.Empty; Invalidate(); }
+            get { return emptyCaption; }
+            set
+            {
+                emptyCaption = value ?? string.Empty;
+                Invalidate();
+            }
         }
 
-        /// <summary>Display order (top to bottom) of the cards; controls not listed keep collection order after them.</summary>
+        /// <summary>
+        /// Top-to-bottom display order. Controls missing from the
+        /// list follow in collection order.
+        /// </summary>
         internal void SetOrder(IEnumerable<Control> order)
         {
-            _order.Clear();
-            _order.AddRange(order);
+            displayOrder.Clear();
+            displayOrder.AddRange(order);
             PerformLayout();
             Invalidate();
         }
@@ -622,23 +839,23 @@ namespace AIO_PC_Doctor {
             int y = AutoScrollPosition.Y;
             int width = Math.Max(0, ClientSize.Width - Draw.SI(2));
 
-            HashSet<Control> placed = new HashSet<Control>();
-            foreach (Control c in _order)
+            var placed = new HashSet<Control>();
+            foreach (Control c in displayOrder)
             {
                 if (c.Parent != this) continue;
                 placed.Add(c);
-                y = Place(c, y, width, gap);
+                y = PlaceRow(c, y, width, gap);
             }
             foreach (Control c in Controls)
             {
                 if (placed.Contains(c)) continue;
-                y = Place(c, y, width, gap);
+                y = PlaceRow(c, y, width, gap);
             }
 
             base.OnLayout(levent);
         }
 
-        static int Place(Control c, int y, int width, int gap)
+        private static int PlaceRow(Control c, int y, int width, int gap)
         {
             if (!LayoutUtil.IsShown(c)) return y;
             LayoutUtil.Arrange(c, new Rectangle(0, y, width, c.Height));
@@ -648,7 +865,7 @@ namespace AIO_PC_Doctor {
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            if (_emptyText.Length == 0) return;
+            if (emptyCaption.Length == 0) return;
 
             foreach (Control c in Controls)
             {
@@ -656,22 +873,27 @@ namespace AIO_PC_Doctor {
             }
 
             Palette p = ThemeManager.Current;
-            Rectangle r = new Rectangle(0, Draw.SI(48), ClientSize.Width, Draw.SI(60));
-            TextRenderer.DrawText(e.Graphics, _emptyText, Typography.Get(11f, Typography.Weight.Regular), r, p.TextSecondary,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+            var area = new Rectangle(0, Draw.SI(48), ClientSize.Width, Draw.SI(60));
+            TextRenderer.DrawText(e.Graphics, emptyCaption,
+                Typography.Get(11f, Typography.Weight.Regular), area, p.TextSecondary,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.Top
+                | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
         }
     }
 
-    /// <summary>
-    /// Resolves startup command lines and extracts icons off the UI thread. The shared cache is synchronized;
-    /// consumers receive caller-owned copies so cached images are never painted across threads.
-    /// </summary>
-    internal static class StartupIcons {
-        static readonly object _cacheLock = new object();
-        static readonly Dictionary<string, Image> _cache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
-        static bool _cacheDisposed;
+    // Resolves startup command lines to executable paths and pulls
+    // their icons, work that callers run off the UI thread. The
+    // shared cache is locked; consumers get their own copies so a
+    // cached bitmap is never painted from two threads at once.
+    internal static class StartupIcons
+    {
+        private static readonly object cacheGate = new object();
+        private static readonly Dictionary<string, Image> cache =
+            new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        private static bool cacheClosed;
 
-        internal sealed class Result {
+        internal sealed class Result
+        {
             internal string Path;
             internal bool Missing;
             internal Image Icon;
@@ -679,132 +901,120 @@ namespace AIO_PC_Doctor {
 
         internal static bool TryGetCached(string path, out Image icon)
         {
-            lock (_cacheLock)
+            lock (cacheGate)
             {
-                if (_cacheDisposed)
+                if (cacheClosed)
                 {
                     icon = null;
                     return false;
                 }
-                return _cache.TryGetValue(path ?? string.Empty, out icon);
+                return cache.TryGetValue(path ?? string.Empty, out icon);
             }
         }
 
-        /// <summary>Stores a freshly extracted icon; returns the instance to use (an existing one wins).</summary>
+        /// <summary>
+        /// Offer a freshly extracted icon to the cache and return
+        /// the instance to use; an existing entry wins.
+        /// </summary>
         internal static Image Store(string path, Image icon)
         {
-            lock (_cacheLock)
+            lock (cacheGate)
             {
-                if (_cacheDisposed)
+                if (cacheClosed)
                 {
                     if (icon != null) icon.Dispose();
                     return null;
                 }
 
                 Image existing;
-                string key = path ?? string.Empty;
-                if (_cache.TryGetValue(key, out existing))
+                if (cache.TryGetValue(path ?? string.Empty, out existing))
                 {
                     if (icon != null && !ReferenceEquals(icon, existing)) icon.Dispose();
                     return existing;
                 }
-                _cache[key] = icon;
+                cache[path ?? string.Empty] = icon;
                 return icon;
             }
         }
 
-        /// <summary>Returns a caller-owned icon copy while reusing the shared extraction cache.</summary>
+        /// <summary>
+        /// Caller-owned copy of the icon for a path, extracting and
+        /// caching it first when needed.
+        /// </summary>
         internal static Bitmap LoadCopy(string path)
         {
             if (string.IsNullOrEmpty(path)) return null;
 
-            string key = path;
-            lock (_cacheLock)
+            lock (cacheGate)
             {
-                if (_cacheDisposed) return null;
-
-                Image cached;
-                if (_cache.TryGetValue(key, out cached))
-                    return cached == null ? null : new Bitmap(cached);
+                if (cacheClosed) return null;
+                Image hit;
+                if (cache.TryGetValue(path, out hit))
+                    return hit == null ? null : new Bitmap(hit);
             }
 
-            Result result = Load(path);
-            lock (_cacheLock)
+            Result loaded = Load(path);
+
+            lock (cacheGate)
             {
-                if (_cacheDisposed)
+                if (cacheClosed)
                 {
-                    if (result.Icon != null) result.Icon.Dispose();
+                    if (loaded.Icon != null) loaded.Icon.Dispose();
                     return null;
                 }
 
-                Image cached;
-                if (_cache.TryGetValue(key, out cached))
+                Image hit;
+                if (cache.TryGetValue(path, out hit))
                 {
-                    if (result.Icon != null && !ReferenceEquals(result.Icon, cached)) result.Icon.Dispose();
-                    return cached == null ? null : new Bitmap(cached);
+                    if (loaded.Icon != null && !ReferenceEquals(loaded.Icon, hit))
+                        loaded.Icon.Dispose();
+                    return hit == null ? null : new Bitmap(hit);
                 }
 
-                _cache[key] = result.Icon;
-                return result.Icon == null ? null : new Bitmap(result.Icon);
+                cache[path] = loaded.Icon;
+                return loaded.Icon == null ? null : new Bitmap(loaded.Icon);
             }
         }
 
         internal static void DisposeCache()
         {
-            lock (_cacheLock)
+            lock (cacheGate)
             {
-                if (_cacheDisposed) return;
-                _cacheDisposed = true;
-                foreach (Image icon in _cache.Values)
+                if (cacheClosed) return;
+                cacheClosed = true;
+                foreach (Image icon in cache.Values)
                 {
                     if (icon != null) icon.Dispose();
                 }
-                _cache.Clear();
+                cache.Clear();
             }
         }
 
-        /// <summary>Best-effort executable path for an entry; null when nothing usable is found.</summary>
+        /// <summary>
+        /// Best-effort executable path behind a startup command
+        /// line, or null when nothing usable can be found.
+        /// </summary>
         internal static string ResolvePath(StartupItem item)
         {
             try
             {
-                string s = item.FileLocation;
-                FolderStartupItem folder = item as FolderStartupItem;
-                if (string.IsNullOrWhiteSpace(s) && folder != null) s = folder.Shortcut;
-                if (string.IsNullOrWhiteSpace(s)) return null;
+                string command = item.FileLocation;
+                var folderItem = item as FolderStartupItem;
+                if (string.IsNullOrWhiteSpace(command) && folderItem != null)
+                    command = folderItem.Shortcut;
+                if (string.IsNullOrWhiteSpace(command)) return null;
 
-                s = Environment.ExpandEnvironmentVariables(s.Trim());
-                string path;
+                command = Environment.ExpandEnvironmentVariables(command.Trim());
+                string candidate = ExtractExecutable(command);
 
-                if (s.StartsWith("\""))
-                {
-                    int end = s.IndexOf('"', 1);
-                    path = end > 1 ? s.Substring(1, end - 1) : s.Trim('"');
-                }
-                else if (File.Exists(s))
-                {
-                    path = s;
-                }
-                else
-                {
-                    int i = s.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
-                    if (i >= 0) path = s.Substring(0, i + 4);
-                    else
-                    {
-                        int space = s.IndexOf(' ');
-                        path = space > 0 ? s.Substring(0, space) : s;
-                    }
-                }
+                candidate = candidate.Trim();
+                if (candidate.Length == 0
+                    || candidate.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
+                    return null;
 
-                path = path.Trim();
-                if (path.Length == 0 || path.IndexOfAny(System.IO.Path.GetInvalidPathChars()) >= 0) return null;
-
-                if (!System.IO.Path.IsPathRooted(path))
-                {
-                    string found = SearchPath(path);
-                    return found;
-                }
-                return path;
+                return Path.IsPathRooted(candidate)
+                    ? candidate
+                    : FindOnSearchPath(candidate);
             }
             catch
             {
@@ -812,30 +1022,59 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        static string SearchPath(string file)
+        private static string ExtractExecutable(string command)
         {
-            List<string> dirs = new List<string> { Environment.SystemDirectory, Environment.GetFolderPath(Environment.SpecialFolder.Windows) };
-            string env = Environment.GetEnvironmentVariable("PATH");
-            if (!string.IsNullOrEmpty(env)) dirs.AddRange(env.Split(';'));
-
-            foreach (string dir in dirs)
+            if (command.StartsWith("\""))
             {
-                if (string.IsNullOrWhiteSpace(dir)) continue;
+                int closing = command.IndexOf('"', 1);
+                return closing > 1
+                    ? command.Substring(1, closing - 1)
+                    : command.Trim('"');
+            }
+            if (File.Exists(command)) return command;
+
+            int exeAt = command.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+            if (exeAt >= 0) return command.Substring(0, exeAt + 4);
+
+            int spaceAt = command.IndexOf(' ');
+            return spaceAt > 0 ? command.Substring(0, spaceAt) : command;
+        }
+
+        private static string FindOnSearchPath(string file)
+        {
+            var folders = new List<string>
+            {
+                Environment.SystemDirectory,
+                Environment.GetFolderPath(Environment.SpecialFolder.Windows)
+            };
+            string pathVar = Environment.GetEnvironmentVariable("PATH");
+            if (!string.IsNullOrEmpty(pathVar)) folders.AddRange(pathVar.Split(';'));
+
+            foreach (string folder in folders)
+            {
+                if (string.IsNullOrWhiteSpace(folder)) continue;
                 try
                 {
-                    string candidate = System.IO.Path.Combine(dir.Trim(), file);
+                    string candidate = Path.Combine(folder.Trim(), file);
                     if (File.Exists(candidate)) return candidate;
-                    if (!System.IO.Path.HasExtension(candidate) && File.Exists(candidate + ".exe")) return candidate + ".exe";
+                    if (!Path.HasExtension(candidate) && File.Exists(candidate + ".exe"))
+                        return candidate + ".exe";
                 }
-                catch { }
+                catch
+                {
+                    // A malformed PATH entry must not stop the search.
+                }
             }
             return null;
         }
 
-        /// <summary>Background-thread work: existence check plus icon extraction for one resolved path.</summary>
+        /// <summary>
+        /// Existence check plus icon extraction for one resolved
+        /// path. Safe to run on a background thread.
+        /// </summary>
         internal static Result Load(string path)
         {
-            Result result = new Result { Path = path };
+            var result = new Result { Path = path };
             if (string.IsNullOrEmpty(path)) return result;
 
             try

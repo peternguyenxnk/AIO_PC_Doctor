@@ -1,6 +1,19 @@
 # Change log
 
 
+## Clean-room Batch C: cards, tabs and navigation — 2026-12-21
+
+- Rewrote AppCard, ToggleCard, StartupCard, MoonTabs,
+  ModernTabControls, MainForm.ModernTabs, SidebarNav, TipBubble,
+  ColorPicker and ColorHelper with unchanged API, layout metrics,
+  colours, fonts, events and navigation behaviour. Replaced the
+  AppCard/ToggleCard exact-upstream `.resx` shells with minimal
+  resource-free shells; the exact-upstream allowlist shrinks from
+  6 to 4 paths. Feature total remains **152 entries in 12 groups**.
+  The project remains GPL-3.0 with upstream attribution pending
+  CI, VM and screenshot verification.
+
+
 ## Clean-room Batch A/B: text, dialogs and controls — 2026-12-21
 
 - Reworded long EN/VI/zh-Hans labels and tooltips with 696-key and

@@ -1,5 +1,13 @@
 # Clean-room provenance: status at Phase 1 head and Phases 2–6 plan
 
+> Batch C update (2026-12-21): cards, MoonTabs/ModernTabControls,
+> MainForm.ModernTabs, SidebarNav, TipBubble, ColorPicker and
+> ColorHelper were rewritten with unchanged API/layout/navigation;
+> AppCard/ToggleCard `.resx` shells were replaced, shrinking the
+> exact-upstream allowlist from 6 to 4 paths. Feature parity remains
+> 152 entries in 12 groups. GPL-3.0 and upstream attribution remain
+> pending CI, VM and screenshot verification.
+>
 > Batch A/B update (2026-12-21): long EN/VI/zh-Hans text was reworded
 > with 696-key parity; seven dialogs and four control leaves were
 > rewritten with unchanged API/layout; nine exact-upstream `.resx`

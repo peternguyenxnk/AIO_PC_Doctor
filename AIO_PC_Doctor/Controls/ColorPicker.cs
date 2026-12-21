@@ -5,41 +5,54 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace AIO_PC_Doctor.Controls {
+namespace AIO_PC_Doctor.Controls
+{
+    /// <summary>
+    /// A circular hue/saturation wheel. The centre is white, the rim is fully
+    /// saturated, and the selected colour is marked with a small ringed dot.
+    /// Dragging picks a colour; arrow and page keys step the hue.
+    /// </summary>
     [DefaultProperty("Color")]
     [DefaultEvent("ColorChanged")]
-    public sealed partial class ColorPicker : Control {
-        #region Fields
+    public sealed partial class ColorPicker : Control
+    {
+        private Brush _wheelBrush;
+        private PointF _centre;
+        private float _wheelRadius;
+        private PointF[] _rimPoints;
+        private Color[] _rimColours;
+        private Image _marker;
 
-        private Brush _brush;
-        private PointF _centerPoint;
-        private Color _color;
-        private int _colorStep;
-        private bool _dragStartedWithinWheel;
-        private HslColor _hslColor;
-        private int _largeChange;
-        private float _radius;
+        private Color _colour;
+        private HslColor _hslColour;
+        private int _colourStep;
         private int _selectionSize;
         private int _smallChange;
-        private int _updateCount;
+        private int _largeChange;
 
-        #endregion
-
-        #region Constructors
+        private bool _draggingFromWheel;
+        private bool _syncSuspended;
+        private int _updateDepth;
 
         public ColorPicker()
         {
-            this.SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.Selectable | ControlStyles.StandardClick | ControlStyles.StandardDoubleClick, true);
-            this.Color = Color.Black;
-            this.ColorStep = 4;
-            this.SelectionSize = 10;
-            this.SmallChange = 1;
-            this.LargeChange = 5;
+            SetStyle(
+                ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.UserPaint
+                | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.Selectable
+                | ControlStyles.StandardClick
+                | ControlStyles.StandardDoubleClick,
+                true);
+
+            // Assignment order matters: each setter raises its change
+            // notification, which rebuilds the marker and/or the wheel.
+            Color = Color.Black;
+            ColorStep = 4;
+            SelectionSize = 10;
+            SmallChange = 1;
+            LargeChange = 5;
         }
-
-        #endregion
-
-        #region Events
 
         [Category("Property Changed")]
         public event EventHandler ColorChanged;
@@ -59,60 +72,153 @@ namespace AIO_PC_Doctor.Controls {
         [Category("Property Changed")]
         public event EventHandler SmallChangeChanged;
 
-        #endregion
+        [Category("Appearance")]
+        [DefaultValue(typeof(Color), "Black")]
+        public Color Color
+        {
+            get { return _colour; }
+            set
+            {
+                if (_colour == value)
+                    return;
+                _colour = value;
+                NotifyColourChanged(EventArgs.Empty);
+            }
+        }
 
-        #region Overridden Methods
+        [Category("Appearance")]
+        [DefaultValue(4)]
+        public int ColorStep
+        {
+            get { return _colourStep; }
+            set
+            {
+                if (value < 1 || value > 359)
+                    throw new ArgumentOutOfRangeException("value", value, "Value must be between 1 and 359");
+                if (_colourStep == value)
+                    return;
+                _colourStep = value;
+                NotifyColourStepChanged(EventArgs.Empty);
+            }
+        }
+
+        [Category("Appearance")]
+        [DefaultValue(typeof(HslColor), "0, 0, 0")]
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public HslColor HslColor
+        {
+            get { return _hslColour; }
+            set
+            {
+                if (_hslColour == value)
+                    return;
+                _hslColour = value;
+                NotifyHslColourChanged(EventArgs.Empty);
+            }
+        }
+
+        [Category("Behavior")]
+        [DefaultValue(5)]
+        public int LargeChange
+        {
+            get { return _largeChange; }
+            set
+            {
+                if (_largeChange == value)
+                    return;
+                _largeChange = value;
+                Raise(LargeChangeChanged, EventArgs.Empty);
+            }
+        }
+
+        [Category("Appearance")]
+        [DefaultValue(10)]
+        public int SelectionSize
+        {
+            get { return _selectionSize; }
+            set
+            {
+                if (value < 0)
+                    throw new ArgumentOutOfRangeException("value", value, "Value must be non-negative");
+                if (_selectionSize == value)
+                    return;
+                _selectionSize = value;
+                NotifySelectionSizeChanged(EventArgs.Empty);
+            }
+        }
+
+        [Category("Behavior")]
+        [DefaultValue(1)]
+        public int SmallChange
+        {
+            get { return _smallChange; }
+            set
+            {
+                if (_smallChange == value)
+                    return;
+                _smallChange = value;
+                Raise(SmallChangeChanged, EventArgs.Empty);
+            }
+        }
+
+        /// <summary>Suspends painting until a matching <see cref="EndUpdate"/>.</summary>
+        public void BeginUpdate()
+        {
+            _updateDepth++;
+        }
+
+        public void EndUpdate()
+        {
+            if (_updateDepth > 0)
+                _updateDepth--;
+            if (_updateDepth == 0)
+                Invalidate();
+        }
+
         protected override void Dispose(bool disposing)
         {
             if (disposing)
             {
-                if (_brush != null)
-                {
-                    _brush.Dispose();
-                }
-
-                if (this.SelectionGlyph != null)
-                {
-                    this.SelectionGlyph.Dispose();
-                }
+                if (_wheelBrush != null)
+                    _wheelBrush.Dispose();
+                if (_marker != null)
+                    _marker.Dispose();
             }
-
             base.Dispose(disposing);
         }
 
         protected override bool IsInputKey(Keys keyData)
         {
-            bool result;
-
-            if ((keyData & Keys.Left) == Keys.Left || (keyData & Keys.Up) == Keys.Up || (keyData & Keys.Down) == Keys.Down || (keyData & Keys.Right) == Keys.Right || (keyData & Keys.PageUp) == Keys.PageUp || (keyData & Keys.PageDown) == Keys.PageDown)
+            Keys[] handled =
             {
-                result = true;
-            }
-            else
+                Keys.Left, Keys.Up, Keys.Down, Keys.Right, Keys.PageUp, Keys.PageDown
+            };
+            foreach (Keys key in handled)
             {
-                result = base.IsInputKey(keyData);
+                if ((keyData & key) == key)
+                    return true;
             }
-
-            return result;
+            return base.IsInputKey(keyData);
         }
 
         protected override void OnGotFocus(EventArgs e)
         {
             base.OnGotFocus(e);
+            Invalidate();
+        }
 
-            this.Invalidate();
+        protected override void OnLostFocus(EventArgs e)
+        {
+            base.OnLostFocus(e);
+            Invalidate();
         }
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
-            HslColor color;
-            double hue;
-            int step;
-
-            color = this.HslColor;
-            hue = color.H;
-
-            step = e.Shift ? this.LargeChange : this.SmallChange;
+            HslColor colour = HslColor;
+            double hue = colour.H;
+            int step = e.Shift ? LargeChange : SmallChange;
 
             switch (e.KeyCode)
             {
@@ -125,35 +231,32 @@ namespace AIO_PC_Doctor.Controls {
                     hue -= step;
                     break;
                 case Keys.PageUp:
-                    hue += this.LargeChange;
+                    hue += LargeChange;
                     break;
                 case Keys.PageDown:
-                    hue -= this.LargeChange;
+                    hue -= LargeChange;
                     break;
             }
 
+            // Stepping past either end of the wheel wraps to the other end.
             if (hue >= 360)
-            {
                 hue = 0;
-            }
             if (hue < 0)
-            {
                 hue = 359;
-            }
 
-            if (hue != color.H)
+            if (hue != colour.H)
             {
-                color.H = hue;
+                colour.H = hue;
 
-                this.LockUpdates = true;
+                _syncSuspended = true;
                 try
                 {
-                    this.Color = color.ToRgbColor();
-                    this.HslColor = color;
+                    Color = colour.ToRgbColor();
+                    HslColor = colour;
                 }
                 finally
                 {
-                    this.LockUpdates = false;
+                    _syncSuspended = false;
                 }
 
                 e.Handled = true;
@@ -162,26 +265,17 @@ namespace AIO_PC_Doctor.Controls {
             base.OnKeyDown(e);
         }
 
-        protected override void OnLostFocus(EventArgs e)
-        {
-            base.OnLostFocus(e);
-
-            this.Invalidate();
-        }
-
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
 
-            if (!this.Focused && this.TabStop)
-            {
-                this.Focus();
-            }
+            if (!Focused && TabStop)
+                Focus();
 
-            if (e.Button == MouseButtons.Left && this.IsPointInWheel(e.Location))
+            if (e.Button == MouseButtons.Left && IsInsideWheel(e.Location))
             {
-                _dragStartedWithinWheel = true;
-                this.SetColor(e.Location);
+                _draggingFromWheel = true;
+                PickAt(e.Location);
             }
         }
 
@@ -189,531 +283,273 @@ namespace AIO_PC_Doctor.Controls {
         {
             base.OnMouseMove(e);
 
-            if (e.Button == MouseButtons.Left && _dragStartedWithinWheel)
-            {
-                this.SetColor(e.Location);
-            }
+            if (e.Button == MouseButtons.Left && _draggingFromWheel)
+                PickAt(e.Location);
         }
 
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
-
-            _dragStartedWithinWheel = false;
+            _draggingFromWheel = false;
         }
 
         protected override void OnMouseCaptureChanged(EventArgs e)
         {
             base.OnMouseCaptureChanged(e);
-
-            if (!Capture) _dragStartedWithinWheel = false;
+            if (!Capture)
+                _draggingFromWheel = false;
         }
 
         protected override void OnPaddingChanged(EventArgs e)
         {
             base.OnPaddingChanged(e);
+            RebuildWheel();
+        }
 
-            this.RefreshWheel();
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            RebuildWheel();
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
 
-            if (this.AllowPainting)
+            if (_updateDepth != 0)
+                return;
+
+            base.OnPaintBackground(e);
+
+            if (BackgroundImage == null && Parent != null
+                && (BackColor == Parent.BackColor || Parent.BackColor.A != 255))
             {
-                base.OnPaintBackground(e);
-
-                if (this.BackgroundImage == null && this.Parent != null && (this.BackColor == this.Parent.BackColor || this.Parent.BackColor.A != 255))
-                {
-                    ButtonRenderer.DrawParentBackground(e.Graphics, this.DisplayRectangle, this);
-                }
-
-                if (_brush != null)
-                {
-                    e.Graphics.FillPie(_brush, this.ClientRectangle, 0, 360);
-                }
-
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                using (Pen pen = new Pen(this.BackColor, 2))
-                {
-                    e.Graphics.DrawEllipse(pen, new RectangleF(_centerPoint.X - _radius, _centerPoint.Y - _radius, _radius * 2, _radius * 2));
-                }
-
-                if (!this.Color.IsEmpty)
-                {
-                    this.PaintCurrentColor(e);
-                }
-            }
-        }
-
-        protected override void OnResize(EventArgs e)
-        {
-            base.OnResize(e);
-
-            this.RefreshWheel();
-        }
-
-        #endregion
-
-        #region Public Properties
-
-        [Category("Appearance")]
-        [DefaultValue(typeof(Color), "Black")]
-        public Color Color
-        {
-            get { return _color; }
-            set
-            {
-                if (this.Color != value)
-                {
-                    _color = value;
-
-                    this.OnColorChanged(EventArgs.Empty);
-                }
-            }
-        }
-
-        [Category("Appearance")]
-        [DefaultValue(4)]
-        public int ColorStep
-        {
-            get { return _colorStep; }
-            set
-            {
-                if (value < 1 || value > 359)
-                {
-                    throw new ArgumentOutOfRangeException("value", value, "Value must be between 1 and 359");
-                }
-
-                if (this.ColorStep != value)
-                {
-                    _colorStep = value;
-
-                    this.OnColorStepChanged(EventArgs.Empty);
-                }
-            }
-        }
-
-        [Category("Appearance")]
-        [DefaultValue(typeof(HslColor), "0, 0, 0")]
-        [Browsable(false)]
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public HslColor HslColor
-        {
-            get { return _hslColor; }
-            set
-            {
-                if (this.HslColor != value)
-                {
-                    _hslColor = value;
-
-                    this.OnHslColorChanged(EventArgs.Empty);
-                }
-            }
-        }
-
-        [Category("Behavior")]
-        [DefaultValue(5)]
-        public int LargeChange
-        {
-            get { return _largeChange; }
-            set
-            {
-                if (this.LargeChange != value)
-                {
-                    _largeChange = value;
-
-                    this.OnLargeChangeChanged(EventArgs.Empty);
-                }
-            }
-        }
-
-        [Category("Appearance")]
-        [DefaultValue(10)]
-        public int SelectionSize
-        {
-            get { return _selectionSize; }
-            set
-            {
-                if (value < 0)
-                {
-                    throw new ArgumentOutOfRangeException("value", value, "Value must be non-negative");
-                }
-
-                if (this.SelectionSize != value)
-                {
-                    _selectionSize = value;
-
-                    this.OnSelectionSizeChanged(EventArgs.Empty);
-                }
-            }
-        }
-
-        [Category("Behavior")]
-        [DefaultValue(1)]
-        public int SmallChange
-        {
-            get { return _smallChange; }
-            set
-            {
-                if (this.SmallChange != value)
-                {
-                    _smallChange = value;
-
-                    this.OnSmallChangeChanged(EventArgs.Empty);
-                }
-            }
-        }
-
-        #endregion
-
-        #region Protected Properties
-
-        private bool AllowPainting
-        {
-            get { return _updateCount == 0; }
-        }
-
-        private Color[] Colors { get; set; }
-
-        private bool LockUpdates { get; set; }
-
-        private PointF[] Points { get; set; }
-
-        private Image SelectionGlyph { get; set; }
-
-        #endregion
-
-        #region Public Members
-
-        public void BeginUpdate()
-        {
-            _updateCount++;
-        }
-
-        public void EndUpdate()
-        {
-            if (_updateCount > 0)
-            {
-                _updateCount--;
+                ButtonRenderer.DrawParentBackground(e.Graphics, DisplayRectangle, this);
             }
 
-            if (this.AllowPainting)
+            if (_wheelBrush != null)
+                e.Graphics.FillPie(_wheelBrush, ClientRectangle, 0, 360);
+
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (Pen rim = new Pen(BackColor, 2))
             {
-                this.Invalidate();
+                e.Graphics.DrawEllipse(
+                    rim,
+                    _centre.X - _wheelRadius,
+                    _centre.Y - _wheelRadius,
+                    _wheelRadius * 2,
+                    _wheelRadius * 2);
             }
+
+            if (!Color.IsEmpty)
+                PaintMarker(e, HslColor);
         }
 
-        #endregion
+        // ---- change notifications -------------------------------------------
+        // Color and HslColor mirror each other unless _syncSuspended is set
+        // by code that updates both itself; the events fire either way.
 
-        #region Protected Members
-
-        private void CalculateWheel()
+        private void NotifyColourChanged(EventArgs e)
         {
-            List<PointF> points;
-            List<Color> colors;
+            if (!_syncSuspended)
+                HslColor = new HslColor(Color);
+            RefreshMarker();
+            Invalidate();
+            Raise(ColorChanged, e);
+        }
 
-            points = new List<PointF>();
-            colors = new List<Color>();
+        private void NotifyHslColourChanged(EventArgs e)
+        {
+            if (!_syncSuspended)
+                Color = HslColor.ToRgbColor();
+            Invalidate();
+            Raise(HslColorChanged, e);
+        }
 
-            float contentWidth = Math.Max(0, this.ClientSize.Width - this.Padding.Horizontal);
-            float contentHeight = Math.Max(0, this.ClientSize.Height - this.Padding.Vertical);
-            _centerPoint = new PointF(
-                this.Padding.Left + contentWidth / 2.0F,
-                this.Padding.Top + contentHeight / 2.0F);
-            _radius = 0;
+        private void NotifyColourStepChanged(EventArgs e)
+        {
+            RebuildWheel();
+            Raise(ColorStepChanged, e);
+        }
+
+        private void NotifySelectionSizeChanged(EventArgs e)
+        {
+            RefreshMarker();
+            RebuildWheel();
+            Raise(SelectionSizeChanged, e);
+        }
+
+        private void Raise(EventHandler handler, EventArgs e)
+        {
+            if (handler != null)
+                handler(this, e);
+        }
+
+        // ---- wheel geometry --------------------------------------------------
+
+        private void RebuildWheel()
+        {
+            if (_wheelBrush != null)
+                _wheelBrush.Dispose();
+
+            MeasureWheel();
+            _wheelBrush = CreateWheelBrush();
+            Invalidate();
+        }
+
+        private void MeasureWheel()
+        {
+            float contentWidth = Math.Max(0, ClientSize.Width - Padding.Horizontal);
+            float contentHeight = Math.Max(0, ClientSize.Height - Padding.Vertical);
+
+            _centre = new PointF(
+                Padding.Left + contentWidth / 2.0F,
+                Padding.Top + contentHeight / 2.0F);
+            _wheelRadius = 0;
+
+            List<PointF> points = new List<PointF>();
+            List<Color> colours = new List<Color>();
 
             if (contentWidth > 16 && contentHeight > 16)
             {
-                _radius = Math.Max(0, this.GetRadius());
+                _wheelRadius = Math.Max(0, AvailableRadius());
 
-                for (double angle = 0; _radius > 0 && angle < 360; angle += this.ColorStep)
+                for (double angle = 0; _wheelRadius > 0 && angle < 360; angle += ColorStep)
                 {
-                    double angleR;
-                    PointF location;
-
-                    angleR = angle * (Math.PI / 180);
-                    location = this.GetColorLocation(angleR, _radius);
-
-                    points.Add(location);
-                    colors.Add(new HslColor(angle, 1, 0.5).ToRgbColor());
+                    points.Add(PointAt(angle * (Math.PI / 180), _wheelRadius));
+                    colours.Add(new HslColor(angle, 1, 0.5).ToRgbColor());
                 }
             }
 
-            this.Points = points.ToArray();
-            this.Colors = colors.ToArray();
+            _rimPoints = points.ToArray();
+            _rimColours = colours.ToArray();
         }
-        private Brush CreateGradientBrush()
-        {
-            Brush result;
 
-            if (this.Points.Length != 0 && this.Points.Length == this.Colors.Length)
+        private Brush CreateWheelBrush()
+        {
+            if (_rimPoints.Length == 0 || _rimPoints.Length != _rimColours.Length)
+                return null;
+
+            return new PathGradientBrush(_rimPoints, WrapMode.Clamp)
             {
-                result = new PathGradientBrush(this.Points, WrapMode.Clamp)
-                {
-                    CenterPoint = _centerPoint,
-                    CenterColor = Color.White,
-                    SurroundColors = this.Colors
-                };
+                CenterPoint = _centre,
+                CenterColor = Color.White,
+                SurroundColors = _rimColours
+            };
+        }
+
+        private float AvailableRadius()
+        {
+            float availableWidth = Math.Max(0, ClientSize.Width - Padding.Horizontal);
+            float availableHeight = Math.Max(0, ClientSize.Height - Padding.Vertical);
+            return Math.Min(availableWidth, availableHeight) / 2.0F - (SelectionSize / 2.0F);
+        }
+
+        private PointF PointAt(double angleRadians, double radius)
+        {
+            return new PointF(
+                (float)(_centre.X + Math.Cos(angleRadians) * radius),
+                (float)(_centre.Y - Math.Sin(angleRadians) * radius));
+        }
+
+        private PointF LocationOf(HslColor colour)
+        {
+            return PointAt(colour.H * Math.PI / 180, _wheelRadius * colour.S);
+        }
+
+        private bool IsInsideWheel(Point point)
+        {
+            float dx = point.X - _centre.X;
+            float dy = point.Y - _centre.Y;
+            return _wheelRadius > 0 && (dx * dx + dy * dy) <= (_wheelRadius * _wheelRadius);
+        }
+
+        private void PickAt(Point point)
+        {
+            if (_wheelRadius <= 0)
+                return;
+
+            double dx = point.X - _centre.X;
+            double dy = _centre.Y - point.Y;
+            double distance = Math.Sqrt(dx * dx + dy * dy);
+
+            double hue;
+            if (dx == 0 && dy == 0)
+            {
+                // The exact centre has no direction; keep the current hue.
+                hue = HslColor.H;
+                if (double.IsNaN(hue) || double.IsInfinity(hue))
+                    hue = 0;
             }
             else
             {
-                result = null;
+                hue = Math.Atan2(dy, dx) * (180 / Math.PI);
+                if (hue < 0)
+                    hue += 360;
+                if (hue >= 360)
+                    hue -= 360;
             }
 
-            return result;
+            double saturation = Math.Min(1, distance / _wheelRadius);
+
+            _syncSuspended = true;
+            try
+            {
+                HslColor = new HslColor(hue, saturation, 0.5);
+                Color = HslColor.ToRgbColor();
+            }
+            finally
+            {
+                _syncSuspended = false;
+            }
         }
 
-        private Color GetContrastColor(Color c)
+        // ---- selection marker ------------------------------------------------
+
+        private static Color ContrastFor(Color colour)
         {
-            double brightness = c.R * 0.299 + c.G * 0.587 + c.B * 0.114;
+            double brightness = colour.R * 0.299 + colour.G * 0.587 + colour.B * 0.114;
             return brightness > 149 ? Color.Black : Color.White;
         }
 
-        private void UpdateSelectionGlyph()
+        private void RefreshMarker()
         {
-            int size = this.SelectionSize + 1;
-            Image image = this.SelectionGlyph;
-            if (image == null || image.Width != size || image.Height != size)
+            int size = SelectionSize + 1;
+            if (_marker == null || _marker.Width != size || _marker.Height != size)
             {
-                Image previous = image;
-                image = new Bitmap(size, size);
-                this.SelectionGlyph = image;
-                if (previous != null) previous.Dispose();
+                Image previous = _marker;
+                _marker = new Bitmap(size, size);
+                if (previous != null)
+                    previous.Dispose();
             }
 
-            int halfSize = this.SelectionSize / 2;
-            using (Graphics g = Graphics.FromImage(image))
-            using (Pen pen = new Pen(GetContrastColor(Color)))
-            using (SolidBrush brush = new SolidBrush(this.Color))
+            int half = SelectionSize / 2;
+            using (Graphics g = Graphics.FromImage(_marker))
+            using (Pen ring = new Pen(ContrastFor(Color)))
+            using (SolidBrush fill = new SolidBrush(Color))
             {
                 g.Clear(Color.Transparent);
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.PixelOffsetMode = PixelOffsetMode.HighQuality;
                 g.InterpolationMode = InterpolationMode.High;
-                g.DrawEllipse(pen, halfSize - 4.5f, halfSize - 4.5f, 9f, 9f);
-                g.FillEllipse(brush, halfSize - 4, halfSize - 4, 8, 8);
+                g.DrawEllipse(ring, half - 4.5f, half - 4.5f, 9f, 9f);
+                g.FillEllipse(fill, half - 4, half - 4, 8, 8);
             }
         }
 
-        private PointF GetColorLocation(Color color)
+        private void PaintMarker(PaintEventArgs e, HslColor colour)
         {
-            return this.GetColorLocation(new HslColor(color));
-        }
+            PointF location = LocationOf(colour);
+            if (float.IsNaN(location.X) || float.IsNaN(location.Y))
+                return;
 
-        private PointF GetColorLocation(HslColor color)
-        {
-            double angle;
-            double radius;
+            int x = (int)location.X - (SelectionSize / 2);
+            int y = (int)location.Y - (SelectionSize / 2);
 
-            angle = color.H * Math.PI / 180;
-            radius = _radius * color.S;
-
-            return this.GetColorLocation(angle, radius);
-        }
-
-        private PointF GetColorLocation(double angleR, double radius)
-        {
-            double x = _centerPoint.X + Math.Cos(angleR) * radius;
-            double y = _centerPoint.Y - Math.Sin(angleR) * radius;
-
-            return new PointF((float)x, (float)y);
-        }
-
-        private float GetRadius()
-        {
-            float availableWidth = Math.Max(0, this.ClientSize.Width - this.Padding.Horizontal);
-            float availableHeight = Math.Max(0, this.ClientSize.Height - this.Padding.Vertical);
-            return Math.Min(availableWidth, availableHeight) / 2.0F - (this.SelectionSize / 2.0F);
-        }
-
-        private bool IsPointInWheel(Point point)
-        {
-            float dx = point.X - _centerPoint.X;
-            float dy = point.Y - _centerPoint.Y;
-
-            return _radius > 0 && (dx * dx + dy * dy) <= (_radius * _radius);
-        }
-
-        private void OnColorChanged(EventArgs e)
-        {
-            EventHandler handler;
-
-            if (!this.LockUpdates)
-            {
-                this.HslColor = new HslColor(this.Color);
-            }
-
-            this.UpdateSelectionGlyph();
-            this.Invalidate();
-
-            handler = this.ColorChanged;
-
-            if (handler != null)
-            {
-                handler(this, e);
-            }
-        }
-
-        private void OnColorStepChanged(EventArgs e)
-        {
-            EventHandler handler;
-
-            this.RefreshWheel();
-
-            handler = this.ColorStepChanged;
-
-            if (handler != null)
-            {
-                handler(this, e);
-            }
-        }
-
-        private void OnHslColorChanged(EventArgs e)
-        {
-            EventHandler handler;
-
-            if (!this.LockUpdates)
-            {
-                this.Color = this.HslColor.ToRgbColor();
-            }
-            this.Invalidate();
-
-            handler = this.HslColorChanged;
-
-            if (handler != null)
-            {
-                handler(this, e);
-            }
-        }
-
-        private void OnLargeChangeChanged(EventArgs e)
-        {
-            EventHandler handler;
-
-            handler = this.LargeChangeChanged;
-
-            if (handler != null)
-            {
-                handler(this, e);
-            }
-        }
-
-        private void OnSelectionSizeChanged(EventArgs e)
-        {
-            EventHandler handler;
-
-            this.UpdateSelectionGlyph();
-            this.RefreshWheel();
-
-            handler = this.SelectionSizeChanged;
-
-            if (handler != null)
-            {
-                handler(this, e);
-            }
-        }
-
-        private void OnSmallChangeChanged(EventArgs e)
-        {
-            EventHandler handler;
-
-            handler = this.SmallChangeChanged;
-
-            if (handler != null)
-            {
-                handler(this, e);
-            }
-        }
-
-        private void PaintColor(PaintEventArgs e, HslColor color)
-        {
-            this.PaintColor(e, color, false);
-        }
-
-        private void PaintColor(PaintEventArgs e, HslColor color, bool includeFocus)
-        {
-            PointF location;
-
-            location = this.GetColorLocation(color);
-
-            if (!float.IsNaN(location.X) && !float.IsNaN(location.Y))
-            {
-                int x;
-                int y;
-
-                x = (int)location.X - (this.SelectionSize / 2);
-                y = (int)location.Y - (this.SelectionSize / 2);
-
-                if (this.SelectionGlyph == null)
-                {
-                    e.Graphics.DrawRectangle(Pens.Black, x, y, this.SelectionSize, this.SelectionSize);
-                }
-                else
-                {
-                    e.Graphics.DrawImage(this.SelectionGlyph, x, y);
-                }
-            }
-        }
-
-        private void PaintCurrentColor(PaintEventArgs e)
-        {
-            this.PaintColor(e, this.HslColor, true);
-        }
-
-        private void SetColor(Point point)
-        {
-            if (_radius <= 0) return;
-
-            double dx = point.X - _centerPoint.X;
-            double dy = _centerPoint.Y - point.Y;
-            double distance = Math.Sqrt(dx * dx + dy * dy);
-            double angle;
-
-            if (dx == 0 && dy == 0)
-            {
-                // The exact centre has no angular direction. Preserve the current hue.
-                angle = HslColor.H;
-                if (double.IsNaN(angle) || double.IsInfinity(angle)) angle = 0;
-            }
+            if (_marker == null)
+                e.Graphics.DrawRectangle(Pens.Black, x, y, SelectionSize, SelectionSize);
             else
-            {
-                angle = Math.Atan2(dy, dx) * (180 / Math.PI);
-                if (angle < 0) angle += 360;
-                if (angle >= 360) angle -= 360;
-            }
-
-            double saturation = Math.Min(1, distance / _radius);
-
-            LockUpdates = true;
-            try
-            {
-                HslColor = new HslColor(angle, saturation, 0.5);
-                Color = HslColor.ToRgbColor();
-            }
-            finally
-            {
-                LockUpdates = false;
-            }
+                e.Graphics.DrawImage(_marker, x, y);
         }
-
-        #endregion
-
-        #region Private Members
-
-        private void RefreshWheel()
-        {
-            if (_brush != null)
-            {
-                _brush.Dispose();
-            }
-
-            this.CalculateWheel();
-            _brush = this.CreateGradientBrush();
-            this.Invalidate();
-        }
-
-        #endregion
     }
 }

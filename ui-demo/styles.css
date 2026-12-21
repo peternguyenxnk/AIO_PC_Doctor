@@ -8,3 +8,46 @@
 .detailsBox .row b{max-width:58%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .credits [data-go=github],.release [data-go=github]{background:transparent;color:var(--a);padding:0;border:0}
 .logo>div{font-size:16px}
+
+/* Overview workspace */
+main:has(.hero){padding:18px clamp(14px,2.2vw,34px) 36px}
+.head:has(#pause){margin-bottom:14px}
+.hero{position:relative;padding:18px 24px;gap:22px;border-radius:19px;background:radial-gradient(ellipse at 95% 100%,#086b83,transparent 55%),linear-gradient(110deg,#121e40,#303486 76%,#20467a);box-shadow:0 8px 24px #13205816}
+.hero h2{letter-spacing:-.5px;overflow-wrap:anywhere}
+.hero .ring{width:124px;flex-shrink:0}
+.hero .art{max-height:137px}
+.hero button{margin-top:10px}
+.hero>div>small{color:#a2e8ef;font-weight:700;letter-spacing:1px}
+.hero>div>button:first-of-type{background:#e9f8ff;color:#172950}
+.hero>div>button:first-of-type:hover{background:white}
+.shortcuts{display:flex;gap:7px;align-items:center;overflow:auto;padding:12px 1px 4px}
+.shortcuts button{display:inline-flex;align-items:center;gap:7px;flex:1;justify-content:center;white-space:nowrap;background:var(--card);border:1px solid var(--line);padding:10px 12px;font-weight:600;font-size:13px}
+.shortcuts svg,.detailsBox h2 svg{color:var(--a)}
+.shortcuts button:hover,.detailsBox .row:hover,.drive:hover{background:var(--soft);color:var(--a)}
+.range{margin:12px 0 9px}
+.metrics{gap:12px}
+.metrics button.card{position:relative;text-align:left;padding:14px 15px 11px;overflow:hidden;transition:transform .16s,box-shadow .16s,border-color .16s}
+.metrics button:hover{border-color:var(--a);transform:translateY(-2px)}
+.metrics strong{font-variant-numeric:tabular-nums;font-size:clamp(20px,1.8vw,28px);letter-spacing:-.5px;margin:5px 0}
+.metrics svg.chart{position:absolute;width:42%;height:35px;right:12px;top:15px}
+.metrics small{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-size:12px}
+.detailGrid{gap:12px;margin:12px 0}
+.detailsBox{padding:15px;min-width:0}
+.detailsBox h2{display:flex;align-items:center;gap:8px;font-size:16px}
+.detailsBox .row{display:flex;align-items:center;flex-wrap:nowrap;padding:9px 3px;border-radius:5px;gap:6px}
+.detailsBox .row b{min-width:0;text-align:right}
+.detailsBox .row span{flex-shrink:0}
+.priority,.drive{display:block;width:100%;text-align:left;background:var(--soft);color:var(--a);font-size:13px;padding:10px 12px;border-radius:10px}
+.priority.attention{background:#fff2da;color:#914408}
+.priority small,.volume small{display:block;color:inherit;font-size:12px;margin-top:3px}
+.priority:hover{box-shadow:inset 0 0 0 1px currentColor}
+.volume meter{width:100%;height:12px;display:block;margin:4px 0}
+.volume meter::-webkit-meter-bar{background:#a6acc53b;border:0}
+.volume meter::-webkit-meter-optimum-value{background:var(--a)}
+button:focus-visible{outline:3px solid #438efa;outline-offset:2px}
+button:active{transform:scale(.98)}
+#catalogFilter{width:100%;margin-bottom:10px}
+@media(min-width:1101px) and (max-width:1240px){.detailsBox .row{font-size:12px}.detailsBox{padding:12px}}
+@media(max-width:1100px){.detailGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.detailGrid article:last-child{grid-column:1/-1}}
+@media(max-width:720px){.detailGrid{grid-template-columns:1fr}.hero{padding:16px}.hero .ring{width:102px}.metrics{grid-template-columns:1fr 1fr}.metrics svg.chart{width:32%;height:22px}.metrics button.card{padding:10px}.shortcuts button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){button,button:hover,button:active{transition:none!important;transform:none!important}}

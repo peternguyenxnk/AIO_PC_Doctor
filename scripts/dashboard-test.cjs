@@ -4,7 +4,7 @@ const read=name=>fs.readFileSync(__dirname+'/../ui-demo/'+name+'.js','utf8')
 const host=fs.readFileSync(__dirname+'/../AIO_PC_Doctor/Forms/DoctorDashboard.cs','utf8')
 function harness(names){
  const elements={},events={},sent=[]
- const querySelector=k=>elements[k]??={innerHTML:'',addEventListener(){},querySelector}
+ const querySelector=k=>elements[k]??={innerHTML:'',value:'',showModal(){},focus(){},addEventListener(){},querySelector}
  const listen=(k,f)=>events[k]=f
  const ctx=vm.createContext({document:{querySelector,querySelectorAll:()=>[],addEventListener:listen,createElement:()=>({querySelector})},
   setInterval(){},addEventListener:listen,chrome:{webview:{postMessage:x=>sent.push(x),addEventListener:listen}}})
@@ -38,3 +38,37 @@ push()
 assert.equal(live.eval('samples.length'),1)
 assert.equal(live.eval('samples[0].now'),Date.parse(data.live.TimestampLocal))
 console.log('PASS shared dashboard, catalog, missing data, escaping, zero, throughput, action keys, sample retention')
+
+Object.assign(data.health,{
+ CollectedLocal:'2026-01-01T12:06:00Z',MachineModel:'<model>',PhysicalCores:6,LogicalProcessors:12,
+ SystemDriveTotalBytes:107374182400,SystemDriveFreeBytes:0,TemperatureC:46.5,TemperatureIsDisk:true,
+ ShutdownHistoryAvailable:true,UnexpectedShutdowns30d:0,
+ Deductions:[{Points:3,TitleVn:'Minor'},{Points:15,TitleVn:'<Low space>'}]
+})
+Object.assign(data.live,{DiskBytesPerSecond:0,MemoryUsedBytes:4294967296,MemoryTotalBytes:17179869184})
+push()
+for(const label of ['6 nhân · 12 luồng','4 GiB / 16 GiB','0.0 MiB/s','↓ 6.0  ↑ 2.0','0 GiB trống','100% đã dùng','46.5 °C','&lt;Low space&gt;','&lt;model&gt;'])assert.ok(live.main().includes(label),label)
+assert.doesNotMatch(live.main(),/<Low space>|<model>|undefined|NaN/)
+const click=(id,dataset={})=>live.events.click({target:{closest:()=>({id,dataset})}})
+click('pause')
+data.health.Score=85
+data.health.CollectedLocal='2026-01-01T12:07:00Z'
+push()
+assert.equal(live.eval('model.health.Score'),0)
+click('pause')
+push()
+assert.equal(live.eval('model.health.Score'),85)
+click('',{range:'300'})
+assert.equal(live.eval('range'),300)
+click('refresh')
+assert.equal(live.sent.at(-1),'refresh')
+click('all')
+live.elements['#catalogFilter'].value='phan cung'
+live.elements['#catalogFilter'].oninput()
+assert.match(live.elements['#matches'].innerHTML,/data-go="h8"/)
+const routes=new Set([...html.matchAll(/data-go="([^"]+)"/g)].map(m=>m[1]))
+for(const key of ['86','43','80','81','102','70','105','18','85','52','51','79','44','55','83','110','53','41','49','48','131','quick','profile','drift','updates','github',...Array.from({length:12},(_,i)=>'h'+i)])assert.ok(routes.has(key),key)
+const workflow=fs.readFileSync(__dirname+'/../.github/workflows/build.yml','utf8')
+assert.doesNotMatch(workflow,/-IncludePortable|PORTABLE_ZIP_NAME|_portable\.zip/i)
+assert.match(workflow,/Test-ZipContents -ZipPath \$zip -Required \$requiredCommon/)
+console.log('PASS native routes, health details, disk capacity, rates, pause/resume, search, standard packaging configuration')

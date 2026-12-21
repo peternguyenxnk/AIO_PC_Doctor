@@ -1,5 +1,9 @@
 # Project checkpoint
 
+## Dashboard and packaging revision
+
+The owner tested the first Windows build. The revised overview and single standard archive need a fresh Windows run. Verify scaling, focus, score details, group filtering and the fallback. The earlier pilot evidence below applies to the initial revision.
+
 [Start here](README.md) · [Validation matrix](docs/DASHBOARD.md) · [Change log](CHANGELOG.md)
 
 **2026-12-21 · Dashboard pilot · Windows integration pending · No release approval**

@@ -126,12 +126,16 @@ namespace AIO_PC_Doctor
                 version = typeof(MainForm).Assembly.GetName().Version.ToString(3),
                 author = Constants.AUTHOR,
                 health = s == null ? null : new {
+                    s.PhysicalCores, s.LogicalProcessors, s.RamType, s.RamSpeedMhz, s.MachineModel,
+                    s.TemperatureC, s.TemperatureIsDisk, s.SystemDriveLetter,
+                    s.ShutdownHistoryAvailable, s.UnexpectedShutdowns30d,
                     s.Score, s.MachineName, s.IsAdministrator, s.OsCaption, s.RamTotalBytes,
                     s.SystemDriveTotalBytes, s.SystemDriveFreeBytes, s.CpuName, s.GpuName,
                     s.DriverProbeOk, s.DriverProblemCount, s.BatteryPresent, s.BatteryHealthPercent,
                     s.TpmEnabled, s.Deductions, s.NotCountedVn, s.CollectedLocal
                 },
                 live = v == null ? null : new {
+                    v.MemoryUsedBytes, v.MemoryTotalBytes, v.DiskBytesPerSecond,
                     v.TimestampLocal, v.CpuPercent, v.MemoryUsedPercent, v.DiskBusyPercent,
                     v.NetworkReceivedPerSecond, v.NetworkSentPerSecond, v.WarmingUp, v.AdapterSummary
                 }

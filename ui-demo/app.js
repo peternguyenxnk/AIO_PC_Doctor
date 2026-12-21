@@ -8,7 +8,7 @@ const nav=i=>jump(memory[i]||H[i].pages[0].key,icon(i)+esc(H[i].title)+`<small>$
 $('#menu').innerHTML=icon(12);$('#theme').innerHTML=icon(14);$('#search').innerHTML=icon(13)+'Tìm công cụ… <kbd>Ctrl K</kbd>'
 function dashboard(){
  const metrics=[['CPU',8,80,28,'%','#6056df'],['RAM',8,81,62,'%','#0b988d'],['Ổ đĩa C',8,102,73,'%','#db8526'],['Mạng',7,70,18,' Mb/s','#3884dc']].map(([n,i,k,v,u,c],j)=>[n,i,k,j===2?v:v+(run+j)%4-j,u,c])
- return dashboardView({score:90,role:'QUẢN TRỊ VIÊN',name:'LAPTOP-IT01',description:'Windows 11 Pro　·　16 GiB RAM　·　512 GB SSD',
+ return dashboardView({notes:['4 nhân · 8 luồng','16 GiB tổng cộng','Mức sử dụng ổ C','Wi-Fi · 5 GHz'],score:90,role:'QUẢN TRỊ VIÊN',name:'LAPTOP-IT01',description:'Windows 11 Pro　·　16 GiB RAM　·　512 GB SSD',
  stamp:sampleTime.toLocaleTimeString('vi-VN'),metrics,panels:detailPanels(),points:j=>Array.from({length:40},(_,a)=>a*5+','+(23+Math.sin(a*.54*range/60+j)*6+Math.cos(a*2.1+j*8)*4+Math.sin(a*17+j+run)*5)).join(' ')})
 }
 const notes={34:'Danh sách chỉ dựa trên ngày cài đặt. Windows chưa cung cấp thời điểm dùng gần nhất.',49:'Tài khoản cục bộ • Nhóm quản trị viên • Chính sách mật khẩu và khóa tài khoản',50:'Kiểm tra MFA trong tài khoản của nhà cung cấp. Trạng thái MFA trên cloud chưa thể xác minh tại máy.',94:'Phát âm trái, phải và cả hai kênh tại Thiết bị ngoại vi, sau đó đánh dấu kết quả tại đây.',147:'Lưu và kiểm tra cấu hình cục bộ. Máy chủ quản lý tập trung chưa được triển khai.',154:'AIO_PC_Doctor · 1.0.2 Preview · GPL-3.0',115:'Purge là quy trình có hướng dẫn trong chế độ /unsafe. Destroy cần xử lý vật lý.'}

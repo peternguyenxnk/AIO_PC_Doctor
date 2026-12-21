@@ -16,7 +16,7 @@ A Windows build requires the .NET Framework 4.8 targeting pack, MSBuild and NuGe
 
 | Check | Evidence required |
 |---|---|
-| Restore and build | Record SDK, OS, architecture, clean Release build, CoreTests exit code and both ZIP inventories. Inspect all three native loader directories. |
+| Restore and build | Record SDK, OS, architecture, clean Release build, CoreTests exit code and the standard ZIP inventory. Inspect all three native loader directories. |
 | Startup and recovery | Check the first native screen, ready message, repeated tab changes, F8, tray restore, closing during startup, runtime unavailable and renderer failure. Confirm a usable native view. |
 | Data and navigation | Compare native and live timestamps, score, deductions, RAM units and rates. Verify every sidebar and shortcut destination, keyboard access, restricted configurations and absence of unsolicited operations. Confirm native consent prompts remain intact. |
 | Appearance | Use identical frozen fixture values in an isolated comparison harness, client size, fonts, theme, zoom and runtime. Disable animation during capture. Compare the content area at 100%, 125% and 150% DPI. Record changed pixels and screenshots. Exact parity requires zero differences for each claimed condition. |
@@ -25,3 +25,7 @@ A Windows build requires the .NET Framework 4.8 targeting pack, MSBuild and NuGe
 ## Evidence and limits
 
 Microsoft documents [WinForms integration](https://learn.microsoft.com/en-us/microsoft-edge/webview2/get-started/winforms), [local document constraints](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/working-with-local-content), [callback reentrancy](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/threading-model) and [WebView2 security](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/security). Shared markup reduces drift. Differences in desktop chrome, text rendering, zoom, live content and the native fallback still require measurement. This is an engineering pilot. No deployment recommendation or approval is recorded.
+
+## Dashboard revision
+
+The score panel highlights the largest reported deduction. Hardware fields come from the existing static snapshot. Live detail lines show memory usage, combined disk throughput and separate receive and send rates. The group filter accepts Vietnamese without accents. CI publishes the standard ZIP only. The optional packaging switch remains available for manual builds.

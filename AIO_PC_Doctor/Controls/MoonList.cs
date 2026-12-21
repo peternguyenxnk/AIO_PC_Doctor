@@ -95,15 +95,16 @@ namespace AIO_PC_Doctor {
             const int WM_PAINT = 0x000F;
             if (m.Msg == WM_PAINT && IsHandleCreated) {
                 Palette p = ThemeManager.Current;
-                using (Graphics g = CreateGraphics())
-                using (Pen pen = new Pen(Focused ? p.Accent : p.Stroke))
-                    g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
-                if (Items.Count == 0 && !string.IsNullOrEmpty(_emptyText))
-                    TextRenderer.DrawText(g, _emptyText, Font,
-                        new Rectangle(Draw.SI(12), 0, Math.Max(0, Width - Draw.SI(24)), Height),
-                        p.TextSecondary,
-                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
-                        TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+                using (Graphics g = CreateGraphics()) {
+                    using (Pen pen = new Pen(Focused ? p.Accent : p.Stroke))
+                        g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+                    if (Items.Count == 0 && !string.IsNullOrEmpty(_emptyText))
+                        TextRenderer.DrawText(g, _emptyText, Font,
+                            new Rectangle(Draw.SI(12), 0, Math.Max(0, Width - Draw.SI(24)), Height),
+                            p.TextSecondary,
+                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                            TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+                }
             }
         }
     }

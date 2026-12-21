@@ -191,8 +191,12 @@ namespace AIO_PC_Doctor.CoreTests {
                 "generic feed icon for every app");
             NotContains(mainFormDesigner, "_placeholderAppIcon",
                 "stale generic feed icon disposal");
-            Contains(mainForm, "ThemeManager.Current.Layer1",
-                "language dropdown card color token");
+            Contains(mainForm,
+                "_topLangPanel.BackColor = ThemeManager.Current.WindowBg;",
+                "language selector panel color token");
+            Contains(mainForm,
+                "_topThemePanel.BackColor = ThemeManager.Current.WindowBg;",
+                "theme selector panel color token");
             NotContains(mainForm, "ThemeManager.Current.Card",
                 "missing palette card token");
             Contains(mainForm, "_topLangPanel", "top language selector");

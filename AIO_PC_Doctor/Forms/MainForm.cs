@@ -3302,25 +3302,59 @@ namespace AIO_PC_Doctor {
 
         const string EmbeddedFeedResource = "AIO_PC_Doctor.Feed.feed.json";
 
-        static Bitmap _placeholderAppIcon;
-
-        // The embedded feed ships without icons; a white glyph lets GlyphTint recolor it per theme.
-        static Bitmap PlaceholderAppIcon
+        // Feed icons must never depend on the network or on which branch is
+        // published: every app gets its own locally drawn initial tile when
+        // no downloaded icon is available, so the grid never collapses to
+        // one generic glyph for all apps.
+        static Bitmap CreateGeneratedAppIcon(string title)
         {
-            get
+            string name = string.IsNullOrWhiteSpace(title) ? "?" : title.Trim();
+            string initials = "?";
+            string[] words = name.Split(new[] { ' ', '-', '_' },
+                StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length >= 2)
+                initials = (words[0].Substring(0, 1) + words[1].Substring(0, 1)).ToUpperInvariant();
+            else if (name.Length >= 2)
+                initials = name.Substring(0, 2).ToUpperInvariant();
+            else
+                initials = name.Substring(0, 1).ToUpperInvariant();
+
+            int hash = 0;
+            foreach (char c in name) hash = unchecked(hash * 31 + c);
+            Color[] palette =
             {
-                if (_placeholderAppIcon == null)
+                Color.FromArgb(37, 99, 235), Color.FromArgb(5, 150, 105),
+                Color.FromArgb(217, 119, 6), Color.FromArgb(190, 24, 93),
+                Color.FromArgb(124, 58, 237), Color.FromArgb(8, 145, 178),
+                Color.FromArgb(220, 38, 38), Color.FromArgb(65, 116, 18)
+            };
+            Color back = palette[(hash & int.MaxValue) % palette.Length];
+
+            Bitmap bmp = new Bitmap(64, 64, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            using (Graphics g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+                using (GraphicsPath path = new GraphicsPath())
                 {
-                    Bitmap bmp = new Bitmap(64, 64, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-                    using (Graphics g = Graphics.FromImage(bmp))
-                    {
-                        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                        SidebarNav.PaintGlyph(g, SidebarNav.Glyph.Apps, new Rectangle(8, 8, 48, 48), Color.White);
-                    }
-                    _placeholderAppIcon = bmp;
+                    path.AddArc(2, 2, 16, 16, 180, 90);
+                    path.AddArc(46, 2, 16, 16, 270, 90);
+                    path.AddArc(46, 46, 16, 16, 0, 90);
+                    path.AddArc(2, 46, 16, 16, 90, 90);
+                    path.CloseFigure();
+                    using (SolidBrush brush = new SolidBrush(back))
+                        g.FillPath(brush, path);
                 }
-                return _placeholderAppIcon;
+                using (Font font = new Font("Segoe UI", initials.Length > 1 ? 20f : 26f, FontStyle.Bold))
+                using (SolidBrush brush = new SolidBrush(Color.White))
+                using (StringFormat format = new StringFormat
+                {
+                    Alignment = StringAlignment.Center,
+                    LineAlignment = StringAlignment.Center
+                })
+                    g.DrawString(initials, font, brush, new RectangleF(0, 2, 64, 60), format);
             }
+            return bmp;
         }
 
         sealed class FeedWebClient : WebClient {
@@ -3378,22 +3412,27 @@ namespace AIO_PC_Doctor {
                     appCard.appTitle.Text = x.Title;
                     appCard.appTitle.Name = x.Tag;
                     appCard.appImage.SizeMode = PictureBoxSizeMode.Zoom;
-                    appCard.OwnsImage = openImage != null;
+                    appCard.OwnsImage = true;
 
-                    if (openImage == null)
+                    Image feedIcon = null;
+                    if (openImage != null && !string.IsNullOrEmpty(x.Image))
                     {
-                        appCard.appImage.Image = PlaceholderAppIcon;
-                        GlyphTint.Apply(appCard.appImage, ThemeManager.Current);
-                    }
-                    else
-                    {
-                        tmpImageFileName = x.Image.Substring(x.Image.LastIndexOf("/") + 1, x.Image.Length - (x.Image.LastIndexOf("/") + 1));
-                        using (Stream entry = openImage(tmpImageFileName))
-                        using (Image loaded = Image.FromStream(entry))
+                        try
                         {
-                            appCard.appImage.Image = AppCard.CreateThemeAwareImage(loaded);
+                            tmpImageFileName = x.Image.Substring(x.Image.LastIndexOf("/") + 1, x.Image.Length - (x.Image.LastIndexOf("/") + 1));
+                            using (Stream entry = openImage(tmpImageFileName))
+                            {
+                                if (entry != null && entry.Length > 100)
+                                    using (Image loaded = Image.FromStream(entry))
+                                        feedIcon = AppCard.CreateThemeAwareImage(loaded);
+                            }
+                        }
+                        catch
+                        {
+                            feedIcon = null;
                         }
                     }
+                    appCard.appImage.Image = feedIcon ?? CreateGeneratedAppIcon(x.Title);
 
                     switch (x.Group)
                     {
@@ -4344,7 +4383,7 @@ namespace AIO_PC_Doctor {
                 Title = IsVietnameseUi() ? "Đổi ngôn ngữ VN / EN" : "Switch Language VN / EN",
                 Detail = IsVietnameseUi() ? "Ngôn ngữ" : "Language",
                 Keywords = "language vn en tieng viet english ngon ngu",
-                Go = () => { if (_topLangBtn != null) _topLangBtn.PerformClick(); }
+                Go = () => { if (_topLangBox != null) { _topLangBox.Focus(); _topLangBox.DroppedDown = true; } }
             });
             entries.Add(new CommandPaletteEntry {
                 Title = I18n.T("Keyboard shortcuts"),
@@ -4473,7 +4512,8 @@ namespace AIO_PC_Doctor {
 
         private HeroBannerBar _heroBanner;
         private FluentButton _topThemeBtn;
-        private FluentButton _topLangBtn;
+        private ComboBox _topLangBox;
+        private bool _topLangSyncing;
 
         private void InitHeroBannerAndHubs()
         {
@@ -4576,8 +4616,8 @@ namespace AIO_PC_Doctor {
 
             // 5. MAINTENANCE & REPORTS
             SidebarNav.NavHub maintHub = addHub("maint", "MAINTENANCE & REPORTS", "BẢO TRÌ, TIỆN ÍCH & BÁO CÁO", "Maintenance & Tools", "Dọn dẹp & Tiện ích",
-                "Cleanup & Files (Cleaner, File Unlocker, File Recovery, Fast Search) & Utilities (PDF, Capture, Compress, ISO, Hex).",
-                "Dọn dẹp & Tệp (Dọn rác, Mở khóa tệp, Khôi phục file, Tìm nhanh) & Tiện ích (PDF, Chụp ảnh, Nén, ISO, Hex).",
+                "Cleanup & Files (Cleaner, File Unlocker, File Recovery, Fast Search) & Utilities (Capture, Compress, Hash, USB, Copy Queue, ISO, Hex).",
+                "Dọn dẹp & Tệp (Dọn rác, Mở khóa tệp, Khôi phục file, Tìm nhanh) & Tiện ích (Chụp ảnh, Nén, Hash, USB, Copy Queue, ISO, Hex).",
                 SidebarNav.Glyph.Toolbox, false, new[] { _cleanupFilesHostTab, cleanerTab, fileHandlesTab, utilitiesTab });
             addHub("reports", "MAINTENANCE & REPORTS", "BẢO TRÌ, TIỆN ÍCH & BÁO CÁO", "Reports & Audit", "Báo cáo & Kiểm toán",
                 "Alerts & Audit chain, Health Reports, CMDB Export & Cloud Readiness configuration.",
@@ -4586,8 +4626,8 @@ namespace AIO_PC_Doctor {
 
             // PINNED BOTTOM: Settings (Options)
             addHub("settings", "APP SETTINGS", "CÀI ĐẶT ỨNG DỤNG", "Settings", "Cài đặt",
-                "Appearance (Light/Dark), Language (EN/VN), PerMonitorV2 DPI & app preferences.",
-                "Giao diện Sáng/Tối, Ngôn ngữ (EN/VN), độ nét DPI & tùy chọn ứng dụng.",
+                "Appearance (Light/Dark), Language (EN/VI/zh-Hans), PerMonitorV2 DPI & app preferences.",
+                "Giao diện Sáng/Tối, Ngôn ngữ (EN/VI/zh-Hans), độ nét DPI & tùy chọn ứng dụng.",
                 SidebarNav.Glyph.Options, true, new[] { optionsTab });
 
             // Safety catch-all: ensure NO TabPage in tabCollection can ever be orphaned or lost
@@ -4612,7 +4652,7 @@ namespace AIO_PC_Doctor {
                 Kind = ButtonKind.Standard,
                 Font = Typography.Get(9f, Typography.Weight.Semibold),
                 Height = Draw.SI(30),
-                Width = Draw.SI(116),
+                Width = Draw.SI(220),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 TabStop = false
             };
@@ -4626,36 +4666,34 @@ namespace AIO_PC_Doctor {
                 UpdateTopCornerControls();
             };
 
-            _topLangBtn = new FluentButton
+            _topLangBox = new ComboBox
             {
-                Kind = ButtonKind.Standard,
-                Font = Typography.GetMono(9f, FontStyle.Bold),
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Font = Typography.Get(9f, Typography.Weight.Semibold),
                 Height = Draw.SI(30),
-                Width = Draw.SI(48),
+                Width = Draw.SI(180),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 TabStop = false
             };
-            _topLangBtn.Click += (s, e) =>
+            _topLangBox.Items.AddRange(new object[]
             {
-                bool wantVn = OptionsHelper.CurrentOptions.LanguageCode != LanguageCode.VN;
-                string target = wantVn ? Constants.VIETNAMESE : Constants.ENGLISH;
+                Constants.ENGLISH,
+                Constants.VIETNAMESE,
+                Constants.CHINESE
+            });
+            _topLangBox.SelectedIndexChanged += (s, e) =>
+            {
+                if (_topLangSyncing || _topLangBox.SelectedItem == null) return;
+                string target = _topLangBox.SelectedItem.ToString();
                 if (boxLang != null && boxLang.Items.Contains(target))
-                {
                     boxLang.SelectedItem = target;
-                }
-                else
-                {
-                    OptionsHelper.CurrentOptions.LanguageCode = wantVn ? LanguageCode.VN : LanguageCode.EN;
-                    OptionsHelper.SaveSettings();
-                    Translate();
-                }
                 UpdateTopCornerControls();
             };
 
             tpanel.Controls.Add(_topThemeBtn);
-            tpanel.Controls.Add(_topLangBtn);
+            tpanel.Controls.Add(_topLangBox);
             _topThemeBtn.BringToFront();
-            _topLangBtn.BringToFront();
+            _topLangBox.BringToFront();
             tpanel.Resize += (s, e) => PositionTopCornerControls();
             ThemeManager.ThemeChanged += (s, e) => UpdateTopCornerControls();
             foreach (Control headerAlert in new Control[] { restartAndApply, picRestartNeeded, lblUpdateAvailable, picUpdate, picLab })
@@ -4669,12 +4707,12 @@ namespace AIO_PC_Doctor {
 
         private void PositionTopCornerControls()
         {
-            if (_topThemeBtn == null || _topLangBtn == null || tpanel == null) return;
+            if (_topThemeBtn == null || _topLangBox == null || tpanel == null) return;
             int padR = Draw.SI(16);
             int gap = Draw.SI(8);
             int y = Math.Max(Draw.SI(8), (tpanel.Height - _topThemeBtn.Height) / 2);
-            _topLangBtn.Location = new Point(Math.Max(Draw.SI(300), tpanel.Width - padR - _topLangBtn.Width), y);
-            _topThemeBtn.Location = new Point(Math.Max(Draw.SI(180), _topLangBtn.Left - gap - _topThemeBtn.Width), y);
+            _topLangBox.Location = new Point(Math.Max(Draw.SI(300), tpanel.Width - padR - _topLangBox.Width), y);
+            _topThemeBtn.Location = new Point(Math.Max(Draw.SI(180), _topLangBox.Left - gap - _topThemeBtn.Width), y);
 
             // Keep Restart-Needed / Update-Available indicators cleanly to the left of Theme/Lang pills
             int rightCursor = _topThemeBtn.Left - Draw.SI(14);
@@ -4713,15 +4751,38 @@ namespace AIO_PC_Doctor {
 
         private void UpdateTopCornerControls()
         {
-            if (_topThemeBtn == null || _topThemeBtn.IsDisposed || _topLangBtn == null || _topLangBtn.IsDisposed) return;
+            if (_topThemeBtn == null || _topThemeBtn.IsDisposed || _topLangBox == null || _topLangBox.IsDisposed) return;
             bool isDark = OptionsHelper.CurrentOptions != null && OptionsHelper.CurrentOptions.ThemeMode == ThemeMode.Dark;
             bool vn = IsVietnameseUi();
-            _topThemeBtn.Text = isDark
-                ? (vn ? "☾  Tối" : "☾  Dark")
-                : (vn ? "☀  Sáng" : "☀  Light");
-            _topLangBtn.Text = vn ? "VN" : "EN";
+            bool cn = OptionsHelper.CurrentOptions != null &&
+                      OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN;
+            _topThemeBtn.Text = cn
+                ? (isDark ? "浅色  ○—●  深色" : "浅色  ●—○  深色")
+                : vn
+                    ? (isDark ? "☀ Sáng  ○—●  Tối ☾" : "☀ Sáng  ●—○  Tối ☾")
+                    : (isDark ? "☀ Light  ○—●  Dark ☾" : "☀ Light  ●—○  Dark ☾");
             _topThemeBtn.ApplyTheme(ThemeManager.Current);
-            _topLangBtn.ApplyTheme(ThemeManager.Current);
+            _topLangSyncing = true;
+            try
+            {
+                _topLangBox.SelectedItem = cn ? Constants.CHINESE
+                    : vn ? Constants.VIETNAMESE : Constants.ENGLISH;
+            }
+            finally { _topLangSyncing = false; }
+            if (_headerGitHubLink != null)
+            {
+                _headerGitHubLink.LinkColor = ThemeManager.Current.Accent;
+                _headerGitHubLink.ActiveLinkColor = ThemeManager.Current.Accent;
+                _headerGitHubLink.VisitedLinkColor = ThemeManager.Current.Accent;
+            }
+            if (_headerWhatsAppLink != null)
+            {
+                _headerWhatsAppLink.LinkColor = ThemeManager.Current.Accent;
+                _headerWhatsAppLink.ActiveLinkColor = ThemeManager.Current.Accent;
+                _headerWhatsAppLink.VisitedLinkColor = ThemeManager.Current.Accent;
+            }
+            _topLangBox.BackColor = ThemeManager.Current.Card;
+            _topLangBox.ForeColor = ThemeManager.Current.TextPrimary;
             PositionTopCornerControls();
             if (sidebarNav != null && !sidebarNav.IsDisposed) sidebarNav.Invalidate();
             if (_heroBanner != null && ! _heroBanner.IsDisposed) _heroBanner.Invalidate();
@@ -8272,6 +8333,48 @@ namespace AIO_PC_Doctor {
             diagnosticsTab = AddPanelTab("diagnosticsTab", _diagnosticsPanel);
         }
 
+        LinkLabel _headerGitHubLink;
+        LinkLabel _headerWhatsAppLink;
+
+        void InitHeaderLinks()
+        {
+            if (_headerGitHubLink != null) return;
+            _headerGitHubLink = new LinkLabel
+            {
+                Text = "GitHub",
+                AutoSize = false,
+                Width = Draw.SI(90),
+                Height = Draw.SI(24),
+                Location = new Point(Draw.SI(68), Draw.SI(38)),
+                Font = Typography.Get(9f, Typography.Weight.Semibold),
+                LinkBehavior = LinkBehavior.HoverUnderline,
+                TabStop = false
+            };
+            _headerGitHubLink.LinkClicked += (s, e) =>
+            {
+                try { System.Diagnostics.Process.Start(Constants.GITHUB_REPO); } catch { }
+            };
+            _headerWhatsAppLink = new LinkLabel
+            {
+                Text = "WhatsApp",
+                AutoSize = false,
+                Width = Draw.SI(110),
+                Height = Draw.SI(24),
+                Location = new Point(Draw.SI(164), Draw.SI(38)),
+                Font = Typography.Get(9f, Typography.Weight.Semibold),
+                LinkBehavior = LinkBehavior.HoverUnderline,
+                TabStop = false
+            };
+            _headerWhatsAppLink.LinkClicked += (s, e) =>
+            {
+                try { System.Diagnostics.Process.Start(Constants.SUPPORT_WHATSAPP_URL); } catch { }
+            };
+            tpanel.Controls.Add(_headerGitHubLink);
+            tpanel.Controls.Add(_headerWhatsAppLink);
+            _headerGitHubLink.BringToFront();
+            _headerWhatsAppLink.BringToFront();
+        }
+
         void InitBottomStatusBar()
         {
             // Keep top-left header clean: hide OS/Bitness/.NET labels that collided with the app title and version
@@ -8282,6 +8385,11 @@ namespace AIO_PC_Doctor {
             label2.Location = new Point(Draw.SI(66), Draw.SI(10));
             txtVersion.Location = new Point(Draw.SI(68), Draw.SI(38));
             txtVersion.Font = Typography.GetMono(8.5f);
+            // Version/build already live in the bottom status bar and
+            // Help > About; the header line under the logo is for
+            // useful links instead of repeating them.
+            txtVersion.Visible = false;
+            InitHeaderLinks();
             tpanel.Paint += (s, e) =>
             {
                 using (Pen sep = new Pen(ThemeManager.Current.Stroke, 1f))

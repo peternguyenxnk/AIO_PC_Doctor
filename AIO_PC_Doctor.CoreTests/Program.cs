@@ -139,6 +139,8 @@ namespace AIO_PC_Doctor.CoreTests {
                 "AIO_PC_Doctor", "AboutContent.cs"), Encoding.UTF8);
             string contributing = File.ReadAllText(Path.Combine(repo,
                 "CONTRIBUTING.md"), Encoding.UTF8);
+            string mainForm = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "Forms", "MainForm.cs"), Encoding.UTF8);
 
             Match total = Regex.Match(inventory, @"\*\*(\d+) mục");
             True(total.Success, "inventory declares a feature total");
@@ -176,6 +178,17 @@ namespace AIO_PC_Doctor.CoreTests {
             Contains(about, "\"alertsAuditTab\"", "alerts About mapping");
             Contains(contributing, "Feature inventory parity",
                 "contributing parity rule");
+            Contains(mainForm, "CreateGeneratedAppIcon(x.Title)",
+                "per-app generated feed icon fallback");
+            NotContains(mainForm, "PlaceholderAppIcon",
+                "generic feed icon for every app");
+            Contains(mainForm, "_topLangBox", "top language dropdown");
+            Contains(mainForm, "Constants.CHINESE", "Chinese language option");
+            Contains(mainForm, "Width = Draw.SI(220)", "wide theme toggle");
+            Contains(mainForm, "Width = Draw.SI(180)", "wide language dropdown");
+            Contains(mainForm, "Constants.GITHUB_REPO", "header GitHub link");
+            Contains(mainForm, "Constants.SUPPORT_WHATSAPP_URL", "header WhatsApp link");
+            NotContains(mainForm, "Utilities (PDF,", "stale PDF hub text");
         }
 
         // ------------------------------------------------------ assertions

@@ -11,10 +11,6 @@
     verified against the GitHub-published digest), and licenses.
     The YARA release asset is downloaded from the URL in
     tools\yara-release.json and must match the pinned SHA-256 before use.
-    The pinned PDFium native DLL (pdfium.dll, beside the exe) is likewise
-    downloaded per tools\pdfium-release.json; both the NuGet package and
-    the extracted DLL must match their pinned SHA-256 hashes, and its
-    license notices ship in LICENSES\PDFIUM-LICENSES.txt.
 
     Naming rules (packaging only - the csproj, assembly and project keep
     the AIO_PC_Doctor name, so MSBuild still produces AIO_PC_Doctor.exe):
@@ -154,17 +150,6 @@ if ($CleanZipName) {
     $publishedZipName = "AIO_PC_Doctor_${resolvedVersion}_b${resolvedStamp}.zip"
 }
 Write-Host "Published names for version $resolvedVersion : $publishedExeName, $publishedConfigName, $publishedZipName" 
-
-# PDFsharp-GDI is pinned to 6.2.4, the last MIT-licensed release.
-# 6.5.0 and later are AGPL/commercial dual-licensed; fail packaging
-# if the pin ever moves. (This guard lives here because the packaging
-# script runs in both the CI and Release workflows.)
-[xml] $packagesConfig = Get-Content -LiteralPath (Join-Path $repoRoot 'AIO_PC_Doctor\packages.config') -Raw
-$pdfsharpPin = @($packagesConfig.packages.package | Where-Object { $_.id -eq 'PDFsharp-GDI' })
-if ($pdfsharpPin.Count -ne 1 -or $pdfsharpPin[0].version -ne '6.2.4') {
-    throw "PDFsharp-GDI must be pinned to exactly 6.2.4 (last MIT release); found: $($pdfsharpPin.version -join ', ')"
-}
-Write-Host 'PDFsharp-GDI pin verified: 6.2.4'
 
 $manifestPath = Join-Path $repoRoot 'tools\yara-release.json'
 $licensePath = Join-Path $repoRoot 'LICENSES\YARA-COPYING.txt'

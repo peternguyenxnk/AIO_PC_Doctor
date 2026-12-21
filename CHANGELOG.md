@@ -1,6 +1,18 @@
 # Change log
 
 
+## Clean-room Batch D: MainForm screen partials — 2026-12-21
+
+- Rewrote the Apps, Startup, Cleaner, CleanerLogic, DiskActivity,
+  Dns, Pinger, Hosts, FileHandles and Options MainForm partials
+  screen by screen with unchanged partial-class API, layout metrics,
+  colours, fonts, text, event wiring and safety behaviour. Feature
+  total remains **152 entries in 12 groups**. The project remains
+  GPL-3.0 with upstream attribution pending CI, VM and screenshot
+  verification; MainForm.cs, MainForm.Designer.cs and MainForm.resx
+  are still derivative-remaining.
+
+
 ## Clean-room Batch C: cards, tabs and navigation — 2026-12-21
 
 - Rewrote AppCard, ToggleCard, StartupCard, MoonTabs,

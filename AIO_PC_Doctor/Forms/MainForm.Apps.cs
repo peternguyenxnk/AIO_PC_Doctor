@@ -6,6 +6,12 @@ using System.Linq;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
+    // Apps workspace: two views share one tab page.
+    //   * Downloader - searchable category cards plus a download bar.
+    //   * Winget     - a self-contained panel under the same mode row.
+    // Every control here is positioned by hand (see LayoutAppsTab and
+    // friends) because the rows must be re-measured whenever language,
+    // font or DPI changes; nothing on this tab may rely on docking.
     public sealed partial class MainForm {
         ScrollHost _appsHost;
         CardPanel _appsBar;
@@ -21,11 +27,13 @@ namespace AIO_PC_Doctor {
         FluentButton _appsModeDownload, _appsModeWinget;
         WingetPanel _wingetPanel;
         bool _appsWingetMode;
-        // _appsClear visibility is selection-owned, but LayoutAppsTab
-        // hides it in Winget mode; remember the wanted state so
-        // returning to the downloader restores it without a recount.
+        // Whether the downloader currently has a selection. Kept apart
+        // from _appsClear.Visible because Winget mode forces that link
+        // hidden; switching back must restore it as it was.
         bool _appsHasSelection;
 
+        // The "open downloads" button is only useful while the folder
+        // named in the text box actually exists on disk.
         bool UpdateGoToDownloadsButtonState()
         {
             string folder = txtDownloadFolder.Text;
@@ -42,32 +50,15 @@ namespace AIO_PC_Doctor {
             _appsHost = new ScrollHost();
             appsTab.Controls.Add(_appsHost);
 
+            // Designer controls, adopted into the scrolling host. The
+            // four categories stay in designer order everywhere below.
             _appsCats = new[] { cardSystemTools, cardInternet, cardCoding, cardSoundVideo };
             _appsGroups = new[] { groupSystemTools, groupInternet, groupCoding, groupSoundVideo };
             Label[] sources = { lblSystemTools, lblInternet, lblCoding, lblVideoSound };
             _appsCatCaps = new FluentLabel[4];
             _appsCatCounts = new FluentLabel[4];
             _appsCatToggles = new LinkLabel[4];
-
-            for (int i = 0; i < 4; i++)
-            {
-                int index = i;
-                CardPanel card = _appsCats[i];
-                Reparent(card, _appsHost);
-                card.Padding = Padding.Empty;
-                card.Margin = Padding.Empty;
-
-                Panel group = _appsGroups[i];
-                group.AutoScroll = false;
-                group.Dock = DockStyle.None;
-                group.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-
-                _appsCatCaps[i] = Mirror(sources[i], card, 12f, Typography.Weight.Semibold, LabelTone.Primary, LayoutAppsTab);
-                _appsCatCounts[i] = NewLabel(card, 9f, Typography.Weight.Regular, LabelTone.Secondary);
-                _appsCatToggles[i] = NewLink(card);
-                _appsCatToggles[i].LinkClicked += (s, e) => ToggleAppsCategory(index);
-                sources[i].Visible = false;
-            }
+            for (int i = 0; i < 4; i++) AppsD_InitCategory(i, sources[i]);
 
             Reparent(appsTitle, appsTab);
             Reparent(btnGetFeed, appsTab);
@@ -82,12 +73,59 @@ namespace AIO_PC_Doctor {
             _appsNoMatch.TextAlign = ContentAlignment.MiddleCenter;
             _appsNoMatch.Visible = false;
 
-            // the designer label stays hidden in a collapsed panel; this card-styled copy is shown instead
+            // Feed failures are reported through a card-styled label in
+            // the host; the designer original stays parked, hidden,
+            // inside its collapsed panel.
             _appsError = Mirror(txtFeedError, _appsHost, 11f, Typography.Weight.Semibold, LabelTone.Secondary, LayoutAppsTab);
             _appsError.TextAlign = ContentAlignment.MiddleCenter;
             _appsError.Visible = false;
             Reparent(txtFeedError, panel10);
 
+            AppsD_InitDownloadBar();
+
+            tableApps.Visible = false;
+            panel10.Visible = false;
+            panelCommonApps.Visible = false;
+
+            _appsSearch.TextChanged += (s, e) => ApplyAppsFilter();
+            _appsSearch.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Escape) { _appsSearch.Clear(); e.SuppressKeyPress = true; }
+            };
+            linkWarnings.VisibleChanged += (s, e) => LayoutAppsTab();
+
+            AppsD_InitWingetMode();
+
+            appsTab.ResumeLayout(false);
+            appsTab.Layout += (s, e) => LayoutAppsTab();
+            _appsHost.Resize += (s, e) => LayoutAppsCards();
+        }
+
+        // One category card: caption mirrored from the designer label,
+        // a live count, and a select-all / clear link.
+        void AppsD_InitCategory(int index, Label source)
+        {
+            CardPanel card = _appsCats[index];
+            Reparent(card, _appsHost);
+            card.Padding = Padding.Empty;
+            card.Margin = Padding.Empty;
+
+            Panel group = _appsGroups[index];
+            group.AutoScroll = false;
+            group.Dock = DockStyle.None;
+            group.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+
+            _appsCatCaps[index] = Mirror(source, card, 12f, Typography.Weight.Semibold, LabelTone.Primary, LayoutAppsTab);
+            _appsCatCounts[index] = NewLabel(card, 9f, Typography.Weight.Regular, LabelTone.Secondary);
+            _appsCatToggles[index] = NewLink(card);
+            _appsCatToggles[index].LinkClicked += (s, e) => ToggleAppsCategory(index);
+            source.Visible = false;
+        }
+
+        // Bottom bar: every designer control from the old common-apps
+        // panel moves into one card, restyled to the tab's type scale.
+        void AppsD_InitDownloadBar()
+        {
             _appsBar = NewCard(appsTab);
             foreach (Control c in panelCommonApps.Controls.Cast<Control>().ToArray()) Reparent(c, _appsBar);
             txtDownloadFolder.TextChanged += (s, e) => UpdateGoToDownloadsButtonState();
@@ -103,29 +141,18 @@ namespace AIO_PC_Doctor {
             linkWarnings.AutoSize = true;
             linkWarnings.Font = Typography.Get(9.5f, Typography.Weight.Regular);
             txtDownloadFolder.Font = Typography.Get(11f, Typography.Weight.Regular);
+        }
 
-            tableApps.Visible = false;
-            panel10.Visible = false;
-            panelCommonApps.Visible = false;
-
-            _appsSearch.TextChanged += (s, e) => ApplyAppsFilter();
-            _appsSearch.KeyDown += (s, e) =>
-            {
-                if (e.KeyCode == Keys.Escape) { _appsSearch.Clear(); e.SuppressKeyPress = true; }
-            };
-            linkWarnings.VisibleChanged += (s, e) => LayoutAppsTab();
-
-            // Winget view: a second mode of the Apps workspace. The
-            // downloader controls keep their existing layout/behavior;
-            // the mode buttons only switch which view is visible.
+        // Mode switch plus the Winget panel. Both mode buttons and the
+        // panel are anchored top-left with docking off: LayoutAppsTab
+        // places them explicitly on every pass, and a docked child
+        // would be stretched back over the rows above it.
+        void AppsD_InitWingetMode()
+        {
             _appsModeDownload = PanelUi.Button(string.Empty, 130, ButtonKind.Primary,
                 () => SetAppsWingetMode(false));
             _appsModeWinget = PanelUi.Button(string.Empty, 110, ButtonKind.Standard,
                 () => SetAppsWingetMode(true));
-            // Everything on this tab is placed manually by
-            // LayoutAppsTab; nothing may Dock (a docked child is
-            // re-stretched over the title/mode rows by the layout
-            // engine after every Place()).
             foreach (FluentButton modeBtn in new[] { _appsModeDownload, _appsModeWinget })
             {
                 modeBtn.Dock = DockStyle.None;
@@ -140,10 +167,6 @@ namespace AIO_PC_Doctor {
                 Anchor = AnchorStyles.Top | AnchorStyles.Left
             };
             appsTab.Controls.Add(_wingetPanel);
-
-            appsTab.ResumeLayout(false);
-            appsTab.Layout += (s, e) => LayoutAppsTab();
-            _appsHost.Resize += (s, e) => LayoutAppsCards();
         }
 
         void RefreshAppsStrings()
@@ -165,9 +188,8 @@ namespace AIO_PC_Doctor {
             }
             if (_wingetPanel != null) _wingetPanel.RefreshLanguage();
             UpdateAppsSelection();
-            // Mode-button text/size (and every other string above)
-            // just changed: bounds measured for the previous
-            // language must not survive into this one.
+            // Strings changed size with the language; bounds measured
+            // for the previous one must not carry over.
             LayoutAppsTab();
         }
 
@@ -177,9 +199,8 @@ namespace AIO_PC_Doctor {
             Size size = PanelUi.MeasuredButtonSize(text, btn.Font, minWidth, 34);
             btn.Width = size.Width;
             btn.Height = size.Height;
-            // Resizing a manually placed button does not move its
-            // neighbours: re-place the whole tab so a wider label
-            // cannot overlap the Winget panel/view below.
+            // Neighbours are placed by hand, so a wider label needs a
+            // full re-place rather than a local resize.
             LayoutAppsTab();
         }
 
@@ -190,9 +211,8 @@ namespace AIO_PC_Doctor {
                 _appsModeDownload.Kind = winget ? ButtonKind.Standard : ButtonKind.Primary;
             if (_appsModeWinget != null)
                 _appsModeWinget.Kind = winget ? ButtonKind.Primary : ButtonKind.Standard;
-            // A mode switch starts at the top of the new view, not
-            // at the old view's scroll offset (which could leave
-            // the mode row/banner scrolled out of sight).
+            // Each view starts scrolled to its top; carrying the old
+            // offset across could hide the mode row itself.
             appsTab.AutoScrollPosition = Point.Empty;
             LayoutAppsTab();
             if (winget && _wingetPanel != null) _wingetPanel.EnsureChecked();
@@ -205,28 +225,37 @@ namespace AIO_PC_Doctor {
 
         IEnumerable<AppCard> AllAppTiles()
         {
-            return Enumerable.Range(0, 4).SelectMany(AppTiles);
+            return _appsGroups.Take(4).SelectMany(group => group.Controls.OfType<AppCard>());
         }
 
+        // Bulk enable/disable while an operation owns the tab: tiles,
+        // the clear-selection link and the per-category toggles.
         void SetAppsSelectionEnabled(bool enabled)
         {
             if (_appsGroups == null) return;
 
             foreach (AppCard card in AllAppTiles()) card.Enabled = enabled;
             if (_appsClear != null) _appsClear.Enabled = enabled;
-
             if (_appsCatToggles != null)
             {
                 foreach (LinkLabel toggle in _appsCatToggles) toggle.Enabled = enabled;
             }
         }
 
+        string AppsD_Query()
+        {
+            return _appsSearch == null ? string.Empty : _appsSearch.Text.Trim();
+        }
+
         bool AppMatches(AppCard card)
         {
-            string q = _appsSearch == null ? string.Empty : _appsSearch.Text.Trim();
+            string q = AppsD_Query();
             return q.Length == 0 || card.appTitle.Text.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
+        // Called once the feed has built its tiles: fix each tile's
+        // sizing behaviour, wire selection tracking, and pick a tile
+        // width from the widest app name (clamped to a sane range).
         void OnAppsFeedPopulated()
         {
             if (_appsHost == null) return;
@@ -241,7 +270,7 @@ namespace AIO_PC_Doctor {
                 card.appTitle.CheckedChanged += (s, e) => { if (!_appsBulk) UpdateAppsSelection(); };
                 widest = Math.Max(widest, card.appTitle.GetPreferredSize(Size.Empty).Width);
             }
-            // icon + gaps + the check glyph's own preferred width
+            // Room for icon, gaps and the check glyph beside the name.
             _appsTileW = Math.Max(Draw.SI(170), Math.Min(Draw.SI(300), widest + Draw.SI(56)));
 
             ApplyAppsFilter();
@@ -254,6 +283,8 @@ namespace AIO_PC_Doctor {
             UpdateAppsSelection();
         }
 
+        // Bulk check/uncheck without a selection recount per tile; one
+        // recount at the end reflects the final state.
         void SetAppsChecked(IEnumerable<AppCard> cards, bool value)
         {
             _appsBulk = true;
@@ -268,6 +299,8 @@ namespace AIO_PC_Doctor {
             UpdateAppsSelection();
         }
 
+        // Toggle acts on the tiles the current search shows: select
+        // them all, unless they already all are selected.
         void ToggleAppsCategory(int category)
         {
             AppCard[] shown = AppTiles(category).Where(AppMatches).ToArray();
@@ -286,22 +319,29 @@ namespace AIO_PC_Doctor {
             _appsHasSelection = selected > 0;
             _appsClear.Visible = _appsHasSelection && !_appsWingetMode;
 
-            for (int i = 0; i < 4; i++)
-            {
-                AppCard[] all = AppTiles(i).ToArray();
-                int on = all.Count(c => c.appTitle.Checked);
-                _appsCatCounts[i].Text = on > 0
-                    ? string.Format(T("appsCatSelected", "{0} of {1} selected"), on, all.Length)
-                    : string.Format(T("appsCatTotal", "{0} apps"), all.Length);
-
-                AppCard[] shown = all.Where(AppMatches).ToArray();
-                _appsCatToggles[i].Text = shown.Length > 0 && shown.All(c => c.appTitle.Checked)
-                    ? T("appsClearCategory", "Clear")
-                    : T("appsSelectAll", "Select all");
-            }
+            for (int i = 0; i < 4; i++) AppsD_RefreshCategorySummary(i);
             LayoutAppsTab();
         }
 
+        void AppsD_RefreshCategorySummary(int category)
+        {
+            AppCard[] all = AppTiles(category).ToArray();
+            int on = all.Count(c => c.appTitle.Checked);
+            _appsCatCounts[category].Text = on > 0
+                ? string.Format(T("appsCatSelected", "{0} of {1} selected"), on, all.Length)
+                : string.Format(T("appsCatTotal", "{0} apps"), all.Length);
+
+            AppCard[] shown = all.Where(AppMatches).ToArray();
+            _appsCatToggles[category].Text = shown.Length > 0 && shown.All(c => c.appTitle.Checked)
+                ? T("appsClearCategory", "Clear")
+                : T("appsSelectAll", "Select all");
+        }
+
+        // Whole-tab layout. Rows are measured from current text and
+        // fonts on every pass and stack vertically when they no longer
+        // fit side by side, so nothing clips or overlaps at narrow
+        // widths or high DPI. The _appsLayingOut flag makes the pass
+        // re-entrancy safe (placing controls raises layout events).
         void LayoutAppsTab()
         {
             if (_appsLayingOut || _appsBar == null) return;
@@ -316,158 +356,27 @@ namespace AIO_PC_Doctor {
                 int y = margin;
                 bool winget = _appsWingetMode && _wingetPanel != null;
 
-                // Winget mode has one banner only (the panel's
-                // status line): the workspace title and the feed
-                // button belong to the downloader and reserve no
-                // row at all here, instead of stacking a second
-                // heading above the panel.
+                // Winget mode keeps a single banner (the panel's own
+                // status line). The downloader title and feed button
+                // reserve no row there at all.
                 appsTitle.Visible = !winget;
                 btnGetFeed.Visible = !winget;
-                if (!winget)
-                {
-                    // Measured title row: the old fixed bh=32 row
-                    // centred a taller title font into negative
-                    // offsets (clipped top) and let the mode row
-                    // overlap its bottom at high DPI.
-                    int rb = Math.Min(innerW, ButtonWidth(btnGetFeed, Draw.SI(110)));
-                    int feedH = Math.Max(bh, PanelUi.MeasuredButtonSize(
-                        btnGetFeed.Text, btnGetFeed.Font, 110, 32).Height);
-                    Size ts = appsTitle.GetPreferredSize(Size.Empty);
-                    int titleH = Math.Max(ts.Height,
-                        appsTitle.Font.Height + Draw.SI(4));
-                    if (ts.Width + gap + rb <= innerW)
-                    {
-                        int tw = Math.Min(ts.Width, innerW - rb - gap);
-                        titleH = Math.Max(titleH,
-                            PanelUi.PreferredTextHeight(appsTitle, Math.Max(1, tw)));
-                        int rowH = Math.Max(titleH, feedH);
-                        Place(appsTitle, margin - Draw.SI(4),
-                            y + (rowH - titleH) / 2, tw, titleH);
-                        Place(btnGetFeed, area.Width - margin - rb,
-                            y + (rowH - feedH) / 2, rb, feedH);
-                        y += rowH + Draw.SI(10);
-                    }
-                    else
-                    {
-                        // Narrow: title on its own (wrapped, measured)
-                        // row, feed button below - never squeezed
-                        // into the same row to clip/overlap.
-                        int tw = Math.Min(ts.Width, innerW);
-                        titleH = Math.Max(titleH,
-                            PanelUi.PreferredTextHeight(appsTitle, Math.Max(1, tw)));
-                        Place(appsTitle, margin - Draw.SI(4), y, tw, titleH);
-                        y += titleH + Draw.SI(8);
-                        Place(btnGetFeed, margin, y, rb, feedH);
-                        y += feedH + Draw.SI(10);
-                    }
-                }
+                if (!winget) y = AppsD_LayoutTitleRow(area, margin, gap, bh, innerW, y);
 
-                // Mode switch row (downloader / winget). Re-measured
-                // from the current text/font on every pass, so a
-                // language/DPI change cannot leave stale widths that
-                // overlap the view below; capped to the row width
-                // (height then grows for wrapped text) and stacked
-                // when the pair does not fit side by side.
-                if (_appsModeDownload != null && _appsModeWinget != null)
-                {
-                    Size ms1 = PanelUi.MeasuredButtonSize(
-                        _appsModeDownload.Text, _appsModeDownload.Font, 130, 34);
-                    Size ms2 = PanelUi.MeasuredButtonSize(
-                        _appsModeWinget.Text, _appsModeWinget.Font, 110, 34);
-                    int mw1 = Math.Min(innerW, ms1.Width);
-                    int mw2 = Math.Min(innerW, ms2.Width);
-                    int mh1 = Math.Max(ms1.Height, PanelUi.PreferredTextHeight(
-                        _appsModeDownload, Math.Max(1, mw1)));
-                    int mh2 = Math.Max(ms2.Height, PanelUi.PreferredTextHeight(
-                        _appsModeWinget, Math.Max(1, mw2)));
-                    if (mw1 + Draw.SI(8) + mw2 <= innerW)
-                    {
-                        int mh = Math.Max(mh1, mh2);
-                        Place(_appsModeDownload, margin, y, mw1, mh);
-                        Place(_appsModeWinget, margin + mw1 + Draw.SI(8), y, mw2, mh);
-                        y += mh + Draw.SI(10);
-                    }
-                    else
-                    {
-                        Place(_appsModeDownload, margin, y, mw1, mh1);
-                        Place(_appsModeWinget, margin, y + mh1 + Draw.SI(8), mw2, mh2);
-                        y += mh1 + Draw.SI(8) + mh2 + Draw.SI(10);
-                    }
-                }
+                y = AppsD_LayoutModeRow(margin, innerW, y);
 
                 if (winget)
                 {
-                    _appsHost.Visible = false;
-                    _appsBar.Visible = false;
-                    _appsSearch.Visible = false;
-                    _appsSelected.Visible = false;
-                    _appsClear.Visible = false;
-                    _wingetPanel.Visible = true;
-                    // Below the mode row, filling the rest of the
-                    // viewport; on a short/narrow window the panel
-                    // keeps a usable height (its toolbars wrap to
-                    // extra rows) and the tab scrolls to it instead
-                    // of the log/list being clipped inside it.
-                    // AutoScrollMinSize is the panel's real bottom
-                    // plus margin - the old fixed 200px understated
-                    // it, so the panel bottom was unreachable.
-                    int panelMinH = Math.Max(_wingetPanel.MinimumSize.Height,
-                        innerW < Draw.SI(560) ? Draw.SI(720)
-                        : innerW < Draw.SI(780) ? Draw.SI(620) : 0);
-                    int panelH = Math.Max(panelMinH, area.Height - margin - y);
-                    Place(_wingetPanel, margin, y, innerW, panelH);
-                    appsTab.AutoScrollMinSize = new Size(0, y + panelH + margin);
+                    AppsD_LayoutWingetView(area, margin, innerW, y);
                     return;
                 }
-                if (_wingetPanel != null) _wingetPanel.Visible = false;
-                _appsHost.Visible = true;
-                _appsBar.Visible = true;
-                _appsSearch.Visible = true;
-                _appsSelected.Visible = true;
-                _appsClear.Visible = _appsHasSelection;
+                AppsD_ShowDownloaderView();
 
-                // Measured search row (same fixed-bh clip as the
-                // title row), stacking the selection summary below
-                // the search box when the pair cannot fit.
-                int sh = _appsSearch.PreferredHeight;
-                int selH = Math.Max(Draw.SI(20),
-                    _appsSelected.Font.Height + Draw.SI(4));
-                int selW = TextWidth(_appsSelected) + Draw.SI(4);
-                Size cs = _appsClear.Visible
-                    ? _appsClear.GetPreferredSize(Size.Empty) : Size.Empty;
-                int sw = Math.Min(innerW,
-                    Math.Max(Draw.SI(160), Math.Min(Draw.SI(320), innerW / 2)));
-                int rightW = selW + (cs.Width > 0 ? cs.Width + Draw.SI(14) : 0);
-                if (sw + gap + rightW <= innerW)
-                {
-                    int rowH = Math.Max(bh, Math.Max(sh, Math.Max(selH, cs.Height)));
-                    Place(_appsSearch, margin, y + (rowH - sh) / 2, sw, sh);
-                    int right = area.Width - margin;
-                    if (_appsClear.Visible)
-                    {
-                        Place(_appsClear, right - cs.Width,
-                            y + (rowH - cs.Height) / 2, cs.Width, cs.Height);
-                        right -= cs.Width + Draw.SI(14);
-                    }
-                    int lw = Math.Max(0, Math.Min(selW, right - margin - sw - gap));
-                    Place(_appsSelected, right - lw, y + (rowH - selH) / 2, lw, selH);
-                    y += rowH + Draw.SI(10);
-                }
-                else
-                {
-                    int searchRowH = Math.Max(bh, sh);
-                    Place(_appsSearch, margin, y + (searchRowH - sh) / 2, innerW, sh);
-                    y += searchRowH + Draw.SI(6);
-                    int rowH = Math.Max(selH, cs.Height);
-                    int lw = Math.Min(selW, Math.Max(0,
-                        innerW - (cs.Width > 0 ? cs.Width + Draw.SI(14) : 0)));
-                    Place(_appsSelected, margin, y + (rowH - selH) / 2, lw, selH);
-                    if (_appsClear.Visible)
-                        Place(_appsClear, area.Width - margin - cs.Width,
-                            y + (rowH - cs.Height) / 2, cs.Width, cs.Height);
-                    y += rowH + Draw.SI(10);
-                }
+                y = AppsD_LayoutSearchRow(area, margin, gap, bh, innerW, y);
 
+                // The download bar anchors to the bottom of the
+                // viewport; the card host takes whatever is between,
+                // with a minimum height the tab can scroll to.
                 int barH = LayoutAppsBar(innerW);
                 int minHost = Draw.SI(160);
                 int barY = Math.Max(y + minHost + gap, area.Height - margin - barH);
@@ -483,16 +392,173 @@ namespace AIO_PC_Doctor {
             if (!_appsWingetMode) LayoutAppsCards();
         }
 
+        // Title left, feed-refresh button right. Both heights are
+        // measured: a fixed row height centred a taller title font
+        // into negative offsets and clipped its top. When the pair
+        // cannot share a row, the button drops below the title.
+        int AppsD_LayoutTitleRow(Size area, int margin, int gap, int bh, int innerW, int y)
+        {
+            int rb = Math.Min(innerW, ButtonWidth(btnGetFeed, Draw.SI(110)));
+            int feedH = Math.Max(bh, PanelUi.MeasuredButtonSize(
+                btnGetFeed.Text, btnGetFeed.Font, 110, 32).Height);
+            Size ts = appsTitle.GetPreferredSize(Size.Empty);
+            int titleH = Math.Max(ts.Height,
+                appsTitle.Font.Height + Draw.SI(4));
+            if (ts.Width + gap + rb <= innerW)
+            {
+                int tw = Math.Min(ts.Width, innerW - rb - gap);
+                titleH = Math.Max(titleH,
+                    PanelUi.PreferredTextHeight(appsTitle, Math.Max(1, tw)));
+                int rowH = Math.Max(titleH, feedH);
+                Place(appsTitle, margin - Draw.SI(4),
+                    y + (rowH - titleH) / 2, tw, titleH);
+                Place(btnGetFeed, area.Width - margin - rb,
+                    y + (rowH - feedH) / 2, rb, feedH);
+                return y + rowH + Draw.SI(10);
+            }
+            int narrowTw = Math.Min(ts.Width, innerW);
+            titleH = Math.Max(titleH,
+                PanelUi.PreferredTextHeight(appsTitle, Math.Max(1, narrowTw)));
+            Place(appsTitle, margin - Draw.SI(4), y, narrowTw, titleH);
+            y += titleH + Draw.SI(8);
+            Place(btnGetFeed, margin, y, rb, feedH);
+            return y + feedH + Draw.SI(10);
+        }
+
+        // Downloader / Winget switch. Re-measured from the live text
+        // each pass and capped to the row width (wrapped text then
+        // grows the height); the pair stacks when it cannot fit.
+        int AppsD_LayoutModeRow(int margin, int innerW, int y)
+        {
+            if (_appsModeDownload == null || _appsModeWinget == null) return y;
+
+            Size ms1 = PanelUi.MeasuredButtonSize(
+                _appsModeDownload.Text, _appsModeDownload.Font, 130, 34);
+            Size ms2 = PanelUi.MeasuredButtonSize(
+                _appsModeWinget.Text, _appsModeWinget.Font, 110, 34);
+            int mw1 = Math.Min(innerW, ms1.Width);
+            int mw2 = Math.Min(innerW, ms2.Width);
+            int mh1 = Math.Max(ms1.Height, PanelUi.PreferredTextHeight(
+                _appsModeDownload, Math.Max(1, mw1)));
+            int mh2 = Math.Max(ms2.Height, PanelUi.PreferredTextHeight(
+                _appsModeWinget, Math.Max(1, mw2)));
+            if (mw1 + Draw.SI(8) + mw2 <= innerW)
+            {
+                int mh = Math.Max(mh1, mh2);
+                Place(_appsModeDownload, margin, y, mw1, mh);
+                Place(_appsModeWinget, margin + mw1 + Draw.SI(8), y, mw2, mh);
+                return y + mh + Draw.SI(10);
+            }
+            Place(_appsModeDownload, margin, y, mw1, mh1);
+            Place(_appsModeWinget, margin, y + mh1 + Draw.SI(8), mw2, mh2);
+            return y + mh1 + Draw.SI(8) + mh2 + Draw.SI(10);
+        }
+
+        // Winget view: downloader chrome hidden, panel filling the
+        // rest of the viewport. On short or narrow windows the panel
+        // keeps a usable minimum height (its toolbars wrap) and the
+        // tab scrolls; the scroll extent is the panel's real bottom.
+        void AppsD_LayoutWingetView(Size area, int margin, int innerW, int y)
+        {
+            _appsHost.Visible = false;
+            _appsBar.Visible = false;
+            _appsSearch.Visible = false;
+            _appsSelected.Visible = false;
+            _appsClear.Visible = false;
+            _wingetPanel.Visible = true;
+            int panelMinH = Math.Max(_wingetPanel.MinimumSize.Height,
+                innerW < Draw.SI(560) ? Draw.SI(720)
+                : innerW < Draw.SI(780) ? Draw.SI(620) : 0);
+            int panelH = Math.Max(panelMinH, area.Height - margin - y);
+            Place(_wingetPanel, margin, y, innerW, panelH);
+            appsTab.AutoScrollMinSize = new Size(0, y + panelH + margin);
+        }
+
+        void AppsD_ShowDownloaderView()
+        {
+            if (_wingetPanel != null) _wingetPanel.Visible = false;
+            _appsHost.Visible = true;
+            _appsBar.Visible = true;
+            _appsSearch.Visible = true;
+            _appsSelected.Visible = true;
+            _appsClear.Visible = _appsHasSelection;
+        }
+
+        // Search box left, selection summary and clear link right.
+        // Measured like the title row; the summary stacks under the
+        // search box when the row is too narrow for both.
+        int AppsD_LayoutSearchRow(Size area, int margin, int gap, int bh, int innerW, int y)
+        {
+            int sh = _appsSearch.PreferredHeight;
+            int selH = Math.Max(Draw.SI(20),
+                _appsSelected.Font.Height + Draw.SI(4));
+            int selW = TextWidth(_appsSelected) + Draw.SI(4);
+            Size cs = _appsClear.Visible
+                ? _appsClear.GetPreferredSize(Size.Empty) : Size.Empty;
+            int sw = Math.Min(innerW,
+                Math.Max(Draw.SI(160), Math.Min(Draw.SI(320), innerW / 2)));
+            int rightW = selW + (cs.Width > 0 ? cs.Width + Draw.SI(14) : 0);
+            if (sw + gap + rightW <= innerW)
+            {
+                int rowH = Math.Max(bh, Math.Max(sh, Math.Max(selH, cs.Height)));
+                Place(_appsSearch, margin, y + (rowH - sh) / 2, sw, sh);
+                int right = area.Width - margin;
+                if (_appsClear.Visible)
+                {
+                    Place(_appsClear, right - cs.Width,
+                        y + (rowH - cs.Height) / 2, cs.Width, cs.Height);
+                    right -= cs.Width + Draw.SI(14);
+                }
+                int lw = Math.Max(0, Math.Min(selW, right - margin - sw - gap));
+                Place(_appsSelected, right - lw, y + (rowH - selH) / 2, lw, selH);
+                return y + rowH + Draw.SI(10);
+            }
+            int searchRowH = Math.Max(bh, sh);
+            Place(_appsSearch, margin, y + (searchRowH - sh) / 2, innerW, sh);
+            y += searchRowH + Draw.SI(6);
+            int summaryRowH = Math.Max(selH, cs.Height);
+            int summaryW = Math.Min(selW, Math.Max(0,
+                innerW - (cs.Width > 0 ? cs.Width + Draw.SI(14) : 0)));
+            Place(_appsSelected, margin, y + (summaryRowH - selH) / 2, summaryW, selH);
+            if (_appsClear.Visible)
+                Place(_appsClear, area.Width - margin - cs.Width,
+                    y + (summaryRowH - cs.Height) / 2, cs.Width, cs.Height);
+            return y + summaryRowH + Draw.SI(10);
+        }
+
+        // Tile grid geometry shared by the height estimate and the
+        // real placement, so the two can never disagree.
+        int AppsD_Columns(int inner)
+        {
+            int tg = Draw.SI(8);
+            return Math.Max(1, (inner + tg) / (Math.Max(1, _appsTileW) + tg));
+        }
+
+        static int AppsD_Rows(int tiles, int cols)
+        {
+            return (tiles + cols - 1) / cols;
+        }
+
         int AppsCategoryHeight(int category, int w)
         {
             int pad = Draw.SI(16), tg = Draw.SI(8), tileH = Draw.SI(58); // name + short description line
             int inner = w - pad * 2;
             int n = AppTiles(category).Count(AppMatches);
-            int cols = Math.Max(1, (inner + tg) / (Math.Max(1, _appsTileW) + tg));
-            int rows = (n + cols - 1) / cols;
+            int rows = AppsD_Rows(n, AppsD_Columns(inner));
             return pad + Draw.SI(34) + Math.Max(0, rows * (tileH + tg) - tg) + pad;
         }
 
+        int AppsD_CardsTotalHeight(bool[] show, int w, int gap)
+        {
+            int total = 0;
+            for (int i = 0; i < 4; i++)
+                if (show[i]) total += AppsCategoryHeight(i, w) + gap;
+            return total;
+        }
+
+        // Stack the visible category cards inside the scrolling host.
+        // If they overflow, reserve room for the vertical scrollbar
+        // first and re-measure at the narrower width.
         void LayoutAppsCards()
         {
             if (_appsHost == null || _appsLayingOut) return;
@@ -505,19 +571,14 @@ namespace AIO_PC_Doctor {
                 int gap = Draw.SI(12);
                 bool any = AllAppTiles().Any();
                 bool[] show = new bool[4];
-                int total = 0;
-                for (int i = 0; i < 4; i++)
-                {
-                    show[i] = AppTiles(i).Any(AppMatches);
-                    if (show[i]) total += AppsCategoryHeight(i, hostW) + gap;
-                }
+                for (int i = 0; i < 4; i++) show[i] = AppTiles(i).Any(AppMatches);
+                int total = AppsD_CardsTotalHeight(show, hostW, gap);
 
                 int w = hostW;
                 if (total - gap > hostH)
                 {
                     w = hostW - SystemInformation.VerticalScrollBarWidth - Draw.SI(4);
-                    total = 0;
-                    for (int i = 0; i < 4; i++) if (show[i]) total += AppsCategoryHeight(i, w) + gap;
+                    total = AppsD_CardsTotalHeight(show, w, gap);
                 }
 
                 int y = _appsHost.AutoScrollPosition.Y;
@@ -531,6 +592,8 @@ namespace AIO_PC_Doctor {
                     y += h + gap;
                 }
 
+                // Empty states, in priority order: loading placeholder,
+                // then feed error (no tiles at all), then no-match.
                 bool loadingShown = LayoutAppsLoading(any, hostW, hostH);
                 _appsError.Visible = !any && !loadingShown;
                 _appsNoMatch.Visible = any && !show.Any(s => s);
@@ -546,6 +609,8 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        // Inside one card: header row (caption, count, toggle link)
+        // above an even tile grid of the tiles matching the search.
         void LayoutAppsCategory(int category, int w)
         {
             int pad = Draw.SI(16), tg = Draw.SI(8), tileH = Draw.SI(58); // name + short description line
@@ -561,10 +626,10 @@ namespace AIO_PC_Doctor {
             int cx = pad + capW + Draw.SI(10);
             Place(count, cx, pad + Draw.SI(4), Math.Max(0, w - pad - ls.Width - Draw.SI(12) - cx), Draw.SI(20));
 
-            int cols = Math.Max(1, (inner + tg) / (Math.Max(1, _appsTileW) + tg));
+            int cols = AppsD_Columns(inner);
             int tileW = (inner - (cols - 1) * tg) / cols;
             AppCard[] shown = AppTiles(category).Where(AppMatches).ToArray();
-            int rows = (shown.Length + cols - 1) / cols;
+            int rows = AppsD_Rows(shown.Length, cols);
 
             Panel group = _appsGroups[category];
             Place(group, pad, pad + Draw.SI(34), inner, Math.Max(0, rows * (tileH + tg) - tg));
@@ -577,9 +642,23 @@ namespace AIO_PC_Doctor {
             group.ResumeLayout(false);
         }
 
+        // Download bar, laid out in two bands: inputs (folder,
+        // bitness, auto-install) then status/progress with the action
+        // buttons. Returns the bar height for the given width.
         int LayoutAppsBar(int w)
         {
-            int pad = Draw.SI(16), inner = w - pad * 2, y = pad;
+            int pad = Draw.SI(16), inner = w - pad * 2;
+            int y = AppsD_LayoutBarInputs(pad, inner);
+            return AppsD_LayoutBarActions(pad, inner, y);
+        }
+
+        // Input band. Folder field, bitness radios and the
+        // auto-install option share one row while the folder keeps a
+        // usable minimum width; otherwise the options wrap below it.
+        // Returns the y just under the band.
+        int AppsD_LayoutBarInputs(int pad, int inner)
+        {
+            int y = pad;
             int bh = Draw.SI(32), colGap = Draw.SI(28);
 
             int capH = setDownDirLbl.GetPreferredSize(Size.Empty).Height;
@@ -615,11 +694,20 @@ namespace AIO_PC_Doctor {
             Place(c64, bx, ry + (bh - r64.Height) / 2, r64.Width, r64.Height);
             Place(c32, bx + r64.Width + Draw.SI(16), ry + (bh - r32.Height) / 2, r32.Width, r32.Height);
 
-            int ax = oneRow ? bx + bitW + colGap : bx + bitW + colGap;
+            int ax = bx + bitW + colGap;
             if (!oneRow && ax + ai.Width > pad + inner) ax = pad + inner - ai.Width;
             Place(cAutoInstall, ax, ry + (bh - ai.Height) / 2, ai.Width, ai.Height);
 
-            y = ry + bh + Draw.SI(14);
+            return ry + bh + Draw.SI(14);
+        }
+
+        // Status band: status text (with the warnings link at its
+        // right edge) and progress bar on the left, download / open
+        // buttons on the right - stacked under the status when the
+        // remaining width gets too small. Returns total bar height.
+        int AppsD_LayoutBarActions(int pad, int inner, int y)
+        {
+            int bh = Draw.SI(32);
 
             int b1 = ButtonWidth(btnDownloadApps, Draw.SI(120)), b2 = ButtonWidth(goToDownloadsB, Draw.SI(120));
             int buttonsW = b1 + b2 + Draw.SI(8);
@@ -629,11 +717,11 @@ namespace AIO_PC_Doctor {
             int wl = linkWarnings.Visible ? linkWarnings.GetPreferredSize(Size.Empty).Width : 0;
             int lh = Draw.SI(20);
             int statusTextWidth = Math.Max(0, statusW - (wl > 0 ? wl + Draw.SI(12) : 0));
-            Rectangle statusBounds = new Rectangle(pad, y, statusTextWidth, lh);
-            // This standard Label can retain its designer width after reparenting when placed
-            // through the custom layout helper. Assign its bounds directly so AutoEllipsis
-            // does not collapse the status to a few characters (for example, "Fi...").
-            txtDownloadStatus.Bounds = statusBounds;
+            // Assign bounds directly rather than through Place: this
+            // designer Label can keep its old width after reparenting,
+            // which would make AutoEllipsis collapse the status text
+            // to a few characters.
+            txtDownloadStatus.Bounds = new Rectangle(pad, y, statusTextWidth, lh);
             if (wl > 0)
             {
                 Size ws = linkWarnings.GetPreferredSize(Size.Empty);

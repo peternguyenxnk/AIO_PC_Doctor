@@ -150,25 +150,25 @@ AIO_PC_Doctor/Forms/InfoForm.Designer.cs,3758,rewritten-pending-ci-vm-screenshot
 AIO_PC_Doctor/Forms/InfoForm.cs,1574,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),71223223aa2d76ae6c33d07f646ace5e4a194524
 AIO_PC_Doctor/Forms/InfoForm.resx,550,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),13913bdda630f43e87625c5d27ed2402cd94f16c
 AIO_PC_Doctor/Forms/MainForm.AboutTabs.cs,8414,new173-keep-after-decoupling,5 (dependency audit),d0bb5175eb6b4e9f835fa177ed992cf999d6a8ad
-AIO_PC_Doctor/Forms/MainForm.Apps.cs,30297,derivative-remaining,2 (shell/navigation rewrite),7266bb28ee45ff32e336392c8bcda3e24657c3dd
+AIO_PC_Doctor/Forms/MainForm.Apps.cs,33456,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),b6f0c64c42b4f4e538ea26495eef69184a95c3d2
 AIO_PC_Doctor/Forms/MainForm.AppsStartup.cs,9741,new173-keep-after-decoupling,5 (dependency audit),3136da91c09370d6318d050eef53cfd0534d50e4
-AIO_PC_Doctor/Forms/MainForm.Cleaner.cs,15895,derivative-remaining,2 (shell/navigation rewrite),b2b3459bc147f8a16ecdbe89e799229451235e8a
-AIO_PC_Doctor/Forms/MainForm.CleanerLogic.cs,12997,derivative-remaining,2 (shell/navigation rewrite),9182b60e85b5a30e45f694ff33d11901a447b8f4
+AIO_PC_Doctor/Forms/MainForm.Cleaner.cs,20948,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),838648753b64945580b36a61a9060c81956f17e7
+AIO_PC_Doctor/Forms/MainForm.CleanerLogic.cs,18016,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),ae0e3f800d05b321476502e8b896f667fc2f175a
 AIO_PC_Doctor/Forms/MainForm.Designer.cs,495603,derivative-remaining,2 (shell/navigation rewrite),5b1bcfdba1da845978f94dd5cd6fbebd45432fd6
-AIO_PC_Doctor/Forms/MainForm.DiskActivity.cs,33531,derivative-remaining,2 (shell/navigation rewrite),60a3a0813665bab6b58f10cc53576ef24f8be4ee
-AIO_PC_Doctor/Forms/MainForm.Dns.cs,11906,derivative-remaining,2 (shell/navigation rewrite),c70060aa62b916fef59c9cb79b98132cb6f8c00b
-AIO_PC_Doctor/Forms/MainForm.FileHandles.cs,19954,derivative-remaining,2 (shell/navigation rewrite),00b11577b106e7afd9174cc6b45f40dfd114e7de
+AIO_PC_Doctor/Forms/MainForm.DiskActivity.cs,38187,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),7bd5a33a1afddb0148b6cd040794fb6ab238c37a
+AIO_PC_Doctor/Forms/MainForm.Dns.cs,14569,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),c949908b17a1ef7bc5f7310df30a5c5a356ef165
+AIO_PC_Doctor/Forms/MainForm.FileHandles.cs,22452,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),d332c6b45a9f52a190ea68861423f7f8da8d15a1
 AIO_PC_Doctor/Forms/MainForm.Hardware.cs,12593,new173-keep-after-decoupling,5 (dependency audit),2a159028e337fd98c16713973771da83fe4e695d
 AIO_PC_Doctor/Forms/MainForm.HistoryRecovery.cs,11455,new173-keep-after-decoupling,5 (dependency audit),1f9b8fe64ec1b1ed78979c542b7637d0d1addbfb
-AIO_PC_Doctor/Forms/MainForm.Hosts.cs,15718,derivative-remaining,2 (shell/navigation rewrite),04013ca6a358be01a2ecc4a1795bccfbacbeed71
+AIO_PC_Doctor/Forms/MainForm.Hosts.cs,18302,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),bd038b28f1d3d5a79f833cb64be643f0e6bab6c9
 AIO_PC_Doctor/Forms/MainForm.Integrator.cs,7288,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),5f96423b641bcd4992fcea22fec34fd86b8e0f0d
 AIO_PC_Doctor/Forms/MainForm.ModernTabs.cs,26299,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),391d1b7b90069510a67e9344038ceaf8df4b9234
 AIO_PC_Doctor/Forms/MainForm.Network.cs,16363,new173-keep-after-decoupling,5 (dependency audit),450d3586a5189db5bc11b8054c60916470068ce4
-AIO_PC_Doctor/Forms/MainForm.Options.cs,90299,derivative-remaining,2 (shell/navigation rewrite),4048eafb7da8ab9930e2e4649059595474a069c4
-AIO_PC_Doctor/Forms/MainForm.Pinger.cs,12830,derivative-remaining,2 (shell/navigation rewrite),f31f836e0d56bc439baeecf1346f7da6b84be2e4
+AIO_PC_Doctor/Forms/MainForm.Options.cs,91028,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),e7bcc262f7b05b01676503d28ef75485e34f8680
+AIO_PC_Doctor/Forms/MainForm.Pinger.cs,15271,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),2fadd700b25469d679c3e3c8a10b36c01b9db2c0
 AIO_PC_Doctor/Forms/MainForm.Registry.cs,14995,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),11360b5ac62e5666fd355406e96658e8b8195f36
 AIO_PC_Doctor/Forms/MainForm.ReportsAlerts.cs,10131,new173-keep-after-decoupling,5 (dependency audit),d931e888a29765bd4fdc7e9453c15ec180fc37d0
-AIO_PC_Doctor/Forms/MainForm.Startup.cs,13962,derivative-remaining (Phase 1 edit only),2 (shell/navigation rewrite),5eaa016145bd3594fc8b4b0e9ff379380152e880
+AIO_PC_Doctor/Forms/MainForm.Startup.cs,16976,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),d5495fb1552fecf85a5a2b3ce945757b0ccb09cb
 AIO_PC_Doctor/Forms/MainForm.SuppC.cs,9983,new173-keep-after-decoupling,5 (dependency audit),c11bba6c57461b25aadc8cb62b6ecc6d35afed26
 AIO_PC_Doctor/Forms/MainForm.UninstallSoftware.cs,30982,new173-keep-after-decoupling,5 (dependency audit),fbf5cc3e655b6b5b514289982148f12e110d3623
 AIO_PC_Doctor/Forms/MainForm.cs,372784,derivative-remaining (Phase 1 edit only),2 (shell/navigation rewrite),c4fa3cc73e9bddd5ff906a9bb8a7cafc08dee9f0

@@ -19,40 +19,51 @@ namespace AIO_PC_Doctor {
             hostsEditorTab.SuspendLayout();
             hostsEditorTab.AutoScroll = true;
 
+            FluentLabel Caption(CardPanel card)
+            {
+                return NewLabel(card, 11f, Typography.Weight.Semibold, LabelTone.Primary);
+            }
+            void Adopt(Control parent, params Control[] controls)
+            {
+                foreach (Control control in controls) Reparent(control, parent);
+            }
+
+            // Entries list, with its own search box above the rows.
             _hostsListCard = NewCard(hostsEditorTab);
-            _hostsListCap = NewLabel(_hostsListCard, 11f, Typography.Weight.Semibold, LabelTone.Primary);
+            _hostsListCap = Caption(_hostsListCard);
             _hostsCount = NewLabel(_hostsListCard, 9f, Typography.Weight.Regular, LabelTone.Secondary);
             _hostsSearch = new TextBox { Font = Typography.Get(10f, Typography.Weight.Regular) };
             _hostsListCard.Controls.Add(_hostsSearch);
-            foreach (Control c in new Control[] { refreshHostsB, listHostEntries, removeHostB, removeAllHostsB })
-                Reparent(c, _hostsListCard);
+            Adopt(_hostsListCard, refreshHostsB, listHostEntries, removeHostB, removeAllHostsB);
 
+            // Add-entry form; the error line reserves no space while empty
+            // because the layout only measures it when it has text.
             _hostsAddCard = NewCard(hostsEditorTab);
-            _hostsAddCap = NewLabel(_hostsAddCard, 11f, Typography.Weight.Semibold, LabelTone.Primary);
+            _hostsAddCap = Caption(_hostsAddCard);
             _hostsError = NewLabel(_hostsAddCard, 9f, Typography.Weight.Regular, LabelTone.Danger);
             _hostsError.AutoSize = false;
-            foreach (Control c in new Control[] { lblIP, txtIP, lblDomain, txtDomain, chkBlock, chkIncludeWww, addHostB })
-                Reparent(c, _hostsAddCard);
+            Adopt(_hostsAddCard, lblIP, txtIP, lblDomain, txtDomain, chkBlock, chkIncludeWww, addHostB);
             addHostB.Kind = ButtonKind.Primary;
 
+            // Read-only protection for the hosts file itself.
             _hostsLockCard = NewCard(hostsEditorTab);
-            _hostsLockCap = NewLabel(_hostsLockCard, 11f, Typography.Weight.Semibold, LabelTone.Primary);
+            _hostsLockCap = Caption(_hostsLockCard);
             _hostsLockState = NewLabel(_hostsLockCard, 9f, Typography.Weight.Semibold, LabelTone.Secondary);
             _hostsLockState.AutoSize = false;
-            Reparent(lblLock, _hostsLockCard);
-            Reparent(chkReadOnly, _hostsLockCard);
+            Adopt(_hostsLockCard, lblLock, chkReadOnly);
 
-            foreach (Control c in new Control[] { linkLocate, linkAdvancedEdit, linkRestoreDefault })
+            // File-level actions stay as plain links under the page title.
+            foreach (Control link in new Control[] { linkLocate, linkAdvancedEdit, linkRestoreDefault })
             {
-                Reparent(c, hostsEditorTab);
-                ((LinkLabel)c).AutoSize = true;
-                c.Font = Typography.Get(9.5f, Typography.Weight.Regular);
+                Reparent(link, hostsEditorTab);
+                ((LinkLabel)link).AutoSize = true;
+                link.Font = Typography.Get(9.5f, Typography.Weight.Regular);
             }
 
-            foreach (Label l in new Label[] { lblIP, lblDomain })
+            foreach (Label caption in new Label[] { lblIP, lblDomain })
             {
-                l.AutoSize = true;
-                l.Font = Typography.Get(9.5f, Typography.Weight.Semibold);
+                caption.AutoSize = true;
+                caption.Font = Typography.Get(9.5f, Typography.Weight.Semibold);
             }
             lblLock.AutoSize = false;
             lblLock.Font = Typography.Get(9.5f, Typography.Weight.Regular);
@@ -65,28 +76,44 @@ namespace AIO_PC_Doctor {
             panel4.Visible = false;
             panelList.Visible = false;
 
+            // Rows read "address : domain"; the badge names the well-known
+            // destinations (blocked / loopback) without extra columns.
             listHostEntries.SelectionMode = SelectionMode.MultiExtended;
             listHostEntries.ColumnSeparator = " : ";
             listHostEntries.FirstColumnWidth = 130;
-            listHostEntries.ItemBadge = o => HostsBadge(o.ToString(), out _);
-            listHostEntries.ItemBadgeColor = o =>
+            listHostEntries.ItemBadge = item => HostsBadge(item.ToString(), out _);
+            listHostEntries.ItemBadgeColor = item =>
             {
                 bool danger;
-                HostsBadge(o.ToString(), out danger);
+                HostsBadge(item.ToString(), out danger);
                 return danger ? ThemeManager.Current.Danger : ThemeManager.Current.TextSecondary;
             };
             listHostEntries.KeyDown += (s, e) =>
             {
-                if (e.KeyCode == Keys.Delete && removeHostB.Enabled) { removeHostB.PerformClick(); e.Handled = true; }
-                else if (e.KeyCode == Keys.A && e.Control) { SelectAllHosts(); e.Handled = true; }
+                if (e.KeyCode == Keys.Delete && removeHostB.Enabled)
+                {
+                    removeHostB.PerformClick();
+                    e.Handled = true;
+                }
+                else if (e.KeyCode == Keys.A && e.Control)
+                {
+                    SelectAllHosts();
+                    e.Handled = true;
+                }
             };
 
             _hostsSearch.TextChanged += (s, e) => ApplyHostsFilter();
             _hostsSearch.KeyDown += (s, e) =>
             {
-                if (e.KeyCode == Keys.Escape) { _hostsSearch.Clear(); e.SuppressKeyPress = true; }
+                if (e.KeyCode == Keys.Escape)
+                {
+                    _hostsSearch.Clear();
+                    e.SuppressKeyPress = true;
+                }
             };
 
+            // Enter in either field submits, exactly like the Add button;
+            // editing either field dismisses the previous complaint.
             KeyEventHandler addOnEnter = (s, e) =>
             {
                 if (e.KeyCode != Keys.Enter) return;
@@ -129,22 +156,31 @@ namespace AIO_PC_Doctor {
             if (split < 0) return null;
             string ip = entry.Substring(0, split).Trim();
 
-            if (ip == "0.0.0.0" || ip == "::" || ip == "::0")
+            // Null-route addresses mean "blocked"; loopback means the name
+            // is deliberately pointed back at this machine.
+            switch (ip)
             {
-                danger = true;
-                return T("hostsBlocked", "Blocked");
+                case "0.0.0.0":
+                case "::":
+                case "::0":
+                    danger = true;
+                    return T("hostsBlocked", "Blocked");
+                case "127.0.0.1":
+                case "::1":
+                    return T("hostsLoopback", "Loopback");
+                default:
+                    return null;
             }
-            if (ip == "127.0.0.1" || ip == "::1")
-                return T("hostsLoopback", "Loopback");
-            return null;
         }
 
         void ApplyHostsFilter()
         {
-            string q = _hostsSearch == null ? string.Empty : _hostsSearch.Text.Trim();
-            string[] items = q.Length == 0
+            string query = _hostsSearch == null ? string.Empty : _hostsSearch.Text.Trim();
+            string[] items = query.Length == 0
                 ? _hostsEntries.ToArray()
-                : _hostsEntries.Where(x => x.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0).ToArray();
+                : _hostsEntries
+                    .Where(entry => entry.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
+                    .ToArray();
 
             listHostEntries.BeginUpdate();
             listHostEntries.Items.Clear();
@@ -156,7 +192,8 @@ namespace AIO_PC_Doctor {
         void SelectAllHosts()
         {
             listHostEntries.BeginUpdate();
-            for (int i = 0; i < listHostEntries.Items.Count; i++) listHostEntries.SetSelected(i, true);
+            for (int i = 0; i < listHostEntries.Items.Count; i++)
+                listHostEntries.SetSelected(i, true);
             listHostEntries.EndUpdate();
         }
 
@@ -191,8 +228,10 @@ namespace AIO_PC_Doctor {
 
         bool ValidateHostsInput(string ip, string domain)
         {
-            string error = null;
+            // Address first, then the name: whichever failed also receives
+            // focus, so the correction starts in the right box.
             IPAddress parsed;
+            string error = null;
             if (!IPAddress.TryParse(ip, out parsed))
                 error = T("hostsInvalidIp", "Enter a valid IPv4 or IPv6 address.");
             else if (domain.Length > 253 || !HostsDomainPattern.IsMatch(domain))
@@ -203,13 +242,13 @@ namespace AIO_PC_Doctor {
                 _hostsError.Text = error ?? string.Empty;
                 LayoutHostsTab();
             }
-            if (error != null)
-            {
-                if (_hostsError == null) FluentMessageBox.Show(this, error, Constants.APP_NAME, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                (parsed == null ? txtIP : txtDomain).Focus();
-                return false;
-            }
-            return true;
+            if (error == null) return true;
+
+            if (_hostsError == null)
+                FluentMessageBox.Show(this, error, Constants.APP_NAME,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            (parsed == null ? txtIP : txtDomain).Focus();
+            return false;
         }
 
         void LayoutHostsTab()
@@ -217,44 +256,55 @@ namespace AIO_PC_Doctor {
             if (_hostsLayingOut || _hostsLockCard == null) return;
             Size area = hostsEditorTab.ClientSize;
             if (area.Width <= 0 || area.Height <= 0) return;
+
             _hostsLayingOut = true;
             hostsEditorTab.SuspendLayout();
             try
             {
                 int margin = Draw.SI(16), gap = Draw.SI(12);
                 int innerW = area.Width - margin * 2;
+                int minList = Draw.SI(260);
 
-                int x = hostsTitle.Left + Draw.SI(2), ly = hostsTitle.Bottom + Draw.SI(2);
-                foreach (LinkLabel l in new[] { linkLocate, linkAdvancedEdit, linkRestoreDefault })
+                // Link row tucked under the title, then the cards below it.
+                int x = hostsTitle.Left + Draw.SI(2);
+                int linkY = hostsTitle.Bottom + Draw.SI(2);
+                foreach (LinkLabel link in new[] { linkLocate, linkAdvancedEdit, linkRestoreDefault })
                 {
-                    Size ps = l.GetPreferredSize(Size.Empty);
-                    Place(l, x, ly, ps.Width, ps.Height);
-                    x += ps.Width + Draw.SI(18);
+                    Size preferred = link.GetPreferredSize(Size.Empty);
+                    Place(link, x, linkY, preferred.Width, preferred.Height);
+                    x += preferred.Width + Draw.SI(18);
                 }
                 int top = linkLocate.Bottom + Draw.SI(12);
-                int minList = Draw.SI(260);
 
                 if (innerW >= Draw.SI(560))
                 {
-                    int rw = Draw.SI(290), lw = innerW - gap - rw;
-                    int h1 = LayoutHostsAdd(rw);
-                    int h2 = LayoutHostsLock(rw);
-                    int listH = Math.Max(minList, Math.Max(area.Height - top - margin, h1 + gap + h2));
-                    Place(_hostsListCard, margin, top, lw, listH);
-                    LayoutHostsList(lw, listH);
-                    Place(_hostsAddCard, margin + lw + gap, top, rw, h1);
-                    Place(_hostsLockCard, margin + lw + gap, top + h1 + gap, rw, h2);
-                    hostsEditorTab.AutoScrollMinSize = new Size(0, top + Math.Max(minList, h1 + gap + h2) + margin);
+                    // List on the left; add + protection stacked on the right.
+                    // The list stretches to whichever column ends lower.
+                    int rightW = Draw.SI(290), leftW = innerW - gap - rightW;
+                    int addH = LayoutHostsAdd(rightW);
+                    int lockH = LayoutHostsLock(rightW);
+                    int sideH = addH + gap + lockH;
+                    int listH = Math.Max(minList, Math.Max(area.Height - top - margin, sideH));
+
+                    Place(_hostsListCard, margin, top, leftW, listH);
+                    LayoutHostsList(leftW, listH);
+                    Place(_hostsAddCard, margin + leftW + gap, top, rightW, addH);
+                    Place(_hostsLockCard, margin + leftW + gap, top + addH + gap, rightW, lockH);
+                    hostsEditorTab.AutoScrollMinSize =
+                        new Size(0, top + Math.Max(minList, sideH) + margin);
                 }
                 else
                 {
+                    // Narrow: form, protection, then the list gets the rest.
                     int y = top;
-                    int h1 = LayoutHostsAdd(innerW);
-                    Place(_hostsAddCard, margin, y, innerW, h1);
-                    y += h1 + gap;
-                    int h2 = LayoutHostsLock(innerW);
-                    Place(_hostsLockCard, margin, y, innerW, h2);
-                    y += h2 + gap;
+                    int addH = LayoutHostsAdd(innerW);
+                    Place(_hostsAddCard, margin, y, innerW, addH);
+                    y += addH + gap;
+
+                    int lockH = LayoutHostsLock(innerW);
+                    Place(_hostsLockCard, margin, y, innerW, lockH);
+                    y += lockH + gap;
+
                     int listH = Math.Max(minList, area.Height - y - margin);
                     Place(_hostsListCard, margin, y, innerW, listH);
                     LayoutHostsList(innerW, listH);
@@ -270,64 +320,76 @@ namespace AIO_PC_Doctor {
 
         void LayoutHostsList(int w, int h)
         {
-            int pad = Draw.SI(16), inner = w - pad * 2, y = pad;
-            int cw = Math.Min(TextWidth(_hostsCount) + Draw.SI(4), inner / 2);
-            Place(_hostsListCap, pad, y, inner - cw - Draw.SI(8), Draw.SI(24));
-            Place(_hostsCount, w - pad - cw, y + Draw.SI(4), cw, Draw.SI(20));
+            int pad = Draw.SI(16), inner = w - pad * 2, y = pad, bh = Draw.SI(32);
+
+            int countW = Math.Min(TextWidth(_hostsCount) + Draw.SI(4), inner / 2);
+            Place(_hostsListCap, pad, y, inner - countW - Draw.SI(8), Draw.SI(24));
+            Place(_hostsCount, w - pad - countW, y + Draw.SI(4), countW, Draw.SI(20));
             y += Draw.SI(32);
 
-            int bh = Draw.SI(32);
-            int rb = ButtonWidth(refreshHostsB, Draw.SI(96));
-            int sh = _hostsSearch.PreferredHeight;
-            Place(_hostsSearch, pad, y + (bh - sh) / 2, inner - rb - Draw.SI(8), sh);
-            Place(refreshHostsB, w - pad - rb, y, rb, bh);
+            int refreshW = ButtonWidth(refreshHostsB, Draw.SI(96));
+            int searchH = _hostsSearch.PreferredHeight;
+            Place(_hostsSearch, pad, y + (bh - searchH) / 2, inner - refreshW - Draw.SI(8), searchH);
+            Place(refreshHostsB, w - pad - refreshW, y, refreshW, bh);
             y += bh + Draw.SI(10);
 
+            // Rows fill the middle; delete actions are pinned to the footer.
             int footY = h - pad - bh;
             Place(listHostEntries, pad, y, inner, Math.Max(Draw.SI(80), footY - Draw.SI(10) - y));
 
-            int b1 = ButtonWidth(removeHostB, Draw.SI(96)), b2 = ButtonWidth(removeAllHostsB, Draw.SI(96));
-            Place(removeAllHostsB, w - pad - b2, footY, b2, bh);
-            Place(removeHostB, w - pad - b2 - Draw.SI(8) - b1, footY, b1, bh);
+            int removeW = ButtonWidth(removeHostB, Draw.SI(96));
+            int removeAllW = ButtonWidth(removeAllHostsB, Draw.SI(96));
+            Place(removeAllHostsB, w - pad - removeAllW, footY, removeAllW, bh);
+            Place(removeHostB, w - pad - removeAllW - Draw.SI(8) - removeW, footY, removeW, bh);
         }
 
         int LayoutHostsAdd(int w)
         {
             int pad = Draw.SI(16), inner = w - pad * 2, y = pad;
+
             Place(_hostsAddCap, pad, y, inner, Draw.SI(24));
             y += Draw.SI(34);
 
-            foreach (Control[] pair in new[] { new Control[] { lblIP, txtIP }, new Control[] { lblDomain, txtDomain } })
+            // Address and domain fields share one shape: caption over box.
+            Control[][] fields =
             {
-                Size ls = pair[0].GetPreferredSize(Size.Empty);
-                Place(pair[0], pad, y, inner, ls.Height);
-                y += ls.Height + Draw.SI(4);
-                Place(pair[1], pad, y, inner, pair[1].Height);
-                y += pair[1].Height + Draw.SI(12);
+                new Control[] { lblIP, txtIP },
+                new Control[] { lblDomain, txtDomain }
+            };
+            foreach (Control[] field in fields)
+            {
+                int captionH = field[0].GetPreferredSize(Size.Empty).Height;
+                Place(field[0], pad, y, inner, captionH);
+                y += captionH + Draw.SI(4);
+                Place(field[1], pad, y, inner, field[1].Height);
+                y += field[1].Height + Draw.SI(12);
             }
 
-            Size c1 = chkBlock.GetPreferredSize(Size.Empty), c2 = chkIncludeWww.GetPreferredSize(Size.Empty);
-            int ch = Math.Max(c1.Height, c2.Height);
-            if (c1.Width + Draw.SI(16) + c2.Width <= inner)
+            // The two options share a row only while both captions fit.
+            Size blockSize = chkBlock.GetPreferredSize(Size.Empty);
+            Size wwwSize = chkIncludeWww.GetPreferredSize(Size.Empty);
+            int checkH = Math.Max(blockSize.Height, wwwSize.Height);
+            if (blockSize.Width + Draw.SI(16) + wwwSize.Width <= inner)
             {
-                Place(chkBlock, pad, y, c1.Width, ch);
-                Place(chkIncludeWww, pad + c1.Width + Draw.SI(16), y, c2.Width, ch);
-                y += ch + Draw.SI(8);
+                Place(chkBlock, pad, y, blockSize.Width, checkH);
+                Place(chkIncludeWww, pad + blockSize.Width + Draw.SI(16), y, wwwSize.Width, checkH);
+                y += checkH + Draw.SI(8);
             }
             else
             {
-                Place(chkBlock, pad, y, inner, ch);
-                y += ch + Draw.SI(6);
-                Place(chkIncludeWww, pad, y, inner, ch);
-                y += ch + Draw.SI(8);
+                Place(chkBlock, pad, y, inner, checkH);
+                y += checkH + Draw.SI(6);
+                Place(chkIncludeWww, pad, y, inner, checkH);
+                y += checkH + Draw.SI(8);
             }
 
             if (_hostsError.Text.Length > 0)
             {
-                int eh = TextRenderer.MeasureText(_hostsError.Text, _hostsError.Font, new Size(inner, 0), TextFormatFlags.WordBreak).Height;
+                int errorH = TextRenderer.MeasureText(_hostsError.Text, _hostsError.Font,
+                    new Size(inner, 0), TextFormatFlags.WordBreak).Height;
                 _hostsError.Visible = true;
-                Place(_hostsError, pad, y, inner, eh);
-                y += eh + Draw.SI(8);
+                Place(_hostsError, pad, y, inner, errorH);
+                y += errorH + Draw.SI(8);
             }
             else
             {
@@ -343,20 +405,27 @@ namespace AIO_PC_Doctor {
         int LayoutHostsLock(int w)
         {
             int pad = Draw.SI(16), inner = w - pad * 2, y = pad;
+
+            int WrappedHeight(string text, Font font)
+            {
+                return TextRenderer.MeasureText(text, font,
+                    new Size(inner, 0), TextFormatFlags.WordBreak).Height;
+            }
+
             Place(_hostsLockCap, pad, y, inner, Draw.SI(24));
             y += Draw.SI(30);
 
-            int lh = TextRenderer.MeasureText(lblLock.Text, lblLock.Font, new Size(inner, 0), TextFormatFlags.WordBreak).Height;
-            Place(lblLock, pad, y, inner, lh);
-            y += lh + Draw.SI(10);
+            int noteH = WrappedHeight(lblLock.Text, lblLock.Font);
+            Place(lblLock, pad, y, inner, noteH);
+            y += noteH + Draw.SI(10);
 
-            Size cs = chkReadOnly.GetPreferredSize(Size.Empty);
-            Place(chkReadOnly, pad, y, Math.Min(cs.Width, inner), cs.Height);
-            y += cs.Height + Draw.SI(6);
+            Size checkSize = chkReadOnly.GetPreferredSize(Size.Empty);
+            Place(chkReadOnly, pad, y, Math.Min(checkSize.Width, inner), checkSize.Height);
+            y += checkSize.Height + Draw.SI(6);
 
-            int sh = TextRenderer.MeasureText(_hostsLockState.Text, _hostsLockState.Font, new Size(inner, 0), TextFormatFlags.WordBreak).Height;
-            Place(_hostsLockState, pad, y, inner, sh);
-            return y + sh + pad;
+            int stateH = WrappedHeight(_hostsLockState.Text, _hostsLockState.Font);
+            Place(_hostsLockState, pad, y, inner, stateH);
+            return y + stateH + pad;
         }
     }
 }

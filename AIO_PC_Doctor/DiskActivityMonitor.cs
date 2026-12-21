@@ -40,7 +40,7 @@ namespace AIO_PC_Doctor
         readonly Dictionary<string, ActivityEntry> _byKey =
             new Dictionary<string, ActivityEntry>(StringComparer.OrdinalIgnoreCase);
         readonly List<ActivityEntry> _entries = new List<ActivityEntry>();
-        readonly Timer _pump = new Timer { Interval = 250 };
+        readonly System.Windows.Forms.Timer _pump = new System.Windows.Forms.Timer { Interval = 250 };
 
         FileSystemWatcher _watcher;
         int _pending;

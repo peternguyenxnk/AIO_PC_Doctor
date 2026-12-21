@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.ComTypes;
 
 namespace AIO_PC_Doctor
 {
@@ -63,7 +62,7 @@ namespace AIO_PC_Doctor
         public struct RM_UNIQUE_PROCESS
         {
             public int dwProcessId;
-            public FILETIME ProcessStartTime;
+            public System.Runtime.InteropServices.ComTypes.FILETIME ProcessStartTime;
         }
 
         public enum RM_APP_TYPE

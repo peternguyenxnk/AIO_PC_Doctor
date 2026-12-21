@@ -4781,7 +4781,7 @@ namespace AIO_PC_Doctor {
                 _headerWhatsAppLink.ActiveLinkColor = ThemeManager.Current.Accent;
                 _headerWhatsAppLink.VisitedLinkColor = ThemeManager.Current.Accent;
             }
-            _topLangBox.BackColor = ThemeManager.Current.Card;
+            _topLangBox.BackColor = ThemeManager.Current.Layer1;
             _topLangBox.ForeColor = ThemeManager.Current.TextPrimary;
             PositionTopCornerControls();
             if (sidebarNav != null && !sidebarNav.IsDisposed) sidebarNav.Invalidate();

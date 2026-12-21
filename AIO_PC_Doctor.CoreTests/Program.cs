@@ -141,6 +141,9 @@ namespace AIO_PC_Doctor.CoreTests {
                 "CONTRIBUTING.md"), Encoding.UTF8);
             string mainForm = File.ReadAllText(Path.Combine(repo,
                 "AIO_PC_Doctor", "Forms", "MainForm.cs"), Encoding.UTF8);
+            string mainFormDesigner = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "Forms", "MainForm.Designer.cs"),
+                Encoding.UTF8);
 
             Match total = Regex.Match(inventory, @"\*\*(\d+) mục");
             True(total.Success, "inventory declares a feature total");
@@ -182,6 +185,12 @@ namespace AIO_PC_Doctor.CoreTests {
                 "per-app generated feed icon fallback");
             NotContains(mainForm, "PlaceholderAppIcon",
                 "generic feed icon for every app");
+            NotContains(mainFormDesigner, "_placeholderAppIcon",
+                "stale generic feed icon disposal");
+            Contains(mainForm, "ThemeManager.Current.Layer1",
+                "language dropdown card color token");
+            NotContains(mainForm, "ThemeManager.Current.Card",
+                "missing palette card token");
             Contains(mainForm, "_topLangBox", "top language dropdown");
             Contains(mainForm, "Constants.CHINESE", "Chinese language option");
             Contains(mainForm, "Width = Draw.SI(220)", "wide theme toggle");

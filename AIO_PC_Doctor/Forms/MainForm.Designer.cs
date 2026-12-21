@@ -58,11 +58,6 @@ namespace AIO_PC_Doctor
                     DisposeSoftwareIcons(_installedSoftware);
                     _installedSoftware.Clear();
                 }
-                if (_placeholderAppIcon != null)
-                {
-                    _placeholderAppIcon.Dispose();
-                    _placeholderAppIcon = null;
-                }
                 StartupIcons.DisposeCache();
             }
         }

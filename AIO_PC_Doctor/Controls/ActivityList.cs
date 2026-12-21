@@ -188,7 +188,7 @@ namespace AIO_PC_Doctor {
             internal int Right;
         }
 
-        Columns Layout()
+        Columns ComputeColumns()
         {
             Columns c;
             c.Path = Draw.SI(12);
@@ -209,7 +209,7 @@ namespace AIO_PC_Doctor {
         int HeadingAt(Point point)
         {
             if (point.Y < 0 || point.Y >= HeaderHeight) return -1;
-            Columns c = Layout();
+            Columns c = ComputeColumns();
             if (point.X >= c.Time) return (int)ActivitySort.LastSeen;
             if (point.X >= c.Count) return (int)ActivitySort.Count;
             if (point.X >= c.Kind) return (int)ActivitySort.Kind;
@@ -396,7 +396,7 @@ namespace AIO_PC_Doctor {
             Graphics g = e.Graphics;
             g.Clear(BackColor);
 
-            Columns columns = Layout();
+            Columns columns = ComputeColumns();
             if (_view.Count == 0) PaintEmpty(g, palette);
             PaintRows(g, palette, columns);
             PaintHeader(g, palette, columns);

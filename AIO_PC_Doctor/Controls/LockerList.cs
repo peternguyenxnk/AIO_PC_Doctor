@@ -153,7 +153,7 @@ namespace AIO_PC_Doctor {
             internal int Path;
         }
 
-        Columns Layout()
+        Columns ComputeColumns()
         {
             Columns c;
             c.Name = Draw.SI(40);
@@ -302,7 +302,7 @@ namespace AIO_PC_Doctor {
                 return;
             }
 
-            Columns columns = Layout();
+            Columns columns = ComputeColumns();
             PaintRows(g, palette, columns, e.ClipRectangle);
             PaintHeader(g, palette, columns);
         }

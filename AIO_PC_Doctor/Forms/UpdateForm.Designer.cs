@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
     partial class UpdateForm {
-        private IContainer components;
+        private IContainer components = null;
 
         protected override void Dispose(bool disposing) {
             if (disposing && components != null) components.Dispose();

@@ -25,7 +25,7 @@ namespace AIO_PC_Doctor {
             ((ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
 
-            pictureBox1.Image = global::Properties.Resources.logo;
+            pictureBox1.Image = global::AIO_PC_Doctor.Properties.Resources.logo;
             pictureBox1.Location = new Point(10, 10);
             pictureBox1.Margin = new Padding(2);
             pictureBox1.Name = "pictureBox1";

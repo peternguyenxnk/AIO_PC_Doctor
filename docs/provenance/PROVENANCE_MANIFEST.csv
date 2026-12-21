@@ -4,7 +4,7 @@ path,size_bytes,classification,phase,blob_sha
 .github/workflows/build.yml,7032,new173-keep,5 (dependency audit),b0592fd7781c935b775131de1903e731e6dc25e1
 .gitignore,5910,derivative-remaining,3 (core rewrite),2f70afea639cd416fdf90599fb2a83ace557eb79
 AIO_PC_Doctor.CoreTests/AIO_PC_Doctor.CoreTests.csproj,3487,new173-keep,5 (dependency audit),3684660ea4903389023360eb1a9d3483a8a9d455
-AIO_PC_Doctor.CoreTests/Program.cs,77052,unknown-remaining,2 (shell/navigation rewrite),dd1ec8a0c74cfab7d4cc9bb254e545c5a56093d9
+AIO_PC_Doctor.CoreTests/Program.cs,76904,unknown-remaining,2 (shell/navigation rewrite),11f57e04aee7aa3a7f9c034035a3a4e38ab31164
 AIO_PC_Doctor.CoreTests/README.md,950,unknown-remaining,3 (core rewrite),04b89a7c20ca918d6e3374857130e773e0fc997d
 AIO_PC_Doctor.sln,1501,new173-keep,5 (dependency audit),4468589b15f24d9d39bdd09f9008bb30870c4a25
 AIO_PC_Doctor/AIO_PC_Doctor.csproj,32915,new173-keep-after-decoupling,5 (dependency audit),61ee73f03f99ac8f55892872b8f09be073088ce4
@@ -263,7 +263,6 @@ AIO_PC_Doctor/Resources/Flags/turkey.png,1878,phase1-replaced/audited,"1 done, p
 AIO_PC_Doctor/Resources/Flags/ukraine.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",3ea1d32edd227c6f1c6cf47ad9fb35a5dc6dc9d0
 AIO_PC_Doctor/Resources/Flags/united-kingdom.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",e85980dc2abb70429bb52d3cf613d2fabee71910
 AIO_PC_Doctor/Resources/Flags/vietnam.png,1878,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",1a3e604e62446a9a93c47f44a4e559994eae12ca
-AIO_PC_Doctor/Resources/Fonts/Poppins-Regular.ttf,389,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",c7b986a0e76f332734fb6a33a1827a602015e381
 AIO_PC_Doctor/Resources/Scripts/AddOpenWithCMD.reg,976,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",96829fa5cce5284fe12f06a6eaa6a7bc029e8919
 AIO_PC_Doctor/Resources/Scripts/DesktopShortcuts.reg,4635,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",b769289a0ed47d0a323510b5cf78ddc80a199eb4
 AIO_PC_Doctor/Resources/Scripts/DisableClassicPhotoViewer.reg,1097,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",87cc4545c5f7ae09eae382ac5e7571363b8af535
@@ -383,8 +382,8 @@ docs/DESIGN_SYSTEM.md,13193,phase1-replaced/audited,"1 done, pending CI/VM/scree
 docs/FEED.md,1602,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",025b9c81c03c6c09451fc374d54ef64fae0c5b0a
 docs/LICENSE_AND_ATTRIBUTION.md,1291,added-after-baseline,audit on arrival,a5192a794c367b9eb6f2cd28b67118171146002d
 docs/PROVENANCE_PHASE1.csv,36809,added-after-baseline,audit on arrival,0f3cc44777d38db3537e966edda5bdab1517b495
-docs/PROVENANCE_PHASES2_6.md,9647,added-after-baseline,audit on arrival,6d9114d87753fa7f9b0d7a8d8a68f1f0e2d812f4
-docs/THIRD_PARTY_NOTICES.md,5646,added-after-baseline,audit on arrival,34e1eb9c679226ff2546b031d88d83cc67d15a5e
+docs/PROVENANCE_PHASES2_6.md,9589,added-after-baseline,audit on arrival,ac2a82f6c1519288ac37e5eda12f0e603a772375
+docs/THIRD_PARTY_NOTICES.md,5668,added-after-baseline,audit on arrival,4afe42261296598b11292d9cbae787be150c0270
 docs/YARA_BEST_PRACTICE.md,7380,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",102731c3a428edd845f6d676efa46ed98e63a723
 docs/cloud/alert.schema.json,994,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",d0ce2eaa44bdb0dbe6b822716409087a87cbb7ae
 docs/cloud/audit.schema.json,1210,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",ba96005fae37eccab14a8effde66aaf5dadb662c

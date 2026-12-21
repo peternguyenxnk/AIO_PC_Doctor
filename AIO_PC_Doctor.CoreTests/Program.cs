@@ -362,14 +362,12 @@ namespace AIO_PC_Doctor.CoreTests {
                          "derivative translation stays stub " + name);
             }
 
-            // The removed Poppins binary must not silently return; a
-            // placeholder of the recorded size is the only file allowed
-            // at that path until it is deleted.
+            // The removed Poppins binary and its Phase 1 placeholder
+            // must not silently return; the UI uses Segoe UI.
             string poppins = Path.Combine(repo, "AIO_PC_Doctor",
                 "Resources", "Fonts", "Poppins-Regular.ttf");
-            if (File.Exists(poppins))
-                Equal(389L, new FileInfo(poppins).Length,
-                      "Poppins placeholder only, no font binary");
+            True(!File.Exists(poppins),
+                 "Poppins placeholder deleted, no font binary");
 
             // Exact-upstream ratchet + manifest completeness.
             var exactShas = new HashSet<string>();

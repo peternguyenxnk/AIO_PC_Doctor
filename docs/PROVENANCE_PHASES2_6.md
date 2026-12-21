@@ -142,8 +142,7 @@ Blockers to the proprietary target license, in order:
    calling derivative helpers in the clean tree.
 5. Third-party closure: MIT/Microsoft notices for the 11 NuGet
    packages, ByteSize/ColorPicker resolution, UniKey GPL source
-   availability, Poppins placeholder deletion (see
-   `docs/THIRD_PARTY_NOTICES.md`).
+   availability (see `docs/THIRD_PARTY_NOTICES.md`).
 6. Independent final audit: blob/string/asset similarity scan
    against upstream, complete per-file provenance manifest, and a
    legal review. Only then may `LICENSE` change.
@@ -157,8 +156,8 @@ Blockers to the proprietary target license, in order:
 ## Honest progress estimate
 
 Phase 1 is about 90% done (replacements landed; CI, VM apply/undo,
-and screenshot approval still pending, plus the Newtonsoft DLL and
-Poppins placeholder cleanups). By files, 39.8% of the tree is
+and screenshot approval still pending, plus the Newtonsoft DLL
+cleanup). By files, 39.8% of the tree is
 provenance-cleared pending that verification, but only 14.5% by
 bytes, and the hardest work — shell and core rewrite — has not
 started. Overall clean-room programme: **about 35%**. Anyone quoting

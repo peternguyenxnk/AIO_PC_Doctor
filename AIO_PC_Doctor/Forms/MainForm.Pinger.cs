@@ -73,7 +73,7 @@ namespace AIO_PC_Doctor {
                 PingLine line = item as PingLine;
                 bool plain = line == null || line.Tone == LabelTone.Primary
                     || ThemeManager.Current == null;
-                return plain ? null : Tones.Of(line.Tone, ThemeManager.Current);
+                return plain ? (Color?)null : Tones.Of(line.Tone, ThemeManager.Current);
             };
             panel7.Visible = false;
             ResetPingStats();

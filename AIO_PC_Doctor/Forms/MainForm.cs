@@ -6328,7 +6328,8 @@ namespace AIO_PC_Doctor {
 
         internal static void SplitDnsByFamily(string[] all, out string[] v4, out string[] v6)
         {
-            var a = new List<string>(), b = new List<string>();
+            var a = new List<string>();
+            var b = new List<string>();
             foreach (string s in all ?? new string[0])
             {
                 IPAddress ip;

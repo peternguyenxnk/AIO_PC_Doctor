@@ -1,0 +1,17 @@
+Poppins font provenance note
+============================
+
+The repository previously contained AIO_PC_Doctor/Resources/Fonts/
+Poppins-Regular.ttf, carried over from the upstream project this codebase
+was split from. Poppins is a third-party typeface by the Poppins Project
+Authors, distributed under the SIL Open Font License 1.1.
+
+The font binary was removed in clean-room Phase 1 because it is not loaded
+by the application: it has no entry in AIO_PC_Doctor.csproj and no reference
+in FontHelper.cs, Theme/Typography.cs, ui-demo/styles.css, or
+scripts/package-release.ps1 (checked 2026-12-21). The UI font appearance is
+therefore unchanged (system Segoe UI family via Typography).
+
+If Poppins is ever reintroduced, it must be obtained from its official
+source, shipped with the full SIL OFL 1.1 license text and copyright notice,
+and recorded in the provenance inventory.

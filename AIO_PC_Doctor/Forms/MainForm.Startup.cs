@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Text;
@@ -152,7 +151,10 @@ namespace AIO_PC_Doctor {
         FluentLabel _appsLoadingText;
         BusyBar _appsBusy;
 
-        /// <summary>Downloads the online feed in the background, falling back to the embedded copy.</summary>
+        /// <summary>Downloads the online feed in the background, falling back to the embedded copy.
+        /// Icons are fetched individually from images/feed/ (the former feed.zip bundle was
+        /// retired in the clean-room asset replacement); a missing icon degrades to a
+        /// placeholder tile instead of failing the whole feed.</summary>
         void GetFeedAsync()
         {
             if (_appsLoading || _appsDownloading) return;
@@ -164,13 +166,38 @@ namespace AIO_PC_Doctor {
                 try
                 {
                     if (!Constants.ReleaseSourceVerified) return null;
+                    string feed;
                     using (WebClient client = new FeedWebClient { Encoding = Encoding.UTF8 })
                     {
                         client.Headers.Add("Cache-Control", "no-cache");
-                        byte[] images = client.DownloadData(_feedImages);
-                        string feed = client.DownloadString(_feedLink);
-                        return Tuple.Create(feed, images);
+                        feed = client.DownloadString(_feedLink);
                     }
+                    var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (System.Text.RegularExpressions.Match m in
+                        System.Text.RegularExpressions.Regex.Matches(feed, "\"Image\"\\s*:\\s*\"[^\"]*/([^\"/]+)\""))
+                    {
+                        names.Add(m.Groups[1].Value);
+                    }
+                    string baseUrl = _feedImages.EndsWith("feed.zip", StringComparison.OrdinalIgnoreCase)
+                        ? _feedImages.Substring(0, _feedImages.Length - "feed.zip".Length) + "feed/"
+                        : _feedImages;
+                    var images = new System.Collections.Concurrent.ConcurrentDictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+                    Parallel.ForEach(names, new ParallelOptions { MaxDegreeOfParallelism = 8 }, name =>
+                    {
+                        try
+                        {
+                            using (WebClient client = new FeedWebClient())
+                            {
+                                client.Headers.Add("Cache-Control", "no-cache");
+                                images[name] = client.DownloadData(baseUrl + Uri.EscapeDataString(name));
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            Logger.LogError("MainForm.GetFeedImage", name + ": " + ex.Message, string.Empty);
+                        }
+                    });
+                    return Tuple.Create(feed, new Dictionary<string, byte[]>(images, StringComparer.OrdinalIgnoreCase));
                 }
                 catch (Exception ex)
                 {
@@ -179,7 +206,7 @@ namespace AIO_PC_Doctor {
                 }
             }).ContinueWith(t =>
             {
-                Tuple<string, byte[]> online = t.Status == TaskStatus.RanToCompletion ? t.Result : null;
+                Tuple<string, Dictionary<string, byte[]>> online = t.Status == TaskStatus.RanToCompletion ? t.Result : null;
                 OnUi(() =>
                 {
                     try
@@ -194,16 +221,22 @@ namespace AIO_PC_Doctor {
             }, TaskScheduler.Default);
         }
 
-        void ApplyFeed(Tuple<string, byte[]> online)
+        // 1x1 muted BMP shown when a single feed icon cannot be downloaded.
+        static readonly byte[] PlaceholderFeedIconBmp = Convert.FromBase64String(
+            "Qk06AAAAAAAAADYAAAAoAAAAAQAAAAEAAAABABgAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAYFBYAA==");
+
+        void ApplyFeed(Tuple<string, Dictionary<string, byte[]>> online)
         {
             if (online != null)
             {
                 try
                 {
-                    using (ZipArchive zip = new ZipArchive(new MemoryStream(online.Item2)))
+                    PopulateFeed(online.Item1, name =>
                     {
-                        PopulateFeed(online.Item1, name => zip.Entries.First(ifn => ifn.Name == name).Open());
-                    }
+                        byte[] bytes;
+                        return new MemoryStream(
+                            online.Item2.TryGetValue(name, out bytes) ? bytes : PlaceholderFeedIconBmp);
+                    });
                     return;
                 }
                 catch (Exception ex)

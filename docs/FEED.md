@@ -1,31 +1,34 @@
 # Common Apps catalog format
 
-`feed.json` describes applications shown in Common Apps. Entries must use
-official publisher download pages or official direct-download URLs. Do not add
-repacked installers, unofficial mirrors, or icons copied without permission.
+`feed.json` lists the applications shown in Common Apps. Each entry points
+at an installer published by the application's own publisher. Do not add
+repacked installers, unofficial mirrors, referral links, or icons copied
+without permission.
 
 ## Entry fields
 
-- `Title`: official application name.
-- `Link`: 32-bit download URL, or the only available download URL.
-- `Link64`: 64-bit download URL when available.
-- `Tag`: stable identifier beginning with `c`, without spaces.
-- `Image`: application icon file or URL accepted by the catalog loader.
-- `Group`: one of `SystemTools`, `Internet`, `Coding`, or `GraphicsSound`.
+- `Title`: official application name. A community build must say so in
+  the title (for example, "Chromium (Hibbiki build)").
+- `Link`: 32-bit installer URL, or the only available installer URL.
+- `Link64`: 64-bit installer URL when available.
+- `Tag`: stable identifier beginning with `c`, without spaces. Tags are
+  control names in the UI; do not rename an existing tag.
+- `Image`: icon URL. Only the file name is used; it must match a file in
+  `images/feed/` (and in `images/feed.zip` for the online feed).
+- `Group`: one of `SystemTools`, `Internet`, `Coding`, or
+  `GraphicsSound`. Entries with any other group are not shown.
 
-## Example
+## Rules for download URLs
 
-```json
-{
-  "Title": "Example App",
-  "Link": "https://publisher.example/download/x86",
-  "Link64": "https://publisher.example/download/x64",
-  "Tag": "cExampleApp",
-  "Image": "example-app.png",
-  "Group": "SystemTools"
-}
-```
+- HTTPS only. The downloader refuses plain HTTP.
+- The URL must return the installer file itself (`.exe` or `.msi`), not
+  an HTML download page: the app saves the response as the installer.
+- Prefer a publisher URL that always serves the current release. When a
+  version is pinned in the URL, update it when the publisher ships a new
+  release and remove the old pin.
+- No version or checksum fields exist in this format; do not add fields
+  the loader does not read.
 
 Icons should be original, publisher-provided under a clear license, or a
-simple generated initial mark. Keep the existing file name, dimensions, and
-layout when replacing an icon during clean-room phase 1.
+simple generated initial mark. Keep the existing file name, dimensions,
+and layout when replacing an icon.

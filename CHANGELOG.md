@@ -1,5 +1,15 @@
 # Change log
 
+## Clean-room phase 1: assets, catalog, translations — 2026-12-21
+
+- Redrew flag and logo artwork and replaced feed icons with original
+  initial-letter tiles; removed the unused bundled font binary.
+- Rewrote the application feed catalog against publisher locations and
+  completed the portable-apps manifest to match the UI catalog.
+- Kept English, Vietnamese and Simplified Chinese translations with
+  restored key/placeholder parity; removed derivative translations from
+  selection. Feature total remains 152; UI/design unchanged.
+
 ## Feature inventory parity — 2026-12-21
 
 - Reconciled code and UI feature totals at **152 entries in 12 groups**

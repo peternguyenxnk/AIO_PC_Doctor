@@ -1,34 +1,34 @@
 path,classification,phase1_action,status
-AIO_PC_Doctor/AIO_PC_Doctor.ico,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/brazil.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/bulgaria.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/china.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/croatia.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/czech.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/dutch.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/egypt.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/france.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/germany.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/greece.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/hungary.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/indonesia.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/iran.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/italy.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/japan.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/korea.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/kurdish.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/nepal.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/pakistan.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/poland.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/romania.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/russia.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/spain.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/taiwan.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/turkey.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/ukraine.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/united-kingdom.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Flags/vietnam.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/Fonts/Poppins-Regular.ttf,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
+AIO_PC_Doctor/AIO_PC_Doctor.ico,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/brazil.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/bulgaria.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/china.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/croatia.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/czech.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/dutch.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/egypt.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/france.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/germany.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/greece.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/hungary.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/indonesia.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/iran.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/italy.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/japan.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/korea.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/kurdish.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/nepal.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/pakistan.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/poland.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/romania.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/russia.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/spain.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/taiwan.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/turkey.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/ukraine.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/united-kingdom.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Flags/vietnam.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Fonts/Poppins-Regular.ttf,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 AIO_PC_Doctor/Resources/Scripts/AddOpenWithCMD.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
 AIO_PC_Doctor/Resources/Scripts/DesktopShortcuts.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
 AIO_PC_Doctor/Resources/Scripts/DisableClassicPhotoViewer.reg,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
@@ -51,152 +51,161 @@ AIO_PC_Doctor/Resources/Scripts/SystemShortcuts.reg,Upstream exact (unchanged),r
 AIO_PC_Doctor/Resources/Scripts/SystemTools.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
 AIO_PC_Doctor/Resources/Scripts/WindowsApps.reg,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
 AIO_PC_Doctor/Resources/Scripts/hosts,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/AR.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/BG.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/CN.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/CZ.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/DE.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/EL.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/EN.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/ES.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/FA.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/FR.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/HR.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/HU.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/ID.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/IT.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/JA.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/KO.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/KU.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/NE.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/NL.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/PL.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/PT.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/RO.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/RU.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/TR.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/TW.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/UA.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/UR.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-AIO_PC_Doctor/Resources/i18n/VN.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
+AIO_PC_Doctor/Resources/i18n/AR.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/BG.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/CN.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/CZ.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/DE.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/EL.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/EN.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/ES.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/FA.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/FR.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/HR.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/HU.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/ID.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/IT.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/JA.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/KO.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/KU.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/NE.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/NL.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/PL.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/PT.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/RO.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/RU.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/TR.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/TW.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/UA.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/UR.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/i18n/VN.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 FAQ.md,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
 docs/AUTOMATION.md,Unknown/derivative check: same basename elsewhere,replace independently; preserve UI/feature contract,pending
 docs/CONFS.md,Unknown/derivative check: same basename elsewhere,replace independently; preserve UI/feature contract,pending
 docs/DASHBOARD.md,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
 docs/DESIGN_SYSTEM.md,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
-docs/FEED.md,Unknown/derivative check: same basename elsewhere,replace independently; preserve UI/feature contract,pending
+docs/FEED.md,Unknown/derivative check: same basename elsewhere,replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 docs/YARA_BEST_PRACTICE.md,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
 docs/cloud/alert.schema.json,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
 docs/cloud/audit.schema.json,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
 docs/cloud/fleet-inventory.schema.json,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
 docs/cloud/script-package-manifest.schema.json,"New vs upstream: presumptive Peter-side, audit required",replace independently; preserve UI/feature contract,pending
-feed.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-images/feed.zip,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-images/feed/7zip.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/adobereader.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/androidstudio.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/antiexploit.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/anydesk.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/atom.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/audacity.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/balena.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/bittorrent.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/blender.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/blizzard.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/brave.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/bsplayer.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/bulkcrapuninstaller.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/chrome.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/chromium.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/ddu.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/deluge.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/directx.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/discord.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/dropbox.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/eclipse.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/edge.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/epic.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/evernote.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/everything.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/filezilla.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/firefox.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/flux.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/foobar.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/foxit.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/freetube.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/gimp.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/github.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/gyazo.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/iobitdefrag.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/iobitdrivers.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/iobituninstall.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/iobitupdater.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/irfanview.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/itunes.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/java.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/klite.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/libreoffice.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/lightshot.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/malwarebytes.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/maxthon.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/mega.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/motrix.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/mp3tag.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/netfw.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/nodejs.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/notepadpp.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/obs.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/onedrive.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/openshell.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/opera.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/origin.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/peazip.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/photofiltre.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/postman.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/potplayer.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/putty.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/python.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/qbittorrent.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/qview.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/revo.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/rufus.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/rustdesk.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/session.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/sharex.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/signal.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/skype.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/spotify.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/steam.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/sublimemerge.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/sublimetext.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/sumatrapdf.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/tcpoptimizer.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/teams.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/teamviewer.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/telegram.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/thunderbird.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/tor.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/uplay.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/utorrent.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/uui.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/viber.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/viper.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/virtualbox.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/visualcpp.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/visualstudio.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/vivaldi.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/vlc.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/vscode.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/vscodium.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/winamp.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/wincdemu.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/winrar.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/winscp.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/wireshark.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/xampp.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-images/feed/zoom.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,pending
-templates/template-windows10.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-templates/template-windows11.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-templates/template-windows7.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
-templates/template-windows8.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
+feed.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed.zip,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/7zip.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/adobereader.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/androidstudio.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/antiexploit.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/anydesk.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/atom.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/audacity.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/balena.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/bittorrent.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/blender.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/blizzard.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/brave.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/bsplayer.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/bulkcrapuninstaller.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/chrome.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/chromium.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/ddu.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/deluge.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/directx.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/discord.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/dropbox.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/eclipse.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/edge.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/epic.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/evernote.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/everything.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/filezilla.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/firefox.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/flux.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/foobar.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/foxit.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/freetube.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/gimp.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/github.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/gyazo.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/iobitdefrag.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/iobitdrivers.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/iobituninstall.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/iobitupdater.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/irfanview.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/itunes.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/java.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/klite.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/libreoffice.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/lightshot.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/malwarebytes.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/maxthon.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/mega.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/motrix.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/mp3tag.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/netfw.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/nodejs.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/notepadpp.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/obs.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/onedrive.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/openshell.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/opera.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/origin.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/peazip.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/photofiltre.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/postman.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/potplayer.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/putty.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/python.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/qbittorrent.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/qview.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/revo.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/rufus.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/rustdesk.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/session.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/sharex.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/signal.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/skype.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/spotify.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/steam.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/sublimemerge.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/sublimetext.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/sumatrapdf.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/tcpoptimizer.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/teams.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/teamviewer.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/telegram.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/thunderbird.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/tor.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/uplay.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/utorrent.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/uui.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/viber.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/viper.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/virtualbox.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/visualcpp.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/visualstudio.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/vivaldi.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/vlc.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/vscode.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/vscodium.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/winamp.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/wincdemu.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/winrar.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/winscp.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/wireshark.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/xampp.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+images/feed/zoom.png,Upstream exact (unchanged),replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+templates/template-windows10.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+templates/template-windows11.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+templates/template-windows7.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+templates/template-windows8.json,"Derivative: same path, modified",replace independently; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
 version.txt,"Derivative: same path, modified",replace independently; preserve UI/feature contract,pending
+.gitattributes,Phase 1 replacement/support file,added or rewritten 2026-12-21; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Forms/FirstRunForm.cs,Phase 1 replacement/support file,added or rewritten 2026-12-21; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Forms/MainForm.Startup.cs,Phase 1 replacement/support file,added or rewritten 2026-12-21; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Forms/MainForm.cs,Phase 1 replacement/support file,added or rewritten 2026-12-21; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/OptionsHelper.cs,Phase 1 replacement/support file,added or rewritten 2026-12-21; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+AIO_PC_Doctor/Resources/Assets/logo.png,Phase 1 replacement/support file,added or rewritten 2026-12-21; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+LICENSES/POPPINS-NOTICE.txt,Phase 1 replacement/support file,added or rewritten 2026-12-21; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+portable_apps/manifest.json,Phase 1 replacement/support file,added or rewritten 2026-12-21; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval
+scripts/generate_cleanroom_assets.py,Phase 1 replacement/support file,added or rewritten 2026-12-21; preserve UI/feature contract,replaced 2026-12-21; pending CI and screenshot approval

@@ -48,6 +48,23 @@ in 12 groups. PDF Tools entries and stale text were removed from inventory,
 demo data, README and localization; Wi-Fi Optimizer entry 078 now describes
 its current sub-tabs. About fallback mappings cover system history, network
 monitor and alerts/audit. The after-every-edit parity rule, PR checklist and
-CoreTests gate now guard against silently lost features. Assets, flags,
-fonts, feed catalog and the 28 translation files remain the next phase-1
-batch; the project is not yet clean and GPL-3.0 attribution remains required.
+CoreTests gate now guard against silently lost features. Assets, flags, fonts, feed catalog and the 28 translation files were the
+next phase-1 batch (see below); the project is not yet clean and GPL-3.0
+attribution remains required.
+
+## Progress note — 2026-12-21 (assets, catalog, translations)
+
+Replaced in one batch, preserving UI/layout and the 152-feature parity
+total: 28 flag images and the logo redrawn programmatically at the same
+display sizes; 103 feed icons replaced with original initial-letter tiles
+(no third-party logos); `images/feed.zip` replaced by a text manifest and
+the loader now fetches per-icon files with placeholder fallback; the
+unused Poppins binary removed (UI typography already uses Segoe UI) with a
+notice in `LICENSES/`; feed catalog rewritten against publisher download
+locations (98 entries, schema unchanged) and portable-apps manifest
+completed to match the UI catalog; 25 derivative translation files emptied
+and removed from selection, EN/VI/zh-Hans kept with rewritten long strings,
+key/placeholder parity restored (696 keys each) and EN fallback merging.
+Registry/batch/hosts script payloads remain pending (batch 4, VM apply/undo
+verification). CI and real-app screenshot approval are still required
+before merge; GPL-3.0 attribution remains required.

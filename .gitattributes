@@ -61,3 +61,10 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# Clean-room Phase 1: these .png paths contain 24bpp BMP data whose bytes are
+# all < 128 (UTF-8-safe text push). Treat as binary so Git never applies
+# line-ending conversion to pixel data.
+AIO_PC_Doctor/Resources/Flags/*.png binary
+AIO_PC_Doctor/Resources/Assets/logo.png binary
+images/feed/*.png binary

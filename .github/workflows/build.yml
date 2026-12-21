@@ -20,8 +20,8 @@ concurrency:
 
 jobs:
   build:
-    # windows-latest is required: VS2026/MSBuild 18 resolves the PdfSharp
-    # net462 references; windows-2022 (VS2022/MSBuild 17) failed CI run #106.
+    # windows-latest provides the current Visual Studio/MSBuild toolchain
+    # used to build the net462 solution.
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -103,24 +103,8 @@ jobs:
         shell: pwsh
         run: |
           $version = '${{ steps.version.outputs.VERSION }}'
-          # All 18 PDF DLLs staged by package-release.ps1 (PDFsharp-GDI
-          # 6.2.4 + dependency closure); keep in sync with that script.
-          $pdfDlls = @(
-            'PdfSharp-gdi.dll', 'PdfSharp.Shared.dll', 'PdfSharp.System.dll',
-            'PdfSharp.Cryptography.dll', 'PdfSharp.BarCodes-gdi.dll',
-            'PdfSharp.Charting-gdi.dll', 'PdfSharp.Quality-gdi.dll',
-            'PdfSharp.Snippets-gdi.dll', 'PdfSharp.WPFonts.dll',
-            'Microsoft.Extensions.Logging.Abstractions.dll',
-            'Microsoft.Extensions.DependencyInjection.Abstractions.dll',
-            'Microsoft.Bcl.AsyncInterfaces.dll',
-            'System.Threading.Tasks.Extensions.dll',
-            'System.Runtime.CompilerServices.Unsafe.dll',
-            'System.Buffers.dll', 'System.Memory.dll',
-            'System.Numerics.Vectors.dll',
-            'System.Security.Cryptography.Pkcs.dll'
-          )
-          $requiredCommon = @(
-            "AIO_PC_Doctor_$version.exe",
+        $requiredCommon = @(
+        "AIO_PC_Doctor_$version.exe",
             "AIO_PC_Doctor_$version.exe.config",
             'Microsoft.Web.WebView2.Core.dll',
             'Microsoft.Web.WebView2.WinForms.dll',
@@ -133,9 +117,8 @@ jobs:
             'rules/helpdesk_template.yar',
             'rules/windows_baseline.yar',
             'LICENSES/YARA-COPYING.txt',
-            'LICENSES/PDFSHARP-MIT.txt',
             'SHA256SUMS.txt'
-          ) + $pdfDlls
+          )
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           function Test-ZipContents {
             param([string] $ZipPath, [string[]] $Required, [string] $Label)

@@ -112,7 +112,7 @@ with dry-run preview, and baseline drift comparison. Full traceability:
 | Network | Toolbox, monitor, hosts | Adapters, DNS, Wi-Fi, LAN scan, traceroute, ports, Wake-on-LAN, HOSTS backup/edit | Available; resets and edits confirm first |
 | Hardware | Inventory, diagnostics, tests | Spec cards, SMART/disk health, keyboard/display/speaker/mic/webcam/mouse tests | Available; unavailable sensors stay `N/A` |
 | Utilities | Files & documents | Cleanup, file compression, hash/duplicates, copy queue, ISO, hex, USB history | Available; originals are never overwritten silently |
-| Reports | Audit evidence | Offline HTML report, asset inventory, diagnostic bundle, snapshot diff, redaction, SHA-256 | Available; mapping aid, not ISO certification |
+| Reports | Audit evidence | Offline HTML report, asset inventory, diagnostic bundle, snapshot diff, redaction (IPs, usernames, Wi-Fi, serials, webhooks/tokens, emails), SHA-256 | Available; mapping aid, not ISO certification |
 | Cloud | Local readiness only | Readiness checks and payload schemas | ⚪ Not deployed — no server, fleet control or remote push |
 | Settings | App configuration | Language, theme, behavior, settings export/import without secrets | Available |
 

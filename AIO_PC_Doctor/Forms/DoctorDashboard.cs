@@ -51,6 +51,8 @@ namespace AIO_PC_Doctor
             try
             {
                 var web = new WebView2 { Dock = DockStyle.Fill, Visible = false };
+                // No white flash before the dashboard HTML paints (dark theme).
+                web.DefaultBackgroundColor = ThemeManager.Current.WindowBg;
                 doctorView = web;
                 Controls.Add(web);
                 var env = await CoreWebView2Environment.CreateAsync(null,

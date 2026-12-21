@@ -1,5 +1,25 @@
 # Change log
 
+## Unreleased (local, not pushed): report redaction hardening
+
+- Report redaction now also masks delivery-channel webhook URLs
+  (Teams/Slack/Discord/Telegram bot), bearer tokens and labeled
+  secret assignments, plus email addresses/UPNs and UNC paths,
+  all on by default under the existing privacy toggles
+  (`maskSecrets` is a new default-on setting; older settings files
+  keep the safe default). Feature total unchanged: **152 entries
+  in 12 groups** plus 3 shared Ctrl+K pages. Two CoreTests added;
+  CI and Windows VM verification still pending. A MaskSecrets
+  checkbox now sits beside the other redaction toggles in
+  Privacy & Secrets (all five labels localized EN/VI/zh-Hans),
+  and the About text describes the new masking in all three
+  languages. Also in this local batch: Playbooks toolbar/banner
+  overlap fix (shared PanelUi Header/Toolbar), Registry Fix
+  screen rebuild on the shared design system with localized
+  strings, and the Overview WebView2 background now follows the
+  theme (no white flash in dark mode). Feature total unchanged:
+  **152 entries in 12 groups** plus 3 shared Ctrl+K pages.
+
 
 ## Clean-room Batch E: MainForm, helpers and review — 2026-12-21
 

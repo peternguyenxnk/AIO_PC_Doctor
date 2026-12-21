@@ -55,6 +55,8 @@ namespace AIO_PC_Doctor.CoreTests {
                 Run("ReportRedactionHelper masks usernames and paths", TestRedactUsernames);
                 Run("ReportRedactionHelper toggles and defaults", TestRedactToggles);
                 Run("ReportRedactionHelper leaves plain text alone", TestRedactPlainText);
+                Run("ReportRedactionHelper masks webhooks and tokens", TestRedactSecrets);
+                Run("ReportRedactionHelper masks emails and UNC paths", TestRedactEmailsAndUnc);
                 Run("TinyToolsHelper activation channel and masking", TestActivationParsing);
                 Run("TinyToolsHelper hex page formatting", TestHexFormatting);
                 Run("TinyToolsHelper offset and pattern parsing", TestHexParsing);
@@ -1058,6 +1060,7 @@ namespace AIO_PC_Doctor.CoreTests {
             True(defaults.MaskUsernames, "username masking on by default");
             True(defaults.MaskWifi, "Wi-Fi masking on by default");
             True(defaults.MaskSerials, "serial masking on by default");
+            True(defaults.MaskSecrets, "webhook/token masking on by default");
             Contains(defaults.Describe(), "IPs masked", "describe defaults");
 
             ReportRedactionOptions ipShown = new ReportRedactionOptions
@@ -1073,7 +1076,8 @@ namespace AIO_PC_Doctor.CoreTests {
                 MaskIpAddresses = false,
                 MaskUsernames = false,
                 MaskWifi = false,
-                MaskSerials = false
+                MaskSerials = false,
+                MaskSecrets = false
             };
             string original = "Server 192.168.10.25 SSID: HomeNet5G";
             Equal(original, ReportRedactionHelper.Redact(original, allOff),
@@ -1205,6 +1209,48 @@ namespace AIO_PC_Doctor.CoreTests {
             string original = "Build finished with 3 warnings in 12 seconds.";
             Equal(original, RedactAll(original),
                 "non-sensitive text unchanged");
+        }
+
+        static void TestRedactSecrets()
+        {
+            string text =
+                "Teams https://outlook.office.com/webhook/abc/IncomingWebhook/123/456 " +
+                "Slack https://hooks.slack.com/services/T000/B000/xxxx " +
+                "Discord https://discord.com/api/webhooks/123456/abcdef " +
+                "Telegram https://api.telegram.org/bot123456:ABC-def/sendMessage";
+            string redacted = RedactAll(text);
+            NotContains(redacted, "outlook.office.com/webhook", "Teams webhook masked");
+            NotContains(redacted, "hooks.slack.com", "Slack webhook masked");
+            NotContains(redacted, "discord.com/api/webhooks", "Discord webhook masked");
+            NotContains(redacted, "bot123456", "Telegram bot token masked");
+            Contains(redacted, "[webhook redacted]", "webhook placeholder present");
+
+            string labeled = RedactAll("api_key = sample-value-123");
+            NotContains(labeled, "sample-value-123", "labeled secret masked");
+            Contains(labeled, "[secret redacted]", "secret placeholder present");
+
+            // Public links are not credentials and must survive.
+            string link = "Source https://github.com/example/AIO_PC_Doctor";
+            Equal(link, RedactAll(link), "public link unchanged");
+
+            ReportRedactionOptions shown = new ReportRedactionOptions
+            {
+                MaskSecrets = false
+            };
+            Contains(ReportRedactionHelper.Redact(text, shown),
+                "hooks.slack.com", "webhook shown when toggle off");
+            Contains(shown.Describe(), "webhooks/tokens shown",
+                "describe secrets toggle off");
+        }
+
+        static void TestRedactEmailsAndUnc()
+        {
+            string redacted = RedactAll(
+                "Owner alice.nguyen@contoso.com share \\\\FILESERVER01\\DeptShare\\report.html");
+            NotContains(redacted, "alice.nguyen@contoso.com", "email masked");
+            Contains(redacted, "[email redacted]", "email placeholder present");
+            NotContains(redacted, "FILESERVER01", "UNC server masked");
+            Contains(redacted, "[path redacted]", "UNC placeholder present");
         }
 
         static InstalledSoftware SampleSoftware()

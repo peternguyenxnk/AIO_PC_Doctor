@@ -2130,6 +2130,7 @@ Mỗi dòng tính một màn hình nghiệp vụ hoặc một kịch bản có q
 - Xuất báo cáo nhanh · [313](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L313)
 - Xuất CMDB · [314](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L314)
 - Send Audit Report · [339](../AIO_PC_Doctor/Controls/ApplicationConfigPanel.cs#L339)
+- Che webhook/token, email/UPN và đường dẫn UNC trong báo cáo (mặc định bật) · [ReportRedactionHelper.cs](../AIO_PC_Doctor/ReportRedactionHelper.cs)
 
 ### 130 · Kênh gửi Teams
 

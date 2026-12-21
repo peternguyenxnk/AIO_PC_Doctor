@@ -1,5 +1,15 @@
 # Change log
 
+## Feature inventory parity — 2026-12-21
+
+- Reconciled code and UI feature totals at **152 entries in 12 groups**
+  (Cleanup & Utilities: 19) after PDF Tools removal; renumbered the
+  inventory and demo source data and updated Wi-Fi Optimizer entry 078.
+- Mapped About content for system history, network monitor and alerts/audit
+  fallback workspaces; removed stale PDF Tools text.
+- Added the required after-every-edit feature-parity rule, PR checklist and
+  CoreTests CI gate. Current UI/design and feature behaviour are unchanged.
+
 ## Wi-Fi Optimizer (read-only) in Wi-Fi Analyzer
 
 - Added `WifiOptimizerHelper` and upgraded `WifiAnalyzerPanel` (`Controls/WifiOptimizerPanel.cs`) with 4 KPI summary cards and 6 tabs (`About` first on the left, `Overview` default, `Metrics`, `Environment`, `Channels`, `Coverage`).

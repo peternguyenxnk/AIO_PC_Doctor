@@ -6,6 +6,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace AIO_PC_Doctor.CoreTests {
@@ -76,6 +77,7 @@ namespace AIO_PC_Doctor.CoreTests {
                 Run("UI Variant A short tab names, no ellipsis", TestUiShortTabs);
                 Run("UI compact banner description not red", TestUiBanner);
                 Run("Startup MoonTabs resize no feedback loop", TestMoonTabsResizeStable);
+                Run("Feature inventory code/UI parity totals", TestFeatureInventoryParity);
             }
             finally
             {
@@ -102,6 +104,78 @@ namespace AIO_PC_Doctor.CoreTests {
                 Console.WriteLine("[FAIL] " + name + ": " +
                                   ex.GetType().Name + ": " + ex.Message);
             }
+        }
+
+
+        static string FindRepoRoot()
+        {
+            string[] starts = { Directory.GetCurrentDirectory(),
+                AppDomain.CurrentDomain.BaseDirectory };
+            foreach (string start in starts)
+            {
+                DirectoryInfo dir = new DirectoryInfo(start);
+                while (dir != null)
+                {
+                    if (File.Exists(Path.Combine(dir.FullName,
+                            "ui-demo", "inventory.md")) &&
+                        File.Exists(Path.Combine(dir.FullName, "README.md")))
+                        return dir.FullName;
+                    dir = dir.Parent;
+                }
+            }
+            throw new Exception("Repository root with ui-demo/inventory.md not found");
+        }
+
+        static void TestFeatureInventoryParity()
+        {
+            string repo = FindRepoRoot();
+            string inventory = File.ReadAllText(Path.Combine(repo,
+                "ui-demo", "inventory.md"), Encoding.UTF8);
+            string sourceData = File.ReadAllText(Path.Combine(repo,
+                "ui-demo", "source-data.js"), Encoding.UTF8);
+            string readme = File.ReadAllText(Path.Combine(repo,
+                "README.md"), Encoding.UTF8);
+            string about = File.ReadAllText(Path.Combine(repo,
+                "AIO_PC_Doctor", "AboutContent.cs"), Encoding.UTF8);
+            string contributing = File.ReadAllText(Path.Combine(repo,
+                "CONTRIBUTING.md"), Encoding.UTF8);
+
+            Match total = Regex.Match(inventory, @"\*\*(\d+) mục");
+            True(total.Success, "inventory declares a feature total");
+            int expected = int.Parse(total.Groups[1].Value);
+            Equal(152, expected, "reconciled feature total");
+
+            MatchCollection headings = Regex.Matches(inventory,
+                @"(?m)^### (\d{3}) ·");
+            Equal(expected, headings.Count, "numbered inventory entries");
+            for (int i = 0; i < headings.Count; i++)
+                Equal(i + 1, int.Parse(headings[i].Groups[1].Value),
+                    "inventory entry sequence " + (i + 1));
+
+            int groupTotal = 0;
+            foreach (Match group in Regex.Matches(inventory,
+                         @"(?m)^## .* · (\d+)$"))
+                groupTotal += int.Parse(group.Groups[1].Value);
+            Equal(expected, groupTotal, "inventory group totals");
+
+            MatchCollection ids = Regex.Matches(sourceData,
+                @"""id"": ""(\d{3})""");
+            Equal(expected, ids.Count, "source-data feature entries");
+            for (int i = 0; i < ids.Count; i++)
+                Equal(i + 1, int.Parse(ids[i].Groups[1].Value),
+                    "source-data entry sequence " + (i + 1));
+
+            Contains(readme, "152 entries", "README feature total");
+            NotContains(readme, "154 entries", "README stale feature total");
+            NotContains(inventory, "PdfToolsPanel", "removed PDF inventory");
+            NotContains(inventory, "PdfVisualForm", "removed PDF editor inventory");
+            NotContains(sourceData, "PdfToolsPanel", "removed PDF source-data");
+            Contains(inventory, "078 · Wi-Fi Optimizer", "Wi-Fi inventory entry");
+            Contains(about, "\"dashboardTab\"", "history About mapping");
+            Contains(about, "\"networkMonitorTab\"", "monitor About mapping");
+            Contains(about, "\"alertsAuditTab\"", "alerts About mapping");
+            Contains(contributing, "Feature inventory parity",
+                "contributing parity rule");
         }
 
         // ------------------------------------------------------ assertions

@@ -40,3 +40,14 @@ product experience.
 No batch may claim the project is clean or change the project license. That
 decision belongs to the final provenance audit after the application shell,
 core logic, translations, text, and assets have all been replaced.
+
+## Progress note — 2026-12-21
+
+Feature parity audit completed: code and UI totals reconciled at 152 entries
+in 12 groups. PDF Tools entries and stale text were removed from inventory,
+demo data, README and localization; Wi-Fi Optimizer entry 078 now describes
+its current sub-tabs. About fallback mappings cover system history, network
+monitor and alerts/audit. The after-every-edit parity rule, PR checklist and
+CoreTests gate now guard against silently lost features. Assets, flags,
+fonts, feed catalog and the 28 translation files remain the next phase-1
+batch; the project is not yet clean and GPL-3.0 attribution remains required.

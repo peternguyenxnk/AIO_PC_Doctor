@@ -19,7 +19,7 @@
 <p align="center">
   <a href="#-highlights">Highlights</a> ·
   <a href="#-dashboard">Dashboard</a> ·
-  <a href="#-12-feature-groups--154-entries">Feature Groups</a> ·
+  <a href="#-12-feature-groups--152-entries">Feature Groups</a> ·
   <a href="#-feature-table">Features</a> ·
   <a href="#-safety-by-design">Safety</a> ·
   <a href="#-build--run">Build</a> ·
@@ -41,7 +41,7 @@
 | | Capability | What it gives you |
 |---|---|---|
 | 🩺 | **WebView2 health dashboard** | Live machine-health overview with score detail, CPU/RAM/disk/battery/driver cards and charts. C# collects real Windows data; the dashboard only renders it. Missing sensors stay `N/A`, never invented. |
-| 🧭 | **154 entries · 12 groups** | A complete screen and workflow inventory, traced to source in [ui-demo/inventory.md](ui-demo/inventory.md), plus three shared Ctrl+K shortcuts. |
+| 🧭 | **152 entries · 12 groups** | A complete screen and workflow inventory, traced to source in [ui-demo/inventory.md](ui-demo/inventory.md), plus three shared Ctrl+K shortcuts. |
 | 🛠️ | **18 guided IT playbooks** | Step-by-step help for lost internet, printer, Outlook, Teams, slow PC, full disk, Windows Update, Wi-Fi, domain, BSOD, suspected malware, VPN/RDP, high CPU/RAM and drivers — read-only checks first, confirmed changes after. |
 | 🛡️ | **Hardening & policy** | Windows tweaks read from real state, CIS Benchmark scoring subset, execution control, browser/account posture, BitLocker status and certificate expiry. |
 | 🔎 | **YARA & secure erase** | Bundled YARA triage with honest verdicts and manual quarantine; NIST SP 800-88 aligned secure-erase records. A match never auto-deletes a file. |
@@ -66,17 +66,17 @@ The overview is the pilot's centerpiece:
   and host objects are blocked, and the native overview remains available as fallback.
   Press **F8** in the native window to reopen the dashboard.
 - **Tools stay native.** Every existing tool keeps running in its native panel; the
-  dashboard is an overview and launcher, not a rewrite of 154 workflows.
+  dashboard is an overview and launcher, not a rewrite of 152 workflows.
 
 ```mermaid
 flowchart LR
     W["🪟 Windows state<br/>WMI · registry · services"] --> C["⚙️ C# host<br/>collect · score · redact"]
     C -->|"JSON, 1s"| D["🩺 WebView2 dashboard<br/>cards · charts · score"]
-    D -->|"open workspace"| N["🧰 Native WinForms tools<br/>154 entries · 12 groups"]
+    D -->|"open workspace"| N["🧰 Native WinForms tools<br/>152 entries · 12 groups"]
     C --> R["📋 Reports<br/>HTML · bundle · snapshot"]
 ```
 
-## 🧭 12 Feature Groups · 154 Entries
+## 🧭 12 Feature Groups · 152 Entries
 
 | # | Group | Entries | Covers |
 |---:|---|---:|---|
@@ -89,7 +89,7 @@ flowchart LR
 | 7 | 🔎 YARA & Secure Erase | 5 | Malware triage, quarantine, rule packs, secure-erase records |
 | 8 | 🌐 Network & Connectivity | 21 | DNS, ping, traceroute, ports, Wake-on-LAN, LAN scan, read-only Wi-Fi Optimizer, hosts, traffic monitor |
 | 9 | 💻 Hardware & Drives | 31 | Inventory, diagnostics, device tests, SMART, disk health, drivers |
-| 10 | 🧹 Cleanup & Utilities | 21 | Cleanup, locked files, recovery, screenshot, file compression, hash, USB history, copy queue, ISO, hex |
+| 10 | 🧹 Cleanup & Utilities | 19 | Cleanup, locked files, recovery, screenshot, file compression, hash, USB history, copy queue, ISO, hex |
 | 11 | 📋 Reports & Audit | 17 | HTML report, asset inventory, alerts, diagnostic bundle, snapshots, local cloud readiness |
 | 12 | ⚙️ Settings | 7 | Behavior, appearance, language, updates, settings backup, About |
 
@@ -193,7 +193,7 @@ cover the WebView2 contract and UI layout rules.
 |---|---|
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Build, test and pull-request guidance |
 | [SECURITY.md](SECURITY.md) | Security reporting and supported scope |
-| [ui-demo/inventory.md](ui-demo/inventory.md) | 154 entries in 12 groups, traced to source |
+| [ui-demo/inventory.md](ui-demo/inventory.md) | 152 entries in 12 groups, traced to source |
 | [docs/DASHBOARD.md](docs/DASHBOARD.md) | Dashboard design and validation guide |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | UI tokens, typography, cards and layout rules |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
@@ -221,7 +221,7 @@ hiện đại nằm trên các công cụ WinForms gốc: chẩn đoán sức kh
 sự cố, tinh chỉnh Windows, quản lý phần mềm, CIS, YARA, mạng, phần cứng, dọn dẹp,
 khôi phục và báo cáo kiểm toán.
 
-- **154 mục nghiệp vụ trong 12 nhóm**, cộng 3 trang Ctrl+K, truy vết tới mã nguồn
+- **152 mục nghiệp vụ trong 12 nhóm**, cộng 3 trang Ctrl+K, truy vết tới mã nguồn
   trong [ui-demo/inventory.md](ui-demo/inventory.md).
 - Dữ liệu do C# đọc thật từ Windows; thiếu cảm biến thì ghi `N/A`, không bịa số.
   Điểm sức khỏe và phần trừ điểm minh bạch.

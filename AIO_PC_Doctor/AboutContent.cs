@@ -109,7 +109,13 @@ namespace AIO_PC_Doctor {
             // its About content (incl. RAM test guidance) lives with
             // the Hardware sections, so alias instead of duplicating.
             string lookupKey = workspaceName == "diagnosticsTab"
-                ? "indiciumTab" : workspaceName;
+                ? "indiciumTab"
+                : workspaceName == "dashboardTab"
+                    ? "restoreUndoTab"
+                    : workspaceName == "networkMonitorTab"
+                        ? "pingerTab"
+                        : workspaceName == "alertsAuditTab"
+                            ? "applicationConfigTab" : workspaceName;
             AboutSection[] sections;
             bool found = _map.TryGetValue(lookupKey, out sections);
             AboutSection[] extra = SuppCSectionsFor(workspaceName);

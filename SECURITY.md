@@ -1,31 +1,54 @@
-# Security Policy
+# Security policy
 
-## Supported scope
+AIO PC Doctor runs with administrator rights and can change Windows
+settings, services, drivers and files. Treat every build as privileged
+software: only run packages you obtained from this repository's own
+releases, and verify the published SHA-256 checksum before launching.
 
-AIO PC Doctor is currently a dashboard pilot (version 1.0.2) with no approved
-public release. Security fixes are applied to the `main` branch.
+## Supported versions
+
+Only the newest published release receives security fixes. Pilot and
+trial builds are not supported for production use.
 
 ## Reporting a vulnerability
 
-Please report security issues privately through GitHub Security Advisories
-for this repository when available, or contact the maintainer using the
-support details published in the application. Do not open a public issue with
-exploit details, credentials, webhook URLs, tokens or personal data.
+Please report security issues privately through GitHub's private
+vulnerability reporting for this repository ("Security" tab →
+"Report a vulnerability") instead of opening a public issue. Include:
 
-Include, where possible:
+- the app version and Windows version;
+- steps that reproduce the problem;
+- the impact you observed (what an attacker gains, and what access
+  they need first);
+- logs or screenshots with passwords, tokens, license keys and other
+  secrets removed.
 
-- Affected version or commit and Windows version.
-- Steps to reproduce and the observed impact.
-- Whether administrator rights, user interaction or a specific configuration
-  are required.
-- A redacted proof of concept. Never attach real secrets, reports containing
-  personal data, or malware samples.
+Do not attach real credentials, private keys, or dumps of other
+people's machines. Reports are acknowledged as maintainer time
+allows; please allow a reasonable window for a fix before public
+disclosure.
 
-## Handling secrets
+## Scope notes
 
-Real notification configuration belongs in local `config.js`, which is
-git-ignored; only `config.example.js` with empty values is published. When
-saved from the application, webhook URLs, bot tokens and SMTP passwords are
-protected with Windows DPAPI for the current Windows account. If a secret is
-ever committed, rotate it immediately — removing it from the latest commit
-does not remove it from Git history.
+- Destructive actions (cleanup, secure erase, uninstall, driver
+  removal, policy changes) are expected to ask for confirmation
+  first. A path that performs them silently is a security bug.
+- Settings export must never contain passwords, tokens, webhook URLs
+  or channel secrets. A leak there is a security bug.
+- License commands are copy-only: the app must never execute them,
+  and must never contact a public KMS server.
+- Update checks are notify-only: the app must never download or
+  install an update by itself.
+- A YARA "no match" result is not a safety guarantee and is not, by
+  itself, a vulnerability.
+- Findings that require an already-elevated attacker on the same
+  machine are lower priority, but privilege-boundary mistakes are
+  still welcome reports.
+
+## License note
+
+Parts of this codebase derive from the GPL-3.0 Optimizer project, so
+the project remains under GPL-3.0 with that attribution until a
+clean-room replacement of every derived part is proven complete.
+Bundled third-party components keep their own licenses; see the
+notices shipped with the app.

@@ -461,7 +461,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                _status.Text = "Compression failed: " + ex.Message;
+                _status.Text = I18n.T("Compression failed: ") + ex.Message;
             }
             finally
             {

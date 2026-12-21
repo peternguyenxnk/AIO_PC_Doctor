@@ -659,7 +659,7 @@ namespace AIO_PC_Doctor {
             catch (Exception ex)
             {
                 if (!IsDisposed)
-                    _scheduleStatusBox.Text = "Status query failed: " + ex.GetType().Name;
+                    _scheduleStatusBox.Text = I18n.T("Status query failed: ") + ex.GetType().Name;
             }
             finally
             {

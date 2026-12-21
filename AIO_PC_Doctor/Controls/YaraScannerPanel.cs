@@ -1249,7 +1249,7 @@ namespace AIO_PC_Doctor {
                 PanelUi.Ui(this, () =>
                 {
                     if (!IsDisposed)
-                        _engineStatus.Text = "Engine ready: " + path +
+                        _engineStatus.Text = I18n.T("Engine ready: ") + path +
                             (string.IsNullOrEmpty(version) ? string.Empty : " · " + version);
                 });
             });

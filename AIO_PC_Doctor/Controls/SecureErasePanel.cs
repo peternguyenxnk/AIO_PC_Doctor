@@ -402,7 +402,7 @@ namespace AIO_PC_Doctor {
                     if (!ok)
                     {
                         _preview = null;
-                        _previewBox.Text = "REFUSED / NOT READY: " + error;
+                        _previewBox.Text = I18n.T("REFUSED / NOT READY: ") + error;
                         SetStatus("Preview refused. Nothing was erased.");
                     }
                     else
@@ -585,7 +585,7 @@ namespace AIO_PC_Doctor {
             if (!SecureEraseHelper.TryPreviewFreeSpace(folder, out preview, out error))
             {
                 _freePreview = null;
-                _freePreviewBox.Text = "REFUSED / NOT READY: " + error;
+                _freePreviewBox.Text = I18n.T("REFUSED / NOT READY: ") + error;
                 SetStatus("Free-space preview refused. Nothing was written.");
             }
             else

@@ -1277,7 +1277,7 @@ namespace AIO_PC_Doctor {
                 string line = (res.Success ? "[OK] " : "[FAIL] ") + res.ChannelName + " test: " + res.Message;
                 AppendLog(line);
                 if (resultLbl != null && !resultLbl.IsDisposed)
-                    resultLbl.Text = "Test Send " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) +
+                    resultLbl.Text = I18n.T("Test Send ") + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) +
                                      ": " + (res.Success ? "OK - " : "FAILED - ") + res.Message;
                 RefreshDeliveryList();
             }
@@ -1285,7 +1285,7 @@ namespace AIO_PC_Doctor {
             {
                 AppendLog("[FAIL] Test send error (" + channelKey + "): " + ex.GetType().Name);
                 if (resultLbl != null && !resultLbl.IsDisposed)
-                    resultLbl.Text = "Test Send FAILED: " + ex.GetType().Name;
+                    resultLbl.Text = I18n.T("Test Send FAILED: ") + ex.GetType().Name;
             }
             finally
             {
@@ -1334,7 +1334,7 @@ namespace AIO_PC_Doctor {
                     AppendLog(line);
                     Label resultLbl = ResultLabelFor(channelKey);
                     if (resultLbl != null && !resultLbl.IsDisposed)
-                        resultLbl.Text = "Report send " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) +
+                        resultLbl.Text = I18n.T("Report send ") + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture) +
                                          ": " + (res.Success ? "OK - " : "FAILED (queued) - ") + res.Message;
                 }
                 RefreshDeliveryList();
@@ -1513,7 +1513,7 @@ namespace AIO_PC_Doctor {
             bool plaintextInEditor = SecretProtectionHelper.HasPlaintextSecrets(_config);
             if (protectedCount > 0)
             {
-                _secretStatusLbl.Text = "Secret storage: " + protectedCount +
+                _secretStatusLbl.Text = I18n.T("Secret storage: ") + protectedCount +
                     " secret(s) DPAPI-protected for this Windows user; config.js secret fields are blank. " +
                     "Values stay masked in this panel.";
             }

@@ -485,7 +485,7 @@ namespace AIO_PC_Doctor {
             var row = SelectedDriver();
             string term = row != null ? row.HardwareSearchTerm : string.Empty;
             LaunchProcess(DriverInstallHelper.MicrosoftCatalogSearchUrl(term), "");
-            _drvLogBox.Text = "Opened Microsoft Update Catalog search" +
+            _drvLogBox.Text = I18n.T("Opened Microsoft Update Catalog search") +
                 (term.Length > 0 ? " for " + term : string.Empty) +
                 ". Match Windows version + architecture (usually x64) and classification Drivers before downloading. " +
                 "Downloaded .cab packages can be extracted and installed via 'Install from Folder (.inf)' after backup.";
@@ -504,7 +504,7 @@ namespace AIO_PC_Doctor {
                 return;
             }
             LaunchProcess(url, "");
-            _drvLogBox.Text = "Opened official vendor page: " + url +
+            _drvLogBox.Text = I18n.T("Opened official vendor page: ") + url +
                 " - pick the exact device model there; no deep download link is guessed by this app.";
         }
 
@@ -601,7 +601,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                _drvLogBox.Text = "Could not start installer: " + ex.Message;
+                _drvLogBox.Text = I18n.T("Could not start installer: ") + ex.Message;
             }
         }
 

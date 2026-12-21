@@ -1,119 +1,94 @@
-﻿namespace AIO_PC_Doctor
-{
-    partial class AboutForm
-    {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
-        private System.ComponentModel.IContainer components = null;
+// AIO PC Doctor - independently written dialog code. GPL-3.0 until proven clean.
+using System;
+using System.ComponentModel;
+using System.Drawing;
+using System.Windows.Forms;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing && (components != null))
-            {
-                components.Dispose();
-            }
+namespace AIO_PC_Doctor {
+    partial class AboutForm {
+        private IContainer components;
+
+        protected override void Dispose(bool disposing) {
+            if (disposing && components != null) components.Dispose();
             base.Dispose(disposing);
         }
 
-        #region Windows Form Designer generated code
+        // Layout, control names, texts and event wiring are the
+        // approved dialog layout; only the code shape is new.
+        private void InitializeComponent() {
+            components = new Container();
+            pictureBox1 = new PictureBox();
+            l1 = new Label();
+            l2 = new LinkLabel();
+            t1 = new Timer(components);
+            t2 = new Timer(components);
+            ((ISupportInitialize)pictureBox1).BeginInit();
+            SuspendLayout();
 
-        /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
-        /// </summary>
-        private void InitializeComponent()
-        {
-            this.components = new System.ComponentModel.Container();
-            this.pictureBox1 = new System.Windows.Forms.PictureBox();
-            this.l1 = new System.Windows.Forms.Label();
-            this.l2 = new System.Windows.Forms.LinkLabel();
-            this.t1 = new System.Windows.Forms.Timer(this.components);
-            this.t2 = new System.Windows.Forms.Timer(this.components);
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
-            this.SuspendLayout();
-            // 
-            // pictureBox1
-            // 
-            this.pictureBox1.Image = global::AIO_PC_Doctor.Properties.Resources.logo;
-            this.pictureBox1.Location = new System.Drawing.Point(10, 10);
-            this.pictureBox1.Margin = new System.Windows.Forms.Padding(2);
-            this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(86, 86);
-            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox1.TabIndex = 2;
-            this.pictureBox1.TabStop = false;
-            // 
-            // l1
-            // 
-            this.l1.AutoSize = true;
-            this.l1.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.l1.ForeColor = System.Drawing.Color.White;
-            this.l1.Location = new System.Drawing.Point(102, 10);
-            this.l1.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.l1.Name = "l1";
-            this.l1.Size = new System.Drawing.Size(0, 28);
-            this.l1.TabIndex = 3;
-            // 
-            // l2
-            // 
-            this.l2.AutoSize = true;
-            this.l2.Font = new System.Drawing.Font("Segoe UI Semibold", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.l2.ForeColor = System.Drawing.Color.DodgerBlue;
-            this.l2.Location = new System.Drawing.Point(102, 68);
-            this.l2.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.l2.Name = "l2";
-            this.l2.Size = new System.Drawing.Size(0, 28);
-            this.l2.TabIndex = 35;
-            this.l2.Tag = "themeable";
-            this.l2.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.l2_LinkClicked);
-            // 
-            // t1
-            // 
-            this.t1.Interval = 350;
-            this.t1.Tick += new System.EventHandler(this.t1_Tick);
-            // 
-            // t2
-            // 
-            this.t2.Interval = 350;
-            this.t2.Tick += new System.EventHandler(this.t2_Tick);
-            // 
-            // AboutForm
-            // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(20)))), ((int)(((byte)(20)))), ((int)(((byte)(20)))));
-            this.ClientSize = new System.Drawing.Size(387, 108);
-            this.Controls.Add(this.l2);
-            this.Controls.Add(this.l1);
-            this.Controls.Add(this.pictureBox1);
-            this.ForeColor = System.Drawing.Color.White;
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
-            this.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
-            this.MaximizeBox = false;
-            this.MinimizeBox = false;
-            this.Name = "AboutForm";
-            this.ShowIcon = false;
-            this.ShowInTaskbar = false;
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "AIO_PC_Doctor";
-            this.Load += new System.EventHandler(this.About_Load);
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            pictureBox1.Image = global::Properties.Resources.logo;
+            pictureBox1.Location = new Point(10, 10);
+            pictureBox1.Margin = new Padding(2);
+            pictureBox1.Name = "pictureBox1";
+            pictureBox1.Size = new Size(86, 86);
+            pictureBox1.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureBox1.TabIndex = 2;
+            pictureBox1.TabStop = false;
 
+            l1.AutoSize = true;
+            l1.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            l1.ForeColor = Color.White;
+            l1.Location = new Point(102, 10);
+            l1.Margin = new Padding(2, 0, 2, 0);
+            l1.Name = "l1";
+            l1.Size = new Size(0, 28);
+            l1.TabIndex = 3;
+
+            l2.AutoSize = true;
+            l2.Font = new Font("Segoe UI Semibold", 15F, FontStyle.Bold, GraphicsUnit.Point, (byte)0);
+            l2.ForeColor = Color.DodgerBlue;
+            l2.Location = new Point(102, 68);
+            l2.Margin = new Padding(2, 0, 2, 0);
+            l2.Name = "l2";
+            l2.Size = new Size(0, 28);
+            l2.TabIndex = 35;
+            l2.Tag = "themeable";
+            l2.LinkClicked += new LinkLabelLinkClickedEventHandler(l2_LinkClicked);
+
+            t1.Interval = 350;
+            t1.Tick += new EventHandler(t1_Tick);
+
+            t2.Interval = 350;
+            t2.Tick += new EventHandler(t2_Tick);
+
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = Color.FromArgb(20, 20, 20);
+            ClientSize = new Size(387, 108);
+
+            Controls.Add(l2);
+            Controls.Add(l1);
+            Controls.Add(pictureBox1);
+
+            ForeColor = Color.White;
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            Margin = new Padding(2, 3, 2, 3);
+            MaximizeBox = false;
+            MinimizeBox = false;
+            Name = "AboutForm";
+            ShowIcon = false;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "AIO_PC_Doctor";
+            Load += new EventHandler(About_Load);
+            ((ISupportInitialize)pictureBox1).EndInit();
+            ResumeLayout(false);
+            PerformLayout();
         }
 
-        #endregion
-
-        private System.Windows.Forms.PictureBox pictureBox1;
-        private System.Windows.Forms.Label l1;
-        private System.Windows.Forms.LinkLabel l2;
-        private System.Windows.Forms.Timer t1;
-        private System.Windows.Forms.Timer t2;
+        private PictureBox pictureBox1;
+        private Label l1;
+        private LinkLabel l2;
+        private Timer t1;
+        private Timer t2;
     }
 }

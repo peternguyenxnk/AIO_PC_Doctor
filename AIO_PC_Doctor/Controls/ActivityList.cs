@@ -1,26 +1,41 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.IO;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
+    // Declaration order is the column order: header hit-testing casts a
+    // column index straight to this enum.
     internal enum ActivitySort { Path, Kind, Count, LastSeen }
 
     /// <summary>
-    /// Owner-drawn, sortable and filterable table of <see cref="ActivityEntry"/> rows
-    /// (Path / Type / Count / Last seen) with a pinned, clickable header.
+    /// Owner-drawn table of file-activity rows (path, kind, count, last
+    /// seen). The header stays pinned while rows scroll beneath it; header
+    /// clicks sort, and the full path is offered as a tooltip.
     /// </summary>
     internal sealed class ActivityList : ScrollableControl, IThemeable {
+        const TextFormatFlags CellText =
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine
+            | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
+        const TextFormatFlags PathText =
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine
+            | TextFormatFlags.PathEllipsis | TextFormatFlags.NoPrefix;
+
         readonly List<ActivityEntry> _view = new List<ActivityEntry>();
         readonly ToolTip _tip = new ToolTip { InitialDelay = 500, ReshowDelay = 100, AutoPopDelay = 15000 };
+        readonly string[] _headings = { "Path", "Type", "Count", "Last seen" };
+        readonly string[] _kindNames = { "Created", "Modified", "Deleted", "Renamed" };
+
         IList<ActivityEntry> _source;
         ActivityEntry _selected;
-        int _hover = -1, _hoverHead = -1;
-        string _tipShown, _filter = string.Empty, _emptyText = string.Empty;
-        readonly string[] _cols = { "Path", "Type", "Count", "Last seen" };
-        readonly string[] _kinds = { "Created", "Modified", "Deleted", "Renamed" };
+        string _filter = string.Empty;
+        string _emptyText = string.Empty;
+        string _tipText;
+        int _hoverRow = -1;
+        int _hoverHeading = -1;
         ActivitySort _sort = ActivitySort.LastSeen;
         bool _descending = true;
 
@@ -30,8 +45,9 @@ namespace AIO_PC_Doctor {
 
         public ActivityList()
         {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
-                | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint
+                | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw
+                | ControlStyles.Selectable, true);
             TabStop = true;
             AutoScroll = true;
         }
@@ -40,7 +56,11 @@ namespace AIO_PC_Doctor {
         int HeaderHeight { get { return Draw.SI(30); } }
 
         [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string EmptyText { get { return _emptyText; } set { _emptyText = value ?? string.Empty; Invalidate(); } }
+        public string EmptyText
+        {
+            get { return _emptyText; }
+            set { _emptyText = value ?? string.Empty; Invalidate(); }
+        }
 
         internal ActivityEntry Selected { get { return _selected; } }
         internal int VisibleCount { get { return _view.Count; } }
@@ -48,26 +68,32 @@ namespace AIO_PC_Doctor {
 
         internal void SetColumns(string path, string kind, string count, string lastSeen)
         {
-            _cols[0] = path; _cols[1] = kind; _cols[2] = count; _cols[3] = lastSeen;
+            _headings[0] = path;
+            _headings[1] = kind;
+            _headings[2] = count;
+            _headings[3] = lastSeen;
             Invalidate();
         }
 
         internal void SetKindNames(string created, string modified, string deleted, string renamed)
         {
-            _kinds[0] = created; _kinds[1] = modified; _kinds[2] = deleted; _kinds[3] = renamed;
+            _kindNames[0] = created;
+            _kindNames[1] = modified;
+            _kindNames[2] = deleted;
+            _kindNames[3] = renamed;
             Invalidate();
         }
 
-        internal string KindName(ActivityKind kind) { return _kinds[(int)kind]; }
+        internal string KindName(ActivityKind kind) { return _kindNames[(int)kind]; }
 
         internal string Filter
         {
             get { return _filter; }
             set
             {
-                value = (value ?? string.Empty).Trim();
-                if (value == _filter) return;
-                _filter = value;
+                string next = (value ?? string.Empty).Trim();
+                if (next == _filter) return;
+                _filter = next;
                 Rebuild();
             }
         }
@@ -78,48 +104,55 @@ namespace AIO_PC_Doctor {
             Rebuild();
         }
 
-        /// <summary>Re-applies the filter and sort after the source changed.</summary>
+        /// <summary>Re-applies filter and sort after the source changed.</summary>
         internal void Rebuild()
         {
             _view.Clear();
             if (_source != null)
             {
-                if (_filter.Length == 0) _view.AddRange(_source);
-                else
-                    foreach (ActivityEntry e in _source)
-                        if (Matches(e)) _view.Add(e);
+                foreach (ActivityEntry entry in _source)
+                    if (_filter.Length == 0 || Matches(entry)) _view.Add(entry);
             }
-            _view.Sort(Compare);
+            _view.Sort(CompareRows);
+
             if (_selected != null && !_view.Contains(_selected))
             {
                 _selected = null;
                 SelectionChanged?.Invoke(this, EventArgs.Empty);
             }
+            if (_hoverRow >= _view.Count) _hoverRow = -1;
+
             AutoScrollMinSize = new Size(0, HeaderHeight + _view.Count * RowHeight);
-            if (_hover >= _view.Count) _hover = -1;
             Invalidate();
         }
 
-        bool Matches(ActivityEntry e)
+        bool Matches(ActivityEntry entry)
         {
-            return e.Path.IndexOf(_filter, StringComparison.OrdinalIgnoreCase) >= 0
-                || (e.OldPath != null && e.OldPath.IndexOf(_filter, StringComparison.OrdinalIgnoreCase) >= 0)
-                || KindName(e.Kind).IndexOf(_filter, StringComparison.OrdinalIgnoreCase) >= 0;
+            return Contains(entry.Path)
+                || (entry.OldPath != null && Contains(entry.OldPath))
+                || Contains(KindName(entry.Kind));
         }
 
-        int Compare(ActivityEntry a, ActivityEntry b)
+        bool Contains(string text)
         {
-            int c;
+            return text.IndexOf(_filter, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        int CompareRows(ActivityEntry a, ActivityEntry b)
+        {
+            int order;
             switch (_sort)
             {
-                case ActivitySort.Kind: c = a.Kind.CompareTo(b.Kind); break;
-                case ActivitySort.Count: c = a.Count.CompareTo(b.Count); break;
-                case ActivitySort.LastSeen: c = a.LastSeen.CompareTo(b.LastSeen); break;
-                default: c = 0; break;
+                case ActivitySort.Kind: order = a.Kind.CompareTo(b.Kind); break;
+                case ActivitySort.Count: order = a.Count.CompareTo(b.Count); break;
+                case ActivitySort.LastSeen: order = a.LastSeen.CompareTo(b.LastSeen); break;
+                default: order = 0; break;
             }
-            if (c == 0) c = string.Compare(a.Path, b.Path, StringComparison.OrdinalIgnoreCase);
-            if (c == 0) c = a.Kind.CompareTo(b.Kind);
-            return _descending ? -c : c;
+            // Stable, predictable ordering inside equal keys: by path,
+            // then by kind. Direction applies to the whole comparison.
+            if (order == 0) order = string.Compare(a.Path, b.Path, StringComparison.OrdinalIgnoreCase);
+            if (order == 0) order = a.Kind.CompareTo(b.Kind);
+            return _descending ? -order : order;
         }
 
         public void ApplyTheme(Palette palette)
@@ -135,64 +168,94 @@ namespace AIO_PC_Doctor {
             base.Dispose(disposing);
         }
 
-        // the header stays pinned, so a blitted scroll would leave it stale
+        // The pinned header would go stale under the native scroll blit,
+        // so every scroll repaints the whole surface.
         protected override void OnScroll(ScrollEventArgs se) { base.OnScroll(se); Invalidate(); }
-        protected override void OnMouseWheel(MouseEventArgs e) { base.OnMouseWheel(e); Invalidate(); UpdateHover(PointToClient(MousePosition)); }
 
-        int RowAt(Point pt)
+        protected override void OnMouseWheel(MouseEventArgs e)
         {
-            if (pt.Y < HeaderHeight) return -1;
-            int i = (pt.Y - HeaderHeight - AutoScrollPosition.Y) / RowHeight;
-            return i >= 0 && i < _view.Count ? i : -1;
+            base.OnMouseWheel(e);
+            Invalidate();
+            TrackHover(PointToClient(MousePosition));
         }
 
-        void Columns(out int kindX, out int countX, out int timeX, out int right)
-        {
-            right = ClientSize.Width - Draw.SI(10);
-            timeX = right - Draw.SI(110);
-            countX = timeX - Draw.SI(72);
-            kindX = countX - Draw.SI(108);
+        /// <summary>Left edges of the fixed-width columns; path takes the rest.</summary>
+        struct Columns {
+            internal int Path;
+            internal int Kind;
+            internal int Count;
+            internal int Time;
+            internal int Right;
         }
 
-        int HeaderAt(Point pt)
+        Columns Layout()
         {
-            if (pt.Y < 0 || pt.Y >= HeaderHeight) return -1;
-            int kindX, countX, timeX, right;
-            Columns(out kindX, out countX, out timeX, out right);
-            if (pt.X >= timeX) return (int)ActivitySort.LastSeen;
-            if (pt.X >= countX) return (int)ActivitySort.Count;
-            if (pt.X >= kindX) return (int)ActivitySort.Kind;
+            Columns c;
+            c.Path = Draw.SI(12);
+            c.Right = ClientSize.Width - Draw.SI(10);
+            c.Time = c.Right - Draw.SI(110);
+            c.Count = c.Time - Draw.SI(72);
+            c.Kind = c.Count - Draw.SI(108);
+            return c;
+        }
+
+        int RowAt(Point point)
+        {
+            if (point.Y < HeaderHeight) return -1;
+            int index = (point.Y - HeaderHeight - AutoScrollPosition.Y) / RowHeight;
+            return index >= 0 && index < _view.Count ? index : -1;
+        }
+
+        int HeadingAt(Point point)
+        {
+            if (point.Y < 0 || point.Y >= HeaderHeight) return -1;
+            Columns c = Layout();
+            if (point.X >= c.Time) return (int)ActivitySort.LastSeen;
+            if (point.X >= c.Count) return (int)ActivitySort.Count;
+            if (point.X >= c.Kind) return (int)ActivitySort.Kind;
             return (int)ActivitySort.Path;
         }
 
-        void UpdateHover(Point pt)
+        void TrackHover(Point point)
         {
-            int i = RowAt(pt), h = HeaderAt(pt);
-            if (i != _hover || h != _hoverHead) { _hover = i; _hoverHead = h; Invalidate(); }
+            int row = RowAt(point);
+            int heading = HeadingAt(point);
+            if (row != _hoverRow || heading != _hoverHeading)
+            {
+                _hoverRow = row;
+                _hoverHeading = heading;
+                Invalidate();
+            }
 
             string tip = null;
-            if (i >= 0)
+            if (row >= 0)
             {
-                ActivityEntry e = _view[i];
-                tip = e.OldPath != null ? e.OldPath + "  →  " + e.Path : e.Path;
+                ActivityEntry entry = _view[row];
+                tip = entry.OldPath != null ? entry.OldPath + "  →  " + entry.Path : entry.Path;
             }
-            if (tip != _tipShown)
+            if (tip != _tipText)
             {
-                _tipShown = tip;
+                _tipText = tip;
                 _tip.SetToolTip(this, tip);
             }
-            Cursor = i >= 0 || h >= 0 ? Cursors.Hand : Cursors.Default;
+
+            Cursor = row >= 0 || heading >= 0 ? Cursors.Hand : Cursors.Default;
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
-            UpdateHover(e.Location);
+            TrackHover(e.Location);
             base.OnMouseMove(e);
         }
 
         protected override void OnMouseLeave(EventArgs e)
         {
-            if (_hover != -1 || _hoverHead != -1) { _hover = -1; _hoverHead = -1; Invalidate(); }
+            if (_hoverRow != -1 || _hoverHeading != -1)
+            {
+                _hoverRow = -1;
+                _hoverHeading = -1;
+                Invalidate();
+            }
             base.OnMouseLeave(e);
         }
 
@@ -200,8 +263,9 @@ namespace AIO_PC_Doctor {
         {
             Focus();
             base.OnMouseDown(e);
-            int i = RowAt(e.Location);
-            if (i >= 0 && (e.Button == MouseButtons.Left || e.Button == MouseButtons.Right)) Select(_view[i]);
+            int row = RowAt(e.Location);
+            if (row >= 0 && (e.Button == MouseButtons.Left || e.Button == MouseButtons.Right))
+                Select(_view[row]);
         }
 
         protected override void OnMouseClick(MouseEventArgs e)
@@ -209,8 +273,8 @@ namespace AIO_PC_Doctor {
             base.OnMouseClick(e);
             if (e.Button == MouseButtons.Left)
             {
-                int h = HeaderAt(e.Location);
-                if (h >= 0) SortBy((ActivitySort)h);
+                int heading = HeadingAt(e.Location);
+                if (heading >= 0) SortBy((ActivitySort)heading);
             }
             else if (e.Button == MouseButtons.Right && RowAt(e.Location) >= 0 && _selected != null)
             {
@@ -222,52 +286,58 @@ namespace AIO_PC_Doctor {
         {
             base.OnMouseDoubleClick(e);
             if (e.Button != MouseButtons.Left) return;
-            int i = RowAt(e.Location);
-            if (i >= 0) RowActivated?.Invoke(this, _view[i]);
+            int row = RowAt(e.Location);
+            if (row >= 0) RowActivated?.Invoke(this, _view[row]);
         }
 
-        void SortBy(ActivitySort col)
+        void SortBy(ActivitySort column)
         {
-            if (_sort == col) _descending = !_descending;
+            if (_sort == column)
+            {
+                _descending = !_descending;
+            }
             else
             {
-                _sort = col;
-                _descending = col == ActivitySort.Count || col == ActivitySort.LastSeen;
+                _sort = column;
+                // Counts and timestamps read best largest/newest first.
+                _descending = column == ActivitySort.Count || column == ActivitySort.LastSeen;
             }
             Rebuild();
-            if (_selected != null) EnsureVisible(_view.IndexOf(_selected));
+            if (_selected != null) Reveal(_view.IndexOf(_selected));
         }
 
-        void Select(ActivityEntry e)
+        void Select(ActivityEntry entry)
         {
-            if (_selected == e) return;
-            _selected = e;
+            if (_selected == entry) return;
+            _selected = entry;
             Invalidate();
             SelectionChanged?.Invoke(this, EventArgs.Empty);
         }
 
         protected override bool IsInputKey(Keys keyData)
         {
-            Keys k = keyData & Keys.KeyCode;
-            return k == Keys.Up || k == Keys.Down || k == Keys.Home || k == Keys.End || k == Keys.PageUp || k == Keys.PageDown
-                || k == Keys.Enter || k == Keys.Apps || base.IsInputKey(keyData);
+            Keys key = keyData & Keys.KeyCode;
+            return key == Keys.Up || key == Keys.Down || key == Keys.Home || key == Keys.End
+                || key == Keys.PageUp || key == Keys.PageDown || key == Keys.Enter
+                || key == Keys.Apps || base.IsInputKey(keyData);
         }
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
             if (_view.Count == 0) return;
-            int cur = _selected == null ? -1 : _view.IndexOf(_selected);
+
+            int current = _selected == null ? -1 : _view.IndexOf(_selected);
             int page = Math.Max(1, (ClientSize.Height - HeaderHeight) / RowHeight - 1);
-            int next = cur;
+            int next;
             switch (e.KeyCode)
             {
-                case Keys.Down: next = Math.Min(_view.Count - 1, cur + 1); break;
-                case Keys.Up: next = Math.Max(0, cur - 1); break;
+                case Keys.Down: next = Math.Min(_view.Count - 1, current + 1); break;
+                case Keys.Up: next = Math.Max(0, current - 1); break;
                 case Keys.Home: next = 0; break;
                 case Keys.End: next = _view.Count - 1; break;
-                case Keys.PageDown: next = Math.Min(_view.Count - 1, cur + page); break;
-                case Keys.PageUp: next = Math.Max(0, cur - page); break;
+                case Keys.PageDown: next = Math.Min(_view.Count - 1, current + page); break;
+                case Keys.PageUp: next = Math.Max(0, current - page); break;
                 case Keys.Enter:
                     if (_selected != null) RowActivated?.Invoke(this, _selected);
                     e.Handled = true;
@@ -276,157 +346,236 @@ namespace AIO_PC_Doctor {
                     if (_selected != null) RowMenuRequested?.Invoke(this, _selected);
                     e.Handled = true;
                     return;
-                default: return;
+                default:
+                    return;
             }
+
             e.Handled = true;
             if (next < 0) return;
             Select(_view[next]);
-            EnsureVisible(next);
+            Reveal(next);
         }
 
         /// <summary>Client-area rectangle of the selected row, for anchoring a keyboard context menu.</summary>
         internal Rectangle SelectedBounds()
         {
-            int i = _selected == null ? -1 : _view.IndexOf(_selected);
-            if (i < 0) return Rectangle.Empty;
-            return new Rectangle(0, HeaderHeight + i * RowHeight + AutoScrollPosition.Y, ClientSize.Width, RowHeight);
+            int index = _selected == null ? -1 : _view.IndexOf(_selected);
+            if (index < 0) return Rectangle.Empty;
+            return new Rectangle(0, HeaderHeight + index * RowHeight + AutoScrollPosition.Y,
+                ClientSize.Width, RowHeight);
         }
 
-        void EnsureVisible(int i)
+        void Reveal(int index)
         {
-            if (i < 0) return;
-            int top = HeaderHeight + i * RowHeight + AutoScrollPosition.Y;
-            int y = -AutoScrollPosition.Y;
-            if (top < HeaderHeight) y -= HeaderHeight - top;
-            else if (top + RowHeight > ClientSize.Height) y += top + RowHeight - ClientSize.Height;
-            AutoScrollPosition = new Point(0, Math.Max(0, y));
+            if (index < 0) return;
+            int top = HeaderHeight + index * RowHeight + AutoScrollPosition.Y;
+            int offset = -AutoScrollPosition.Y;
+            if (top < HeaderHeight) offset -= HeaderHeight - top;
+            else if (top + RowHeight > ClientSize.Height) offset += top + RowHeight - ClientSize.Height;
+            AutoScrollPosition = new Point(0, Math.Max(0, offset));
             Invalidate();
         }
 
         protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
         protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
 
-        Color KindColor(ActivityKind kind, Palette p)
+        static Color KindInk(ActivityKind kind, Palette palette)
         {
             switch (kind)
             {
-                case ActivityKind.Created: return Tones.Success(p);
-                case ActivityKind.Deleted: return p.Danger;
-                case ActivityKind.Renamed: return Tones.Warning(p);
-                default: return p.AccentText;
+                case ActivityKind.Created: return Tones.Success(palette);
+                case ActivityKind.Deleted: return palette.Danger;
+                case ActivityKind.Renamed: return Tones.Warning(palette);
+                default: return palette.AccentText;
             }
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            Palette p = ThemeManager.Current;
+            Palette palette = ThemeManager.Current;
             Graphics g = e.Graphics;
-            Color back = BackColor;
-            g.Clear(back);
+            g.Clear(BackColor);
 
-            const TextFormatFlags cell = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
-            const TextFormatFlags path = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.PathEllipsis | TextFormatFlags.NoPrefix;
-            Font font = Typography.Get(10f, Typography.Weight.Regular);
-            Font small = Typography.Get(8.5f, Typography.Weight.Semibold);
-            Font head = Typography.Get(9f, Typography.Weight.Semibold);
-            int w = ClientSize.Width, rowH = RowHeight, headH = HeaderHeight;
-            int kindX, countX, timeX, right;
-            Columns(out kindX, out countX, out timeX, out right);
-            int pathX = Draw.SI(12);
-
-            if (_view.Count == 0)
-            {
-                TextRenderer.DrawText(g, _emptyText, Typography.Get(10.5f, Typography.Weight.Regular),
-                    new Rectangle(Draw.SI(16), headH, Math.Max(0, w - Draw.SI(32)), Math.Max(0, ClientSize.Height - headH)), p.TextSecondary,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
-            }
-
-            int scroll = AutoScrollPosition.Y;
-            int first = Math.Max(0, -scroll / rowH);
-            g.SetClip(new Rectangle(0, headH, w, Math.Max(0, ClientSize.Height - headH)));
-            for (int i = first; i < _view.Count; i++)
-            {
-                Rectangle rr = new Rectangle(0, headH + i * rowH + scroll, w, rowH);
-                if (rr.Top > ClientSize.Height) break;
-                ActivityEntry row = _view[i];
-                bool sel = row == _selected;
-
-                g.SmoothingMode = SmoothingMode.AntiAlias;
-                Color fill = sel ? ColorMath.Blend(back, p.Accent, Focused ? 0.16 : 0.10) : (i == _hover ? ColorMath.Blend(back, p.TextPrimary, 0.06) : Color.Empty);
-                if (!fill.IsEmpty)
-                {
-                    using (GraphicsPath hp = Draw.RoundedRect(new RectangleF(rr.X, rr.Y + 1, rr.Width - 1, rr.Height - 2), Draw.S(5)))
-                    using (SolidBrush hb = new SolidBrush(fill))
-                    {
-                        g.FillPath(hb, hp);
-                    }
-                }
-                if (sel && Focused)
-                {
-                    float bar = Draw.S(3);
-                    using (GraphicsPath bp = Draw.RoundedRect(new RectangleF(rr.X + Draw.S(2), rr.Y + rowH * 0.3f, bar, rowH * 0.4f), bar / 2))
-                    using (SolidBrush ab = new SolidBrush(p.Accent))
-                    {
-                        g.FillPath(ab, bp);
-                    }
-                }
-
-                Color kc = KindColor(row.Kind, p);
-                string kn = KindName(row.Kind);
-                Size ks = TextRenderer.MeasureText(g, kn, small, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
-                int pillH = Draw.SI(20), pillW = Math.Min(countX - kindX - Draw.SI(8), ks.Width + Draw.SI(16));
-                RectangleF pill = new RectangleF(kindX, rr.Y + (rowH - pillH) / 2f, pillW, pillH);
-                using (GraphicsPath pp = Draw.RoundedRect(pill, pillH / 2f))
-                using (SolidBrush pb = new SolidBrush(ColorMath.Blend(back, kc, p.IsDark ? 0.20 : 0.14)))
-                {
-                    g.FillPath(pb, pp);
-                }
-                g.SmoothingMode = SmoothingMode.None;
-                TextRenderer.DrawText(g, kn, small, Rectangle.Round(pill), kc,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-
-                Rectangle pr = new Rectangle(pathX, rr.Y, Math.Max(0, kindX - pathX - Draw.SI(12)), rowH);
-                if (row.OldPath != null)
-                {
-                    string oldName = SafeName(row.OldPath), arrow = oldName + "  →  ";
-                    int aw = Math.Min(pr.Width / 2, TextRenderer.MeasureText(g, arrow, font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width);
-                    TextRenderer.DrawText(g, arrow, font, new Rectangle(pr.X, pr.Y, aw, rowH), p.TextSecondary, cell | TextFormatFlags.NoPadding);
-                    pr = new Rectangle(pr.X + aw, pr.Y, Math.Max(0, pr.Width - aw), rowH);
-                }
-                TextRenderer.DrawText(g, row.Path, font, pr, p.TextPrimary, path);
-                TextRenderer.DrawText(g, row.Count.ToString("N0"), font, new Rectangle(countX, rr.Y, Math.Max(0, timeX - countX - Draw.SI(8)), rowH), p.TextSecondary, cell);
-                TextRenderer.DrawText(g, row.LastSeen.ToLongTimeString(), font, new Rectangle(timeX, rr.Y, Math.Max(0, right - timeX), rowH), p.TextSecondary, cell);
-            }
-            g.ResetClip();
-
-            using (SolidBrush hb = new SolidBrush(back)) g.FillRectangle(hb, 0, 0, w, headH);
-            int[] xs = { pathX, kindX, countX, timeX, right };
-            for (int c = 0; c < 4; c++)
-            {
-                Rectangle hr = new Rectangle(xs[c], 0, Math.Max(0, xs[c + 1] - xs[c] - Draw.SI(8)), headH);
-                bool active = (int)_sort == c;
-                Color tc = active || _hoverHead == c ? p.TextPrimary : p.TextSecondary;
-                string text = _cols[c];
-                Size ts = TextRenderer.MeasureText(g, text, head, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
-                TextRenderer.DrawText(g, text, head, hr, tc, cell | TextFormatFlags.NoPadding);
-                if (active && ts.Width + Draw.SI(14) < hr.Width)
-                {
-                    float cx = hr.X + ts.Width + Draw.S(9), cy = headH / 2f, s = Draw.S(3);
-                    g.SmoothingMode = SmoothingMode.AntiAlias;
-                    using (Pen cp = new Pen(tc, Draw.S(1.3f)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
-                    {
-                        if (_descending) g.DrawLines(cp, new[] { new PointF(cx - s, cy - s / 2), new PointF(cx, cy + s / 2), new PointF(cx + s, cy - s / 2) });
-                        else g.DrawLines(cp, new[] { new PointF(cx - s, cy + s / 2), new PointF(cx, cy - s / 2), new PointF(cx + s, cy + s / 2) });
-                    }
-                    g.SmoothingMode = SmoothingMode.None;
-                }
-            }
-            using (Pen line = new Pen(p.Stroke)) g.DrawLine(line, 0, headH - 1, w, headH - 1);
+            Columns columns = Layout();
+            if (_view.Count == 0) PaintEmpty(g, palette);
+            PaintRows(g, palette, columns);
+            PaintHeader(g, palette, columns);
         }
 
-        static string SafeName(string path)
+        void PaintEmpty(Graphics g, Palette palette)
         {
-            try { return System.IO.Path.GetFileName(path); }
+            Rectangle area = new Rectangle(Draw.SI(16), HeaderHeight,
+                Math.Max(0, ClientSize.Width - Draw.SI(32)),
+                Math.Max(0, ClientSize.Height - HeaderHeight));
+            TextRenderer.DrawText(g, _emptyText, Typography.Get(10.5f, Typography.Weight.Regular),
+                area, palette.TextSecondary,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
+                | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+        }
+
+        void PaintRows(Graphics g, Palette palette, Columns columns)
+        {
+            Font font = Typography.Get(10f, Typography.Weight.Regular);
+            Font pillFont = Typography.Get(8.5f, Typography.Weight.Semibold);
+            int width = ClientSize.Width;
+            int rowHeight = RowHeight;
+            int scroll = AutoScrollPosition.Y;
+
+            g.SetClip(new Rectangle(0, HeaderHeight, width,
+                Math.Max(0, ClientSize.Height - HeaderHeight)));
+            int first = Math.Max(0, -scroll / rowHeight);
+            for (int i = first; i < _view.Count; i++)
+            {
+                Rectangle row = new Rectangle(0, HeaderHeight + i * rowHeight + scroll, width, rowHeight);
+                if (row.Top > ClientSize.Height) break;
+                PaintRow(g, palette, columns, font, pillFont, _view[i], row, i);
+            }
+            g.ResetClip();
+        }
+
+        void PaintRow(Graphics g, Palette palette, Columns columns, Font font, Font pillFont,
+            ActivityEntry entry, Rectangle row, int index)
+        {
+            bool selected = entry == _selected;
+            Color back = BackColor;
+
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            Color fill = selected
+                ? ColorMath.Blend(back, palette.Accent, Focused ? 0.16 : 0.10)
+                : index == _hoverRow
+                    ? ColorMath.Blend(back, palette.TextPrimary, 0.06)
+                    : Color.Empty;
+            if (!fill.IsEmpty) FillRounded(g, fill,
+                new RectangleF(row.X, row.Y + 1, row.Width - 1, row.Height - 2), Draw.S(5));
+
+            if (selected && Focused)
+            {
+                float bar = Draw.S(3);
+                FillRounded(g, palette.Accent,
+                    new RectangleF(row.X + Draw.S(2), row.Y + row.Height * 0.3f, bar, row.Height * 0.4f),
+                    bar / 2);
+            }
+
+            PaintKindPill(g, palette, columns, pillFont, entry, row);
+            g.SmoothingMode = SmoothingMode.None;
+
+            PaintPath(g, palette, columns, font, entry, row);
+            TextRenderer.DrawText(g, entry.Count.ToString("N0"), font,
+                new Rectangle(columns.Count, row.Y,
+                    Math.Max(0, columns.Time - columns.Count - Draw.SI(8)), row.Height),
+                palette.TextSecondary, CellText);
+            TextRenderer.DrawText(g, entry.LastSeen.ToLongTimeString(), font,
+                new Rectangle(columns.Time, row.Y,
+                    Math.Max(0, columns.Right - columns.Time), row.Height),
+                palette.TextSecondary, CellText);
+        }
+
+        void PaintKindPill(Graphics g, Palette palette, Columns columns, Font pillFont,
+            ActivityEntry entry, Rectangle row)
+        {
+            Color ink = KindInk(entry.Kind, palette);
+            string name = KindName(entry.Kind);
+            Size measured = TextRenderer.MeasureText(g, name, pillFont, Size.Empty,
+                TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+            int pillHeight = Draw.SI(20);
+            int pillWidth = Math.Min(columns.Count - columns.Kind - Draw.SI(8),
+                measured.Width + Draw.SI(16));
+            RectangleF pill = new RectangleF(columns.Kind,
+                row.Y + (row.Height - pillHeight) / 2f, pillWidth, pillHeight);
+
+            FillRounded(g, ColorMath.Blend(BackColor, ink, palette.IsDark ? 0.20 : 0.14),
+                pill, pillHeight / 2f);
+            g.SmoothingMode = SmoothingMode.None;
+            TextRenderer.DrawText(g, name, pillFont, Rectangle.Round(pill), ink,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
+                | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+        }
+
+        void PaintPath(Graphics g, Palette palette, Columns columns, Font font,
+            ActivityEntry entry, Rectangle row)
+        {
+            Rectangle area = new Rectangle(columns.Path, row.Y,
+                Math.Max(0, columns.Kind - columns.Path - Draw.SI(12)), row.Height);
+
+            if (entry.OldPath != null)
+            {
+                // Renames show "old name → new path"; the old name may take
+                // at most half the cell so the new path stays readable.
+                string prefix = FileName(entry.OldPath) + "  →  ";
+                int prefixWidth = Math.Min(area.Width / 2,
+                    TextRenderer.MeasureText(g, prefix, font, Size.Empty,
+                        TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width);
+                TextRenderer.DrawText(g, prefix, font,
+                    new Rectangle(area.X, area.Y, prefixWidth, row.Height),
+                    palette.TextSecondary, CellText | TextFormatFlags.NoPadding);
+                area = new Rectangle(area.X + prefixWidth, area.Y,
+                    Math.Max(0, area.Width - prefixWidth), row.Height);
+            }
+
+            TextRenderer.DrawText(g, entry.Path, font, area, palette.TextPrimary, PathText);
+        }
+
+        void PaintHeader(Graphics g, Palette palette, Columns columns)
+        {
+            Font headingFont = Typography.Get(9f, Typography.Weight.Semibold);
+            int width = ClientSize.Width;
+            int height = HeaderHeight;
+
+            using (SolidBrush fill = new SolidBrush(BackColor))
+                g.FillRectangle(fill, 0, 0, width, height);
+
+            int[] edges = { columns.Path, columns.Kind, columns.Count, columns.Time, columns.Right };
+            for (int c = 0; c < _headings.Length; c++)
+            {
+                Rectangle cell = new Rectangle(edges[c], 0,
+                    Math.Max(0, edges[c + 1] - edges[c] - Draw.SI(8)), height);
+                bool active = (int)_sort == c;
+                Color ink = active || _hoverHeading == c
+                    ? palette.TextPrimary
+                    : palette.TextSecondary;
+                Size measured = TextRenderer.MeasureText(g, _headings[c], headingFont, Size.Empty,
+                    TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+                TextRenderer.DrawText(g, _headings[c], headingFont, cell, ink,
+                    CellText | TextFormatFlags.NoPadding);
+
+                if (active && measured.Width + Draw.SI(14) < cell.Width)
+                    PaintSortChevron(g, ink, cell.X + measured.Width + Draw.S(9), height / 2f);
+            }
+
+            using (Pen rule = new Pen(palette.Stroke))
+                g.DrawLine(rule, 0, height - 1, width, height - 1);
+        }
+
+        void PaintSortChevron(Graphics g, Color ink, float centerX, float centerY)
+        {
+            float half = Draw.S(3);
+            float tipY = _descending ? centerY + half / 2 : centerY - half / 2;
+            float wingY = _descending ? centerY - half / 2 : centerY + half / 2;
+
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (Pen pen = new Pen(ink, Draw.S(1.3f)) {
+                StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+            {
+                g.DrawLines(pen, new[] {
+                    new PointF(centerX - half, wingY),
+                    new PointF(centerX, tipY),
+                    new PointF(centerX + half, wingY)
+                });
+            }
+            g.SmoothingMode = SmoothingMode.None;
+        }
+
+        static void FillRounded(Graphics g, Color color, RectangleF bounds, float radius)
+        {
+            using (GraphicsPath shape = Draw.RoundedRect(bounds, radius))
+            using (SolidBrush brush = new SolidBrush(color))
+                g.FillPath(brush, shape);
+        }
+
+        static string FileName(string path)
+        {
+            try { return Path.GetFileName(path); }
             catch (ArgumentException) { return path; }
         }
     }

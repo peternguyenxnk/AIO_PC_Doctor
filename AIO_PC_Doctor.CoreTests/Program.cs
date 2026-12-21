@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -244,8 +244,8 @@ namespace AIO_PC_Doctor.CoreTests {
 
         // ------------------------------------------------------ provenance
 
-        // Paths whose blob was still byte-identical to the upstream
-        // project at cleanroom head ad26023 (2026-12-21). This allowlist
+        // Paths whose blob is still byte-identical to the upstream
+        // project after Batch A/B integration (2026-12-21). This allowlist
         // may only shrink: removing a path is progress, adding one means
         // upstream material came back and must fail the build. LICENSE
         // stays until the final clean-room audit (Phase 6).
@@ -254,15 +254,6 @@ namespace AIO_PC_Doctor.CoreTests {
             "AIO_PC_Doctor/App.config",
             "AIO_PC_Doctor/Controls/AppCard.resx",
             "AIO_PC_Doctor/Controls/ToggleCard.resx",
-            "AIO_PC_Doctor/Forms/AboutForm.resx",
-            "AIO_PC_Doctor/Forms/FileUnlockForm.resx",
-            "AIO_PC_Doctor/Forms/HelperForm.resx",
-            "AIO_PC_Doctor/Forms/HostsEditorForm.resx",
-            "AIO_PC_Doctor/Forms/InfoForm.resx",
-            "AIO_PC_Doctor/Forms/StartupPreviewForm.resx",
-            "AIO_PC_Doctor/Forms/StartupRestoreForm.resx",
-            "AIO_PC_Doctor/Forms/SubForm.resx",
-            "AIO_PC_Doctor/Forms/UpdateForm.resx",
             "AIO_PC_Doctor/Newtonsoft.Json.dll",
             "AIO_PC_Doctor/Properties/Settings.settings",
             "LICENSE",
@@ -379,7 +370,7 @@ namespace AIO_PC_Doctor.CoreTests {
                 if (trimmed.Length >= 40 && trimmed[0] != '#')
                     exactShas.Add(trimmed.Substring(0, 40));
             }
-            Equal(166, exactShas.Count, "baseline exact-upstream blobs");
+            Equal(159, exactShas.Count, "baseline exact-upstream unique blobs");
             var allowlist = new HashSet<string>(ExactUpstreamAllowlist);
 
             var manifestPaths = new HashSet<string>();

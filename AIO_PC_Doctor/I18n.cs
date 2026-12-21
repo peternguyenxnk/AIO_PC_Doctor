@@ -2048,6 +2048,28 @@ namespace AIO_PC_Doctor {
             { "Only restore packages from a backup you trust, matching this Windows version and architecture. Old drivers can break newer Windows.", new string[] { "Chỉ khôi phục gói từ bản sao lưu bạn tin cậy, khớp phiên bản Windows và kiến trúc này. Driver cũ có thể làm hỏng Windows mới hơn.", "只还原你信任的备份中的包，并匹配此 Windows 版本和架构。旧驱动可能损坏较新的 Windows。" } },
             { "Confirm Driver Restore", new string[] { "Xác nhận khôi phục driver", "确认驱动还原" } },
             { "Installing .inf drivers from ", new string[] { "Đang cài driver .inf từ ", "正在从以下位置安装 .inf 驱动：" } },
+            // Batch A: status prefixes formerly hardcoded in panels.
+            { "Test Send ", new string[] { "Gửi thử ", "测试发送 " } },
+            { "Test Send FAILED: ", new string[] { "Gửi thử THẤT BẠI: ", "测试发送失败：" } },
+            { "Report send ", new string[] { "Gửi báo cáo ", "报告发送 " } },
+            { "Secret storage: ", new string[] { "Lưu trữ bí mật: ", "秘密存储：" } },
+            { "Status query failed: ", new string[] { "Truy vấn trạng thái thất bại: ", "状态查询失败：" } },
+            { "History failed: ", new string[] { "Lịch sử thất bại: ", "历史记录失败：" } },
+            { "Opened Microsoft Update Catalog search", new string[] { "Đã mở tìm kiếm Microsoft Update Catalog", "已打开 Microsoft Update Catalog 搜索" } },
+            { "Opened official vendor page: ", new string[] { "Đã mở trang chính thức của hãng: ", "已打开厂商官方页面：" } },
+            { "Could not start installer: ", new string[] { "Không chạy được trình cài đặt: ", "无法启动安装程序：" } },
+            { "Compression failed: ", new string[] { "Nén thất bại: ", "压缩失败：" } },
+            { "Hardware inventory failed: ", new string[] { "Kiểm kê phần cứng thất bại: ", "硬件清单失败：" } },
+            { "Scan error: ", new string[] { "Lỗi quét: ", "扫描错误：" } },
+            { "History could not be loaded: ", new string[] { "Không nạp được lịch sử: ", "无法加载历史记录：" } },
+            { "Could not save: ", new string[] { "Không lưu được: ", "无法保存：" } },
+            { "Could not remove: ", new string[] { "Không gỡ được: ", "无法移除：" } },
+            { "Clear failed: ", new string[] { "Xóa thất bại: ", "清除失败：" } },
+            { "Capture failed: ", new string[] { "Chụp thất bại: ", "截图失败：" } },
+            { "Clipboard copy failed: ", new string[] { "Sao chép vào bộ nhớ tạm thất bại: ", "复制到剪贴板失败：" } },
+            { "Could not open history image: ", new string[] { "Không mở được ảnh lịch sử: ", "无法打开历史图片：" } },
+            { "REFUSED / NOT READY: ", new string[] { "TỪ CHỐI / CHƯA SẴN SÀNG: ", "拒绝 / 未就绪：" } },
+            { "Engine ready: ", new string[] { "Engine sẵn sàng: ", "引擎就绪：" } },
         };
     }
 }

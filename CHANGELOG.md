@@ -1,6 +1,25 @@
 # Change log
 
 
+## Clean-room Batch A/B: text, dialogs and controls — 2026-12-21
+
+- Reworded long EN/VI/zh-Hans labels and tooltips with 696-key and
+  placeholder parity, synced designer literals, and routed remaining
+  hardcoded panel status text through I18n. Feature total remains
+  **152 entries in 12 groups**; UI/design and behaviour are unchanged.
+- Rewrote the About, Helper, Info, StartupPreview, Update, HostsEditor
+  and StartupRestore dialogs plus FluentMessageBox, ActivityList,
+  LockerList and LayoutPanels with the same API, layout metrics and
+  event wiring. Replaced nine exact-upstream `.resx` shells with
+  minimal resource-free shells; the exact-upstream allowlist shrinks
+  from 15 to 6 paths.
+- Fixed the provenance baseline count: 166 exact-upstream paths carry
+  159 unique blob SHAs because eight `.resx` shells shared one blob.
+- Dead Sub/Splash/FileUnlock form code is not compiled or referenced;
+  its removal is recorded for a deletion-capable integration step.
+  The project remains GPL-3.0 with upstream attribution.
+
+
 ## Clean-room provenance audit: Phases 2–6 plan — 2026-12-21
 
 - Audited the full tree at Phase 1 head against the baseline

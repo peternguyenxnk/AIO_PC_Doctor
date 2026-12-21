@@ -321,7 +321,7 @@ namespace AIO_PC_Doctor {
             catch (Exception ex)
             {
                 if (host != null && !host.IsDisposed) host.Show();
-                _status.Text = "Capture failed: " + ex.Message;
+                _status.Text = I18n.T("Capture failed: ") + ex.Message;
             }
             finally { _capturing = false; }
         }
@@ -431,7 +431,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                _status.Text = "Clipboard copy failed: " + ex.Message;
+                _status.Text = I18n.T("Clipboard copy failed: ") + ex.Message;
             }
         }
 
@@ -463,7 +463,7 @@ namespace AIO_PC_Doctor {
                 }
                 catch (Exception ex)
                 {
-                    _status.Text = "Save failed: " + ex.Message;
+                    _status.Text = I18n.T("Save failed: ") + ex.Message;
                 }
             }
         }
@@ -515,7 +515,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                _status.Text = "Could not open history image: " + ex.Message;
+                _status.Text = I18n.T("Could not open history image: ") + ex.Message;
             }
         }
 

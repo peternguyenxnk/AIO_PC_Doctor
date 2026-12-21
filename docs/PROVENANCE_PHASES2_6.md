@@ -1,5 +1,15 @@
 # Clean-room provenance: status at Phase 1 head and Phases 2–6 plan
 
+> Batch A/B update (2026-12-21): long EN/VI/zh-Hans text was reworded
+> with 696-key parity; seven dialogs and four control leaves were
+> rewritten with unchanged API/layout; nine exact-upstream `.resx`
+> shells were replaced, shrinking the exact-upstream allowlist from
+> 15 to 6 paths. The baseline list has 166 paths but 159 unique blob
+> SHAs (eight shells shared one blob), and CoreTests now pins 159.
+> Feature parity remains 152 entries in 12 groups. Dead
+> Sub/Splash/FileUnlock form code remains recorded for deletion in a
+> deletion-capable step. GPL-3.0 and upstream attribution remain.
+
 Audit date: 2026-12-21. Tree audited: `cleanroom/phase1-assets-i18n`
 head `ad26023`. Method: full tree listing (518 files, 11,445,437 bytes)
 compared by git blob SHA against the 2026-12-21 baseline inventory

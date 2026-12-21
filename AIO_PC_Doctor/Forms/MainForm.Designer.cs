@@ -719,7 +719,7 @@ namespace AIO_PC_Doctor
             this.lblTheming.Size = new System.Drawing.Size(153, 21);
             this.lblTheming.TabIndex = 55;
             this.lblTheming.Tag = "themeable";
-            this.lblTheming.Text = "Choose your theme";
+            this.lblTheming.Text = "Pick a theme";
             // 
             // themeModeToggle
             // 
@@ -775,7 +775,7 @@ namespace AIO_PC_Doctor
             this.btnUpdate.Name = "btnUpdate";
             this.btnUpdate.Size = new System.Drawing.Size(288, 34);
             this.btnUpdate.TabIndex = 57;
-            this.btnUpdate.Text = "Check for update";
+            this.btnUpdate.Text = "Look for updates";
             this.btnUpdate.UseVisualStyleBackColor = false;
             this.btnUpdate.Click += new System.EventHandler(this.btnUpdate_Click);
             // 
@@ -816,7 +816,7 @@ namespace AIO_PC_Doctor
             this.btnOpenConf.Name = "btnOpenConf";
             this.btnOpenConf.Size = new System.Drawing.Size(288, 34);
             this.btnOpenConf.TabIndex = 63;
-            this.btnOpenConf.Text = "Show configuration folder";
+            this.btnOpenConf.Text = "Open settings folder";
             this.btnOpenConf.UseVisualStyleBackColor = false;
             this.btnOpenConf.Click += new System.EventHandler(this.btnOpenConf_Click);
             // 
@@ -1132,7 +1132,7 @@ namespace AIO_PC_Doctor
             this.btnRestartSafe.Name = "btnRestartSafe";
             this.btnRestartSafe.Size = new System.Drawing.Size(288, 34);
             this.btnRestartSafe.TabIndex = 86;
-            this.btnRestartSafe.Text = "Restart in Safe Mode";
+            this.btnRestartSafe.Text = "Restart into Safe Mode";
             this.btnRestartSafe.UseVisualStyleBackColor = false;
             this.btnRestartSafe.Click += new System.EventHandler(this.btnRestartSafe_Click);
             // 
@@ -1147,7 +1147,7 @@ namespace AIO_PC_Doctor
             this.btnRestart.Name = "btnRestart";
             this.btnRestart.Size = new System.Drawing.Size(288, 34);
             this.btnRestart.TabIndex = 87;
-            this.btnRestart.Text = "Restart in Normal Mode";
+            this.btnRestart.Text = "Restart into Normal Mode";
             this.btnRestart.UseVisualStyleBackColor = false;
             this.btnRestart.Click += new System.EventHandler(this.btnRestart_Click);
             // 
@@ -2113,7 +2113,7 @@ namespace AIO_PC_Doctor
             this.drives.Size = new System.Drawing.Size(47, 21);
             this.drives.TabIndex = 226;
             this.drives.Tag = "";
-            this.drives.Text = "Disks";
+            this.drives.Text = "Disk Drives";
             // 
             // systemRestoreSw
             // 
@@ -2864,7 +2864,7 @@ namespace AIO_PC_Doctor
             this.btnRestoreUwp.Name = "btnRestoreUwp";
             this.btnRestoreUwp.Size = new System.Drawing.Size(218, 34);
             this.btnRestoreUwp.TabIndex = 55;
-            this.btnRestoreUwp.Text = "Restore removed Store apps";
+            this.btnRestoreUwp.Text = "Bring back removed Store apps";
             this.btnRestoreUwp.Click += new System.EventHandler(this.btnRestoreUwp_Click);
             // 
             // uninstallModernAppsButton
@@ -3263,7 +3263,7 @@ namespace AIO_PC_Doctor
             this.startupTitle.Size = new System.Drawing.Size(254, 28);
             this.startupTitle.TabIndex = 0;
             this.startupTitle.Tag = "themeable";
-            this.startupTitle.Text = "Choose your startup items";
+            this.startupTitle.Text = "Starts with Windows";
             // 
             // appsTab
             // 
@@ -3289,7 +3289,7 @@ namespace AIO_PC_Doctor
             this.txtFeedError.Name = "txtFeedError";
             this.txtFeedError.Size = new System.Drawing.Size(1268, 505);
             this.txtFeedError.TabIndex = 171;
-            this.txtFeedError.Text = "No internet connection, try refreshing links again";
+            this.txtFeedError.Text = "Offline. Refresh the links and retry.";
             this.txtFeedError.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.txtFeedError.Visible = false;
             // 
@@ -3314,7 +3314,7 @@ namespace AIO_PC_Doctor
             this.appsTitle.Size = new System.Drawing.Size(365, 28);
             this.appsTitle.TabIndex = 53;
             this.appsTitle.Tag = "themeable";
-            this.appsTitle.Text = "Quickly download && install useful apps";
+            this.appsTitle.Text = "Get handy apps, fast";
             // 
             // btnGetFeed
             // 
@@ -3364,7 +3364,7 @@ namespace AIO_PC_Doctor
             this.cAutoInstall.Name = "cAutoInstall";
             this.cAutoInstall.Size = new System.Drawing.Size(369, 24);
             this.cAutoInstall.TabIndex = 107;
-            this.cAutoInstall.Text = "Install after downloading";
+            this.cAutoInstall.Text = "Run installer after download";
             this.cAutoInstall.UseVisualStyleBackColor = false;
             // 
             // progressDownloader
@@ -3430,7 +3430,7 @@ namespace AIO_PC_Doctor
             this.setDownDirLbl.Size = new System.Drawing.Size(160, 21);
             this.setDownDirLbl.TabIndex = 69;
             this.setDownDirLbl.Tag = "themeable";
-            this.setDownDirLbl.Text = "Set download folder";
+            this.setDownDirLbl.Text = "Download folder";
             // 
             // txtDownloadFolder
             // 
@@ -3503,7 +3503,7 @@ namespace AIO_PC_Doctor
             this.bitPref.Size = new System.Drawing.Size(143, 21);
             this.bitPref.TabIndex = 74;
             this.bitPref.Tag = "themeable";
-            this.bitPref.Text = "Set bit preference";
+            this.bitPref.Text = "Preferred app bitness";
             // 
             // goToDownloadsB
             // 
@@ -3517,7 +3517,7 @@ namespace AIO_PC_Doctor
             this.goToDownloadsB.Name = "goToDownloadsB";
             this.goToDownloadsB.Size = new System.Drawing.Size(203, 35);
             this.goToDownloadsB.TabIndex = 77;
-            this.goToDownloadsB.Text = "Go to Downloads";
+            this.goToDownloadsB.Text = "Downloads folder";
             this.goToDownloadsB.UseVisualStyleBackColor = false;
             this.goToDownloadsB.Click += new System.EventHandler(this.button6_Click);
             // 
@@ -3633,7 +3633,7 @@ namespace AIO_PC_Doctor
             this.lblPretext.Size = new System.Drawing.Size(199, 21);
             this.lblPretext.TabIndex = 49;
             this.lblPretext.Tag = "";
-            this.lblPretext.Text = "Maximum size to be freed:";
+            this.lblPretext.Text = "Most space recoverable:";
             this.lblPretext.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // cleanDriveB
@@ -4139,7 +4139,7 @@ namespace AIO_PC_Doctor
             this.checkBin.Name = "checkBin";
             this.checkBin.Size = new System.Drawing.Size(107, 24);
             this.checkBin.TabIndex = 41;
-            this.checkBin.Text = "Recycle Bin";
+            this.checkBin.Text = "Clear the Recycle Bin";
             this.checkBin.UseVisualStyleBackColor = false;
             // 
             // checkMiniDumps
@@ -4153,7 +4153,7 @@ namespace AIO_PC_Doctor
             this.checkMiniDumps.Name = "checkMiniDumps";
             this.checkMiniDumps.Size = new System.Drawing.Size(147, 24);
             this.checkMiniDumps.TabIndex = 39;
-            this.checkMiniDumps.Text = "BSOD Minidumps";
+            this.checkMiniDumps.Text = "BSOD minidumps";
             this.checkMiniDumps.UseVisualStyleBackColor = false;
             // 
             // pingerTab
@@ -4165,7 +4165,7 @@ namespace AIO_PC_Doctor
             this.pingerTab.Padding = new System.Windows.Forms.Padding(3, 3, 3, 3);
             this.pingerTab.Size = new System.Drawing.Size(1274, 675);
             this.pingerTab.TabIndex = 13;
-            this.pingerTab.Text = "Pinger";
+            this.pingerTab.Text = "Network";
             // 
             // netTools
             // 
@@ -4223,7 +4223,7 @@ namespace AIO_PC_Doctor
             this.btnSetDns.Name = "btnSetDns";
             this.btnSetDns.Size = new System.Drawing.Size(260, 29);
             this.btnSetDns.TabIndex = 123;
-            this.btnSetDns.Text = "Set as default";
+            this.btnSetDns.Text = "Set DNS";
             this.btnSetDns.Click += new System.EventHandler(this.btnSetDns_Click);
             // 
             // txtDns6B
@@ -4320,7 +4320,7 @@ namespace AIO_PC_Doctor
             this.chkCustomDns.Name = "chkCustomDns";
             this.chkCustomDns.Size = new System.Drawing.Size(103, 24);
             this.chkCustomDns.TabIndex = 116;
-            this.chkCustomDns.Text = "Set cutom";
+            this.chkCustomDns.Text = "Use custom DNS";
             this.chkCustomDns.UseVisualStyleBackColor = true;
             this.chkCustomDns.CheckedChanged += new System.EventHandler(this.chkCustomDns_CheckedChanged);
             // 
@@ -4334,7 +4334,7 @@ namespace AIO_PC_Doctor
             this.chkAllNics.Name = "chkAllNics";
             this.chkAllNics.Size = new System.Drawing.Size(100, 24);
             this.chkAllNics.TabIndex = 115;
-            this.chkAllNics.Text = "Set for all";
+            this.chkAllNics.Text = "Apply to every network adapter";
             this.chkAllNics.UseVisualStyleBackColor = true;
             // 
             // dnsTitle
@@ -4348,7 +4348,7 @@ namespace AIO_PC_Doctor
             this.dnsTitle.Size = new System.Drawing.Size(258, 28);
             this.dnsTitle.TabIndex = 114;
             this.dnsTitle.Tag = "themeable";
-            this.dnsTitle.Text = "Rapidly change DNS server";
+            this.dnsTitle.Text = "Switch DNS servers quickly";
             // 
             // linkDNSv6A
             // 
@@ -4445,7 +4445,7 @@ namespace AIO_PC_Doctor
             this.btnOpenNetwork.Name = "btnOpenNetwork";
             this.btnOpenNetwork.Size = new System.Drawing.Size(260, 29);
             this.btnOpenNetwork.TabIndex = 105;
-            this.btnOpenNetwork.Text = "Open Network Connections";
+            this.btnOpenNetwork.Text = "Network Connections settings";
             this.btnOpenNetwork.Click += new System.EventHandler(this.btnOpenNetwork_Click);
             // 
             // flushCacheB
@@ -4457,7 +4457,7 @@ namespace AIO_PC_Doctor
             this.flushCacheB.Name = "flushCacheB";
             this.flushCacheB.Size = new System.Drawing.Size(260, 29);
             this.flushCacheB.TabIndex = 104;
-            this.flushCacheB.Text = "Flush DNS cache";
+            this.flushCacheB.Text = "Clear DNS cache";
             this.flushCacheB.Click += new System.EventHandler(this.flushCacheB_Click);
             // 
             // boxAdapter
@@ -4520,7 +4520,7 @@ namespace AIO_PC_Doctor
             this.btnExport.Name = "btnExport";
             this.btnExport.Size = new System.Drawing.Size(136, 29);
             this.btnExport.TabIndex = 93;
-            this.btnExport.Text = "Export...";
+            this.btnExport.Text = "Export";
             this.btnExport.Click += new System.EventHandler(this.btnExport_Click);
             // 
             // copyB
@@ -4595,7 +4595,7 @@ namespace AIO_PC_Doctor
             this.btnShodan.Name = "btnShodan";
             this.btnShodan.Size = new System.Drawing.Size(185, 31);
             this.btnShodan.TabIndex = 88;
-            this.btnShodan.Text = "Check on SHODAN.io";
+            this.btnShodan.Text = "Look up on SHODAN.io";
             this.btnShodan.Click += new System.EventHandler(this.btnShodan_Click);
             // 
             // btnPing
@@ -4636,7 +4636,7 @@ namespace AIO_PC_Doctor
             this.lblPinger.Size = new System.Drawing.Size(122, 19);
             this.lblPinger.TabIndex = 86;
             this.lblPinger.Tag = "";
-            this.lblPinger.Text = "IP / Domain name";
+            this.lblPinger.Text = "IP / host name";
             // 
             // pingerTitle
             // 
@@ -4649,7 +4649,7 @@ namespace AIO_PC_Doctor
             this.pingerTitle.Size = new System.Drawing.Size(393, 28);
             this.pingerTitle.TabIndex = 84;
             this.pingerTitle.Tag = "themeable";
-            this.pingerTitle.Text = "Ping IP addresses and assess your latency";
+            this.pingerTitle.Text = "Ping a host, see the delay";
             // 
             // hostsEditorTab
             // 
@@ -4755,7 +4755,7 @@ namespace AIO_PC_Doctor
             this.lblLock.Size = new System.Drawing.Size(315, 55);
             this.lblLock.TabIndex = 62;
             this.lblLock.Tag = "";
-            this.lblLock.Text = "Protect your HOSTS file by locking it.";
+            this.lblLock.Text = "Lock the HOSTS file to guard it";
             // 
             // chkReadOnly
             // 
@@ -4935,7 +4935,7 @@ namespace AIO_PC_Doctor
             this.hostsTitle.Size = new System.Drawing.Size(182, 28);
             this.hostsTitle.TabIndex = 3;
             this.hostsTitle.Tag = "themeable";
-            this.hostsTitle.Text = "Edit your hosts file";
+            this.hostsTitle.Text = "Hosts file editor";
             // 
             // linkLocate
             // 
@@ -5017,7 +5017,7 @@ namespace AIO_PC_Doctor
             this.regLbl.Size = new System.Drawing.Size(236, 21);
             this.regLbl.TabIndex = 51;
             this.regLbl.Tag = "";
-            this.regLbl.Text = "(some changes might need this)";
+            this.regLbl.Text = "(some fixes may require it)";
             this.regLbl.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // checkRestartExplorer
@@ -5032,7 +5032,7 @@ namespace AIO_PC_Doctor
             this.checkRestartExplorer.Size = new System.Drawing.Size(313, 25);
             this.checkRestartExplorer.TabIndex = 50;
             this.checkRestartExplorer.Tag = "";
-            this.checkRestartExplorer.Text = "Also restart Explorer to apply changes";
+            this.checkRestartExplorer.Text = "Restart Explorer too, to apply";
             this.checkRestartExplorer.UseVisualStyleBackColor = false;
             // 
             // checkRegistryEditor
@@ -5076,7 +5076,7 @@ namespace AIO_PC_Doctor
             this.checkContextMenu.Name = "checkContextMenu";
             this.checkContextMenu.Size = new System.Drawing.Size(158, 25);
             this.checkContextMenu.TabIndex = 43;
-            this.checkContextMenu.Text = "Right Click menu";
+            this.checkContextMenu.Text = "Right-click menu";
             this.checkContextMenu.UseVisualStyleBackColor = false;
             // 
             // checkTaskManager
@@ -5174,7 +5174,7 @@ namespace AIO_PC_Doctor
             this.registryTitle.Size = new System.Drawing.Size(260, 28);
             this.registryTitle.TabIndex = 47;
             this.registryTitle.Tag = "themeable";
-            this.registryTitle.Text = "Fix common registry issues";
+            this.registryTitle.Text = "Repair common registry faults";
             // 
             // indiciumTab
             // 
@@ -5284,7 +5284,7 @@ namespace AIO_PC_Doctor
             this.toolHWGoogle.ForeColor = System.Drawing.Color.White;
             this.toolHWGoogle.Name = "toolHWGoogle";
             this.toolHWGoogle.Size = new System.Drawing.Size(222, 24);
-            this.toolHWGoogle.Text = "Search with Google...";
+            this.toolHWGoogle.Text = "Look up via Google";
             this.toolHWGoogle.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
             this.toolHWGoogle.Click += new System.EventHandler(this.toolStripMenuItem2_Click);
             // 
@@ -5294,7 +5294,7 @@ namespace AIO_PC_Doctor
             this.toolHWDuck.ForeColor = System.Drawing.Color.White;
             this.toolHWDuck.Name = "toolHWDuck";
             this.toolHWDuck.Size = new System.Drawing.Size(222, 24);
-            this.toolHWDuck.Text = "Search with DuckDuckGo...";
+            this.toolHWDuck.Text = "Look up via DuckDuckGo";
             this.toolHWDuck.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
             this.toolHWDuck.Click += new System.EventHandler(this.toolStripMenuItem3_Click);
             // 
@@ -5447,7 +5447,7 @@ namespace AIO_PC_Doctor
             this.integrator5.Size = new System.Drawing.Size(133, 21);
             this.integrator5.TabIndex = 8;
             this.integrator5.Tag = "";
-            this.integrator5.Text = "• Any type of file";
+            this.integrator5.Text = "• Files of any kind";
             // 
             // integrator4
             // 
@@ -5460,7 +5460,7 @@ namespace AIO_PC_Doctor
             this.integrator4.Size = new System.Drawing.Size(156, 21);
             this.integrator4.TabIndex = 7;
             this.integrator4.Tag = "";
-            this.integrator4.Text = "• Links to webpages";
+            this.integrator4.Text = "• Web links";
             // 
             // integrator3
             // 
@@ -5473,7 +5473,7 @@ namespace AIO_PC_Doctor
             this.integrator3.Size = new System.Drawing.Size(167, 21);
             this.integrator3.TabIndex = 6;
             this.integrator3.Tag = "";
-            this.integrator3.Text = "• Shortcuts to folders";
+            this.integrator3.Text = "• Folder shortcuts";
             // 
             // integrator2
             // 
@@ -5498,7 +5498,7 @@ namespace AIO_PC_Doctor
             this.integrator1.Size = new System.Drawing.Size(811, 61);
             this.integrator1.TabIndex = 4;
             this.integrator1.Tag = "";
-            this.integrator1.Text = "Integrator is able to add fully-customized items in Desktop right-click menu:";
+            this.integrator1.Text = "Put your entries in the desktop menu:\n";
             // 
             // tabPage8
             // 
@@ -5545,7 +5545,7 @@ namespace AIO_PC_Doctor
             this.itemnamegroup.Size = new System.Drawing.Size(627, 66);
             this.itemnamegroup.TabIndex = 84;
             this.itemnamegroup.TabStop = false;
-            this.itemnamegroup.Text = "Item name in menu:";
+            this.itemnamegroup.Text = "Menu label";
             // 
             // txtItemName
             // 
@@ -5570,7 +5570,7 @@ namespace AIO_PC_Doctor
             this.security.Size = new System.Drawing.Size(627, 61);
             this.security.TabIndex = 83;
             this.security.TabStop = false;
-            this.security.Text = "Security:";
+            this.security.Text = "Security";
             // 
             // checkShift
             // 
@@ -5582,7 +5582,7 @@ namespace AIO_PC_Doctor
             this.checkShift.Name = "checkShift";
             this.checkShift.Size = new System.Drawing.Size(307, 25);
             this.checkShift.TabIndex = 83;
-            this.checkShift.Text = "Show only when SHIFT key is pressed";
+            this.checkShift.Text = "Visible only with SHIFT held";
             this.checkShift.UseVisualStyleBackColor = false;
             // 
             // itemposition
@@ -5599,7 +5599,7 @@ namespace AIO_PC_Doctor
             this.itemposition.Size = new System.Drawing.Size(627, 62);
             this.itemposition.TabIndex = 82;
             this.itemposition.TabStop = false;
-            this.itemposition.Text = "Item position:";
+            this.itemposition.Text = "Item position";
             // 
             // radioTop
             // 
@@ -5658,7 +5658,7 @@ namespace AIO_PC_Doctor
             this.icontoaddgroup.Size = new System.Drawing.Size(627, 90);
             this.icontoaddgroup.TabIndex = 81;
             this.icontoaddgroup.TabStop = false;
-            this.icontoaddgroup.Text = "Icon to add:";
+            this.icontoaddgroup.Text = "Entry icon";
             // 
             // checkDefaultIcon
             // 
@@ -5671,7 +5671,7 @@ namespace AIO_PC_Doctor
             this.checkDefaultIcon.Name = "checkDefaultIcon";
             this.checkDefaultIcon.Size = new System.Drawing.Size(176, 25);
             this.checkDefaultIcon.TabIndex = 82;
-            this.checkDefaultIcon.Text = "Use program\'s icon";
+            this.checkDefaultIcon.Text = "Use the app icon";
             this.checkDefaultIcon.UseVisualStyleBackColor = false;
             this.checkDefaultIcon.CheckedChanged += new System.EventHandler(this.checkDefaultIcon_CheckedChanged);
             // 
@@ -5717,7 +5717,7 @@ namespace AIO_PC_Doctor
             this.itemtoaddgroup.Size = new System.Drawing.Size(627, 67);
             this.itemtoaddgroup.TabIndex = 80;
             this.itemtoaddgroup.TabStop = false;
-            this.itemtoaddgroup.Text = "Program to add:";
+            this.itemtoaddgroup.Text = "Program entry";
             // 
             // btnBrowseItem
             // 
@@ -5762,7 +5762,7 @@ namespace AIO_PC_Doctor
             this.itemtype.Size = new System.Drawing.Size(627, 63);
             this.itemtype.TabIndex = 79;
             this.itemtype.TabStop = false;
-            this.itemtype.Text = "Item Type:";
+            this.itemtype.Text = "Item Type";
             // 
             // radioCommand
             // 
@@ -5846,7 +5846,7 @@ namespace AIO_PC_Doctor
             this.addItemL.Size = new System.Drawing.Size(219, 28);
             this.addItemL.TabIndex = 78;
             this.addItemL.Tag = "themeable";
-            this.addItemL.Text = "Add or modify an item";
+            this.addItemL.Text = "New or edited entry";
             // 
             // tabPage9
             // 
@@ -5863,7 +5863,7 @@ namespace AIO_PC_Doctor
             this.tabPage9.Padding = new System.Windows.Forms.Padding(2);
             this.tabPage9.Size = new System.Drawing.Size(1263, 643);
             this.tabPage9.TabIndex = 2;
-            this.tabPage9.Text = "Remove";
+            this.tabPage9.Text = "Delete";
             // 
             // panel5
             // 
@@ -5939,7 +5939,7 @@ namespace AIO_PC_Doctor
             this.removeIntegratorItemsL.Size = new System.Drawing.Size(300, 28);
             this.removeIntegratorItemsL.TabIndex = 77;
             this.removeIntegratorItemsL.Tag = "themeable";
-            this.removeIntegratorItemsL.Text = "Remove existing Desktop items";
+            this.removeIntegratorItemsL.Text = "Clear current desktop entries";
             // 
             // tabPage10
             // 
@@ -6091,7 +6091,7 @@ namespace AIO_PC_Doctor
             this.readyMenusL.Size = new System.Drawing.Size(232, 28);
             this.readyMenusL.TabIndex = 76;
             this.readyMenusL.Tag = "themeable";
-            this.readyMenusL.Text = "Add ready-made menus";
+            this.readyMenusL.Text = "Insert ready-made menus";
             // 
             // tabPage11
             // 
@@ -6178,7 +6178,7 @@ namespace AIO_PC_Doctor
             this.removeCCL.Size = new System.Drawing.Size(254, 28);
             this.removeCCL.TabIndex = 80;
             this.removeCCL.Tag = "themeable";
-            this.removeCCL.Text = "Delete existing commands";
+            this.removeCCL.Text = "Clear current commands";
             // 
             // btnCreateCustomCommand
             // 
@@ -6227,7 +6227,7 @@ namespace AIO_PC_Doctor
             this.ccKeywordL.Name = "ccKeywordL";
             this.ccKeywordL.Size = new System.Drawing.Size(79, 21);
             this.ccKeywordL.TabIndex = 8;
-            this.ccKeywordL.Text = "Keyword:";
+            this.ccKeywordL.Text = "keyword";
             // 
             // txtRunFile
             // 
@@ -6252,7 +6252,7 @@ namespace AIO_PC_Doctor
             this.ccFileL.Name = "ccFileL";
             this.ccFileL.Size = new System.Drawing.Size(102, 21);
             this.ccFileL.TabIndex = 6;
-            this.ccFileL.Text = "File location:";
+            this.ccFileL.Text = "File location";
             // 
             // ccL
             // 
@@ -6265,7 +6265,7 @@ namespace AIO_PC_Doctor
             this.ccL.Size = new System.Drawing.Size(298, 28);
             this.ccL.TabIndex = 5;
             this.ccL.Tag = "themeable";
-            this.ccL.Text = "Define your custom commands";
+            this.ccL.Text = "Your own Run keywords";
             // 
             // tabPage4
             // 
@@ -6385,7 +6385,7 @@ namespace AIO_PC_Doctor
             this.label23.Name = "label23";
             this.label23.Size = new System.Drawing.Size(200, 21);
             this.label23.TabIndex = 6;
-            this.label23.Text = "New system variable path:";
+            this.label23.Text = "New system-variable path:";
             // 
             // label24
             // 
@@ -6398,7 +6398,7 @@ namespace AIO_PC_Doctor
             this.label24.Size = new System.Drawing.Size(225, 28);
             this.label24.TabIndex = 5;
             this.label24.Tag = "themeable";
-            this.label24.Text = "System Variables editor";
+            this.label24.Text = "Editor for system variables";
             // 
             // tabPage3
             // 
@@ -6481,7 +6481,7 @@ namespace AIO_PC_Doctor
             this.btnSetGlobalFont.Name = "btnSetGlobalFont";
             this.btnSetGlobalFont.Size = new System.Drawing.Size(215, 27);
             this.btnSetGlobalFont.TabIndex = 89;
-            this.btnSetGlobalFont.Text = "Set selected as default";
+            this.btnSetGlobalFont.Text = "Make default";
             this.btnSetGlobalFont.Click += new System.EventHandler(this.btnSetGlobalFont_Click);
             // 
             // lblCurrentFont
@@ -6560,7 +6560,7 @@ namespace AIO_PC_Doctor
             this.fontSetTitle.Size = new System.Drawing.Size(436, 28);
             this.fontSetTitle.TabIndex = 6;
             this.fontSetTitle.Tag = "themeable";
-            this.fontSetTitle.Text = "Set your favorite font as Windows default font";
+            this.fontSetTitle.Text = "Make a favourite font the Windows default";
             // 
             // optionsTab
             // 
@@ -6916,7 +6916,7 @@ namespace AIO_PC_Doctor
             this.restartAndApply.Size = new System.Drawing.Size(394, 25);
             this.restartAndApply.TabIndex = 74;
             this.restartAndApply.Tag = "themeable";
-            this.restartAndApply.Text = "Restart needed";
+            this.restartAndApply.Text = "Restart to use the changes";
             this.restartAndApply.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.restartAndApply.Visible = false;
             this.restartAndApply.Click += new System.EventHandler(this.restartAndApply_Click);
@@ -7006,7 +7006,7 @@ namespace AIO_PC_Doctor
             this.txtBitness.Name = "txtBitness";
             this.txtBitness.Size = new System.Drawing.Size(51, 17);
             this.txtBitness.TabIndex = 4;
-            this.txtBitness.Text = "bitness";
+            this.txtBitness.Text = "Running as {BITS}";
             // 
             // txtOS
             // 
@@ -7176,7 +7176,7 @@ namespace AIO_PC_Doctor
             this.trayCleaner.Image = ((System.Drawing.Image)(resources.GetObject("trayCleaner.Image")));
             this.trayCleaner.Name = "trayCleaner";
             this.trayCleaner.Size = new System.Drawing.Size(220, 26);
-            this.trayCleaner.Text = "PC Cleaner";
+            this.trayCleaner.Text = "Drive Cleaner";
             this.trayCleaner.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
             this.trayCleaner.Click += new System.EventHandler(this.cleanerItem_Click);
             // 
@@ -7187,7 +7187,7 @@ namespace AIO_PC_Doctor
             this.trayPinger.Image = ((System.Drawing.Image)(resources.GetObject("trayPinger.Image")));
             this.trayPinger.Name = "trayPinger";
             this.trayPinger.Size = new System.Drawing.Size(220, 26);
-            this.trayPinger.Text = "Pinger Tool";
+            this.trayPinger.Text = "Network";
             this.trayPinger.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
             this.trayPinger.Click += new System.EventHandler(this.pingerItem_Click);
             // 
@@ -7271,7 +7271,7 @@ namespace AIO_PC_Doctor
             this.trayUnlocker.Image = ((System.Drawing.Image)(resources.GetObject("trayUnlocker.Image")));
             this.trayUnlocker.Name = "trayUnlocker";
             this.trayUnlocker.Size = new System.Drawing.Size(220, 26);
-            this.trayUnlocker.Text = "Find Handles";
+            this.trayUnlocker.Text = "File Handles";
             this.trayUnlocker.Click += new System.EventHandler(this.trayUnlocker_Click);
             // 
             // toolStripSeparator2

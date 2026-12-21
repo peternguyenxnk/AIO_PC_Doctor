@@ -333,7 +333,7 @@ namespace AIO_PC_Doctor {
                     _refreshHistoryBtn.Enabled = true;
                     if (error != null)
                     {
-                        _historyStatus.Text = "History failed: " + error.Message;
+                        _historyStatus.Text = I18n.T("History failed: ") + error.Message;
                         return;
                     }
                     _history = events;

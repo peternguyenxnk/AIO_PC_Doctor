@@ -1,0 +1,42 @@
+UniKey GPL source availability
+==============================
+
+Component: UniKey 4.6 RC2 (build 230919), file
+unikey46RC2-230919-win64.zip, staged into portable_apps/UniKey in the
+release ZIP.
+License (as recorded in portable_apps/manifest.json): Free; input core
+under GPL. See also LICENSES/UNIKEY-NOTICE.txt.
+Official source page (as recorded in portable_apps/manifest.json):
+https://www.unikey.org/en/download.html
+Official file URL (as recorded in portable_apps/manifest.json):
+https://www.unikey.org/assets/release/unikey46RC2-230919-win64.zip
+
+This project redistributes the unmodified official UniKey portable
+build: it is fetched from the pinned official URL above during
+packaging, checked against the SHA-256 recorded in
+portable_apps/manifest.json, and the signature of UniKeyNT.exe is
+verified. No UniKey code is modified by, or linked into, this project.
+
+Because UniKey's input core is distributed by its author under the GNU
+General Public License (GPL), redistributing the binary requires that
+the corresponding source code be made available, or that a written
+offer to provide it accompany the binary. The corresponding source for
+the GPL portions of this build is the source distribution published by
+the UniKey author for the 4.6 RC2 release, referenced from the
+official UniKey site above.
+
+Written offer (TO BE CONFIRMED BY THE DISTRIBUTOR BEFORE ANY PUBLIC
+RELEASE): the distributor of a release ZIP containing this UniKey
+binary will provide, on request, the corresponding GPL source code for
+the UniKey input core as published by the UniKey author for this
+release, or directions to the author's official source distribution
+for it.
+
+  Contact for source requests: [DISTRIBUTOR TO FILL IN BEFORE RELEASE]
+  Offer period: [DISTRIBUTOR TO CONFIRM BEFORE RELEASE - must satisfy
+  the GPL version under which the UniKey core is distributed]
+
+Until the two bracketed fields above are filled in and the referenced
+official source location is verified to serve the corresponding source
+for build 230919, UniKey source availability is an open release item,
+not a closed one (see docs/THIRD_PARTY_NOTICES.md, "Open items").

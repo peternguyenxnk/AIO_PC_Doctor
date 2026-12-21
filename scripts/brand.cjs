@@ -46,7 +46,7 @@ const images=sizes.map((n,i)=>{
 const ico=Buffer.concat([dir,...images])
 fs.writeFileSync(root+'AIO_PC_Doctor.ico',ico)
 fs.writeFileSync(root+'Resources/Assets/logo.png',images[7])
-for(const name of ['MainForm','SplashForm','FirstRunForm']){
+for(const name of ['MainForm','FirstRunForm']){
  const filename=root+'Forms/'+name+'.resx'
  fs.writeFileSync(filename,fs.readFileSync(filename,'utf8').replace(/(<data name="(?:\$this|launcherIcon)\.Icon"[^>]*>\s*<value>)[^<]+/g,(_,head)=>head+ico.toString('base64')))
 }

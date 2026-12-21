@@ -117,7 +117,7 @@ AIO_PC_Doctor/DebugHelper.cs,1120,rewritten-pending-ci-vm-screenshot,3 (core rew
 AIO_PC_Doctor/DeliveryLogStore.cs,16236,new173-keep,5 (dependency audit),f93f30a63400c753bb2db50b28c3c5f3118fb275
 AIO_PC_Doctor/DeviceDriverHelper.cs,20734,new173-keep,5 (dependency audit),1a965f06878932dd7228a63d6c2d658b29bb9011
 AIO_PC_Doctor/DiagnosticBundleHelper.cs,23567,new173-keep,5 (dependency audit),9dc0e996157e46f0a6e55f7d7ea883a306fa3429
-AIO_PC_Doctor/DiskActivityMonitor.cs,9150,rewritten-pending-ci-vm-screenshot,3 (core rewrite),9e2c210a37d60512bf534ac782d0e25c5492a17b
+AIO_PC_Doctor/DiskActivityMonitor.cs,9192,rewritten-pending-ci-vm-screenshot,3 (core rewrite),972a02550591caad4117d8b9c71db7a89dde8eac
 AIO_PC_Doctor/DiskHealthHelper.cs,57323,new173-keep-after-decoupling,5 (dependency audit),c3d253cf952327b51f928abb7561c1d8391778b2
 AIO_PC_Doctor/DriverBackupHelper.cs,11273,new173-keep,5 (dependency audit),2f6267d0c99ba7b3b9899209eb491a3102e4a530
 AIO_PC_Doctor/DriverInstallHelper.cs,27010,new173-keep-after-decoupling,5 (dependency audit),f54daa1809b42c99af8f143fcf29b6c4df08076e
@@ -125,7 +125,7 @@ AIO_PC_Doctor/EmbeddedAssembly.cs,2061,rewritten-pending-ci-vm-screenshot,3 (cor
 AIO_PC_Doctor/ErrorLogger.cs,6955,rewritten-pending-ci-vm-screenshot,3 (core rewrite),a01449f99e80f31585f01d7a8a68195afd7f8841
 AIO_PC_Doctor/FeatureDescriptions.cs,188634,rewritten-pending-ci-vm-screenshot,5 (dependency audit),0031a0cfc81ecf1064d898e46cabcecffbf8d018
 AIO_PC_Doctor/FileCompressorHelper.cs,34636,new173-keep-after-decoupling,5 (dependency audit),8a7781e480ee171163b685ed7a931cf701cddfc5
-AIO_PC_Doctor/FileHandleHelper.cs,4084,rewritten-pending-ci-vm-screenshot,3 (core rewrite),866bccb1c57fb42dd5b399a968d094f4d77ebf95
+AIO_PC_Doctor/FileHandleHelper.cs,4077,rewritten-pending-ci-vm-screenshot,3 (core rewrite),68ea4658dedeaa36fdf753679744e095fa4d6f19
 AIO_PC_Doctor/FileHashHelper.cs,7948,new173-keep-after-decoupling,5 (dependency audit),d202be647f6f7c882d5e170155c07626b39f5d34
 AIO_PC_Doctor/FolderPicker.cs,6214,rewritten-pending-ci-vm-screenshot,3 (core rewrite),b34fdd832cdbafd003029797fd8eadd9df733f9b
 AIO_PC_Doctor/FontHelper.cs,5440,rewritten-pending-ci-vm-screenshot,3 (core rewrite),87a9d2ad27f53edd613c63018dfd4d4ef684efb0
@@ -165,13 +165,13 @@ AIO_PC_Doctor/Forms/MainForm.Integrator.cs,7288,rewritten-pending-ci-vm-screensh
 AIO_PC_Doctor/Forms/MainForm.ModernTabs.cs,26299,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),391d1b7b90069510a67e9344038ceaf8df4b9234
 AIO_PC_Doctor/Forms/MainForm.Network.cs,16363,new173-keep-after-decoupling,5 (dependency audit),450d3586a5189db5bc11b8054c60916470068ce4
 AIO_PC_Doctor/Forms/MainForm.Options.cs,91028,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),e7bcc262f7b05b01676503d28ef75485e34f8680
-AIO_PC_Doctor/Forms/MainForm.Pinger.cs,15271,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),2fadd700b25469d679c3e3c8a10b36c01b9db2c0
+AIO_PC_Doctor/Forms/MainForm.Pinger.cs,15279,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),683ad46cdf5b87622b5ef232dd051b7a9a29a03d
 AIO_PC_Doctor/Forms/MainForm.Registry.cs,14995,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),11360b5ac62e5666fd355406e96658e8b8195f36
 AIO_PC_Doctor/Forms/MainForm.ReportsAlerts.cs,10131,new173-keep-after-decoupling,5 (dependency audit),d931e888a29765bd4fdc7e9453c15ec180fc37d0
 AIO_PC_Doctor/Forms/MainForm.Startup.cs,16976,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),d5495fb1552fecf85a5a2b3ce945757b0ccb09cb
 AIO_PC_Doctor/Forms/MainForm.SuppC.cs,9983,new173-keep-after-decoupling,5 (dependency audit),c11bba6c57461b25aadc8cb62b6ecc6d35afed26
 AIO_PC_Doctor/Forms/MainForm.UninstallSoftware.cs,30982,new173-keep-after-decoupling,5 (dependency audit),fbf5cc3e655b6b5b514289982148f12e110d3623
-AIO_PC_Doctor/Forms/MainForm.cs,344732,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),b51fc55f49ce6f85a1b3524bdf6e6e1bec59f695
+AIO_PC_Doctor/Forms/MainForm.cs,344748,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),fda9f4fad466f17a1ed8e9704339a4a0b9231c7d
 AIO_PC_Doctor/Forms/MainForm.resx,105838,rewritten-pending-ci-vm-screenshot,2 (shell/navigation rewrite),324c8de823bdca4fbe070335a0474627eef31b0c
 AIO_PC_Doctor/Forms/SplashForm.Designer.cs,4095,derivative-remaining,2 (shell/navigation rewrite),3dd96b825dd5b22596f1d0d76715d3869185471a
 AIO_PC_Doctor/Forms/SplashForm.cs,428,derivative-remaining,2 (shell/navigation rewrite),7e1ec82d9c8c8764c2828d06cb4cd6e024601288
@@ -368,8 +368,13 @@ CONTRIBUTING.md,2519,new173-keep,5 (dependency audit),33f793291a9f883b988a1f160a
 FAQ.md,2850,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",45704586265448287eedda2a459889ad8c081a96
 LICENSE,35141,exact-upstream-remaining,6 (keep GPL-3.0 until final audit),9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc
 LICENSES/7ZIP-LGPL-NOTICE.txt,969,new173-keep,5 (dependency audit),c6aec0b655f46210231ef932e22c5dc26a432a0b
+LICENSES/BYTESIZE-ATTRIBUTION.txt,1420,added-after-baseline,audit on arrival,9417c2329b8b538023421a0d358f6e85acc5e510
+LICENSES/DOTNET-FOUNDATION-MIT.txt,1786,added-after-baseline,audit on arrival,bdbbcc20d7af631723e632f912fe856c646ca2e0
+LICENSES/MICROSOFT-WEBVIEW2-NOTICE.txt,1463,added-after-baseline,audit on arrival,340a109d33768d925406c317961ae27bc1c6e010
+LICENSES/NEWTONSOFT-JSON-MIT.txt,1170,added-after-baseline,audit on arrival,5cda11a8e87c865ec7db30d7c4786b932332cf47
 LICENSES/POPPINS-NOTICE.txt,874,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",487d707030d5b510c92eb9f332270f6633624e79
 LICENSES/UNIKEY-NOTICE.txt,867,new173-keep,5 (dependency audit),ecf1b197e0fd9f7de285ccdc77261f1b393cc1dd
+LICENSES/UNIKEY-SOURCE-AVAILABILITY.txt,2140,added-after-baseline,audit on arrival,d54715a577990e7c2a9e35d1593deefe6bee4af9
 LICENSES/YARA-COPYING.txt,1508,new173-keep,5 (dependency audit),b025db09abcb66895e0850840cafd070df235daa
 README.md,15763,rewritten-pending-ci-vm-screenshot,4 (text rewrite),5f95e5a81f9344583d2b7e63ae28b2f0e9efa054
 SECURITY.md,2226,rewritten-pending-ci-vm-screenshot,4 (text rewrite),7405679da3c2e1f67f58923e1ecb081df34a7455
@@ -383,7 +388,7 @@ docs/FEED.md,1602,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",025
 docs/LICENSE_AND_ATTRIBUTION.md,1291,added-after-baseline,audit on arrival,a5192a794c367b9eb6f2cd28b67118171146002d
 docs/PROVENANCE_PHASE1.csv,36809,added-after-baseline,audit on arrival,0f3cc44777d38db3537e966edda5bdab1517b495
 docs/PROVENANCE_PHASES2_6.md,12775,added-after-baseline,audit on arrival,31c00f95929e52fe60225b514a933bed16d63186
-docs/THIRD_PARTY_NOTICES.md,5983,added-after-baseline,audit on arrival,3f2b2b49b38ffbf19dd920f8857bedf77e208555
+docs/THIRD_PARTY_NOTICES.md,10883,added-after-baseline,audit on arrival,fe15e07a8c8051586ecc8fd28f9f49e9430ac92c
 docs/YARA_BEST_PRACTICE.md,7380,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",102731c3a428edd845f6d676efa46ed98e63a723
 docs/cloud/alert.schema.json,994,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",d0ce2eaa44bdb0dbe6b822716409087a87cbb7ae
 docs/cloud/audit.schema.json,1210,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",ba96005fae37eccab14a8effde66aaf5dadb662c
@@ -502,7 +507,7 @@ portable_apps/manifest.json,6710,phase1-replaced/audited,"1 done, pending CI/VM/
 rules/README.md,1783,reviewed-original-pending-verification,3 (core rewrite),837e8ff2ba0ab8c335231882ce46b39e9c7bbeed
 rules/helpdesk_template.yar,1287,new173-keep,5 (dependency audit),aa0e77c33500209ff580b21e83477bb4a95eb7ad
 rules/windows_baseline.yar,4953,new173-keep,5 (dependency audit),e54dc1432fe8972d8e4130cf3d73fd891667ea93
-scripts/brand.cjs,2298,new173-keep-after-decoupling,5 (dependency audit),482727d5b2aeee671d15419c84744ed881a4136f
+scripts/brand.cjs,2285,new173-keep-after-decoupling,5 (dependency audit),c474c1e4e599983e3ca038f915bc03d6a7b4e36e
 scripts/dashboard-test.cjs,4616,new173-keep,5 (dependency audit),11f34aebfe1a077a06e14c56dc8cc6d15e810364
 scripts/generate_cleanroom_assets.py,11224,phase1-replaced/audited,"1 done, pending CI/VM/screenshot",edd18e5bba02235fac3e1fcd01632917377ecf8d
 scripts/generate_provenance_manifest.py,12769,added-after-baseline,audit on arrival,f95855e18d0893afd06b50563fa334e5d2faac60

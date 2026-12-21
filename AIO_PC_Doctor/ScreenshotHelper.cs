@@ -177,7 +177,7 @@ namespace AIO_PC_Doctor {
         /// <summary>Saves PNG or JPEG (quality 92). Never overwrites: returns the unique path used.</summary>
         internal static string SaveImage(Bitmap bitmap, string desiredPath)
         {
-            string path = PdfToolsHelper.UniquePath(desiredPath);
+            string path = ImageCompressionHelper.UniquePath(desiredPath);
             string ext = (Path.GetExtension(path) ?? string.Empty).ToLowerInvariant();
             if (ext == ".jpg" || ext == ".jpeg")
             {
@@ -206,7 +206,7 @@ namespace AIO_PC_Doctor {
             Directory.CreateDirectory(HistoryFolder);
             string name = "capture_" +
                 DateTime.Now.ToString("yyyyMMdd_HHmmss_fff", CultureInfo.InvariantCulture) + ".png";
-            string path = PdfToolsHelper.UniquePath(Path.Combine(HistoryFolder, name));
+            string path = ImageCompressionHelper.UniquePath(Path.Combine(HistoryFolder, name));
             bitmap.Save(path, ImageFormat.Png);
             TrimHistory(30);
             return path;

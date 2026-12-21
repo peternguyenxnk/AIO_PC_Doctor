@@ -55,7 +55,7 @@ namespace AIO_PC_Doctor {
             "NetworkMonitorPanel", "NetworkToolsPanel", "DeviceDriverPanel",
             "ApplicationConfigPanel", "AssetSchedulePanel", "NotificationAuditPanel",
             "SoftwareLicensePanel", "PlaybooksPanel", "CloudReadinessPanel",
-            "PdfToolsPanel", "ScreenshotPanel", "ImageCompressionPanel", "UtilitiesPanel"
+            "ScreenshotPanel", "FileCompressorPanel", "UtilitiesPanel"
         };
 
         /// <summary>Walk the whole form once (after panels are created and

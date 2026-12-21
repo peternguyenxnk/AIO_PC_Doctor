@@ -188,7 +188,7 @@ namespace AIO_PC_Doctor {
                 string outExt = keepPng ? ".png" : ".jpg";
                 string outName = Path.GetFileNameWithoutExtension(source) +
                     "_compressed" + outExt;
-                string outPath = PdfToolsHelper.UniquePath(
+                string outPath = UniquePath(
                     Path.Combine(outputFolder, outName));
 
                 Size outSize;
@@ -309,6 +309,23 @@ namespace AIO_PC_Doctor {
                 g.DrawImage(source, 0, 0, source.Width, source.Height);
             }
             return flat;
+        }
+
+        /// <summary>Returns path, or path with " (2)", " (3)"... if it exists. Never overwrites.</summary>
+        internal static string UniquePath(string path)
+        {
+            if (!File.Exists(path)) return path;
+            string dir = Path.GetDirectoryName(path);
+            string name = Path.GetFileNameWithoutExtension(path);
+            string ext = Path.GetExtension(path);
+            for (int i = 2; i < 10000; i++)
+            {
+                string candidate = Path.Combine(dir,
+                    name + " (" + i.ToString(CultureInfo.InvariantCulture) + ")" + ext);
+                if (!File.Exists(candidate)) return candidate;
+            }
+            return Path.Combine(dir, name + "_" +
+                DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture) + ext);
         }
 
         /// <summary>Small preview thumbnail (caller disposes). Null on failure.</summary>

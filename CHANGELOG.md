@@ -1,5 +1,12 @@
 # Change log
 
+## Wi-Fi Optimizer (read-only) in Wi-Fi Analyzer
+
+- Added `WifiOptimizerHelper` and upgraded `WifiAnalyzerPanel` (`Controls/WifiOptimizerPanel.cs`) with 4 KPI summary cards and 6 tabs (`About` first on the left, `Overview` default, `Metrics`, `Environment`, `Channels`, `Coverage`).
+- Added real read-only Windows parsing (`netsh wlan show interfaces`, per-BSSID `netsh wlan show networks mode=bssid`, gateway Ping latency) with honest `N/A` reasons for unavailable fields and controller-only metrics.
+- Added custom GDI+ charts using existing app fonts/palette for signal history (weak/disconnect markers), 2.4/5/6 GHz channel overlap & recommendations, and signal distribution / local coverage estimate.
+- Added HTML/CSV export respecting `ReportRedactionOptions`, `IWifiControllerProvider` stub prepared for future read-only UniFi Controller integration (no credentials/API calls), `Ctrl+K` deep links for all sub-tabs, EN/VI/zh-Hans About documentation, and unit tests in `AIO_PC_Doctor.CoreTests`.
+
 ## Dashboard and packaging revision
 
 Expanded the live readings, highlighted the largest deduction, added group filtering and quick navigation, and removed the second archive from CI. Retained the native tools and the optional packaging script switch.

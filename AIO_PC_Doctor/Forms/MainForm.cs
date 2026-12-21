@@ -4362,7 +4362,7 @@ namespace AIO_PC_Doctor {
                 case "playbooksTab": return "playbooks guide incident huong dan xu ly su co";
                 case "applicationConfigTab": return "reports alerts audit dispatch bao cao canh bao kiem toan";
                 case "cloudTab": return "cloud readiness dam may";
-                case "utilitiesTab": return "utilities tools pdf screenshot compression hash iso mount burn hex viewer tien ich cong cu gan iso ghi dia xem hex";
+                case "utilitiesTab": return "utilities tools screenshot compression hash iso mount burn hex viewer tien ich cong cu gan iso ghi dia xem hex";
                 case "portableAppsTab": return "portable apps unikey evkey 7zip pinyin rime ultraviewer rufus sumatrapdf notepad vlc everything cpu-z hwinfo malwarebytes eset macrium bo go tieng viet tieng hoa nen remote usb mac";
                 case "optionsTab": return "options settings language theme tuy chon ngon ngu giao dien";
                 case "cleanupFilesHostTab": return "cleanup files secure erase recovery recycle bin don dep tep xoa an toan khoi phuc thung rac";
@@ -4432,8 +4432,6 @@ namespace AIO_PC_Doctor {
                     Keywords = "windows activation license channel edition kms mak oem retail kich hoat ban quyen",
                     Go = () => SelectWorkspacePage(softwareLicenseTab)
                 });
-            AddUtilityPaletteEntry(entries, "pdf", "PDF Tools",
-                "pdf merge split rotate metadata gop tach xoay");
             AddUtilityPaletteEntry(entries, "screenshot", "Screenshot / Capture",
                 "screenshot capture annotate chup man hinh");
             AddUtilityPaletteEntry(entries, "compression", "File Compression",

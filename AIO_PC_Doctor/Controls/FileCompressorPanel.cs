@@ -100,9 +100,9 @@ namespace AIO_PC_Doctor {
             _stripCheck = PanelUi.Check(
                 I18n.T("Remove GPS/EXIF metadata"), false);
             Hover(_addBtn,
-                "What it does: queues images (JPG/PNG/BMP/TIFF), PDF, Word/Excel/PowerPoint, text/log files for compression. You can also drag and drop files or folders here. Originals are never changed.\n" +
+                "What it does: queues images (JPG/PNG/BMP/TIFF), Word/Excel/PowerPoint, text/log/document files for compression. You can also drag and drop files or folders here. Originals are never changed.\n" +
                 "Caution: WebP, animated GIF, video and audio are not supported in this phase and are reported as skipped.",
-                "Xếp hàng ảnh, PDF, Word/Excel/PowerPoint, file chữ/log để nén. Kéo-thả file hoặc thư mục vào đây cũng được. File gốc không bị sửa. WebP/GIF động/video/âm thanh chưa hỗ trợ và sẽ báo bỏ qua.");
+                "Xếp hàng ảnh, Word/Excel/PowerPoint, file chữ/log/tài liệu để nén. Kéo-thả file hoặc thư mục vào đây cũng được. File gốc không bị sửa. WebP/GIF động/video/âm thanh chưa hỗ trợ và sẽ báo bỏ qua.");
             Hover(_presetCombo,
                 "Email = smallest, for attachments. Web = balanced. Archive = keep quality. The line below the toolbar explains the exact settings before you run anything.",
                 "Email: nhỏ nhất để gửi đính kèm. Web: cân bằng. Archive: giữ chất lượng. Dòng dưới thanh công cụ giải thích rõ trước khi chạy.");
@@ -198,9 +198,8 @@ namespace AIO_PC_Doctor {
             "FILE COMPRESSOR - ABOUT\r\n\r\n" +
             "WHAT EACH PART DOES\r\n" +
             "- Images (JPEG/PNG/BMP/TIFF): recompressed in batch. JPEG quality and maximum size follow the preset; photo-like PNG becomes JPEG at the Email preset only when fully opaque; BMP/TIFF become JPEG. Multi-page TIFF keeps the first page and the result row says so.\r\n" +
-            "- PDF: uses the built-in PDF compression (embedded JPEG images recompressed, content streams compressed). Scanned PDFs shrink a lot; text-only PDFs shrink little. The result row reports images recompressed/skipped honestly.\r\n" +
             "- Word/Excel/PowerPoint (docx/xlsx/pptx): these files are ZIP packages. Embedded images are recompressed in the same format and the preview thumbnail is removed. Digitally signed files are refused because any change invalidates the signature. Macro files keep their macros untouched and get a warning.\r\n" +
-            "- ZIP: folders, text, log and other files are packed into ZIP at Fast/Balanced/Maximum level. .NET Framework exposes Fastest/Optimal compression only, so Maximum uses Optimal.\r\n" +
+            "- ZIP: folders, text, log, PDF and other files are packed into ZIP at Fast/Balanced/Maximum level. .NET Framework exposes Fastest/Optimal compression only, so Maximum uses Optimal.\r\n" +
             "- Presets: Email = smallest for attachments (GPS/EXIF removed by default), Web = balanced, Archive = keep quality.\r\n\r\n" +
             "THEORY, IN PLAIN WORDS\r\n" +
             "- Lossy vs lossless: lossy compression (JPEG) discards detail forever in the copy to get much smaller files; lossless (PNG, ZIP) keeps every byte and shrinks less. Originals here are never touched, so loss only affects the copy.\r\n" +
@@ -215,9 +214,8 @@ namespace AIO_PC_Doctor {
             "NÉN FILE - GIỚI THIỆU\r\n\r\n" +
             "TỪNG PHẦN LÀM GÌ\r\n" +
             "- Ảnh (JPEG/PNG/BMP/TIFF): nén hàng loạt. Chất lượng JPEG và kích thước tối đa theo preset; PNG dạng ảnh chụp chỉ chuyển JPEG ở preset Email khi không có vùng trong suốt; BMP/TIFF chuyển JPEG. TIFF nhiều trang chỉ giữ trang đầu và dòng kết quả ghi rõ.\r\n" +
-            "- PDF: dùng bộ nén PDF sẵn có (nén lại ảnh JPEG nhúng, nén luồng nội dung). PDF scan giảm mạnh; PDF toàn chữ giảm ít. Dòng kết quả báo rõ số ảnh đã nén/bị bỏ qua.\r\n" +
             "- Word/Excel/PowerPoint (docx/xlsx/pptx): các file này là gói ZIP. Ảnh nhúng được nén lại giữ nguyên định dạng, ảnh thumbnail xem trước bị bỏ. File có chữ ký số bị từ chối vì thay đổi sẽ làm chữ ký mất hiệu lực. File macro giữ nguyên macro và có cảnh báo kiểm tra lại.\r\n" +
-            "- ZIP: thư mục, file chữ, log và file khác được đóng ZIP mức Nhanh/Cân bằng/Tối đa. .NET Framework chỉ có hai mức nén thật nên Tối đa dùng mức Optimal.\r\n" +
+            "- ZIP: thư mục, file chữ, log, PDF và file khác được đóng ZIP mức Nhanh/Cân bằng/Tối đa. .NET Framework chỉ có hai mức nén thật nên Tối đa dùng mức Optimal.\r\n" +
             "- Preset: Email nhỏ nhất để gửi đính kèm (mặc định xóa GPS/EXIF), Web cân bằng, Archive giữ chất lượng.\r\n\r\n" +
             "LÝ THUYẾT DỄ HIỂU\r\n" +
             "- Nén mất dữ liệu (JPEG) bỏ chi tiết vĩnh viễn ở bản sao để file nhỏ hơn nhiều; nén không mất dữ liệu (PNG, ZIP) giữ nguyên từng byte nên giảm ít hơn. File gốc ở đây không bao giờ bị đụng vào.\r\n" +
@@ -232,9 +230,8 @@ namespace AIO_PC_Doctor {
             "文件压缩 - 关于\r\n\r\n" +
             "各部分功能\r\n" +
             "- 图像 (JPEG/PNG/BMP/TIFF)：批量重新压缩。JPEG 质量和最大尺寸由预设决定；照片类 PNG 仅在 Email 预设且完全不透明时转为 JPEG；BMP/TIFF 转为 JPEG。多页 TIFF 只保留第一页，结果行会注明。\r\n" +
-            "- PDF：使用内置 PDF 压缩（重新压缩嵌入的 JPEG 图像、压缩内容流）。扫描 PDF 大幅缩小；纯文本 PDF 缩小较少。结果行如实报告已压缩/已跳过的图像数。\r\n" +
             "- Word/Excel/PowerPoint (docx/xlsx/pptx)：这些文件是 ZIP 包。嵌入图像以相同格式重新压缩，并移除预览缩略图。数字签名文件会被拒绝，因为任何更改都会使签名失效。宏文件保留宏不变并给出警告。\r\n" +
-            "- ZIP：文件夹、文本、日志和其他文件以快速/平衡/最大级别打包为 ZIP。.NET Framework 只有两种真实压缩级别，因此最大使用 Optimal。\r\n" +
+            "- ZIP：文件夹、文本、日志、PDF 和其他文件以快速/平衡/最大级别打包为 ZIP。.NET Framework 只有两种真实压缩级别，因此最大使用 Optimal。\r\n" +
             "- 预设：Email 最小，适合附件（默认移除 GPS/EXIF）；Web 平衡；Archive 保持质量。\r\n\r\n" +
             "通俗原理\r\n" +
             "- 有损压缩 (JPEG) 在副本中永久丢弃细节以大幅减小文件；无损压缩 (PNG、ZIP) 保留每个字节，缩小较少。此处原始文件永不被修改。\r\n" +

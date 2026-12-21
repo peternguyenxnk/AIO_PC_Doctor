@@ -10,19 +10,20 @@ using System.Xml;
 
 namespace AIO_PC_Doctor {
     /// <summary>
-    /// File Compressor phase 1 (1.0.2): certain-only compression with
-    /// built-in Windows/.NET codecs, no new dependency.
-    /// Images JPEG/PNG/BMP/TIFF via GDI+, PDF via the existing
-    /// PdfEngine.CompressPdf, Office docx/xlsx/pptx by recompressing
-    /// embedded images inside the ZIP package, and ZIP creation for
-    /// folders/text/log/other files. No WebP, animated GIF, 7z, AES
-    /// ZIP or video/audio in this phase; those are reported honestly.
+    /// File Compressor (1.0.3): certain-only compression with built-in
+    /// Windows/.NET codecs, no external PDF/archive dependency.
+    /// Images JPEG/PNG/BMP/TIFF via GDI+, Office docx/xlsx/pptx by
+    /// recompressing embedded images inside the ZIP package, and ZIP
+    /// creation for folders/documents/text/log/other files. No WebP,
+    /// animated GIF, 7z, AES ZIP or video/audio in this phase; those
+    /// are reported honestly.
     /// Guarantees: originals are never overwritten or modified, output
     /// is verified to open before success is reported, and an output
     /// that is not smaller is deleted and reported as not compressible
     /// further instead of being handed over as a fake success.
     /// </summary>
     internal static class FileCompressorHelper {
+        internal const long EmailAttachmentWarningBytes = 25L * 1024 * 1024;
         internal enum Preset { Email, Web, Archive }
         internal enum ZipLevel { Fast, Balanced, Maximum }
 
@@ -63,13 +64,6 @@ namespace AIO_PC_Doctor {
             if (preset == Preset.Email) return 1920;
             if (preset == Preset.Web) return 2560;
             return 0; // Archive keeps dimensions
-        }
-
-        internal static int PdfIntensityFor(Preset preset)
-        {
-            if (preset == Preset.Email) return 3;
-            if (preset == Preset.Web) return 2;
-            return 1;
         }
 
         internal static string DescribePreset(Preset preset)
@@ -153,7 +147,7 @@ namespace AIO_PC_Doctor {
                     return item;
                 }
                 item.BeforeBytes = isFolder
-                    ? FolderBytes(source)
+                    ? FolderBytes(source, outputFolder)
                     : new FileInfo(source).Length;
                 string ext = Ext(source);
 
@@ -168,13 +162,11 @@ namespace AIO_PC_Doctor {
                     onProgress("Compressing " + Path.GetFileName(source) + "...");
 
                 if (isFolder)
-                    produced = CompressFolderToZip(source, outputFolder, options, item);
+                    produced = CompressFolderToZip(source, outputFolder, options, token, onProgress, item);
                 else if (IsImage(source))
                     produced = CompressImage(source, outputFolder, options, item);
-                else if (ext == ".pdf")
-                    produced = CompressPdfFile(source, outputFolder, options, token, onProgress, item);
                 else if (IsOffice(source))
-                    produced = CompressOffice(source, outputFolder, options, item);
+                    produced = CompressOffice(source, outputFolder, options, token, onProgress, item);
                 else
                     produced = CompressFileToZip(source, outputFolder, options, item);
 
@@ -199,6 +191,11 @@ namespace AIO_PC_Doctor {
                     return Skip(item,
                         "Not smaller after compression (already optimized); no output kept. " +
                         item.Detail);
+                }
+                if (options.Preset == Preset.Email &&
+                    item.AfterBytes > EmailAttachmentWarningBytes)
+                {
+                    item.Detail += "; warning: >25 MB, may exceed email attachment limit";
                 }
                 item.OutputPath = produced;
                 item.Status = "OK";
@@ -232,12 +229,43 @@ namespace AIO_PC_Doctor {
             catch (UnauthorizedAccessException) { }
         }
 
-        static long FolderBytes(string folder)
+        static string NormalizeDirPrefix(string dir)
+        {
+            if (string.IsNullOrEmpty(dir)) return string.Empty;
+            string full = Path.GetFullPath(dir).TrimEnd(
+                Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            return full + Path.DirectorySeparatorChar;
+        }
+
+        static bool IsUnderDirectory(string path, string normalizedDirPrefix)
+        {
+            if (string.IsNullOrEmpty(normalizedDirPrefix)) return false;
+            string full = Path.GetFullPath(path);
+            return full.StartsWith(normalizedDirPrefix, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(full + Path.DirectorySeparatorChar, normalizedDirPrefix,
+                    StringComparison.OrdinalIgnoreCase);
+        }
+
+        static bool IsIgnoredSystemOrTempFile(string filePath)
+        {
+            string name = Path.GetFileName(filePath);
+            if (string.IsNullOrEmpty(name)) return true;
+            if (string.Equals(name, "Thumbs.db", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(name, "desktop.ini", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(name, ".DS_Store", StringComparison.OrdinalIgnoreCase))
+                return true;
+            return name.StartsWith("~$", StringComparison.Ordinal);
+        }
+
+        static long FolderBytes(string folder, string outputFolder)
         {
             long total = 0;
+            string outPrefix = NormalizeDirPrefix(outputFolder);
             foreach (string file in Directory.GetFiles(folder, "*",
                 SearchOption.AllDirectories))
             {
+                if (IsUnderDirectory(file, outPrefix) || IsIgnoredSystemOrTempFile(file))
+                    continue;
                 try { total += new FileInfo(file).Length; }
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
@@ -247,7 +275,7 @@ namespace AIO_PC_Doctor {
 
         static string UniqueOutput(string outputFolder, string fileName)
         {
-            return PdfToolsHelper.UniquePath(Path.Combine(outputFolder, fileName));
+            return ImageCompressionHelper.UniquePath(Path.Combine(outputFolder, fileName));
         }
 
         // ---- Images ----------------------------------------------------
@@ -276,11 +304,30 @@ namespace AIO_PC_Doctor {
 
             if (keepPng)
             {
+                bool opaque = IsFullyOpaque(source);
                 using (Bitmap bmp = ImageCompressionHelper.LoadBitmapCopy(source))
                 using (Bitmap resized = ImageCompressionHelper.ResizeIfNeeded(bmp, maxSide))
                 {
                     outSize = resized.Size;
-                    resized.Save(outPath, ImageFormat.Png);
+                    if (opaque &&
+                        ((resized.PixelFormat & PixelFormat.Alpha) != 0 ||
+                         (resized.PixelFormat & PixelFormat.PAlpha) != 0))
+                    {
+                        using (Bitmap rgb = new Bitmap(resized.Width, resized.Height,
+                            PixelFormat.Format24bppRgb))
+                        {
+                            using (Graphics g = Graphics.FromImage(rgb))
+                            {
+                                g.Clear(Color.White);
+                                g.DrawImage(resized, 0, 0, resized.Width, resized.Height);
+                            }
+                            rgb.Save(outPath, ImageFormat.Png);
+                        }
+                    }
+                    else
+                    {
+                        resized.Save(outPath, ImageFormat.Png);
+                    }
                 }
                 item.Detail = outSize.Width + "x" + outSize.Height + " PNG (lossless)";
             }
@@ -386,37 +433,25 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        // ---- PDF --------------------------------------------------------
-
-        static string CompressPdfFile(string source, string outputFolder,
-            Options options, CancellationToken token,
-            Action<string> onProgress, ItemResult item)
-        {
-            string outPath = UniqueOutput(outputFolder,
-                Path.GetFileNameWithoutExtension(source) + "_compressed.pdf");
-            PdfEngine.CompressResult result = PdfEngine.CompressPdf(
-                source, outPath, PdfIntensityFor(options.Preset), 0, token,
-                onProgress);
-            if (result.Error != null)
-            {
-                TryDelete(outPath);
-                if (result.Error.IndexOf("cancelled", StringComparison.OrdinalIgnoreCase) >= 0)
-                    throw new OperationCanceledException();
-                item.Status = "ERROR";
-                item.Detail = result.Error;
-                return null;
-            }
-            item.Detail = result.Pages + " page(s), " +
-                result.ImagesRecompressed + " image(s) recompressed, " +
-                result.ImagesSkipped + " skipped" +
-                (string.IsNullOrEmpty(result.Note) ? string.Empty : "; " + result.Note);
-            return outPath;
-        }
-
         // ---- Office (docx/xlsx/pptx are ZIP packages) -------------------
 
+        static bool IsPrecompressedOfficeEntry(string lowerPath)
+        {
+            return lowerPath.EndsWith(".jpg", StringComparison.Ordinal) ||
+                   lowerPath.EndsWith(".jpeg", StringComparison.Ordinal) ||
+                   lowerPath.EndsWith(".png", StringComparison.Ordinal) ||
+                   lowerPath.EndsWith(".gif", StringComparison.Ordinal) ||
+                   lowerPath.EndsWith(".webp", StringComparison.Ordinal) ||
+                   lowerPath.EndsWith(".mp4", StringComparison.Ordinal) ||
+                   lowerPath.EndsWith(".mp3", StringComparison.Ordinal) ||
+                   lowerPath.EndsWith(".aac", StringComparison.Ordinal) ||
+                   lowerPath.EndsWith(".flac", StringComparison.Ordinal) ||
+                   lowerPath.EndsWith(".zip", StringComparison.Ordinal);
+        }
+
         static string CompressOffice(string source, string outputFolder,
-            Options options, ItemResult item)
+            Options options, CancellationToken token,
+            Action<string> onProgress, ItemResult item)
         {
             bool signed = false;
             bool macro = Ext(source).EndsWith("m", StringComparison.Ordinal);
@@ -426,6 +461,7 @@ namespace AIO_PC_Doctor {
             {
                 foreach (ZipArchiveEntry entry in zip.Entries)
                 {
+                    token.ThrowIfCancellationRequested();
                     string name = entry.FullName.ToLowerInvariant();
                     if (name.StartsWith("_xmlsignatures/", StringComparison.Ordinal) ||
                         name.Contains("/_xmlsignatures/"))
@@ -448,6 +484,7 @@ namespace AIO_PC_Doctor {
             bool thumbnailRemoved = false;
             int quality = JpegQualityFor(options.Preset);
             int maxSide = MaxSideFor(options.Preset);
+            int processed = 0;
 
             using (FileStream inFs = new FileStream(source, FileMode.Open,
                 FileAccess.Read, FileShare.Read))
@@ -456,8 +493,14 @@ namespace AIO_PC_Doctor {
                 FileAccess.Write, FileShare.None))
             using (ZipArchive output = new ZipArchive(outFs, ZipArchiveMode.Create))
             {
+                int total = input.Entries.Count;
                 foreach (ZipArchiveEntry entry in input.Entries)
                 {
+                    token.ThrowIfCancellationRequested();
+                    processed++;
+                    if (onProgress != null && (processed % 15 == 0 || processed == total))
+                        onProgress("Compressing " + Path.GetFileName(source) +
+                            " (" + processed + "/" + total + ")...");
                     string name = entry.FullName;
                     string lower = name.ToLowerInvariant();
                     if (lower == "docprops/thumbnail.jpeg" ||
@@ -492,8 +535,10 @@ namespace AIO_PC_Doctor {
                         }
                         else imagesSkipped++;
                     }
-                    ZipArchiveEntry copy = output.CreateEntry(name,
-                        CompressionLevel.Optimal);
+                    CompressionLevel entryLevel = IsPrecompressedOfficeEntry(lower)
+                        ? CompressionLevel.NoCompression
+                        : CompressionLevel.Optimal;
+                    ZipArchiveEntry copy = output.CreateEntry(name, entryLevel);
                     copy.LastWriteTime = entry.LastWriteTime;
                     using (Stream copyStream = copy.Open())
                         copyStream.Write(data, 0, data.Length);
@@ -570,35 +615,84 @@ namespace AIO_PC_Doctor {
         }
 
         static string CompressFolderToZip(string source, string outputFolder,
-            Options options, ItemResult item)
+            Options options, CancellationToken token,
+            Action<string> onProgress, ItemResult item)
         {
             string trimmed = source.TrimEnd(Path.DirectorySeparatorChar,
                 Path.AltDirectorySeparatorChar);
             string outPath = UniqueOutput(outputFolder,
                 Path.GetFileName(trimmed) + ".zip");
+            string outPrefix = NormalizeDirPrefix(outputFolder);
+            string[] allFiles = Directory.GetFiles(source, "*",
+                SearchOption.AllDirectories);
             int files = 0;
+            int skipped = 0;
+            int total = allFiles.Length;
             using (FileStream fs = new FileStream(outPath, FileMode.CreateNew,
                 FileAccess.Write, FileShare.None))
             using (ZipArchive zip = new ZipArchive(fs, ZipArchiveMode.Create))
             {
-                foreach (string file in Directory.GetFiles(source, "*",
-                    SearchOption.AllDirectories))
+                for (int i = 0; i < total; i++)
                 {
+                    token.ThrowIfCancellationRequested();
+                    string file = allFiles[i];
+                    if (string.Equals(file, outPath, StringComparison.OrdinalIgnoreCase) ||
+                        IsUnderDirectory(file, outPrefix) ||
+                        IsIgnoredSystemOrTempFile(file))
+                        continue;
+
+                    if (onProgress != null && ((i + 1) % 25 == 0 || i + 1 == total))
+                        onProgress("Packing " + Path.GetFileName(trimmed) +
+                            " (" + (i + 1) + "/" + total + ")...");
+
                     string relative = file.Substring(trimmed.Length)
                         .TrimStart(Path.DirectorySeparatorChar,
                             Path.AltDirectorySeparatorChar)
                         .Replace('\\', '/');
-                    ZipArchiveEntry entry = zip.CreateEntry(relative,
-                        LevelFor(options.ZipLevel));
-                    entry.LastWriteTime = File.GetLastWriteTime(file);
-                    using (Stream entryStream = entry.Open())
-                    using (FileStream input = new FileStream(file, FileMode.Open,
-                        FileAccess.Read, FileShare.Read))
-                        input.CopyTo(entryStream);
-                    files++;
+                    try
+                    {
+                        using (FileStream input = new FileStream(file, FileMode.Open,
+                            FileAccess.Read, FileShare.ReadWrite))
+                        {
+                            ZipArchiveEntry entry = zip.CreateEntry(relative,
+                                LevelFor(options.ZipLevel));
+                            entry.LastWriteTime = File.GetLastWriteTime(file);
+                            using (Stream entryStream = entry.Open())
+                                input.CopyTo(entryStream);
+                        }
+                        files++;
+                    }
+                    catch (IOException) { skipped++; }
+                    catch (UnauthorizedAccessException) { skipped++; }
+                }
+
+                // Preserve empty subdirectories.
+                foreach (string dir in Directory.GetDirectories(source, "*",
+                    SearchOption.AllDirectories))
+                {
+                    token.ThrowIfCancellationRequested();
+                    if (IsUnderDirectory(dir, outPrefix)) continue;
+                    if (Directory.GetFileSystemEntries(dir).Length == 0)
+                    {
+                        string relativeDir = dir.Substring(trimmed.Length)
+                            .TrimStart(Path.DirectorySeparatorChar,
+                                Path.AltDirectorySeparatorChar)
+                            .Replace('\\', '/');
+                        if (relativeDir.Length > 0)
+                            zip.CreateEntry(relativeDir + "/");
+                    }
                 }
             }
-            item.Detail = "ZIP (" + options.ZipLevel + "), " + files + " file(s)";
+            if (files == 0)
+            {
+                TryDelete(outPath);
+                Skip(item, skipped > 0
+                    ? "No readable files in folder (" + skipped + " locked/inaccessible)"
+                    : "Folder has no compressible files");
+                return null;
+            }
+            item.Detail = "ZIP (" + options.ZipLevel + "), " + files + " file(s)" +
+                (skipped > 0 ? "; " + skipped + " locked/inaccessible skipped" : string.Empty);
             return outPath;
         }
 
@@ -623,8 +717,6 @@ namespace AIO_PC_Doctor {
                     }
                     return null;
                 }
-                if (ext == ".pdf")
-                    return null; // PdfEngine already reopened and page-checked it
                 // ZIP and Office packages.
                 using (FileStream fs = new FileStream(path, FileMode.Open,
                     FileAccess.Read, FileShare.Read))

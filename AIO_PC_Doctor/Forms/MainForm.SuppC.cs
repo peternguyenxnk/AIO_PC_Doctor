@@ -42,8 +42,15 @@ namespace AIO_PC_Doctor {
                 _wifiAnalyzerPage = SuppCPage("wifiAnalyzerPage", _wifiAnalyzerPanel);
                 _networkTabs.TabPages.Add(_wifiAnalyzerPage);
                 RegisterSuppCLinks(_wifiAnalyzerPage,
-                    "wifi analyzer", "wi-fi analyzer", "wifi channels",
-                    "phân tích wi-fi", "phan tich wifi", "kênh wi-fi", "Wi-Fi 分析");
+                    "wifi analyzer", "wi-fi analyzer", "wifi optimizer", "wi-fi optimizer",
+                    "wifi channels", "tối ưu wi-fi", "toi uu wifi",
+                    "phân tích wi-fi", "phan tich wifi", "kênh wi-fi", "Wi-Fi 分析", "Wi-Fi 优化");
+                CommandPaletteForm.RegisterDeepLink("wifi overview", () => { SelectWorkspacePage(_wifiAnalyzerPage); _wifiAnalyzerPanel.SelectSubTab("overview"); });
+                CommandPaletteForm.RegisterDeepLink("wifi metrics", () => { SelectWorkspacePage(_wifiAnalyzerPage); _wifiAnalyzerPanel.SelectSubTab("metrics"); });
+                CommandPaletteForm.RegisterDeepLink("wifi environment", () => { SelectWorkspacePage(_wifiAnalyzerPage); _wifiAnalyzerPanel.SelectSubTab("environment"); });
+                CommandPaletteForm.RegisterDeepLink("wifi coverage", () => { SelectWorkspacePage(_wifiAnalyzerPage); _wifiAnalyzerPanel.SelectSubTab("coverage"); });
+                CommandPaletteForm.RegisterDeepLink("wifi channels chart", () => { SelectWorkspacePage(_wifiAnalyzerPage); _wifiAnalyzerPanel.SelectSubTab("channels"); });
+                CommandPaletteForm.RegisterDeepLink("wifi about", () => { SelectWorkspacePage(_wifiAnalyzerPage); _wifiAnalyzerPanel.SelectSubTab("about"); });
             } else AppLog.Warn("ui", "SuppC: Network host missing; Wi-Fi analyzer skipped");
 
             // Fast file search -> Cleanup & Files host subtabs.
@@ -73,12 +80,38 @@ namespace AIO_PC_Doctor {
                     Go = () => SelectWorkspacePage(_autorunsPage)
                 });
             if (_wifiAnalyzerPage != null)
+            {
                 entries.Add(new CommandPaletteEntry {
-                    Title = SuppCPanelBase.L3("Wi-Fi Analyzer", "Phân tích Wi-Fi", "Wi-Fi 分析"),
+                    Title = SuppCPanelBase.L3("Wi-Fi Optimizer (Analyzer)", "Tối ưu Wi-Fi (Phân tích)", "Wi-Fi 优化（分析）"),
                     Detail = SuppCPanelBase.L3("Network", "Mạng", "网络"),
-                    Keywords = "wifi analyzer wi-fi channels congestion signal security phan tich wifi kenh wifi",
-                    Go = () => SelectWorkspacePage(_wifiAnalyzerPage)
+                    Keywords = "wifi analyzer optimizer wi-fi channels congestion signal security coverage toi uu phan tich kenh phu song",
+                    Go = () => { SelectWorkspacePage(_wifiAnalyzerPage); _wifiAnalyzerPanel.SelectSubTab("overview"); }
                 });
+                entries.Add(new CommandPaletteEntry {
+                    Title = SuppCPanelBase.L3("Wi-Fi Optimizer › Metrics", "Tối ưu Wi-Fi › Chỉ số", "Wi-Fi 优化 › 指标"),
+                    Detail = SuppCPanelBase.L3("Network", "Mạng", "网络"),
+                    Keywords = "wifi metrics link speed band channel width latency chi so toc do do tre",
+                    Go = () => { SelectWorkspacePage(_wifiAnalyzerPage); _wifiAnalyzerPanel.SelectSubTab("metrics"); }
+                });
+                entries.Add(new CommandPaletteEntry {
+                    Title = SuppCPanelBase.L3("Wi-Fi Optimizer › Environment", "Tối ưu Wi-Fi › Môi trường sóng", "Wi-Fi 优化 › 无线环境"),
+                    Detail = SuppCPanelBase.L3("Network", "Mạng", "网络"),
+                    Keywords = "wifi environment bssid surrounding networks moi truong song",
+                    Go = () => { SelectWorkspacePage(_wifiAnalyzerPage); _wifiAnalyzerPanel.SelectSubTab("environment"); }
+                });
+                entries.Add(new CommandPaletteEntry {
+                    Title = SuppCPanelBase.L3("Wi-Fi Optimizer › Channels", "Tối ưu Wi-Fi › Kênh", "Wi-Fi 优化 › 信道"),
+                    Detail = SuppCPanelBase.L3("Network", "Mạng", "网络"),
+                    Keywords = "wifi channels 2.4 5 6 ghz overlap interference kenh chong lan nhieu",
+                    Go = () => { SelectWorkspacePage(_wifiAnalyzerPage); _wifiAnalyzerPanel.SelectSubTab("channels"); }
+                });
+                entries.Add(new CommandPaletteEntry {
+                    Title = SuppCPanelBase.L3("Wi-Fi Optimizer › Coverage", "Tối ưu Wi-Fi › Phủ sóng", "Wi-Fi 优化 › 覆盖"),
+                    Detail = SuppCPanelBase.L3("Network", "Mạng", "网络"),
+                    Keywords = "wifi coverage signal distribution tx power phu song phan bo",
+                    Go = () => { SelectWorkspacePage(_wifiAnalyzerPage); _wifiAnalyzerPanel.SelectSubTab("coverage"); }
+                });
+            }
             if (_fileSearchPage != null)
                 entries.Add(new CommandPaletteEntry {
                     Title = SuppCPanelBase.L3("File Search", "Tìm file", "文件搜索"),

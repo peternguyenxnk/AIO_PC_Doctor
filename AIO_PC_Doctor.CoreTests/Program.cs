@@ -1,19 +1,19 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
+using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
-using PdfSharp.Drawing;
-using PdfSharp.Pdf;
-using PdfSharp.Pdf.IO;
 
 namespace AIO_PC_Doctor.CoreTests {
     /// <summary>
-    /// Deterministic core tests for the pure-logic helpers: PdfEngine
-    /// merge/page operations on generated PDFs, FileHashHelper hashing
-    /// and duplicate detection, SnapshotDiffHelper diffing, and
-    /// ReportRedactionHelper masking.
+    /// Deterministic core tests for the pure-logic helpers:
+    /// FileCompressorHelper, FileHashHelper hashing and duplicate
+    /// detection, SnapshotDiffHelper diffing, and ReportRedactionHelper
+    /// masking.
     ///
     /// No test framework and no extra packages: this console harness is
     /// part of the solution and runs as a post-build step of its own
@@ -34,20 +34,13 @@ namespace AIO_PC_Doctor.CoreTests {
             Directory.CreateDirectory(root);
             try
             {
-                Run("PdfEngine.ParsePages ranges and order", TestParsePages);
-                Run("PdfEngine.ParsePages rejects invalid input", TestParsePagesInvalid);
-                Run("PdfEngine.MergePdfs merges in order, originals untouched", TestMerge);
-                Run("PdfEngine.MergePdfs rejects bad inputs", TestMergeInvalid);
-                Run("PdfEngine.ExtractPages selects pages", TestExtract);
-                Run("PdfEngine.ReorderPages reorders pages", TestReorder);
-                Run("PdfEngine.DeletePages removes pages", TestDelete);
-                Run("PdfEngine.DeletePages refuses to delete every page", TestDeleteAll);
-                Run("PdfEngine.SplitPdf one file per page", TestSplitPerPage);
-                Run("PdfEngine.SplitPdf by ranges", TestSplitRanges);
-                Run("PdfEngine.RotatePages rotates selected pages", TestRotate);
-                Run("PdfEngine.RotatePages rejects invalid angle", TestRotateInvalid);
-                Run("PdfEngine metadata edit and read round-trip", TestMetadata);
-                Run("PdfEngine protect/unlock input validation", TestProtectUnlock);
+                Run("FileCompressorHelper folder ZIP, empty dir & self-recursion guard", TestCompressorFolderAndSelfRecursion);
+                Run("FileCompressorHelper image compression & already-compressed skip", TestCompressorImageAndSkip);
+                Run("FileCompressorHelper signed Office refusal & cancellation", TestCompressorOfficeSignedAndCancel);
+                Run("WifiOptimizerHelper signal classification & dBm estimate", TestWifiClassifyAndDbm);
+                Run("WifiOptimizerHelper netsh parsing & N/A fallback", TestWifiNetshParsing);
+                Run("WifiOptimizerHelper channel overlap & recommendations", TestWifiChannels);
+                Run("WifiOptimizerHelper health score, deductions & redaction export", TestWifiHealthAndExport);
                 Run("FileHashHelper known hash vectors", TestHashVectors);
                 Run("FileHashHelper empty file and large file streaming", TestHashStreaming);
                 Run("FileHashHelper missing file and cancellation", TestHashErrors);
@@ -160,296 +153,259 @@ namespace AIO_PC_Doctor.CoreTests {
             return dir;
         }
 
-        // Pages get distinct widths so page identity and order can be
-        // verified after an operation without needing fonts or text.
-        static string MakePdf(string dir, string fileName, string title,
-            params int[] pageWidths)
+        // ------------------------------------------------------ FileCompressorHelper
+
+        static void TestCompressorFolderAndSelfRecursion()
         {
-            string path = Path.Combine(dir, fileName);
-            using (PdfDocument doc = new PdfDocument())
+            string dir = Sub("compressor-folder");
+            string src = Path.Combine(dir, "src");
+            string sub = Path.Combine(src, "logs");
+            string emptyDir = Path.Combine(src, "empty_sub");
+            string outDir = Path.Combine(src, "out_inside");
+            Directory.CreateDirectory(sub);
+            Directory.CreateDirectory(emptyDir);
+            Directory.CreateDirectory(outDir);
+
+            string logPath = Path.Combine(sub, "app.log");
+            File.WriteAllText(logPath, new string('A', 4096));
+            File.WriteAllText(Path.Combine(src, "Thumbs.db"), "junk");
+            File.WriteAllText(Path.Combine(src, "~$temp.docx"), "lock");
+
+            List<FileCompressorHelper.ItemResult> results =
+                FileCompressorHelper.CompressBatch(
+                    new List<string> { src }, outDir,
+                    new FileCompressorHelper.Options(),
+                    CancellationToken.None, null, null);
+
+            Equal(1, results.Count, "folder result count");
+            Equal("OK", results[0].Status, "folder status");
+            True(File.Exists(results[0].OutputPath), "zip exists");
+            True(FileCompressorHelper.VerifyOutput(results[0].OutputPath) == null,
+                "zip verifies cleanly");
+
+            using (ZipArchive zip = ZipFile.OpenRead(results[0].OutputPath))
             {
-                doc.Info.Title = title;
-                foreach (int width in pageWidths)
+                bool hasLog = false;
+                bool hasEmpty = false;
+                bool hasThumbs = false;
+                bool hasLock = false;
+                foreach (ZipArchiveEntry entry in zip.Entries)
                 {
-                    PdfPage page = doc.AddPage();
-                    page.Width = XUnit.FromPoint(width);
-                    page.Height = XUnit.FromPoint(800);
+                    if (entry.FullName == "logs/app.log") hasLog = true;
+                    if (entry.FullName == "empty_sub/") hasEmpty = true;
+                    if (entry.FullName.IndexOf("Thumbs.db", StringComparison.OrdinalIgnoreCase) >= 0)
+                        hasThumbs = true;
+                    if (entry.FullName.IndexOf("~$temp.docx", StringComparison.OrdinalIgnoreCase) >= 0)
+                        hasLock = true;
                 }
-                doc.Save(path);
+                True(hasLog, "log file packed");
+                True(hasEmpty, "empty dir preserved");
+                True(!hasThumbs, "Thumbs.db skipped");
+                True(!hasLock, "Office lock file skipped");
             }
-            return path;
         }
 
-        static List<int> PageWidths(string path)
+        static void TestCompressorImageAndSkip()
         {
-            List<int> widths = new List<int>();
-            using (PdfDocument doc = PdfReader.Open(path, PdfDocumentOpenMode.Import))
+            string dir = Sub("compressor-img");
+            string outDir = Path.Combine(dir, "out");
+            string bmpPath = Path.Combine(dir, "sample.bmp");
+            using (Bitmap bmp = new Bitmap(240, 180, PixelFormat.Format24bppRgb))
+            using (Graphics g = Graphics.FromImage(bmp))
             {
-                foreach (PdfPage page in doc.Pages)
-                    widths.Add((int)Math.Round(page.Width.Point));
+                g.Clear(Color.SteelBlue);
+                bmp.Save(bmpPath, ImageFormat.Bmp);
             }
-            return widths;
+
+            string zipPath = Path.Combine(dir, "already.zip");
+            File.WriteAllBytes(zipPath, new byte[] { 80, 75, 5, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
+
+            List<FileCompressorHelper.ItemResult> results =
+                FileCompressorHelper.CompressBatch(
+                    new List<string> { bmpPath, zipPath }, outDir,
+                    new FileCompressorHelper.Options
+                    {
+                        Preset = FileCompressorHelper.Preset.Web,
+                        StripMetadata = true
+                    },
+                    CancellationToken.None, null, null);
+
+            Equal(2, results.Count, "two items processed");
+            Equal("OK", results[0].Status, "bmp compressed");
+            True(results[0].AfterBytes < results[0].BeforeBytes, "bmp shrunk");
+            Equal("SKIPPED", results[1].Status, "zip skipped honestly");
         }
 
-        static List<int> PageRotations(string path)
+        static void TestCompressorOfficeSignedAndCancel()
         {
-            List<int> rotations = new List<int>();
-            using (PdfDocument doc = PdfReader.Open(path, PdfDocumentOpenMode.Import))
+            string dir = Sub("compressor-office");
+            string outDir = Path.Combine(dir, "out");
+            string signedDocx = Path.Combine(dir, "signed.docx");
+            using (FileStream fs = new FileStream(signedDocx, FileMode.Create))
+            using (ZipArchive zip = new ZipArchive(fs, ZipArchiveMode.Create))
             {
-                foreach (PdfPage page in doc.Pages)
-                    rotations.Add(page.Rotate);
+                ZipArchiveEntry ct = zip.CreateEntry("[Content_Types].xml");
+                using (StreamWriter w = new StreamWriter(ct.Open()))
+                    w.Write("<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"/>");
+                ZipArchiveEntry sig = zip.CreateEntry("_xmlsignatures/sig1.xml");
+                using (StreamWriter w = new StreamWriter(sig.Open()))
+                    w.Write("<Signature/>");
             }
-            return rotations;
-        }
 
-        static void NoError(string error, string what)
-        {
-            True(error == null, what + " error is null (actual: " + error + ")");
-        }
+            List<FileCompressorHelper.ItemResult> results =
+                FileCompressorHelper.CompressBatch(
+                    new List<string> { signedDocx }, outDir,
+                    new FileCompressorHelper.Options(),
+                    CancellationToken.None, null, null);
 
-        // ------------------------------------------------------ PdfEngine
+            Equal(1, results.Count, "signed docx count");
+            Equal("SKIPPED", results[0].Status, "signed docx skipped");
+            True(results[0].Detail.IndexOf("signature", StringComparison.OrdinalIgnoreCase) >= 0,
+                "signed docx detail mentions signature");
 
-        static void TestParsePages()
-        {
-            List<int> pages;
-            NoError(PdfEngine.ParsePages("1-3,5", 6, out pages), "ParsePages 1-3,5");
-            SeqEqual(new[] { 0, 1, 2, 4 }, pages, "1-3,5");
-
-            NoError(PdfEngine.ParsePages("3-1", 6, out pages), "ParsePages 3-1");
-            SeqEqual(new[] { 2, 1, 0 }, pages, "3-1 reverse range");
-
-            NoError(PdfEngine.ParsePages("4-", 6, out pages), "ParsePages 4-");
-            SeqEqual(new[] { 3, 4, 5 }, pages, "4- open end");
-
-            NoError(PdfEngine.ParsePages("-2", 6, out pages), "ParsePages -2");
-            SeqEqual(new[] { 0, 1 }, pages, "-2 open start");
-
-            NoError(PdfEngine.ParsePages(" 2 , 2 ", 6, out pages), "ParsePages repeats");
-            SeqEqual(new[] { 1, 1 }, pages, "repeats kept");
-        }
-
-        static void TestParsePagesInvalid()
-        {
-            List<int> pages;
-            True(PdfEngine.ParsePages("", 6, out pages) != null, "empty expression");
-            True(PdfEngine.ParsePages(null, 6, out pages) != null, "null expression");
-            True(PdfEngine.ParsePages("0", 6, out pages) != null, "page 0");
-            True(PdfEngine.ParsePages("7", 6, out pages) != null, "page past end");
-            True(PdfEngine.ParsePages("x", 6, out pages) != null, "not a number");
-            True(PdfEngine.ParsePages("1,,2", 6, out pages) != null, "empty item");
-            True(PdfEngine.ParsePages("1", 0, out pages) != null, "no pages in PDF");
-        }
-
-        static void TestMerge()
-        {
-            string dir = Sub("merge");
-            string a = MakePdf(dir, "a.pdf", "A", 300, 310);
-            string b = MakePdf(dir, "b.pdf", "B", 320, 330, 340);
-            string hashA = FileHashHelper.ComputeSha256(a, CancellationToken.None);
-            string hashB = FileHashHelper.ComputeSha256(b, CancellationToken.None);
-
-            string output = Path.Combine(dir, "merged.pdf");
-            PdfEngine.MergeResult result = PdfEngine.MergePdfs(
-                new List<string> { a, b }, output, CancellationToken.None, null);
-
-            NoError(result.Error, "MergePdfs");
-            Equal(2, result.InputFiles, "merged input count");
-            Equal(5, result.Pages, "merged page count");
-            SeqEqual(new[] { 300, 310, 320, 330, 340 },
-                PageWidths(output), "merged page order");
-            Equal(hashA, FileHashHelper.ComputeSha256(a, CancellationToken.None),
-                "first original unchanged");
-            Equal(hashB, FileHashHelper.ComputeSha256(b, CancellationToken.None),
-                "second original unchanged");
-        }
-
-        static void TestMergeInvalid()
-        {
-            string dir = Sub("merge-invalid");
-            string a = MakePdf(dir, "a.pdf", "A", 300);
-            string output = Path.Combine(dir, "out.pdf");
-
-            PdfEngine.MergeResult single = PdfEngine.MergePdfs(
-                new List<string> { a }, output, CancellationToken.None, null);
-            True(single.Error != null, "single input rejected");
-            True(!File.Exists(output), "no output for single input");
-
-            PdfEngine.MergeResult missing = PdfEngine.MergePdfs(
-                new List<string> { a, Path.Combine(dir, "nope.pdf") },
-                output, CancellationToken.None, null);
-            True(missing.Error != null, "missing input rejected");
-            True(!File.Exists(output), "no output for missing input");
-
-            File.WriteAllText(output, "keep me");
-            string b = MakePdf(dir, "b.pdf", "B", 310);
-            PdfEngine.MergeResult exists = PdfEngine.MergePdfs(
-                new List<string> { a, b }, output, CancellationToken.None, null);
-            True(exists.Error != null, "existing output rejected");
-            Equal("keep me", File.ReadAllText(output), "existing output untouched");
-        }
-
-        static void TestExtract()
-        {
-            string dir = Sub("extract");
-            string input = MakePdf(dir, "in.pdf", "In", 300, 310, 320, 330, 340);
-            string output = Path.Combine(dir, "out.pdf");
-            PdfEngine.PageResult result = PdfEngine.ExtractPages(
-                input, output, "2,4", CancellationToken.None, null);
-            NoError(result.Error, "ExtractPages");
-            Equal(2, result.Pages, "extracted page count");
-            SeqEqual(new[] { 310, 330 }, PageWidths(output), "extracted pages");
-        }
-
-        static void TestReorder()
-        {
-            string dir = Sub("reorder");
-            string input = MakePdf(dir, "in.pdf", "In", 300, 310, 320);
-            string output = Path.Combine(dir, "out.pdf");
-            PdfEngine.PageResult result = PdfEngine.ReorderPages(
-                input, output, "3,1,2", CancellationToken.None, null);
-            NoError(result.Error, "ReorderPages");
-            SeqEqual(new[] { 320, 300, 310 }, PageWidths(output), "reordered pages");
-        }
-
-        static void TestDelete()
-        {
-            string dir = Sub("delete");
-            string input = MakePdf(dir, "in.pdf", "In", 300, 310, 320, 330, 340);
-            string output = Path.Combine(dir, "out.pdf");
-            PdfEngine.PageResult result = PdfEngine.DeletePages(
-                input, output, "2,4", CancellationToken.None, null);
-            NoError(result.Error, "DeletePages");
-            Equal(3, result.Pages, "remaining page count");
-            SeqEqual(new[] { 300, 320, 340 }, PageWidths(output), "remaining pages");
-        }
-
-        static void TestDeleteAll()
-        {
-            string dir = Sub("delete-all");
-            string input = MakePdf(dir, "in.pdf", "In", 300, 310);
-            string output = Path.Combine(dir, "out.pdf");
-            PdfEngine.PageResult result = PdfEngine.DeletePages(
-                input, output, "1-2", CancellationToken.None, null);
-            True(result.Error != null, "deleting every page rejected");
-            True(!File.Exists(output), "no output when deleting every page");
-        }
-
-        static void TestSplitPerPage()
-        {
-            string dir = Sub("split-per-page");
-            string input = MakePdf(dir, "in.pdf", "In", 300, 310, 320);
-            string outDir = Sub("split-per-page-out");
-            PdfEngine.PageResult result = PdfEngine.SplitPdf(
-                input, outDir, "", CancellationToken.None, null);
-            NoError(result.Error, "SplitPdf per page");
-            Equal(3, result.OutputPaths.Count, "split file count");
-            Equal(3, result.Pages, "split total pages");
-            int[] expected = { 300, 310, 320 };
-            for (int i = 0; i < expected.Length; i++)
-                SeqEqual(new[] { expected[i] },
-                    PageWidths(result.OutputPaths[i]), "split part " + (i + 1));
-        }
-
-        static void TestSplitRanges()
-        {
-            string dir = Sub("split-ranges");
-            string input = MakePdf(dir, "in.pdf", "In", 300, 310, 320, 330, 340);
-            string outDir = Sub("split-ranges-out");
-            PdfEngine.PageResult result = PdfEngine.SplitPdf(
-                input, outDir, "1-2,4-5", CancellationToken.None, null);
-            NoError(result.Error, "SplitPdf ranges");
-            Equal(2, result.OutputPaths.Count, "split range file count");
-            Equal(4, result.Pages, "split range total pages");
-            SeqEqual(new[] { 300, 310 }, PageWidths(result.OutputPaths[0]),
-                "first range pages");
-            SeqEqual(new[] { 330, 340 }, PageWidths(result.OutputPaths[1]),
-                "second range pages");
-        }
-
-        static void TestRotate()
-        {
-            string dir = Sub("rotate");
-            string input = MakePdf(dir, "in.pdf", "In", 300, 310, 320);
-            string output = Path.Combine(dir, "out.pdf");
-            PdfEngine.PageResult result = PdfEngine.RotatePages(
-                input, output, "2", 90, CancellationToken.None, null);
-            NoError(result.Error, "RotatePages");
-            SeqEqual(new[] { 0, 90, 0 }, PageRotations(output),
-                "only selected page rotated");
-
-            string allOutput = Path.Combine(dir, "all.pdf");
-            PdfEngine.PageResult all = PdfEngine.RotatePages(
-                input, allOutput, "", 180, CancellationToken.None, null);
-            NoError(all.Error, "RotatePages all");
-            SeqEqual(new[] { 180, 180, 180 }, PageRotations(allOutput),
-                "empty expression rotates all pages");
-        }
-
-        static void TestRotateInvalid()
-        {
-            string dir = Sub("rotate-invalid");
-            string input = MakePdf(dir, "in.pdf", "In", 300);
-            string output = Path.Combine(dir, "out.pdf");
-            PdfEngine.PageResult result = PdfEngine.RotatePages(
-                input, output, "1", 45, CancellationToken.None, null);
-            True(result.Error != null, "45 degrees rejected");
-            True(!File.Exists(output), "no output for invalid rotation");
-        }
-
-        static void TestMetadata()
-        {
-            string dir = Sub("metadata");
-            string input = MakePdf(dir, "in.pdf", "Original", 300, 310);
-            string output = Path.Combine(dir, "out.pdf");
-            PdfEngine.PdfMetadata edit = new PdfEngine.PdfMetadata
+            CancellationTokenSource cts = new CancellationTokenSource();
+            cts.Cancel();
+            bool cancelled = false;
+            try
             {
-                Title = "Core Test Title",
-                Author = "Core Tests",
-                Subject = "Metadata round-trip",
-                Keywords = "alpha,beta"
+                FileCompressorHelper.CompressBatch(
+                    new List<string> { signedDocx }, outDir,
+                    new FileCompressorHelper.Options(),
+                    cts.Token, null, null);
+            }
+            catch (OperationCanceledException)
+            {
+                cancelled = true;
+            }
+            True(cancelled, "cancelled token throws OperationCanceledException");
+        }
+
+        // ------------------------------------------------------ WifiOptimizerHelper
+
+        static void TestWifiClassifyAndDbm()
+        {
+            Equal(WifiOptimizerHelper.SignalTier.Weak, WifiOptimizerHelper.ClassifySignal(20), "20% weak");
+            Equal(WifiOptimizerHelper.SignalTier.Fair, WifiOptimizerHelper.ClassifySignal(50), "50% fair");
+            Equal(WifiOptimizerHelper.SignalTier.Good, WifiOptimizerHelper.ClassifySignal(70), "70% good");
+            Equal(WifiOptimizerHelper.SignalTier.Excellent, WifiOptimizerHelper.ClassifySignal(90), "90% excellent");
+            Equal(-100, WifiOptimizerHelper.EstimateDbm(0), "0% -> -100 dBm");
+            Equal(-50, WifiOptimizerHelper.EstimateDbm(100), "100% -> -50 dBm");
+            Equal(-60, WifiOptimizerHelper.EstimateDbm(80), "80% -> -60 dBm");
+        }
+
+        static void TestWifiNetshParsing()
+        {
+            string ifaceSample =
+                "Name                   : Wi-Fi\r\n" +
+                "State                  : connected\r\n" +
+                "SSID                   : Corp-WiFi\r\n" +
+                "AP BSSID               : aa-bb-cc-11-22-33\r\n" +
+                "Radio type             : 802.11ax\r\n" +
+                "Band                   : 5 GHz\r\n" +
+                "Channel                : 36\r\n" +
+                "Receive rate (Mbps)    : 866.7\r\n" +
+                "Transmit rate (Mbps)   : 650\r\n" +
+                "Authentication         : WPA2-Personal\r\n" +
+                "Cipher                 : CCMP\r\n" +
+                "Signal                 : 76%\r\n";
+
+            var iface = WifiOptimizerHelper.ParseInterfaceOutput(ifaceSample);
+            True(iface.Connected, "interface connected");
+            Equal("Corp-WiFi", iface.Ssid, "ssid parsed");
+            Equal("AA:BB:CC:11:22:33", iface.Bssid, "bssid normalized");
+            Equal(WifiOptimizerHelper.WifiBand.Band5GHz, iface.Band, "5 GHz band");
+            Equal(36, iface.Channel, "channel 36");
+            True(!iface.ChannelWidthMhz.HasValue, "missing width stays null/N/A");
+            Equal(76, iface.SignalPercent, "signal 76%");
+            Equal(866.7, iface.RxRateMbps.Value, "rx rate parsed");
+
+            string netsSample =
+                "SSID 1 : Corp-WiFi\r\n" +
+                "    Authentication          : WPA2-Personal\r\n" +
+                "    Encryption              : CCMP\r\n" +
+                "    BSSID 1                 : aa:bb:cc:11:22:33\r\n" +
+                "         Signal             : 76%\r\n" +
+                "         Radio type         : 802.11ax\r\n" +
+                "         Channel            : 36\r\n" +
+                "    BSSID 2                 : aa:bb:cc:11:22:44\r\n" +
+                "         Signal             : 32%\r\n" +
+                "         Radio type         : 802.11n\r\n" +
+                "         Channel            : 6\r\n";
+
+            var bssids = WifiOptimizerHelper.ParseNetworksBssidOutput(netsSample, iface.Bssid);
+            Equal(2, bssids.Count, "two distinct BSSIDs parsed");
+            True(bssids[0].IsConnected, "strongest matching BSSID flagged connected");
+            Equal(WifiOptimizerHelper.WifiBand.Band24GHz, bssids[1].Band, "second BSSID is 2.4 GHz");
+        }
+
+        static void TestWifiChannels()
+        {
+            var bssids = new List<WifiOptimizerHelper.WifiBssInfo>
+            {
+                new WifiOptimizerHelper.WifiBssInfo { Band = WifiOptimizerHelper.WifiBand.Band24GHz, Channel = 1, SignalPercent = 85 },
+                new WifiOptimizerHelper.WifiBssInfo { Band = WifiOptimizerHelper.WifiBand.Band24GHz, Channel = 3, SignalPercent = 70 },
+                new WifiOptimizerHelper.WifiBssInfo { Band = WifiOptimizerHelper.WifiBand.Band24GHz, Channel = 6, SignalPercent = 60 },
+                new WifiOptimizerHelper.WifiBssInfo { Band = WifiOptimizerHelper.WifiBand.Band5GHz, Channel = 36, SignalPercent = 80 }
             };
-            PdfEngine.PageResult result = PdfEngine.EditMetadata(
-                input, output, edit, CancellationToken.None, null);
-            NoError(result.Error, "EditMetadata");
 
-            PdfEngine.PdfMetadata read = PdfEngine.ReadMetadata(output);
-            NoError(read.Error, "ReadMetadata");
-            Equal(2, read.Pages, "metadata page count");
-            Equal("Core Test Title", read.Title, "title round-trip");
-            Equal("Core Tests", read.Author, "author round-trip");
-            Equal("Metadata round-trip", read.Subject, "subject round-trip");
-            Equal("alpha,beta", read.Keywords, "keywords round-trip");
+            var c24 = WifiOptimizerHelper.AnalyzeChannels(bssids, WifiOptimizerHelper.WifiBand.Band24GHz);
+            var ch1 = c24.Find(m => m.Channel == 1);
+            var ch11 = c24.Find(m => m.Channel == 11);
+            True(ch1.OverlapCount > 0, "channel 1 sees overlap from channel 3");
+            True(ch11.IsRecommended, "channel 11 recommended on 2.4 GHz");
 
-            PdfEngine.PdfMetadata missing =
-                PdfEngine.ReadMetadata(Path.Combine(dir, "nope.pdf"));
-            True(missing.Error != null, "missing file metadata error reported");
+            var c5 = WifiOptimizerHelper.AnalyzeChannels(bssids, WifiOptimizerHelper.WifiBand.Band5GHz);
+            var ch36 = c5.Find(m => m.Channel == 36);
+            True(ch36.DirectCount == 1 && !ch36.IsRecommended, "busy 5 GHz channel 36 not recommended");
+            True(c5.Exists(m => m.IsRecommended), "a clean 5 GHz channel is recommended");
         }
 
-        static void TestProtectUnlock()
+        static void TestWifiHealthAndExport()
         {
-            string dir = Sub("protect");
-            string input = MakePdf(dir, "in.pdf", "Secret", 300, 310);
+            var iface = new WifiOptimizerHelper.WifiInterfaceInfo
+            {
+                Connected = true,
+                Ssid = "OfficeNet",
+                Bssid = "AA:BB:CC:11:22:33",
+                Band = WifiOptimizerHelper.WifiBand.Band24GHz,
+                Channel = 6,
+                SignalPercent = 35,
+                EstimatedDbm = WifiOptimizerHelper.EstimateDbm(35),
+                Authentication = "Open",
+                GatewayLatencyMs = 80
+            };
+            var bssids = new List<WifiOptimizerHelper.WifiBssInfo>
+            {
+                new WifiOptimizerHelper.WifiBssInfo { Ssid = "OfficeNet", Bssid = "AA:BB:CC:11:22:33", Band = WifiOptimizerHelper.WifiBand.Band24GHz, Channel = 6, SignalPercent = 35, EstimatedDbm = -83, Authentication = "Open", IsConnected = true },
+                new WifiOptimizerHelper.WifiBssInfo { Ssid = "OfficeNet", Bssid = "AA:BB:CC:11:22:55", Band = WifiOptimizerHelper.WifiBand.Band5GHz, Channel = 36, SignalPercent = 65, EstimatedDbm = -68, Authentication = "WPA2-Personal" }
+            };
+            var c24 = WifiOptimizerHelper.AnalyzeChannels(bssids, WifiOptimizerHelper.WifiBand.Band24GHz);
+            var c5 = WifiOptimizerHelper.AnalyzeChannels(bssids, WifiOptimizerHelper.WifiBand.Band5GHz);
+            var c6 = WifiOptimizerHelper.AnalyzeChannels(bssids, WifiOptimizerHelper.WifiBand.Band6GHz);
+            var health = WifiOptimizerHelper.ComputeHealth(iface, bssids, c24, c5, c6);
 
-            string noPasswordPath = Path.Combine(dir, "nopassword.pdf");
-            PdfEngine.PageResult noPassword = PdfEngine.ProtectPdf(
-                input, noPasswordPath, new PdfEngine.ProtectOptions(),
-                CancellationToken.None, null);
-            True(noPassword.Error != null, "protect without passwords rejected");
-            True(!File.Exists(noPasswordPath),
-                "no output when protect has no passwords");
+            True(health.Score < 50, "weak signal + open security + 2.4GHz + high latency deducts strongly");
+            Equal(1, health.WeakCount, "1 weak BSSID counted");
+            Equal(1, health.DistWeak, "distribution weak = 1");
+            Equal(1, health.DistGood, "distribution good = 1");
 
-            string unlockedPath = Path.Combine(dir, "unlocked.pdf");
-            PdfEngine.PageResult emptyPassword = PdfEngine.UnlockPdf(
-                input, unlockedPath, "",
-                CancellationToken.None, null);
-            True(emptyPassword.Error != null, "unlock without password rejected");
-            True(!File.Exists(unlockedPath),
-                "no output when unlock has no password");
-
-            PdfEngine.PageResult missing = PdfEngine.UnlockPdf(
-                Path.Combine(dir, "nope.pdf"), unlockedPath, "whatever",
-                CancellationToken.None, null);
-            True(missing.Error != null, "unlock of missing file rejected");
+            var snap = new WifiOptimizerHelper.WifiScanSnapshot
+            {
+                Timestamp = DateTime.Now,
+                Interface = iface,
+                Bssids = bssids,
+                Channels24 = c24,
+                Channels5 = c5,
+                Channels6 = c6,
+                Health = health,
+                Controller = new WifiOptimizerHelper.DisconnectedControllerProvider()
+            };
+            var opt = new ReportRedactionOptions { MaskWifi = true, MaskSerials = true, MaskIpAddresses = true };
+            string csv = WifiOptimizerHelper.ExportCsv(snap, opt);
+            string html = WifiOptimizerHelper.ExportHtml(snap, opt, 0);
+            True(csv.Contains("[SSID-MASKED]") && !csv.Contains("OfficeNet"), "CSV masks SSID");
+            True(csv.Contains("AA:BB:CC:XX:XX:XX") && !csv.Contains("11:22:33"), "CSV masks BSSID");
+            True(html.Contains("[SSID-MASKED]") && html.Contains("No Wi-Fi controller connected"), "HTML masks SSID and states controller limit");
         }
 
         // ------------------------------------------------------ FileHashHelper

@@ -233,6 +233,7 @@ namespace AIO_PC_Doctor {
         }
 
         // ---- OneDrive remove / reinstall ----
+        // Never delete the user's OneDrive folders; remove only the client.
         internal static void UninstallOneDrive() {
             EnsureScript("OneDrive_Uninstaller.cmd");
             Run("UninstallOneDrive", Tables["UninstallOneDrive"]);
@@ -605,6 +606,10 @@ namespace AIO_PC_Doctor {
             yield return new KeyValuePair<string, string>("DisableOneDrive",
                 "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\OneDrive|DisableFileSyncNGSC|DWord|1|-");
             yield return new KeyValuePair<string, string>("EnableOneDrive",
+                "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\OneDrive|DisableFileSyncNGSC|DWord|0|-");
+            yield return new KeyValuePair<string, string>("UninstallOneDrive",
+                "Batch|OneDrive_Uninstaller.cmd||||-");
+            yield return new KeyValuePair<string, string>("InstallOneDrive",
                 "S|HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\OneDrive|DisableFileSyncNGSC|DWord|0|-");
             yield return new KeyValuePair<string, string>("EnableSensorServices",
                 "S|HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\SensrSvc|Start|DWord|2|-\n" +

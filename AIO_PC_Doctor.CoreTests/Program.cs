@@ -237,7 +237,7 @@ namespace AIO_PC_Doctor.CoreTests {
             Contains(systemTuning, "Never delete the user's OneDrive folders",
                 "OneDrive uninstall preserves user data");
             Contains(systemTuning,
-                "\"DisableOfficeTelemetryTasks.reg\", Properties.Resources.DisableOfficeTelemetry",
+                "EnsureScript(\"DisableOfficeTelemetryTasks.reg\")",
                 "Office telemetry disable fallback");
         }
 

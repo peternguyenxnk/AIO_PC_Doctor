@@ -35,7 +35,7 @@ namespace AIO_PC_Doctor {
             base.OnParentBackColorChanged(e);
         }
         protected override void OnPaint(PaintEventArgs e) {
-            ChoicePainter.Paint(this, e.Graphics, true, CheckState, _hover, _pressed, Image);
+            ChoicePainter.Paint(this, e.Graphics, true, Checked ? CheckState.Checked : CheckState.Unchecked, _hover, _pressed, Image);
         }
     }
 }

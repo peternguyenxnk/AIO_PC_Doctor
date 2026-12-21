@@ -29,6 +29,7 @@ namespace AIO_PC_Doctor {
 
         // Helper scripts/menus shipped as embedded resources, materialised on
         // first run so the user can inspect exactly what will be executed.
+        // Always refresh deployed payloads so upgrades replace stale scripts.
         // Resource names match file base names; a missing resource is logged
         // and skipped rather than crashing startup.
         static readonly string[] MenuFiles = {
@@ -59,7 +60,6 @@ namespace AIO_PC_Doctor {
         static void Materialise(string folder, string fileName) {
             try {
                 string target = Path.Combine(folder, fileName);
-                if (File.Exists(target)) return;
                 string resourceName = Path.GetFileNameWithoutExtension(fileName);
                 object content = null;
                 try {

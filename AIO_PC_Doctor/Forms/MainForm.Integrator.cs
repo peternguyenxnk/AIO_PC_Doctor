@@ -74,7 +74,8 @@ namespace AIO_PC_Doctor {
         void HookPage(string pageName) {
             Control page = FindControl(pageName);
             if (page == null) return;
-            page.AutoScroll = true;
+            ScrollableControl scrollable = page as ScrollableControl;
+            if (scrollable != null) scrollable.AutoScroll = true;
             page.Resize -= OnIntegratorPageResize;
             page.Resize += OnIntegratorPageResize;
         }

@@ -1,4 +1,5 @@
 // AIO PC Doctor - independently written shell code. GPL-3.0 until proven clean.
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 

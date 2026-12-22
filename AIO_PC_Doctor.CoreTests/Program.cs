@@ -138,12 +138,33 @@ namespace AIO_PC_Doctor.CoreTests {
 
         static void TestShellRoutes()
         {
-            Win.TabPage shell;
-            using (var owner = new MainForm(out shell))
+            var original = OptionsHelper.CurrentOptions;
+            object originalStrings = OptionsHelper.TranslationList;
+            try
+            {
+                OptionsHelper.CurrentOptions = new Options();
+                OptionsHelper.LoadTranslation();
+                CheckTweakPages();
+            }
+            finally
+            {
+                OptionsHelper.CurrentOptions = original;
+                OptionsHelper.TranslationList = originalStrings;
+            }
+        }
+
+        static void CheckTweakPages()
+        {
+            Win.TabPage shell, registry;
+            var states = new HashSet<string>();
+            int writes = 0;
+            using (var owner = new MainForm(out shell, out registry, v => states.Contains(v.Id),
+                (v, enabled) => { writes++; if (enabled) states.Add(v.Id); else states.Remove(v.Id); }))
             using (var host = new Win.Form { ShowInTaskbar = false, Opacity = 0, Size = new Size(1120, 760) })
             using (var outer = new MoonTabs { Dock = Win.DockStyle.Fill })
             {
                 outer.TabPages.Add(shell);
+                outer.TabPages.Add(registry);
                 host.Controls.Add(outer);
                 host.Show();
                 var tabs = (MoonTabs)shell.Controls.Find("synapse", true)[0];
@@ -153,18 +174,73 @@ namespace AIO_PC_Doctor.CoreTests {
                 Equal("tabPage8", tabs.SelectedTab.Name, "Add shortcut");
                 var input = (Win.TextBox)shell.Controls.Find("txtItemName", true)[0];
                 True(input.Visible && input.Enabled && !input.ReadOnly, "editable Add form");
+                foreach (string radio in new[] { "radioFolder", "radioLink", "radioFile", "radioProgram", "radioCommand" })
+                {
+                    ((Win.RadioButton)shell.Controls.Find(radio, true)[0]).Checked = true;
+                    Equal(radio == "radioCommand" || radio == "radioLink",
+                        !((Win.TextBox)shell.Controls.Find("txtItem", true)[0]).ReadOnly, radio);
+                }
                 input.Text = "retained";
+                foreach (LanguageCode code in new[] { LanguageCode.VN, LanguageCode.CN, LanguageCode.TW, LanguageCode.EN })
+                {
+                    OptionsHelper.CurrentOptions.LanguageCode = code;
+                    OptionsHelper.LoadTranslation();
+                    owner.RefreshShellCaptions();
+                    foreach (var verb in ContextMenuHelper.Verbs)
+                    {
+                        var box = (Win.CheckBox)shell.Controls.Find(verb.Id, true)[0];
+                        Equal(code == LanguageCode.VN ? verb.Vi : code == LanguageCode.CN ? verb.Zh : verb.En,
+                            box.Text, "shell caption " + verb.Id);
+                        True(box.Parent.Top >= tabs.Bottom, "footer clear of page");
+                    }
+                }
+                Equal(0, writes, "language did not write shell state");
+                foreach (var verb in ContextMenuHelper.Verbs)
+                {
+                    var box = (Win.CheckBox)shell.Controls.Find(verb.Id, true)[0];
+                    box.Checked = true;
+                    True(states.Contains(verb.Id), "register " + verb.Id);
+                    box.Checked = false;
+                    True(!states.Contains(verb.Id), "remove " + verb.Id);
+                }
+                Equal(14, writes, "one callback per simulated change");
                 tabs.SelectedTab = tabs.TabPages["integratorInfoTab"];
                 ((Win.Button)shell.Controls.Find("integratorStartRun", true)[0]).PerformClick();
                 Equal("tabPage11", tabs.SelectedTab.Name, "Run shortcut");
+                var pivot = System.Linq.Enumerable.Single(System.Linq.Enumerable.OfType<PivotStrip>(shell.Controls));
+                var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var mouseDown = typeof(PivotStrip).GetMethod("OnMouseDown", flags);
+                var rects = (List<Rectangle>)typeof(PivotStrip).GetField("_items", flags).GetValue(pivot);
+                string[] expectedControls = { null, "integratorStartRun", "txtItemName", "listDesktopItems", "PMB",
+                    "txtRunKeyword", "txtSysVar", "listFonts" };
                 for (int i = 0; i < 64; ++i)
                 {
-                    tabs.SelectedIndex = i % tabs.TabCount;
+                    if (i % 8 == 0) host.Width = i % 16 == 0 ? 800 : 1120;
+                    int index = i % tabs.TabCount;
+                    Rectangle r = rects[index];
+                    mouseDown.Invoke(pivot, new object[] { new Win.MouseEventArgs(Win.MouseButtons.Left, 1,
+                        r.Left + r.Width / 2, r.Top + r.Height / 2, 0) });
+                    if (index > 0)
+                        True(tabs.SelectedTab.Controls.Find(expectedControls[index], true)[0].Visible, expectedControls[index]);
                     Equal(i % tabs.TabCount, tabs.SelectedIndex, "nested selected index");
                     foreach (Win.TabPage page in tabs.TabPages)
                         Equal(page == tabs.SelectedTab, page.Visible, "page visibility " + page.Name);
                 }
                 Equal("retained", input.Text, "Shell input survived navigation");
+                outer.SelectedTab = registry;
+                var fix = registry.Controls.Find("regFixB", true)[0];
+                string[] checks = { "checkTaskManager", "checkCommandPrompt", "checkControlPanel", "checkFolderOptions",
+                    "checkRunDialog", "checkContextMenu", "checkRegistryEditor", "checkFirewall" };
+                foreach (string name in checks) ((Win.CheckBox)registry.Controls.Find(name, true)[0]).Checked = false;
+                True(fix.Visible && !fix.Enabled, "empty Registry selection");
+                foreach (string name in checks)
+                {
+                    var check = (Win.CheckBox)registry.Controls.Find(name, true)[0];
+                    check.Checked = true;
+                    True(check.Visible && fix.Enabled, name);
+                    check.Checked = false;
+                    True(!fix.Enabled, "cleared " + name);
+                }
             }
         }
 

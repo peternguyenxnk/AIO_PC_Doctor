@@ -92,7 +92,9 @@ namespace AIO_PC_Doctor {
 
             registryFixerTab.VisibleChanged += (s, e) => { if (registryFixerTab.Visible) RefreshRegistryState(); };
             registryFixerTab.ResumeLayout(false);
-            registryFixerTab.Layout += (s, e) => LayoutRegistryTab();
+            // About injection moves these cards to a nested scrollable page.
+            _regApplyCard.ParentChanged += (s, e) => BindRegistryLayout();
+            BindRegistryLayout();
             RefreshRegistryState();
         }
 
@@ -210,6 +212,17 @@ namespace AIO_PC_Doctor {
             LayoutRegistryTab();
         }
 
+        Control _registryLayoutHost;
+
+        void BindRegistryLayout()
+        {
+            if (_registryLayoutHost != null) _registryLayoutHost.Layout -= RegistryHostLayout;
+            _registryLayoutHost = _regApplyCard.Parent;
+            if (_registryLayoutHost != null) _registryLayoutHost.Layout += RegistryHostLayout;
+        }
+
+        void RegistryHostLayout(object sender, LayoutEventArgs e) { LayoutRegistryTab(); }
+
         void LayoutRegistryTab()
         {
             if (_regLayingOut || _regApplyCard == null) return;
@@ -217,7 +230,7 @@ namespace AIO_PC_Doctor {
             Size area = host.ClientSize;
             if (area.Width <= 0 || area.Height <= 0) return;
             _regLayingOut = true;
-            registryFixerTab.SuspendLayout();
+            host.SuspendLayout();
             try
             {
                 int margin = Draw.SI(16), gap = Draw.SI(12);
@@ -241,7 +254,7 @@ namespace AIO_PC_Doctor {
             }
             finally
             {
-                registryFixerTab.ResumeLayout(false);
+                host.ResumeLayout(false);
                 _regLayingOut = false;
             }
         }

@@ -122,14 +122,46 @@ namespace AIO_PC_Doctor {
 
         // Isolate the production page tree for STA tests without running
         // Main_Load, startup scans, shell registration or policy changes.
-        internal MainForm(out TabPage shellFixture)
+        internal MainForm(out TabPage shellFixture, out TabPage registryFixture,
+            Func<ContextMenuHelper.Verb, bool> read, Action<ContextMenuHelper.Verb, bool> write)
         {
             InitializeComponent();
             InitIntegratorUi();
+            BuildShellActions(read, write);
+            InitRegistryUi();
+            AddAboutTab(registryFixerTab);
+            RefreshRegistryStrings();
+            tabCollection.TabPages.Remove(registryFixerTab);
+            registryFixture = registryFixerTab;
             AddAboutTab(integratorTab);
             RefreshIntegratorStrings();
             tabCollection.TabPages.Remove(integratorTab);
             shellFixture = integratorTab;
+        }
+
+        internal void RefreshShellCaptions()
+        {
+            // Changing language must not fire CheckedChanged or clear the user's draft.
+            string target = radioFolder.Checked ? "folderToAdd" : radioLink.Checked ? "linkToAdd" :
+                radioCommand.Checked ? "commandToAdd" : radioFile.Checked ? "fileToAdd" : "itemtoaddgroup";
+            string icon = radioFolder.Checked ? "checkDefaultFolderIcon" : radioLink.Checked ? "checkFavicon" :
+                radioCommand.Checked || radioFile.Checked ? "checkNoIcon" : "checkDefaultIcon";
+            itemtoaddgroup.Text = T(target, itemtoaddgroup.Text);
+            checkDefaultIcon.Text = T(icon, checkDefaultIcon.Text);
+            if (_shellActions == null) return;
+            _shellActions.SuspendLayout();
+            try
+            {
+                foreach (Control child in _shellActions.Controls)
+                {
+                    var verb = child.Tag as ContextMenuHelper.Verb;
+                    child.Text = verb != null ? ContextMenuHelper.Label(verb) :
+                        OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN ? "AIO 右键菜单：" :
+                        I18n.Pick("AIO right-click menu:", "Menu chuột phải AIO:");
+                }
+            }
+            finally { _shellActions.ResumeLayout(true); }
+            LayoutIntegratorTab();
         }
 
         void RefreshIntegratorStrings()
@@ -288,7 +320,8 @@ namespace AIO_PC_Doctor {
                 int ph = _intPivot.Measure(area.Width - margin * 2);
                 Place(_intPivot, margin, Draw.SI(4), area.Width - margin * 2, ph);
                 int y = Draw.SI(4) + ph + Draw.SI(4);
-                Place(synapse, 0, y, area.Width, Math.Max(0, area.Height - y));
+                int footer = _shellActions == null ? 0 : _shellActions.Height;
+                Place(synapse, 0, y, area.Width, Math.Max(0, area.Height - y - footer));
             }
             finally
             {

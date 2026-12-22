@@ -92,8 +92,8 @@ namespace AIO_PC_Doctor {
             if (string.IsNullOrEmpty(current)) return current;
             string[] row;
             if (!Reverse.TryGetValue(current, out row)) return current;
-            if (Lang == LanguageCode.VN) return row[1];
-            if (Lang == LanguageCode.CN) return row[2];
+            if (Lang == LanguageCode.VN && !string.IsNullOrWhiteSpace(row[1])) return row[1];
+            if (Lang == LanguageCode.CN && !string.IsNullOrWhiteSpace(row[2])) return row[2];
             return row[0];
         }
 

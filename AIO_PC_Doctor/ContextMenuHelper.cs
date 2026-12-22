@@ -26,7 +26,7 @@ namespace AIO_PC_Doctor {
             new Verb("AioRestorePoint", "--restorepoint", "New restore point (AIO)", "Điểm khôi phục mới (AIO)", "新建还原点 (AIO)", "Directory\\Background"),
         };
 
-        static string Label(Verb v)
+        internal static string Label(Verb v)
         {
             LanguageCode lang = OptionsHelper.CurrentOptions != null
                 ? OptionsHelper.CurrentOptions.LanguageCode : LanguageCode.EN;

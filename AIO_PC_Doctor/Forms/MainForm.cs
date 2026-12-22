@@ -3320,6 +3320,7 @@ namespace AIO_PC_Doctor {
                 if (pendingLanguage.Contains(page))
                 {
                     I18n.Apply(page);
+                    if (page == integratorTab) RefreshShellCaptions();
                     FeatureDescriptions.Apply(page);
                     RefreshAboutLanguages(page);
                     pendingLanguage.Remove(page);
@@ -8612,7 +8613,19 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        FlowLayoutPanel _shellActions;
+
         void InitContextMenuToggles()
+        {
+            BuildShellActions(ContextMenuHelper.IsRegistered, (verb, enabled) =>
+            {
+                if (enabled) ContextMenuHelper.Register(verb);
+                else ContextMenuHelper.Unregister(verb);
+            });
+        }
+
+        void BuildShellActions(Func<ContextMenuHelper.Verb, bool> read,
+            Action<ContextMenuHelper.Verb, bool> write)
         {
             if (integratorTab == null) return;
             FlowLayoutPanel bar = new FlowLayoutPanel {
@@ -8629,16 +8642,34 @@ namespace AIO_PC_Doctor {
             {
                 ContextMenuHelper.Verb v = verb;
                 CheckBox cb = new CheckBox {
-                    AutoSize = true, Text = I18n.Pick(v.En, v.Vi),
-                    Checked = ContextMenuHelper.IsRegistered(v),
+                    Name = v.Id, Tag = v,
+                    AutoSize = true, Text = ContextMenuHelper.Label(v),
+                    Checked = read(v),
                     Margin = new Padding(Draw.SI(10), 0, 0, 0)
                 };
+                bool syncing = false;
                 cb.CheckedChanged += (sender, e) => {
-                    if (cb.Checked) ContextMenuHelper.Register(v);
-                    else ContextMenuHelper.Unregister(v);
+                    if (syncing) return;
+                    bool previous = !cb.Checked;
+                    try
+                    {
+                        syncing = true;
+                        write(v, cb.Checked);
+                        cb.Checked = read(v);
+                        if (cb.Checked == previous)
+                            throw new InvalidOperationException("Explorer did not retain " + v.Id);
+                    }
+                    catch (Exception ex)
+                    {
+                        cb.Checked = previous;
+                        AppLog.Error("ShellActions." + v.Id, ex);
+                        if (Visible) MessageBox.Show(this, ex.Message, cb.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                    finally { syncing = false; }
                 };
                 bar.Controls.Add(cb);
             }
+            _shellActions = bar;
             integratorTab.Controls.Add(bar);
             bar.BringToFront();
         }

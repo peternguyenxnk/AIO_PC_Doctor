@@ -37,7 +37,7 @@ namespace AIO_PC_Doctor {
 
         internal static string Pick(string en, string vn)
         {
-            if (Lang == LanguageCode.VN) return vn;
+            if (Lang == LanguageCode.VN) return string.IsNullOrWhiteSpace(vn) ? en : vn;
             if (Lang == LanguageCode.CN) return Chinese(en);
             return en;
         }
@@ -47,15 +47,15 @@ namespace AIO_PC_Doctor {
             if (en == null) return null;
             string[] row;
             if (!Table.TryGetValue(en, out row)) return en;
-            if (Lang == LanguageCode.VN) return row[0];
-            if (Lang == LanguageCode.CN) return row[1];
+            if (Lang == LanguageCode.VN) return string.IsNullOrWhiteSpace(row[0]) ? en : row[0];
+            if (Lang == LanguageCode.CN) return string.IsNullOrWhiteSpace(row[1]) ? en : row[1];
             return en;
         }
 
         internal static string Chinese(string en)
         {
             string[] row;
-            return en != null && Table.TryGetValue(en, out row) ? row[1] : en;
+            return en != null && Table.TryGetValue(en, out row) && !string.IsNullOrWhiteSpace(row[1]) ? row[1] : en;
         }
 
         // Lazy, NOT a static field initializer: static initializers

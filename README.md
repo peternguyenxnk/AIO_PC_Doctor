@@ -189,6 +189,8 @@ cover the WebView2 contract and UI layout rules.
 
 ## 📚 Documentation
 
+**Active handoff** · [Build 119 repair plan and agent checkpoints](docs/BUILD_119_REPAIR.md) — System Tweaks and language fallback.
+
 | Document | Purpose |
 |---|---|
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Build, test and pull-request guidance |

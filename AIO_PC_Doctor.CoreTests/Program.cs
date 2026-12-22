@@ -7,6 +7,7 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
+using Win = System.Windows.Forms;
 
 namespace AIO_PC_Doctor.CoreTests {
     /// <summary>
@@ -36,6 +37,8 @@ namespace AIO_PC_Doctor.CoreTests {
             try
             {
                 Run("Catalog card initialization, resize and localization", TestCatalogCards);
+                Run("Shell and Fonts production pages and Info shortcuts", TestShellRoutes);
+                Run("Display language and saved preferences", TestDisplayLanguages);
                 Run("Partition type guards", TestPartitionTypes);
                 Run("WinForms tab selection, theme and retained input", TestWorkspaceSwitch);
                 Run("FileCompressorHelper folder ZIP, empty dir & self-recursion guard", TestCompressorFolderAndSelfRecursion);
@@ -106,6 +109,62 @@ namespace AIO_PC_Doctor.CoreTests {
                     card.Width = 320;
                     True(card.Controls.Count >= 4, definition.Id);
                 }
+            }
+        }
+
+        static void TestDisplayLanguages()
+        {
+            var english = OptionsHelper.DisplayStrings(LanguageCode.EN);
+            foreach (LanguageCode code in Enum.GetValues(typeof(LanguageCode)))
+            {
+                var options = new Options { LanguageCode = code };
+                var expected = code == LanguageCode.VN || code == LanguageCode.CN ? code : LanguageCode.EN;
+                var saved = Newtonsoft.Json.JsonConvert.SerializeObject(options);
+                var restored = Newtonsoft.Json.JsonConvert.DeserializeObject<Options>(saved);
+                Equal(code, restored.PreferredLanguage, "saved preference " + code);
+                Equal(expected, restored.LanguageCode, "effective language " + code);
+                var strings = OptionsHelper.DisplayStrings(code);
+                foreach (var key in english.Properties())
+                    True(!string.IsNullOrWhiteSpace((string)strings[key.Name]), key.Name);
+                if (expected == LanguageCode.EN)
+                    True(Newtonsoft.Json.Linq.JToken.DeepEquals(english, strings), "English fallback " + code);
+                else
+                    True((string)strings["integratorStartAdd"] != (string)english["integratorStartAdd"], "localized Shell shortcut");
+            }
+            Equal(LanguageCode.EN, Options.EffectiveLanguage((LanguageCode)999), "unknown language");
+            var invalid = Newtonsoft.Json.JsonConvert.DeserializeObject<Options>("{\"LanguageCode\":\"invalid\"}");
+            Equal(LanguageCode.EN, invalid.LanguageCode, "invalid saved language");
+        }
+
+        static void TestShellRoutes()
+        {
+            Win.TabPage shell;
+            using (var owner = new MainForm(out shell))
+            using (var host = new Win.Form { ShowInTaskbar = false, Opacity = 0, Size = new Size(1120, 760) })
+            using (var outer = new MoonTabs { Dock = Win.DockStyle.Fill })
+            {
+                outer.TabPages.Add(shell);
+                host.Controls.Add(outer);
+                host.Show();
+                var tabs = (MoonTabs)shell.Controls.Find("synapse", true)[0];
+                Equal(8, tabs.TabCount, "About and seven Shell pages");
+                tabs.SelectedTab = tabs.TabPages["integratorInfoTab"];
+                ((Win.Button)shell.Controls.Find("integratorStartAdd", true)[0]).PerformClick();
+                Equal("tabPage8", tabs.SelectedTab.Name, "Add shortcut");
+                var input = (Win.TextBox)shell.Controls.Find("txtItemName", true)[0];
+                True(input.Visible && input.Enabled && !input.ReadOnly, "editable Add form");
+                input.Text = "retained";
+                tabs.SelectedTab = tabs.TabPages["integratorInfoTab"];
+                ((Win.Button)shell.Controls.Find("integratorStartRun", true)[0]).PerformClick();
+                Equal("tabPage11", tabs.SelectedTab.Name, "Run shortcut");
+                for (int i = 0; i < 64; ++i)
+                {
+                    tabs.SelectedIndex = i % tabs.TabCount;
+                    Equal(i % tabs.TabCount, tabs.SelectedIndex, "nested selected index");
+                    foreach (Win.TabPage page in tabs.TabPages)
+                        Equal(page == tabs.SelectedTab, page.Visible, "page visibility " + page.Name);
+                }
+                Equal("retained", input.Text, "Shell input survived navigation");
             }
         }
 

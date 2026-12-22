@@ -50,4 +50,6 @@ Verification: every hub EN -> VI -> zh -> EN, no restart, screenshot.
 - Screenshot sequence needed: each hub EN -> VI -> zh -> EN without restart, build stamp newer than fix.
 
 ## 20 languages fallback (2026-12-22)
+
+**Historical behavior in build 119.** See [P08](BUILD_119_REPAIR.md) for the pending whole-interface English fallback.
 EN/VI/zh full. Other 17: legacy designer strings translated, code-built panels fallback EN clearly (I18n.Pick returns en). No mixed VI/zh leak.

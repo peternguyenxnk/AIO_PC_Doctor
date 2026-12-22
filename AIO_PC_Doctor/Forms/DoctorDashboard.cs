@@ -125,6 +125,7 @@ namespace AIO_PC_Doctor
             return JsonConvert.SerializeObject(new {
                 version = typeof(MainForm).Assembly.GetName().Version.ToString(3),
                 author = Constants.AUTHOR,
+                language = OptionsHelper.CurrentOptions.LanguageCode.ToString(),
                 health = s == null ? null : new {
                     s.PhysicalCores, s.LogicalProcessors, s.RamType, s.RamSpeedMhz, s.MachineModel,
                     s.TemperatureC, s.TemperatureIsDisk, s.SystemDriveLetter,
@@ -132,7 +133,7 @@ namespace AIO_PC_Doctor
                     s.Score, s.MachineName, s.IsAdministrator, s.OsCaption, s.RamTotalBytes,
                     s.SystemDriveTotalBytes, s.SystemDriveFreeBytes, s.CpuName, s.GpuName,
                     s.DriverProbeOk, s.DriverProblemCount, s.BatteryPresent, s.BatteryHealthPercent,
-                    s.TpmEnabled, s.Deductions, s.NotCountedVn, s.CollectedLocal
+                    s.TpmEnabled, s.Deductions, s.NotCountedVn, s.NotCountedEn, s.CollectedLocal
                 },
                 live = v == null ? null : new {
                     v.MemoryUsedBytes, v.MemoryTotalBytes, v.DiskBytesPerSecond,

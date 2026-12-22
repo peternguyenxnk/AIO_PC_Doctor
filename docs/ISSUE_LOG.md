@@ -1,5 +1,7 @@
 # Issue Log — lessons learned, do not repeat
 
+[Open build 119 investigation](BUILD_119_REPAIR.md) · Win32 1400 during nested tab selection and inconsistent language fallback. Root cause of handle failure still under investigation.
+
 > Positioning: every defect found in review/CI/owner testing, its root cause, and the rule that prevents recurrence. Read before touching UI, i18n, packaging, or CI.
 > Status: pilot, Windows verification pending. Owner: Peter. Updated 2026-12-22.
 

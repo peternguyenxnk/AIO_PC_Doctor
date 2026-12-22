@@ -8706,6 +8706,14 @@ namespace AIO_PC_Doctor {
                     // No extra PictureBox: window handles are finite
                     // (Win32Exception Error creating window handle).
                     // Checkbox image reuses existing handle.
+                    // Hide sibling glyph label left of checkbox so
+                    // official color icon replaces it, not beside it.
+                    if (cb.Parent != null)
+                        foreach (System.Windows.Forms.Control sib in cb.Parent.Controls) {
+                            var lb = sib as System.Windows.Forms.Label;
+                            if (lb != null && lb.Right <= cb.Left + 4 && Math.Abs(lb.Top - cb.Top) < 24)
+                                lb.Visible = false;
+                        }
                     cb.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
                     cb.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
                     string d = domain; string letter = cb.Text.Trim();

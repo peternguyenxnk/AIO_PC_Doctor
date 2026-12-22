@@ -4734,6 +4734,8 @@ namespace AIO_PC_Doctor {
         private HeroBannerBar _heroBanner;
         private SegmentedToggle _topThemeBtn;
         private SegmentedToggle _topLangBtn;
+        private System.Windows.Forms.CheckBox _adminLogToggle;
+        internal static bool AdminLogEnabled = true;
 
         private void InitHeroBannerAndHubs()
         {
@@ -4965,10 +4967,30 @@ namespace AIO_PC_Doctor {
                 if (headerAlert != null) headerAlert.VisibleChanged += (s, e) => PositionTopCornerControls();
             }
 
+            _adminLogToggle = new System.Windows.Forms.CheckBox {
+                AutoSize = true, Checked = true,
+                Text = I18n.Pick("Admin log", "Ghi log admin"),
+                Font = new System.Drawing.Font("Segoe UI", 8) };
+            _adminLogToggle.CheckedChanged += (s2, e2) => {
+                AdminLogEnabled = _adminLogToggle.Checked;
+                AppLog.Info("Admin", "Admin log " + (AdminLogEnabled ? "ON" : "OFF")); };
+            tpanel.Controls.Add(_adminLogToggle);
+            // Global admin action log (file only, no passwords)
+            AddPreviewMessageFilter();
             UpdateTopCornerControls();
             PositionTopCornerControls();
         }
 
+        void AddPreviewMessageFilter() {
+            Application.AddMessageFilter(new AdminLogFilter());
+        }
+        sealed class AdminLogFilter : System.Windows.Forms.IMessageFilter {
+            public bool PreFilterMessage(ref System.Windows.Forms.Message m) {
+                if (AdminLogEnabled && m.Msg == 0x0201) // WM_LBUTTONDOWN
+                    try { AppLog.Info("Admin", "Click hwnd=" + m.HWnd); } catch { }
+                return false;
+            }
+        }
         private void PositionTopCornerControls()
         {
             if (_topThemeBtn == null || _topLangBtn == null || tpanel == null) return;
@@ -4977,6 +4999,8 @@ namespace AIO_PC_Doctor {
             int y = Draw.SI(6); // moved up per owner, size unchanged
             _topLangBtn.Location = new Point(Math.Max(Draw.SI(300), tpanel.Width - padR - _topLangBtn.Width), y);
             _topThemeBtn.Location = new Point(Math.Max(Draw.SI(180), _topLangBtn.Left - gap - _topThemeBtn.Width), y);
+            if (_adminLogToggle != null)
+                _adminLogToggle.Location = new Point(_topThemeBtn.Left - _adminLogToggle.Width - Draw.SI(16), y + Draw.SI(10));
 
             // Keep Restart-Needed / Update-Available indicators cleanly to the left of Theme/Lang pills
             int rightCursor = _topThemeBtn.Left - Draw.SI(14);

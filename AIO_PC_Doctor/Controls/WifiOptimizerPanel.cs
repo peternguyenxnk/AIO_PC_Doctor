@@ -724,9 +724,9 @@ namespace AIO_PC_Doctor {
                 string title = _lang == 1 ? "Theo dõi tín hiệu theo thời gian (đánh dấu đỏ = yếu / mất kết nối)"
                     : _lang == 2 ? "信号时间趋势（红点 = 弱信号或断开）"
                     : "Signal over time (red marker = weak or disconnected)";
+                var font = Typography.Get(8.5f, Typography.Weight.Regular); // cached, do not dispose
                 using (var titleBrush = new SolidBrush(p.TextPrimary))
                 using (var mutedBrush = new SolidBrush(p.TextSecondary))
-                var font = Typography.Get(8.5f, Typography.Weight.Regular); // cached, do not dispose
                 using (var gridPen = new Pen(p.Stroke, 1f))
                 {
                     g.DrawString(title, font, titleBrush, padL, Draw.SI(4));
@@ -797,9 +797,9 @@ namespace AIO_PC_Doctor {
                     (_lang == 1 ? " — mức nhiễu ước tính theo kênh (xanh = gợi ý)"
                     : _lang == 2 ? " — 信道干扰评分估计（绿 = 建议）"
                     : " — estimated interference score per channel (green = recommended)");
+                var font = Typography.Get(8.5f, Typography.Weight.Regular); // cached, do not dispose
                 using (var textBrush = new SolidBrush(p.TextPrimary))
                 using (var mutedBrush = new SolidBrush(p.TextSecondary))
-                var font = Typography.Get(8.5f, Typography.Weight.Regular); // cached, do not dispose
                 using (var gridPen = new Pen(p.Stroke, 1f))
                 {
                     g.DrawString(title, font, textBrush, padL, Draw.SI(4));
@@ -873,8 +873,8 @@ namespace AIO_PC_Doctor {
                 int maxVal = Math.Max(1, vals.Max());
                 int padL = Draw.SI(160), padR = Draw.SI(48), padT = Draw.SI(20);
                 int rowH = Math.Max(Draw.SI(32), (Height - padT * 2) / 4);
+                var font = Typography.Get(9.25f, Typography.Weight.Regular); // cached, do not dispose
                 using (var textBrush = new SolidBrush(p.TextPrimary))
-                var font = Typography.Get(9.25f, Typography.Weight.Regular); // cached
                 using (var trackBrush = new SolidBrush(p.Stroke))
                 {
                     for (int i = 0; i < 4; i++)

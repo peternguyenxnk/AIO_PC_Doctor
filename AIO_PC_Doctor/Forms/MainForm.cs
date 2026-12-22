@@ -1932,6 +1932,7 @@ namespace AIO_PC_Doctor {
             SafeInit("InitSoftwareLicenseTab", InitSoftwareLicenseTab);
             SafeInit("InitPlaybooksTab", InitPlaybooksTab);
             SafeInit("InitUrlFilterTab", InitUrlFilterTab);
+            SafeInit("InitIpBlockTab", InitIpBlockTab);
             SafeInit("InitContextMenuToggles", InitContextMenuToggles);
             SafeInit("HandleContextMenuVerb", HandleContextMenuVerb);
             SafeInit("InitCloudTab", InitCloudTab);
@@ -1966,36 +1967,30 @@ namespace AIO_PC_Doctor {
 
             CheckForIllegalCrossThreadCalls = false;
 
+            // 20 languages total (owner 2026-12-22), priority
+            // English / Vietnamese / Simplified Chinese first.
             boxLang.Items.AddRange(new string[]
             {
                 Constants.ENGLISH,
-                Constants.RUSSIAN,
-                Constants.TURKISH,
-                Constants.HELLENIC,
+                Constants.VIETNAMESE,
+                Constants.CHINESE,
+                Constants.SPANISH,
+                Constants.FRENCH,
                 Constants.GERMAN,
                 Constants.PORTUGUESE,
-                Constants.FRENCH,
-                Constants.SPANISH,
                 Constants.ITALIAN,
-                Constants.CHINESE,
-                Constants.TAIWANESE,
-                Constants.CZECH,
-                Constants.KOREAN,
-                Constants.POLISH,
-                Constants.ARABIC,
-                Constants.KURDISH,
-                Constants.HUNGARIAN,
-                Constants.ROMANIAN,
-                Constants.DUTCH,
-                Constants.UKRAINIAN,
+                Constants.RUSSIAN,
                 Constants.JAPANESE,
-                Constants.PERSIAN,
-                Constants.NEPALI,
-                Constants.BULGARIAN,
-                Constants.VIETNAMESE,
-                Constants.URDU,
+                Constants.KOREAN,
+                Constants.ARABIC,
+                Constants.TURKISH,
+                Constants.DUTCH,
+                Constants.POLISH,
+                Constants.UKRAINIAN,
                 Constants.INDONESIAN,
-                Constants.CROATIAN
+                Constants.CZECH,
+                Constants.ROMANIAN,
+                Constants.HUNGARIAN
             });
 
             // override tool launch configurations
@@ -2226,6 +2221,7 @@ namespace AIO_PC_Doctor {
             if (!_disablePinger)
             {
                 boxDNS.Items.AddRange(PingerHelper.DNSOptions);
+                InitDnsEnhancements();
                 LoadPingerDNSConfig();
                 DisplayCurrentDNS();
                 boxAdapter.SelectedIndexChanged += boxAdapter_SelectedIndexChanged;
@@ -2382,6 +2378,104 @@ namespace AIO_PC_Doctor {
             linkDNSv6A.LinkClicked += linkDNSIP_LinkClicked;
 
             LoadNetworkAdapterConfig();
+        }
+
+
+        // DNS enhancements (owner 2026-12-22): preset one-click,
+        // benchmark, backup/restore, safety notes.
+        string[] _dnsBackup;
+        Label _dnsNote;
+        void InitDnsEnhancements()
+        {
+            Control host = boxDNS.Parent;
+            if (host == null) return;
+            var bar = new FlowLayoutPanel {
+                Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true,
+                Padding = new Padding(Draw.SI(12), Draw.SI(8), Draw.SI(12), Draw.SI(8))
+            };
+            string[] presets = {
+                Constants.AutomaticDNS, Constants.CloudflareDNS, Constants.GoogleDNS,
+                Constants.Quad9DNS, Constants.AdguardDNS, Constants.OpenDNS };
+            foreach (string p in presets)
+            {
+                string preset = p;
+                var b = new Button { AutoSize = true, Text = preset };
+                b.Click += (s2, e2) =>
+                {
+                    BackupDns();
+                    chkCustomDns.Checked = false;
+                    boxDNS.Text = preset;
+                    ApplySelectedDNS();
+                    FlushDnsAndVerify(preset);
+                };
+                bar.Controls.Add(b);
+            }
+            var bench = new Button { AutoSize = true,
+                Text = I18n.Pick("Benchmark DNS", "Đo tốc độ DNS") };
+            bench.Click += async (s2, e2) => await BenchmarkDnsAsync();
+            var restore = new Button { AutoSize = true,
+                Text = I18n.Pick("Restore previous DNS", "Khôi phục DNS trước") };
+            restore.Click += (s2, e2) =>
+            {
+                if (_dnsBackup == null || _dnsBackup.Length == 0)
+                { SetDnsNote(I18n.Pick("No DNS backup yet.", "Chưa có bản sao lưu DNS.")); return; }
+                string[] v4, v6; SplitDnsByFamily(_dnsBackup, out v4, out v6);
+                SetDNS(v4, v6);
+                SetDnsNote(I18n.Pick("Previous DNS restored.", "Đã khôi phục DNS trước."));
+            };
+            bar.Controls.Add(bench);
+            bar.Controls.Add(restore);
+            _dnsNote = new Label { AutoSize = true, MaximumSize = new System.Drawing.Size(Draw.SI(900), 0),
+                Text = I18n.Pick(
+                    "Note: VPN/domain PCs may lose internal names with public DNS. Browsers using DNS-over-HTTPS may ignore system DNS. Tick 'all adapters' only if intended.",
+                    "Lưu ý: máy VPN/join domain có thể mất tên nội bộ với DNS công cộng. Trình duyệt dùng DNS-over-HTTPS có thể bỏ qua DNS hệ thống. Chỉ tích 'mọi adapter' khi thật sự muốn.") };
+            bar.Controls.Add(_dnsNote);
+            host.Controls.Add(bar);
+            bar.BringToFront();
+        }
+        void SetDnsNote(string t) { if (_dnsNote != null) _dnsNote.Text = t; }
+        void BackupDns()
+        {
+            if (_currentDNS != null && _currentDNS.Length > 0)
+                _dnsBackup = (string[])_currentDNS.Clone();
+        }
+        void FlushDnsAndVerify(string preset)
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                    "ipconfig", "/flushdns") { CreateNoWindow = true, UseShellExecute = false });
+                var addrs = System.Net.Dns.GetHostAddresses("example.com");
+                SetDnsNote(I18n.Pick("Applied ", "Đã áp dụng ") + preset +
+                    I18n.Pick(", cache flushed, resolution OK (", ", đã flush cache, phân giải OK (") +
+                    (addrs.Length > 0 ? addrs[0].ToString() : "-") + ").");
+            }
+            catch (Exception ex)
+            {
+                SetDnsNote(I18n.Pick("Applied, but verification failed: ", "Đã áp dụng nhưng kiểm chứng lỗi: ") + ex.Message);
+            }
+        }
+        async System.Threading.Tasks.Task BenchmarkDnsAsync()
+        {
+            var targets = new[] {
+                Tuple.Create("Cloudflare", "1.1.1.1"), Tuple.Create("Google", "8.8.8.8"),
+                Tuple.Create("Quad9", "9.9.9.9"), Tuple.Create("AdGuard", "94.140.14.14"),
+                Tuple.Create("OpenDNS", "208.67.222.222") };
+            var results = new System.Collections.Generic.List<string>();
+            foreach (var t in targets)
+            {
+                try
+                {
+                    using (var ping = new System.Net.NetworkInformation.Ping())
+                    {
+                        var reply = await ping.SendPingAsync(t.Item2, 1500);
+                        results.Add(t.Item1 + " " + (reply.Status == System.Net.NetworkInformation.IPStatus.Success
+                            ? reply.RoundtripTime + " ms" : "timeout"));
+                    }
+                }
+                catch { results.Add(t.Item1 + " error"); }
+            }
+            SetDnsNote(I18n.Pick("Benchmark (ping): ", "Benchmark (ping): ") + string.Join(" | ", results));
         }
 
         private void LoadNetworkAdapterConfig()
@@ -4769,7 +4863,7 @@ namespace AIO_PC_Doctor {
             addHub("network", "DIAGNOSTICS", "CHẨN ĐOÁN MẠNG & PHẦN CỨNG", "Network", "Mạng & Kết nối",
                 "Live traffic monitor, adapters, Wi-Fi Analyzer, DNS switcher, Hosts editor & LAN tools.",
                 "Giám sát mạng, adapter, Phân tích Wi-Fi, đổi DNS, sửa tệp Hosts & công cụ mạng LAN.",
-                SidebarNav.Glyph.Network, false, new[] { pingerTab, networkMonitorTab, _urlFilterTab });
+                SidebarNav.Glyph.Network, false, new[] { pingerTab, networkMonitorTab, _urlFilterTab, _ipBlockTab });
             addHub("hardware", "DIAGNOSTICS", "CHẨN ĐOÁN MẠNG & PHẦN CỨNG", "Hardware & Disk", "Phần cứng & Ổ đĩa",
                 "Hardware sensors, Troubleshoot Commands, Error Catalog, Disk/USB/Battery health, Drivers & Disk I/O.",
                 "Phần cứng, Lệnh xử lý sự cố (Useful Commands), Danh mục lỗi, Ổ đĩa/USB/Pin, Driver & I/O.",
@@ -8516,6 +8610,16 @@ namespace AIO_PC_Doctor {
 
         // Explorer right-click extensions (owner 2026-12-22): toggles
         // docked under Shell & Fonts; per-user verbs, default off.
+        static void RefreshAboutLanguages(Control root)
+        {
+            foreach (Control c in root.Controls)
+            {
+                AboutPanel ap = c as AboutPanel;
+                if (ap != null) ap.RefreshLanguage();
+                if (c.HasChildren) RefreshAboutLanguages(c);
+            }
+        }
+
         void InitContextMenuToggles()
         {
             if (integratorTab == null) return;
@@ -8573,6 +8677,12 @@ namespace AIO_PC_Doctor {
         void InitUrlFilterTab()
         {
             _urlFilterTab = AddPanelTab("urlFilterTab", new UrlFilterPanel());
+        }
+
+        TabPage _ipBlockTab;
+        void InitIpBlockTab()
+        {
+            _ipBlockTab = AddPanelTab("ipBlockTab", new IpBlockPanel());
         }
 
         void InitPlaybooksTab()

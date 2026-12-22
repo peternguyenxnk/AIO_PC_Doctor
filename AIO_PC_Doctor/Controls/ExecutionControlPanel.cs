@@ -353,6 +353,7 @@ namespace AIO_PC_Doctor {
             lv.Columns.Add("Type", Draw.SI(230));
             lv.Columns.Add("Current System Status", Draw.SI(175));
             lv.Columns.Add("Action / Policy Handler", Draw.SI(260));
+            lv.Columns.Add(I18n.Pick("What it does (plain language)", "Tác dụng (dễ hiểu)"), Draw.SI(520));
 
             lv.DrawColumnHeader += RuleTable_DrawColumnHeader;
             lv.DrawItem += (s, e) => { };
@@ -383,8 +384,8 @@ namespace AIO_PC_Doctor {
 
             lv.Resize += (s, e) =>
             {
-                int remaining = lv.ClientSize.Width - lv.Columns[0].Width - lv.Columns[1].Width - lv.Columns[2].Width - Draw.SI(6);
-                if (remaining > Draw.SI(160)) lv.Columns[3].Width = remaining;
+                int remaining = lv.ClientSize.Width - lv.Columns[0].Width - lv.Columns[1].Width - lv.Columns[2].Width - lv.Columns[3].Width - Draw.SI(6);
+                if (remaining > Draw.SI(200)) lv.Columns[4].Width = remaining;
             };
 
             return lv;
@@ -691,6 +692,37 @@ namespace AIO_PC_Doctor {
             }
         }
 
+
+        // Plain-language purpose per target (owner 2026-12-22):
+        // fills the empty right area; concise, beginner-friendly.
+        static string DescribeTarget(string name)
+        {
+            bool vn = OptionsHelper.CurrentOptions != null &&
+                OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.VN;
+            switch ((name ?? string.Empty).ToLowerInvariant())
+            {
+                case "certutil.exe": return vn ? "Quản lý chứng chỉ; kẻ tấn công hay dùng để tải file độc và giải mã payload." : "Manages certificates; attackers abuse it to download malware and decode payloads.";
+                case "bitsadmin.exe": return vn ? "Tải file nền qua BITS; hay bị lợi dụng để tải mã độc lặng lẽ." : "Background file transfer (BITS); abused to silently download malware.";
+                case "msbuild.exe": return vn ? "Biên dịch dự án .NET; có thể chạy code ẩn trong file dự án để né kiểm soát." : "Builds .NET projects; can run code hidden in project files to bypass controls.";
+                case "installutil.exe": return vn ? "Cài thành phần .NET; hay dùng để chạy code né AppLocker." : "Installs .NET components; abused to run code past AppLocker.";
+                case "reg.exe": return vn ? "Sửa registry bằng lệnh; dùng để thay đổi cấu hình và bám trụ." : "Edits the registry from the command line; used for config changes and persistence.";
+                case "schtasks.exe": return vn ? "Tạo/xóa tác vụ hẹn giờ; kẻ tấn công dùng để tự chạy lại sau khởi động." : "Creates scheduled tasks; attackers use it to re-run after reboot.";
+                case "wmic.exe": return vn ? "Truy vấn/quản trị hệ thống qua WMI; dùng để do thám và chạy lệnh từ xa." : "Queries/manages the system via WMI; used for recon and remote execution.";
+                case "powershell.exe": return vn ? "Shell kịch bản mạnh của Windows; công cụ quản trị và cũng là đường tấn công phổ biến." : "Powerful Windows scripting shell; admin tool and common attack path.";
+                case "pwsh.exe": return vn ? "PowerShell 7 đa nền tảng, tương tự powershell.exe." : "PowerShell 7 cross-platform, similar to powershell.exe.";
+                case "cmd.exe": return vn ? "Dòng lệnh cổ điển của Windows." : "Classic Windows command prompt.";
+                case "wscript.exe": return vn ? "Chạy script VBS/JS có giao diện; hay bị lợi dụng qua file đính kèm." : "Runs VBS/JS scripts with GUI; abused via email attachments.";
+                case "cscript.exe": return vn ? "Chạy script VBS/JS trong console." : "Runs VBS/JS scripts in console.";
+                case "mshta.exe": return vn ? "Chạy ứng dụng HTML (.hta); đường chạy code ít bị chú ý." : "Runs HTML applications (.hta); a low-attention code path.";
+                case "rundll32.exe": return vn ? "Nạp và chạy hàm trong DLL; hay dùng để né kiểm soát ứng dụng." : "Loads and runs DLL functions; abused to bypass app control.";
+                case "regsvr32.exe": return vn ? "Đăng ký COM DLL; có thể tải và chạy script từ xa." : "Registers COM DLLs; can fetch and run remote scriptlets.";
+                default:
+                    if (name != null && name.StartsWith("."))
+                        return vn ? "Loại file kịch bản; mở là chạy code." : "Script file type; opening it runs code.";
+                    return vn ? "Mục tiêu tùy chỉnh do bạn thêm." : "Custom target you added.";
+            }
+        }
+
         void PopulateTable(DoubleBufferedListView table, List<RuleItem> rules, bool isExtension)
         {
             string filter = (_filterBox.Text ?? string.Empty).Trim();
@@ -716,6 +748,7 @@ namespace AIO_PC_Doctor {
                 lvi.SubItems.Add(rule.TypeLabel);
                 lvi.SubItems.Add(string.Empty);
                 lvi.SubItems.Add(string.Empty);
+                lvi.SubItems.Add(DescribeTarget(rule.Name));
 
                 UpdateRowSubItems(lvi, rule, isExtension);
                 table.Items.Add(lvi);

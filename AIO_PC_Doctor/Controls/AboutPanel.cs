@@ -160,6 +160,11 @@ namespace AIO_PC_Doctor {
             Render();
         }
 
+        // Language switch must re-render content (owner 2026-12-22:
+        // VI selected but About stayed English). Render() already
+        // keys on current language, it just was never called.
+        internal void RefreshLanguage() { Render(); }
+
         void Render()
         {
             string lang = AboutContent.CurrentLanguage.ToString() + "|" +

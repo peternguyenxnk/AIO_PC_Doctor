@@ -134,23 +134,29 @@ namespace AIO_PC_Doctor {
         static string GetSubTabLabel(TabPage p)
         {
             if (p == null) return string.Empty;
-            bool vn = IsVn;
-            // Friendly, clear sub-tab labels while keeping exact original tabs underneath
+            // EN / VI / zh-Hans (owner priority 2026-12-22).
+            string en, vi, zh;
             switch (p.Name)
             {
-                case "universalTab": return vn ? "Chung" : "General";
-                case "advancedTab": return vn ? "Nâng cao" : "Advanced";
-                case "integratorTab": return vn ? "Shell & Phông chữ" : "Shell & Fonts";
-                case "fileHandlesTab": return vn ? "Mở khóa tệp" : "File Unlocker";
-                case "appsTab": return vn ? "Cài ứng dụng" : "App Installer";
-                case "appsHostTab": return vn ? "Cài đặt, Portable & Bản quyền" : "Apps, Portable & License";
-                case "portableAppsTab": return vn ? "Ứng dụng Portable" : "Portable Apps";
-                case "modernAppsTab": return vn ? "UWP, Startup & Autoruns" : "UWP, Startup & Autoruns";
-                case "cleanupFilesHostTab": return vn ? "Dọn dẹp, Mở khóa & Khôi phục tệp" : "Cleanup, Unlocker & Recovery";
-                case "diagnosticsTab": return vn ? "Chẩn đoán & Lệnh sự cố" : "Diagnostics & Useful Commands";
-                case "registryFixerTab": return vn ? "Sửa Registry" : "Registry Fixes";
+                case "universalTab": en="General"; vi="Chung"; zh="通用"; break;
+                case "advancedTab": en="Advanced"; vi="Nâng cao"; zh="高级"; break;
+                case "integratorTab": en="Shell & Fonts"; vi="Shell & Phông chữ"; zh="Shell 与字体"; break;
+                case "fileHandlesTab": en="File Unlocker"; vi="Mở khóa tệp"; zh="文件解锁"; break;
+                case "appsTab": en="App Installer"; vi="Cài ứng dụng"; zh="应用安装"; break;
+                case "appsHostTab": en="Apps, Portable & License"; vi="Cài đặt, Portable & Bản quyền"; zh="应用、便携与许可"; break;
+                case "portableAppsTab": en="Portable Apps"; vi="Ứng dụng Portable"; zh="便携应用"; break;
+                case "modernAppsTab": en="UWP, Startup & Autoruns"; vi="UWP, Startup & Autoruns"; zh="UWP、启动与自启"; break;
+                case "cleanupFilesHostTab": en="Cleanup, Unlocker & Recovery"; vi="Dọn dẹp, Mở khóa & Khôi phục tệp"; zh="清理、解锁与恢复"; break;
+                case "diagnosticsTab": en="Diagnostics & Useful Commands"; vi="Chẩn đoán & Lệnh sự cố"; zh="诊断与实用命令"; break;
+                case "registryFixerTab": en="Registry Fixes"; vi="Sửa Registry"; zh="注册表修复"; break;
+                case "urlFilterTab": en="URL Filtering"; vi="Lọc URL"; zh="URL 过滤"; break;
                 default: return p.Text ?? p.Name;
             }
+            LanguageCode lang = OptionsHelper.CurrentOptions != null
+                ? OptionsHelper.CurrentOptions.LanguageCode : LanguageCode.EN;
+            if (lang == LanguageCode.VN) return vi;
+            if (lang == LanguageCode.CN) return zh;
+            return en;
         }
 
         int HitTestPill(Point pt)

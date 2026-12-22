@@ -102,6 +102,7 @@
     <Compile Include="Controls\SegmentedToggle.cs" />
     <Compile Include="ContextMenuHelper.cs" />
     <Compile Include="Controls\UrlFilterPanel.cs" />
+    <Compile Include="Controls\IpBlockPanel.cs" />
     <Compile Include="Controls\MoonList.cs">
       <SubType>Component</SubType>
     </Compile>

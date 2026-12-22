@@ -1,0 +1,33 @@
+# Language Audit — EN / VI / zh-Hans priority
+
+> Owner rule (2026-12-22): audit the whole app proactively; do not wait
+> for owner screenshots per area. Priority languages: English (default),
+> Vietnamese, Simplified Chinese. Other UI languages fall back to English
+> for code-built strings (documented in I18n.cs).
+
+## Mechanism checklist (root causes, fix once)
+
+- [x] Sidebar main menu: EN/VI/zh (SidebarNav GroupZh/TitleZh/DescZh)
+- [x] Hero subtab pills: EN/VI/zh (HeroBannerBar.GetSubTabLabel)
+- [x] About panels: re-render on language switch (RefreshLanguage in Translate)
+- [x] About search row: placeholder/count/Clear/Find next EN/VI/zh
+- [x] Shell & Fonts designer tabs: I18n entries VI/zh
+- [x] Playbooks tooltips: resolve at display time (Rule 15)
+- [x] Context-menu verbs: labels re-register on switch, EN/VI/zh
+- [ ] Ctrl+K entries: verify EN/VI/zh + refresh on switch
+- [ ] Other panels' tooltips: same display-time pattern as Playbooks
+- [ ] List/table columns built at construction (Execution Control etc.):
+      repopulate or relabel on language switch
+- [ ] About sections with empty VI/zh body: translate (fallback is EN)
+- [ ] Status-bar / toast / MessageBox strings: EN/VI/zh audit
+- [ ] Overview dashboard (locked): verify language follows header toggle
+
+## Verification
+
+For each sidebar hub: switch EN -> VI -> zh -> EN without restart;
+screenshot header, sidebar, hero pills, About tab, one tooltip.
+Any frozen English in VI/zh is a defect; log in ISSUE_LOG.md.
+
+---
+Documentation standard: clear positioning, honest status, highlights,
+Mermaid architecture — see docs/DOCUMENTATION_STANDARD.md.

@@ -4972,7 +4972,13 @@ namespace AIO_PC_Doctor {
             {
                 bool wantDark = _topThemeBtn.SelectedIndex == 1;
                 OptionsHelper.CurrentOptions.ThemeMode = wantDark ? ThemeMode.Dark : ThemeMode.Light;
-                if (themeModeToggle != null) themeModeToggle.ToggleChecked = wantDark;
+                // Mirror the toolbar state without re-entering the Settings click handler.
+                if (themeModeToggle != null && themeModeToggle.ToggleChecked != wantDark)
+                {
+                    _syncingTheme = true;
+                    try { themeModeToggle.ToggleChecked = wantDark; }
+                    finally { _syncingTheme = false; }
+                }
                 MeasureAppearance("theme", RefreshTheme);
                 OptionsHelper.SaveSettings();
                 UpdateTopCornerControls();
@@ -8389,15 +8395,18 @@ namespace AIO_PC_Doctor {
         private void colorPicker1_ColorChanged(object sender, EventArgs e)
         {
             OptionsHelper.CurrentOptions.Theme = colorPicker1.Color;
-            RefreshTheme();
+            MeasureAppearance("accent", RefreshTheme);
 
             OptionsHelper.SaveSettings();
         }
 
+        bool _syncingTheme;
         private void themeModeToggle_ToggleClicked(object sender, EventArgs e)
         {
+            if (_syncingTheme) return;
             OptionsHelper.CurrentOptions.ThemeMode = themeModeToggle.ToggleChecked ? ThemeMode.Dark : ThemeMode.Light;
-            RefreshTheme();
+            MeasureAppearance("theme", RefreshTheme);
+            UpdateTopCornerControls();
 
             OptionsHelper.SaveSettings();
         }

@@ -112,6 +112,7 @@ namespace AIO_PC_Doctor.CoreTests {
         static void TestWorkspaceSwitch()
         {
             Palette original = ThemeManager.Current;
+            var language = OptionsHelper.CurrentOptions.LanguageCode;
             using (var form = new System.Windows.Forms.Form { ShowInTaskbar = false, Opacity = 0 })
             using (var tabs = new MoonTabs { Dock = System.Windows.Forms.DockStyle.Fill })
             {
@@ -133,13 +134,18 @@ namespace AIO_PC_Doctor.CoreTests {
                             ThemeManager.SetTheme(i % 10 == 0 ? ThemeMode.Dark : ThemeMode.Light, original.Accent);
                             ThemeManager.Apply(form, tabs);
                         }
+                        OptionsHelper.CurrentOptions.LanguageCode = i % 2 == 0 ? LanguageCode.VN : LanguageCode.EN;
                         I18n.Apply(tabs.SelectedTab);
                         Equal(i % 2 == 0 ? 1 : 0, tabs.SelectedIndex, "active tab");
                         Equal("preserve me", input.Text, "retained input");
                     }
                     True(input.IsHandleCreated, "second page created");
                 }
-                finally { ThemeManager.SetTheme(original.Mode, original.Accent); }
+                finally
+                {
+                    OptionsHelper.CurrentOptions.LanguageCode = language;
+                    ThemeManager.SetTheme(original.Mode, original.Accent);
+                }
             }
         }
 

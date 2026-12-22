@@ -270,6 +270,10 @@ Planned = recorded not built. Locked areas must not be redesigned.
 | Advanced | Ticket summary, baseline profile, fleet, CLI JSON, YAML playbooks, plain-language, new-PC wizard | Wiring |
 | Advanced | Opt-in update check | Wiring |
 | Security | USB storage + install controls | Wiring |
+| Hardware | Driver backup, SMART deep, battery, display/dock | Wiring |
+| Maintenance | Startup impact, printer, audio/Bluetooth, energy, fonts | Wiring |
+| Security | Account audit | Wiring |
+| Recovery | Backup verification | Wiring |
 
 Agent rule: check this table + docs/FEATURE_CHECK_TREE.md +
 docs/ISSUE_LOG.md + docs/LANGUAGE_AUDIT.md before implementing;

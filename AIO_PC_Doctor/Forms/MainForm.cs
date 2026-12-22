@@ -1931,6 +1931,7 @@ namespace AIO_PC_Doctor {
             SafeInit("InitAlertsAuditTab", InitAlertsAuditTab);
             SafeInit("InitSoftwareLicenseTab", InitSoftwareLicenseTab);
             SafeInit("InitPlaybooksTab", InitPlaybooksTab);
+            SafeInit("InitUrlFilterTab", InitUrlFilterTab);
             SafeInit("InitContextMenuToggles", InitContextMenuToggles);
             SafeInit("HandleContextMenuVerb", HandleContextMenuVerb);
             SafeInit("InitCloudTab", InitCloudTab);
@@ -4768,7 +4769,7 @@ namespace AIO_PC_Doctor {
             addHub("network", "DIAGNOSTICS", "CHẨN ĐOÁN MẠNG & PHẦN CỨNG", "Network", "Mạng & Kết nối",
                 "Live traffic monitor, adapters, Wi-Fi Analyzer, DNS switcher, Hosts editor & LAN tools.",
                 "Giám sát mạng, adapter, Phân tích Wi-Fi, đổi DNS, sửa tệp Hosts & công cụ mạng LAN.",
-                SidebarNav.Glyph.Network, false, new[] { pingerTab, networkMonitorTab });
+                SidebarNav.Glyph.Network, false, new[] { pingerTab, networkMonitorTab, _urlFilterTab });
             addHub("hardware", "DIAGNOSTICS", "CHẨN ĐOÁN MẠNG & PHẦN CỨNG", "Hardware & Disk", "Phần cứng & Ổ đĩa",
                 "Hardware sensors, Troubleshoot Commands, Error Catalog, Disk/USB/Battery health, Drivers & Disk I/O.",
                 "Phần cứng, Lệnh xử lý sự cố (Useful Commands), Danh mục lỗi, Ổ đĩa/USB/Pin, Driver & I/O.",
@@ -4823,7 +4824,7 @@ namespace AIO_PC_Doctor {
                 bool wantDark = _topThemeBtn.SelectedIndex == 1;
                 OptionsHelper.CurrentOptions.ThemeMode = wantDark ? ThemeMode.Dark : ThemeMode.Light;
                 if (themeModeToggle != null) themeModeToggle.ToggleChecked = wantDark;
-                WithRedrawSuspended(RefreshTheme);
+                WithRedrawSuspended(() => RefreshTheme());
                 OptionsHelper.SaveSettings();
                 UpdateTopCornerControls();
             };
@@ -7900,7 +7901,7 @@ namespace AIO_PC_Doctor {
 
             OptionsHelper.SaveSettings();
             OptionsHelper.LoadTranslation();
-            WithRedrawSuspended(Translate);
+            WithRedrawSuspended(() => Translate());
 
             FixTabHeaderWidth(tabCollection);
             FixTabHeaderWidth(synapse);
@@ -8566,6 +8567,12 @@ namespace AIO_PC_Doctor {
             if (!string.IsNullOrEmpty(path))
                 MessageBox.Show(path, "AIO_PC_Doctor",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        TabPage _urlFilterTab;
+        void InitUrlFilterTab()
+        {
+            _urlFilterTab = AddPanelTab("urlFilterTab", new UrlFilterPanel());
         }
 
         void InitPlaybooksTab()

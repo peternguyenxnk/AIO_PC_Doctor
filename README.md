@@ -45,7 +45,7 @@
 | 🛠️ | **18 guided IT playbooks** | Step-by-step help for lost internet, printer, Outlook, Teams, slow PC, full disk, Windows Update, Wi-Fi, domain, BSOD, suspected malware, VPN/RDP, high CPU/RAM and drivers — read-only checks first, confirmed changes after. |
 | 🛡️ | **Hardening & policy** | Windows tweaks read from real state, CIS Benchmark scoring subset, execution control, browser/account posture, BitLocker status and certificate expiry. |
 | 🔎 | **YARA & secure erase** | Bundled YARA triage with honest verdicts and manual quarantine; NIST SP 800-88 aligned secure-erase records. A match never auto-deletes a file. |
-| 🌐 | **Network & hardware** | DNS, ping, traceroute, ports, Wake-on-LAN, LAN scan, read-only Wi-Fi Optimizer analysis, hosts editing, hardware inventory, SMART/disk health and interactive device tests. |
+| 🌐 | **Network & hardware** | DNS, ping, traceroute, ports, Wake-on-LAN, LAN scan, read-only Wi-Fi Optimizer analysis, hosts editing, URL filtering by category (gambling/adult/malware/social/ads/mining/fake-news lists, online update, hosts-based), hardware inventory, SMART/disk health and interactive device tests. |
 | ↩️ | **History & recovery** | Change history, tweak undo, restore points and recovery guidance with verification instead of fake success. |
 | 📋 | **Reports & audit** | Offline HTML reporting, asset inventory, diagnostic bundle, snapshot diff, redaction and SHA-256 digest for ticket-ready evidence. |
 | 🌍 | **Languages** | English, Vietnamese and Simplified Chinese UI work, with documented fallback where a panel is not yet fully localized. |
@@ -109,7 +109,7 @@ with dry-run preview, and baseline drift comparison. Full traceability:
 | CIS & Policy | CIS subset & execution control | Expected-vs-actual scoring, script/LOLBin blocking, browser/account posture, BitLocker, certificates | Partial by design; not the complete CIS Benchmark |
 | YARA | Malware triage | File/folder/Downloads/Temp/Startup/process scans, rule packs, manual quarantine | Available; “No match” is never a safety guarantee |
 | Secure Erase | NIST SP 800-88 records | Overwrite with verification options and hash-chained records; guided purge/destroy flows | Destructive paths are gated and confirmed |
-| Network | Toolbox, monitor, hosts | Adapters, DNS, Wi-Fi, LAN scan, traceroute, ports, Wake-on-LAN, HOSTS backup/edit | Available; resets and edits confirm first |
+| Network | Toolbox, monitor, hosts, URL filtering | Adapters, DNS, Wi-Fi, LAN scan, traceroute, ports, Wake-on-LAN, HOSTS backup/edit | Available; resets and edits confirm first |
 | Hardware | Inventory, diagnostics, tests | Spec cards, SMART/disk health, keyboard/display/speaker/mic/webcam/mouse tests | Available; unavailable sensors stay `N/A` |
 | Utilities | Files & documents | Cleanup, file compression, hash/duplicates, copy queue, ISO, hex, USB history | Available; originals are never overwritten silently |
 | Reports | Audit evidence | Offline HTML report, asset inventory, diagnostic bundle, snapshot diff, redaction, SHA-256 | Available; mapping aid, not ISO certification |

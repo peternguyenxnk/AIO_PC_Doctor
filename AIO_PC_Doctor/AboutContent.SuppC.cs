@@ -7,6 +7,44 @@ namespace AIO_PC_Doctor {
     internal static partial class AboutContent {
         internal static AboutSection[] SuppCSectionsFor(string workspaceName)
         {
+            if (workspaceName == "urlFilterTab") return new[] {
+                S("URL Filtering - detailed guide",
+                  "Lọc URL - hướng dẫn chi tiết",
+                  "URL 过滤 - 详细指南",
+                  "What it does: blocks whole websites by hostname for every app on this PC, using the Windows hosts file. When a blocked name is looked up, Windows answers 0.0.0.0 (nowhere), so browsers and apps cannot connect. It is simple, reversible, and needs no extra software.\n\n" +
+                  "How to use, step by step:\n" +
+                  "1. Press Update lists online first. Category lists download from reputable sources (StevenBlack/hosts for gambling, adult, social, ads/tracking and fake news; URLhaus by abuse.ch for malware; NoCoin for crypto mining) and are cached on this PC, so later use works offline. The number beside each category is how many domains are cached.\n" +
+                  "2. Tick the categories you want blocked, for example Gambling and Adult.\n" +
+                  "3. Optionally type your own domains in the box, one per line, for example facebook.com. Subdomains need their own line: www.facebook.com is different from facebook.com.\n" +
+                  "4. Turn the main toggle ON and press Save list. Administrator rights are required because the hosts file is protected; if saving fails, run AIO_PC_Doctor as administrator.\n" +
+                  "5. Test in a browser. If a site still loads, close the browser or run ipconfig /flushdns to clear cached answers.\n" +
+                  "6. To stop filtering, turn the toggle OFF and Save. Only the marked AIO section is removed from hosts; your other hosts entries are never touched.\n\n" +
+                  "How to read the status: ON means the marked AIO section exists in hosts with your selected domains. The category count is list size, not blocked visits; this tool does not count or log what you browse.\n\n" +
+                  "Honest limits: it blocks hostnames, not URL paths, so youtube.com/shorts cannot be blocked separately. Apps using hardcoded IP addresses or DNS-over-HTTPS in the browser can bypass hosts blocking. It is not a firewall, does not inspect traffic, and cannot bypass or replace company proxy filtering. Very large lists make the hosts file big; start with the categories you actually need.\n\n" +
+                  "Safety: nothing is blocked until you toggle ON and save. Updating lists only downloads and caches them; it changes nothing by itself. If a needed site breaks, untick its category or remove the custom domain, save again, and flush DNS.",
+                  "Làm gì: chặn toàn bộ website theo hostname cho mọi ứng dụng trên máy này, dùng file hosts của Windows. Khi tên bị chặn được tra cứu, Windows trả lời 0.0.0.0 (không đâu cả), nên trình duyệt và ứng dụng không kết nối được. Đơn giản, hoàn tác được, không cần phần mềm thêm.\n\n" +
+                  "Cách dùng từng bước:\n" +
+                  "1. Bấm Cập nhật danh sách online trước. Danh sách theo loại tải từ nguồn uy tín (StevenBlack/hosts cho cờ bạc, web sex, mạng xã hội, quảng cáo/theo dõi và tin giả; URLhaus của abuse.ch cho mã độc; NoCoin cho đào coin) và lưu cache trên máy này, nên sau đó dùng ngoại tuyến được. Số bên cạnh mỗi loại là số domain trong cache.\n" +
+                  "2. Tích các loại muốn chặn, ví dụ Cờ bạc và Web sex.\n" +
+                  "3. Có thể nhập domain riêng trong ô, mỗi dòng một domain, ví dụ facebook.com. Subdomain cần dòng riêng: www.facebook.com khác facebook.com.\n" +
+                  "4. Bật công tắc chính ON và bấm Lưu danh sách. Cần quyền quản trị vì file hosts được bảo vệ; nếu lưu lỗi, chạy AIO_PC_Doctor với quyền administrator.\n" +
+                  "5. Kiểm tra trong trình duyệt. Nếu trang vẫn tải, đóng trình duyệt hoặc chạy ipconfig /flushdns để xóa cache.\n" +
+                  "6. Để ngừng lọc, tắt công tắc OFF và Lưu. Chỉ phần AIO được đánh dấu bị xóa khỏi hosts; các dòng hosts khác không bao giờ bị đụng.\n\n" +
+                  "Cách đọc trạng thái: BẬT nghĩa là phần AIO được đánh dấu đang có trong hosts với các domain đã chọn. Số của loại là kích thước danh sách, không phải số lượt bị chặn; công cụ này không đếm hay ghi lại bạn duyệt gì.\n\n" +
+                  "Giới hạn trung thực: chặn hostname, không chặn đường dẫn URL, nên không chặn riêng youtube.com/shorts được. Ứng dụng dùng IP cứng hoặc DNS-over-HTTPS trong trình duyệt có thể vượt qua. Đây không phải firewall, không kiểm tra lưu lượng, không vượt hay thay thế lọc proxy công ty. Danh sách rất lớn làm file hosts to; hãy bắt đầu với loại thật sự cần.\n\n" +
+                  "An toàn: chưa chặn gì cho đến khi bạn bật ON và lưu. Cập nhật danh sách chỉ tải và lưu cache; tự nó không thay đổi gì. Nếu trang cần dùng bị hỏng, bỏ tích loại của nó hoặc xóa domain tự nhập, lưu lại và flush DNS.",
+                  "功能：使用 Windows hosts 文件，按主机名阻止本机所有应用访问整个网站。当被阻止的名称被查询时，Windows 返回 0.0.0.0（无处可去），因此浏览器和应用无法连接。简单、可撤销、无需额外软件。\n\n" +
+                  "分步使用：\n" +
+                  "1. 先点击在线更新列表。分类列表从信誉来源下载（StevenBlack/hosts 提供赌博、成人、社交、广告/跟踪和假新闻；abuse.ch 的 URLhaus 提供恶意软件；NoCoin 提供挖矿），并缓存到本机，之后可离线使用。每个分类旁的数字是缓存的域名数。\n" +
+                  "2. 勾选要阻止的分类，例如赌博和成人。\n" +
+                  "3. 可在框中输入自己的域名，每行一个，例如 facebook.com。子域名需要单独一行：www.facebook.com 与 facebook.com 不同。\n" +
+                  "4. 打开主开关并点击保存列表。hosts 文件受保护，需要管理员权限；保存失败时以管理员身份运行 AIO_PC_Doctor。\n" +
+                  "5. 在浏览器中测试。若站点仍能加载，关闭浏览器或运行 ipconfig /flushdns 清除缓存。\n" +
+                  "6. 停止过滤时关闭开关并保存。只删除 hosts 中标记的 AIO 部分；其他 hosts 条目永不触碰。\n\n" +
+                  "如何理解状态：开启表示 hosts 中存在带有所选域名的 AIO 标记部分。分类数字是列表大小，不是被阻止的访问次数；本工具不统计或记录你的浏览。\n\n" +
+                  "诚实限制：阻止主机名而非 URL 路径，因此不能单独阻止 youtube.com/shorts。使用硬编码 IP 或浏览器 DNS-over-HTTPS 的应用可绕过。它不是防火墙，不检查流量，也不能绕过或替代公司代理过滤。列表过大会使 hosts 文件变大；从真正需要的分类开始。\n\n" +
+                  "安全：在你打开开关并保存之前不会阻止任何内容。更新列表只是下载和缓存，本身不改变任何设置。若需要的站点被破坏，取消勾选其分类或删除自定义域名，再次保存并刷新 DNS。")
+            };
             if (workspaceName == "playbooksTab") return new[] {
                 S("How to use each playbook and every button",
                   "Cách dùng từng playbook và từng nút",

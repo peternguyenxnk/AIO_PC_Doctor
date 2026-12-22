@@ -173,8 +173,6 @@ namespace AIO_PC_Doctor {
 
             foreach (Control child in c.Controls)
             {
-                if (workspace != null && c == workspace && child is TabPage && child != workspace.SelectedTab)
-                    continue;
                 ApplyRecursive(child, p, childSurface, workspace);
             }
         }

@@ -50,3 +50,16 @@
 ---
 
 > Documentation standard: see `docs/DOCUMENTATION_STANDARD.md`. Positioning, honest status, highlights, and architecture notes are required in every generated Markdown file.
+
+## 2026-12-22 later issues
+- Partial push csproj without helper files (CS2001 x7): always superset add every registered file + csproj together; check git status staged list.
+- AppInfo name collision (CS0117): search existing class names before creating new helper; renamed AppHoverInfo.
+- AppHoverInfo partial push (CS0103): same superset rule.
+- Theme/language switch crash: guard every panel RefreshLanguage try/catch; copy error stack decides root.
+- Double zip artifact: upload extracted contents, not ZIP.
+- Icon/name misalignment Portable: 32x32 centered icon, 12px gaps, no overlap 100/125/150%.
+- Hover missing: tooltip description + official site, language at display time.
+- AssemblyInfo vs version.txt mismatch: bump together.
+- SendMessage P/Invoke EntryPoint required.
+- CIS/About frozen language: RefreshLanguage on switch.
+- Empty hero band: reserved height must match painted content.

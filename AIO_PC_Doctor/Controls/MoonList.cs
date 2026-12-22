@@ -8,7 +8,10 @@ namespace AIO_PC_Doctor {
     public sealed class MoonList : ListBox, IThemeable {
         public MoonList()
         {
-            this.DrawMode = DrawMode.OwnerDrawVariable;
+            // Uniform row height: OwnerDrawFixed avoids DrawMode
+            // toggling inside OnHandleCreated (Win32 1400, build 122).
+            this.DrawMode = DrawMode.OwnerDrawFixed;
+            this.ItemHeight = Font.Height + 10;
             this.BorderStyle = BorderStyle.None;
             this.DoubleBuffered = true;
             this.MeasureItem += MoonListBox_MeasureItem;
@@ -34,17 +37,12 @@ namespace AIO_PC_Doctor {
 
         public void RefreshItemHeights()
         {
-            if (!IsHandleCreated || Items.Count == 0) return;
-            BeginUpdate();
-            try
-            {
-                // Toggling DrawMode forces WinForms to re-run
-                // MeasureItem for every existing item.
-                DrawMode = DrawMode.Normal;
-                DrawMode = DrawMode.OwnerDrawVariable;
-            }
-            finally { EndUpdate(); }
-            Invalidate();
+            // No DrawMode toggle, no handle recreation: set uniform
+            // height from current font/DPI only. Safe before handle,
+            // during OnHandleCreated, and on font change.
+            int h = Font.Height + Draw.SI(10);
+            if (ItemHeight != h) ItemHeight = h;
+            if (IsHandleCreated) Invalidate();
         }
 
         public void ApplyTheme(Palette palette)

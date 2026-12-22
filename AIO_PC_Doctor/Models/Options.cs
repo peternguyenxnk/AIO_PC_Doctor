@@ -78,7 +78,33 @@ namespace AIO_PC_Doctor {
         /// <summary>
         /// The saved language of the app
         /// </summary>
-        public LanguageCode LanguageCode { get; set; }
+        [Newtonsoft.Json.JsonIgnore]
+        public LanguageCode LanguageCode
+        {
+            get { return EffectiveLanguage(PreferredLanguage); }
+            set { PreferredLanguage = value; }
+        }
+
+        [Newtonsoft.Json.JsonIgnore]
+        internal LanguageCode PreferredLanguage { get; private set; }
+
+        // Keep the original numeric settings format, including legacy choices.
+        [Newtonsoft.Json.JsonProperty("LanguageCode")]
+        private object StoredLanguage
+        {
+            get { return (int)PreferredLanguage; }
+            set
+            {
+                LanguageCode parsed;
+                PreferredLanguage = Enum.TryParse(Convert.ToString(value), true, out parsed) &&
+                    Enum.IsDefined(typeof(LanguageCode), parsed) ? parsed : LanguageCode.EN;
+            }
+        }
+
+        internal static LanguageCode EffectiveLanguage(LanguageCode value)
+        {
+            return value == LanguageCode.VN || value == LanguageCode.CN ? value : LanguageCode.EN;
+        }
 
         /// <summary>
         /// The state of the general tweaks

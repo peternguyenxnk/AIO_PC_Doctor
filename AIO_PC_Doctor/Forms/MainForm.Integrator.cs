@@ -49,6 +49,13 @@ namespace AIO_PC_Doctor {
             integratorTab.SuspendLayout();
 
             synapse.HideHeaders = true;
+            synapse.Selecting += PrepareIntegratorSelection;
+            synapse.SelectedIndexChanged += (s, e) =>
+            {
+                if (synapse.Visible && synapse.SelectedTab != null)
+                    AppLog.Info("ShellTabs", "selected=" + synapse.SelectedTab.Name +
+                        " visible=" + synapse.SelectedTab.Visible);
+            };
             synapse.Dock = DockStyle.None;
             synapse.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             _intPivot = new PivotStrip { Tabs = synapse };
@@ -64,6 +71,97 @@ namespace AIO_PC_Doctor {
             InitIntegratorFonts();
 
             integratorTab.ResumeLayout(false);
+        }
+
+        void PrepareIntegratorSelection(object sender, TabControlCancelEventArgs e)
+        {
+            if (e.Cancel || !synapse.Visible || !synapse.IsHandleCreated || e.TabPage == null) return;
+            AppLog.Info("ShellTabs", "requested=" + e.TabPage.Name +
+                " index=" + e.TabPageIndex + " thread=" + System.Threading.Thread.CurrentThread.ManagedThreadId +
+                " created=" + e.TabPage.IsHandleCreated + AppLog.UiResources());
+
+            // Selection is still cancellable here. Establish the native parent
+            // chain for this page before WinForms hides the previous page.
+            Control creating = e.TabPage;
+            try
+            {
+                PrepareShellBranch(e.TabPage, ref creating);
+            }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception || ex is InvalidOperationException)
+            {
+                e.Cancel = true;
+                var win32 = ex as System.ComponentModel.Win32Exception;
+                string reason = win32 == null ? ex.Message : win32.NativeErrorCode.ToString();
+                AppLog.Error("ShellTabs", "cancelled=" + e.TabPage.Name + " error=" + reason +
+                    " child=" + creating.GetType().Name + "/" + creating.Name +
+                    " parent=" + (creating.Parent == null ? "none" : creating.Parent.GetType().Name) +
+                    " disposed=" + creating.IsDisposed + AppLog.UiResources());
+                _intPivot.Invalidate();
+                if (!Visible) throw;
+                MessageBox.Show(this, I18n.Pick("Could not open this page. See ShellTabs in app.log.",
+                    "Không thể mở trang này. Xem ShellTabs trong app.log.") + " (" + reason + ")",
+                    e.TabPage.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        static void PrepareShellBranch(Control node, ref Control creating)
+        {
+            creating = node;
+            if (node.IsDisposed || node.Disposing || node.Parent == null || !node.Parent.IsHandleCreated)
+                throw new InvalidOperationException("Shell control has no live parent.");
+            if (!node.IsHandleCreated)
+            {
+                // Create just this window. CreateControl skips hidden tab pages.
+                IntPtr handle = node.Handle;
+                if (handle == IntPtr.Zero || !node.IsHandleCreated)
+                    throw new InvalidOperationException("Shell control did not create its handle.");
+            }
+            foreach (Control child in node.Controls)
+                if (LayoutUtil.IsShown(child)) PrepareShellBranch(child, ref creating);
+        }
+
+        // Isolate the production page tree for STA tests without running
+        // Main_Load, startup scans, shell registration or policy changes.
+        internal MainForm(out TabPage shellFixture, out TabPage registryFixture,
+            Func<ContextMenuHelper.Verb, bool> read, Action<ContextMenuHelper.Verb, bool> write)
+        {
+            InitializeComponent();
+            InitIntegratorUi();
+            BuildShellActions(read, write);
+            InitRegistryUi();
+            AddAboutTab(registryFixerTab);
+            RefreshRegistryStrings();
+            tabCollection.TabPages.Remove(registryFixerTab);
+            registryFixture = registryFixerTab;
+            AddAboutTab(integratorTab);
+            RefreshIntegratorStrings();
+            tabCollection.TabPages.Remove(integratorTab);
+            shellFixture = integratorTab;
+        }
+
+        internal void RefreshShellCaptions()
+        {
+            // Changing language must not fire CheckedChanged or clear the user's draft.
+            string target = radioFolder.Checked ? "folderToAdd" : radioLink.Checked ? "linkToAdd" :
+                radioCommand.Checked ? "commandToAdd" : radioFile.Checked ? "fileToAdd" : "itemtoaddgroup";
+            string icon = radioFolder.Checked ? "checkDefaultFolderIcon" : radioLink.Checked ? "checkFavicon" :
+                radioCommand.Checked || radioFile.Checked ? "checkNoIcon" : "checkDefaultIcon";
+            itemtoaddgroup.Text = T(target, itemtoaddgroup.Text);
+            checkDefaultIcon.Text = T(icon, checkDefaultIcon.Text);
+            if (_shellActions == null) return;
+            _shellActions.SuspendLayout();
+            try
+            {
+                foreach (Control child in _shellActions.Controls)
+                {
+                    var verb = child.Tag as ContextMenuHelper.Verb;
+                    child.Text = verb != null ? ContextMenuHelper.Label(verb) :
+                        OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN ? "AIO 右键菜单：" :
+                        I18n.Pick("AIO right-click menu:", "Menu chuột phải AIO:");
+                }
+            }
+            finally { _shellActions.ResumeLayout(true); }
+            LayoutIntegratorTab();
         }
 
         void RefreshIntegratorStrings()
@@ -222,7 +320,16 @@ namespace AIO_PC_Doctor {
                 int ph = _intPivot.Measure(area.Width - margin * 2);
                 Place(_intPivot, margin, Draw.SI(4), area.Width - margin * 2, ph);
                 int y = Draw.SI(4) + ph + Draw.SI(4);
-                Place(synapse, 0, y, area.Width, Math.Max(0, area.Height - y));
+                // Measure wrapping at the actual width. A docked AutoSize bar gets
+                // its final bounds after this Layout handler, leaving stale height.
+                int bottom = area.Height - integratorTab.Padding.Bottom;
+                if (_shellActions != null)
+                {
+                    int footer = _shellActions.GetPreferredSize(new Size(area.Width, 0)).Height;
+                    bottom = Math.Max(y, bottom - footer);
+                    Place(_shellActions, 0, bottom, area.Width, footer);
+                }
+                Place(synapse, 0, y, area.Width, Math.Max(0, bottom - y));
             }
             finally
             {
@@ -267,8 +374,8 @@ namespace AIO_PC_Doctor {
             _intHero = NewCard(page);
             _intHeroTitle = NewLabel(_intHero, 13f, Typography.Weight.Semibold, LabelTone.Primary);
             _intHeroText = Mirror(integrator1, _intHero, 10f, Typography.Weight.Regular, LabelTone.Secondary);
-            _intStartAdd = new FluentButton { Kind = ButtonKind.Primary };
-            _intStartRun = new FluentButton();
+            _intStartAdd = new FluentButton { Name = "integratorStartAdd", Kind = ButtonKind.Primary };
+            _intStartRun = new FluentButton { Name = "integratorStartRun" };
             _intHero.Controls.Add(_intStartAdd);
             _intHero.Controls.Add(_intStartRun);
             _intStartAdd.Click += (s, e) => synapse.SelectedTab = tabPage8;

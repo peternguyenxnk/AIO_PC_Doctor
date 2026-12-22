@@ -3,7 +3,11 @@
 > Owner rule (2026-12-22): audit the whole app proactively; do not wait
 > for owner screenshots per area. Priority languages: English (default),
 > Vietnamese, Simplified Chinese. Other UI languages fall back to English
-> for code-built strings (documented in I18n.cs).
+> across the application. Keep the legacy preference in settings.
+
+## P08 · Test branch evidence
+
+All 20 selector mappings were checked against their labels. The Windows test round-trips all 28 saved codes and checks the English fallback resources. Blank or missing VN/CN entries use English. Dashboard fixtures cover live switching, unsupported inputs, paused samples and search. Simplified Chinese uses the English health explanations where only English and Vietnamese data exist. The standalone demo remains Vietnamese. Real-time language switching across every native dialog and every DPI is still pending. See [checkpoint](BUILD_119_REPAIR.md).
 
 ## Mechanism checklist (root causes, fix once)
 
@@ -50,4 +54,6 @@ Verification: every hub EN -> VI -> zh -> EN, no restart, screenshot.
 - Screenshot sequence needed: each hub EN -> VI -> zh -> EN without restart, build stamp newer than fix.
 
 ## 20 languages fallback (2026-12-22)
+
+**Historical behavior in build 119.** See [P08](BUILD_119_REPAIR.md) for current fallback behavior.
 EN/VI/zh full. Other 17: legacy designer strings translated, code-built panels fallback EN clearly (I18n.Pick returns en). No mixed VI/zh leak.

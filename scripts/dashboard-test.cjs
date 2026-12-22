@@ -18,7 +18,7 @@ const live=harness(['dashboard','live'])
 assert.deepEqual(live.sent,['ready'])
 assert.deepEqual(JSON.parse(live.eval('JSON.stringify(groups)')),JSON.parse(demo.eval('JSON.stringify(H.map(h=>[h.group,h.title,count(h)]))')))
 assert.equal(live.eval('count'),154)
-const data={version:'1.0.2',author:'Test'}
+const data={language:'VN',version:'1.0.2',author:'Test'}
 const push=()=>live.events.message({data:structuredClone(data)})
 push()
 assert.doesNotMatch(live.main(),/LAPTOP-IT01|NaN|undefined|>90</)
@@ -72,3 +72,30 @@ const workflow=fs.readFileSync(__dirname+'/../.github/workflows/build.yml','utf8
 assert.doesNotMatch(workflow,/-IncludePortable|PORTABLE_ZIP_NAME|_portable\.zip/i)
 assert.match(workflow,/Test-ZipContents -ZipPath \$zip -Required \$requiredCommon/)
 console.log('PASS native routes, health details, disk capacity, rates, pause/resume, search, standard packaging configuration')
+
+assert.match(host,/language = OptionsHelper.CurrentOptions.LanguageCode/)
+data.health.Deductions=[{TitleEn:'Disk full',TitleVn:'Ổ đầy',Points:12}]
+data.health.NotCountedEn=['Unknown data']
+for(const [lang,title,caption,hardware] of [
+ ['EN','Overview','Refresh','hardware'],['CN','概览','刷新','硬件'],
+ ['TW','Overview','Refresh','hardware'],['VN','Tổng quan','Làm mới','phan cung'],
+ [undefined,'Overview','Refresh','hardware']
+]){
+ data.language=lang
+ push()
+ assert.ok(live.main().includes('<h1>'+title+'</h1>'))
+ assert.ok(live.main().includes(caption))
+ assert.ok(live.main().includes(lang==='VN'?'Ổ đầy':'Disk full'))
+ assert.ok(!live.main().includes('$'+'{word('))
+ click('all')
+ live.elements['#catalogFilter'].value=hardware
+ live.elements['#catalogFilter'].oninput()
+ assert.match(live.elements['#matches'].innerHTML,/data-go="h8"/)
+}
+click('pause')
+data.language='CN'
+data.health.Score=1
+push()
+assert.ok(live.main().includes('继续'))
+assert.equal(live.eval('model.health.Score'),85)
+console.log('PASS dashboard language switch, English fallback, search and paused data')

@@ -131,7 +131,7 @@ namespace AIO_PC_Doctor {
             ReportRedactionOptions redaction = ReportRedactionHelper.Load();
 
             JObject opts = new JObject();
-            opts["LanguageCode"] = options.LanguageCode.ToString();
+            opts["LanguageCode"] = options.PreferredLanguage.ToString();
             opts["ThemeMode"] = options.ThemeMode.ToString();
             opts["ThemeArgb"] = options.Theme.ToArgb();
             foreach (string name in BoolOptionNames)

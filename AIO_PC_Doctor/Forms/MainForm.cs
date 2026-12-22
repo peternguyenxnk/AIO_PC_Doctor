@@ -2663,127 +2663,48 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        bool _syncingLanguage;
+
+        void SyncLanguageControls()
+        {
+            LanguageCode lang = OptionsHelper.CurrentOptions.LanguageCode;
+            _syncingLanguage = true;
+            try
+            {
+                boxLang.SelectedItem = lang == LanguageCode.VN ? Constants.VIETNAMESE
+                    : lang == LanguageCode.CN ? Constants.CHINESE : Constants.ENGLISH;
+                picFlag.Image = lang == LanguageCode.VN ? Properties.Resources.vietnam
+                    : lang == LanguageCode.CN ? Properties.Resources.china : Properties.Resources.united_kingdom;
+                UpdateTopCornerControls();
+            }
+            finally { _syncingLanguage = false; }
+        }
+
         private void LoadTranslation()
         {
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.EN)
-            {
-                boxLang.Text = Constants.ENGLISH;
-                Translate(true);
-            }
-            else
-            {
-                Translate();
-            }
+            SyncLanguageControls();
+            Translate();
+        }
 
-            // set default window size to fit content
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.RU)
+        void SelectLanguage(LanguageCode preference)
+        {
+            if (_syncingLanguage) return;
+            var options = OptionsHelper.CurrentOptions;
+            LanguageCode previous = options.LanguageCode;
+            bool changed = preference != options.PreferredLanguage;
+            options.LanguageCode = preference;
+            SyncLanguageControls();
+            if (changed)
             {
-                boxLang.Text = Constants.RUSSIAN;
+                try { OptionsHelper.SaveSettings(); }
+                catch (Exception ex) { AppLog.Error("LanguageSave", ex); }
             }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.TR)
+            if (previous == options.LanguageCode) return;
+            MeasureAppearance("language", () =>
             {
-                boxLang.Text = Constants.TURKISH;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.EL)
-            {
-                boxLang.Text = Constants.HELLENIC;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.DE)
-            {
-                boxLang.Text = Constants.GERMAN;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.PT)
-            {
-                boxLang.Text = Constants.PORTUGUESE;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.FR)
-            {
-                boxLang.Text = Constants.FRENCH;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.ES)
-            {
-                boxLang.Text = Constants.SPANISH;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.IT)
-            {
-                boxLang.Text = Constants.ITALIAN;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN)
-            {
-                boxLang.Text = Constants.CHINESE;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.TW)
-            {
-                boxLang.Text = Constants.TAIWANESE;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CZ)
-            {
-                boxLang.Text = Constants.CZECH;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.KO)
-            {
-                boxLang.Text = Constants.KOREAN;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.PL)
-            {
-                boxLang.Text = Constants.POLISH;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.AR)
-            {
-                boxLang.Text = Constants.ARABIC;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.KU)
-            {
-                boxLang.Text = Constants.KURDISH;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.HU)
-            {
-                boxLang.Text = Constants.HUNGARIAN;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.RO)
-            {
-                boxLang.Text = Constants.ROMANIAN;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.NL)
-            {
-                boxLang.Text = Constants.DUTCH;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.UA)
-            {
-                boxLang.Text = Constants.UKRAINIAN;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.JA)
-            {
-                boxLang.Text = Constants.JAPANESE;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.FA)
-            {
-                boxLang.Text = Constants.PERSIAN;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.NE)
-            {
-                boxLang.Text = Constants.NEPALI;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.BG)
-            {
-                boxLang.Text = Constants.BULGARIAN;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.VN)
-            {
-                boxLang.Text = Constants.VIETNAMESE;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.UR)
-            {
-                boxLang.Text = Constants.URDU;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.ID)
-            {
-                boxLang.Text = Constants.INDONESIAN;
-            }
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.HR)
-            {
-                boxLang.Text = Constants.CROATIAN;
-            }
+                OptionsHelper.LoadTranslation();
+                Translate();
+            });
         }
 
         private void BuildHardwareTree(HardwareSnapshot hw)
@@ -3399,6 +3320,7 @@ namespace AIO_PC_Doctor {
                 if (pendingLanguage.Contains(page))
                 {
                     I18n.Apply(page);
+                    if (page == integratorTab) RefreshShellCaptions();
                     FeatureDescriptions.Apply(page);
                     RefreshAboutLanguages(page);
                     pendingLanguage.Remove(page);
@@ -4996,19 +4918,7 @@ namespace AIO_PC_Doctor {
             {
                 LanguageCode next = _topLangBtn.SelectedIndex == 1 ? LanguageCode.VN
                     : _topLangBtn.SelectedIndex == 2 ? LanguageCode.CN : LanguageCode.EN;
-                string target = next == LanguageCode.VN ? Constants.VIETNAMESE
-                    : next == LanguageCode.CN ? Constants.CHINESE : Constants.ENGLISH;
-                if (boxLang != null && boxLang.Items.Contains(target))
-                {
-                    boxLang.SelectedItem = target;
-                }
-                else
-                {
-                    OptionsHelper.CurrentOptions.LanguageCode = next;
-                    OptionsHelper.SaveSettings();
-                    MeasureAppearance("language", () => Translate());
-                }
-                UpdateTopCornerControls();
+                SelectLanguage(next);
             };
 
             tpanel.Controls.Add(_topThemeBtn);
@@ -8006,154 +7916,33 @@ namespace AIO_PC_Doctor {
 
         private void boxLang_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (boxLang.Text == Constants.ENGLISH)
-            {
-                picFlag.Image = Properties.Resources.united_kingdom;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EN;
-            }
-            else if (boxLang.Text == Constants.RUSSIAN)
-            {
-                picFlag.Image = Properties.Resources.russia;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.RU;
-            }
-            else if (boxLang.Text == Constants.HELLENIC)
-            {
-                picFlag.Image = Properties.Resources.greece;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.EL;
-            }
-            else if (boxLang.Text == Constants.GERMAN)
-            {
-                picFlag.Image = Properties.Resources.germany;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.DE;
-            }
-            else if (boxLang.Text == Constants.ITALIAN)
-            {
-                picFlag.Image = Properties.Resources.italy;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.IT;
-            }
-            else if (boxLang.Text == Constants.CZECH)
-            {
-                picFlag.Image = Properties.Resources.czech;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.CZ;
-            }
-            else if (boxLang.Text == Constants.TURKISH)
-            {
-                picFlag.Image = Properties.Resources.turkey;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.TR;
-            }
-            else if (boxLang.Text == Constants.SPANISH)
-            {
-                picFlag.Image = Properties.Resources.spain;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.ES;
-            }
-            else if (boxLang.Text == Constants.PORTUGUESE)
-            {
-                picFlag.Image = Properties.Resources.brazil;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.PT;
-            }
-            else if (boxLang.Text == Constants.FRENCH)
-            {
-                picFlag.Image = Properties.Resources.france;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.FR;
-            }
-            else if (boxLang.Text == Constants.CHINESE)
-            {
-                picFlag.Image = Properties.Resources.china;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.CN;
-            }
-            else if (boxLang.Text == Constants.TAIWANESE)
-            {
-                picFlag.Image = Properties.Resources.china;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.TW;
-            }
-            else if (boxLang.Text == Constants.KOREAN)
-            {
-                picFlag.Image = Properties.Resources.korea;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.KO;
-            }
-            else if (boxLang.Text == Constants.POLISH)
-            {
-                picFlag.Image = Properties.Resources.poland;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.PL;
-            }
-            else if (boxLang.Text == Constants.ARABIC)
-            {
-                picFlag.Image = Properties.Resources.egypt;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.AR;
-            }
-            else if (boxLang.Text == Constants.KURDISH)
-            {
-                picFlag.Image = Properties.Resources.kurdish;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.KU;
-            }
-            else if (boxLang.Text == Constants.HUNGARIAN)
-            {
-                picFlag.Image = Properties.Resources.hungary;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.HU;
-            }
-            else if (boxLang.Text == Constants.ROMANIAN)
-            {
-                picFlag.Image = Properties.Resources.romania;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.RO;
-            }
-            else if (boxLang.Text == Constants.DUTCH)
-            {
-                picFlag.Image = Properties.Resources.dutch;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.NL;
-            }
-            else if (boxLang.Text == Constants.UKRAINIAN)
-            {
-                picFlag.Image = Properties.Resources.ukraine;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.UA;
-            }
-            else if (boxLang.Text == Constants.JAPANESE)
-            {
-                picFlag.Image = Properties.Resources.japan;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.JA;
-            }
-            else if (boxLang.Text == Constants.PERSIAN)
-            {
-                picFlag.Image = Properties.Resources.iran;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.FA;
-            }
-            else if (boxLang.Text == Constants.NEPALI)
-            {
-                picFlag.Image = Properties.Resources.nepal;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.NE;
-            }
-            else if (boxLang.Text == Constants.BULGARIAN)
-            {
-                picFlag.Image = Properties.Resources.bulgaria;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.BG;
-            }
-            else if (boxLang.Text == Constants.VIETNAMESE)
-            {
-                picFlag.Image = Properties.Resources.vietnam;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.VN;
-            }
-            else if (boxLang.Text == Constants.URDU)
-            {
-                picFlag.Image = Properties.Resources.pakistan;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.UR;
-            }
-            else if (boxLang.Text == Constants.INDONESIAN)
-            {
-                picFlag.Image = Properties.Resources.indonesia;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.ID;
-            }
-            else if (boxLang.Text == Constants.CROATIAN)
-            {
-                picFlag.Image = Properties.Resources.indonesia;
-                OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.HR;
-            }
+            if (!_syncingLanguage && boxLang.SelectedIndex >= 0)
+                SelectLanguage(SettingsLanguage(boxLang.Text));
+        }
 
-            try {
-                OptionsHelper.SaveSettings();
-                OptionsHelper.LoadTranslation();
-                MeasureAppearance("language", () => Translate());
-            } catch (Exception ex) { AppLog.Error("LanguageSwitch", ex); }
-            // FixTabHeaderWidth forces handle creation on hidden tabs
-            // (Win32Exception window handle) - skipped on switch.
+        internal static LanguageCode SettingsLanguage(string label)
+        {
+            if (label == Constants.ENGLISH) return LanguageCode.EN;
+            if (label == Constants.VIETNAMESE) return LanguageCode.VN;
+            if (label == Constants.CHINESE) return LanguageCode.CN;
+            if (label == Constants.SPANISH) return LanguageCode.ES;
+            if (label == Constants.FRENCH) return LanguageCode.FR;
+            if (label == Constants.GERMAN) return LanguageCode.DE;
+            if (label == Constants.PORTUGUESE) return LanguageCode.PT;
+            if (label == Constants.ITALIAN) return LanguageCode.IT;
+            if (label == Constants.RUSSIAN) return LanguageCode.RU;
+            if (label == Constants.JAPANESE) return LanguageCode.JA;
+            if (label == Constants.KOREAN) return LanguageCode.KO;
+            if (label == Constants.ARABIC) return LanguageCode.AR;
+            if (label == Constants.TURKISH) return LanguageCode.TR;
+            if (label == Constants.DUTCH) return LanguageCode.NL;
+            if (label == Constants.POLISH) return LanguageCode.PL;
+            if (label == Constants.UKRAINIAN) return LanguageCode.UA;
+            if (label == Constants.INDONESIAN) return LanguageCode.ID;
+            if (label == Constants.CZECH) return LanguageCode.CZ;
+            if (label == Constants.ROMANIAN) return LanguageCode.RO;
+            if (label == Constants.HUNGARIAN) return LanguageCode.HU;
+            return LanguageCode.EN;
         }
 
         private void cleanDriveB_Click(object sender, EventArgs e)
@@ -8824,12 +8613,23 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        FlowLayoutPanel _shellActions;
+
         void InitContextMenuToggles()
+        {
+            BuildShellActions(ContextMenuHelper.IsRegistered, (verb, enabled) =>
+            {
+                if (enabled) ContextMenuHelper.Register(verb);
+                else ContextMenuHelper.Unregister(verb);
+            });
+        }
+
+        void BuildShellActions(Func<ContextMenuHelper.Verb, bool> read,
+            Action<ContextMenuHelper.Verb, bool> write)
         {
             if (integratorTab == null) return;
             FlowLayoutPanel bar = new FlowLayoutPanel {
-                Dock = DockStyle.Bottom, AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Dock = DockStyle.None, AutoSize = false,
                 WrapContents = true, Padding = new Padding(Draw.SI(14), Draw.SI(8), Draw.SI(14), Draw.SI(8))
             };
             Label title = new Label {
@@ -8841,16 +8641,34 @@ namespace AIO_PC_Doctor {
             {
                 ContextMenuHelper.Verb v = verb;
                 CheckBox cb = new CheckBox {
-                    AutoSize = true, Text = I18n.Pick(v.En, v.Vi),
-                    Checked = ContextMenuHelper.IsRegistered(v),
+                    Name = v.Id, Tag = v,
+                    AutoSize = true, Text = ContextMenuHelper.Label(v),
+                    Checked = read(v),
                     Margin = new Padding(Draw.SI(10), 0, 0, 0)
                 };
+                bool syncing = false;
                 cb.CheckedChanged += (sender, e) => {
-                    if (cb.Checked) ContextMenuHelper.Register(v);
-                    else ContextMenuHelper.Unregister(v);
+                    if (syncing) return;
+                    bool previous = !cb.Checked;
+                    try
+                    {
+                        syncing = true;
+                        write(v, cb.Checked);
+                        cb.Checked = read(v);
+                        if (cb.Checked == previous)
+                            throw new InvalidOperationException("Explorer did not retain " + v.Id);
+                    }
+                    catch (Exception ex)
+                    {
+                        cb.Checked = previous;
+                        AppLog.Error("ShellActions." + v.Id, ex);
+                        if (Visible) MessageBox.Show(this, ex.Message, cb.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    }
+                    finally { syncing = false; }
                 };
                 bar.Controls.Add(cb);
             }
+            _shellActions = bar;
             integratorTab.Controls.Add(bar);
             bar.BringToFront();
         }

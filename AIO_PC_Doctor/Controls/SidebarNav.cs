@@ -33,18 +33,22 @@ namespace AIO_PC_Doctor {
             public string Id;
             public string GroupEn;
             public string GroupVn;
+            public string GroupZh;
             public string TitleEn;
             public string TitleVn;
+            public string TitleZh;
             public string DescEn;
             public string DescVn;
+            public string DescZh;
             public Glyph Icon;
             public bool PinnedBottom;
             public readonly List<TabPage> Pages = new List<TabPage>();
             public TabPage LastSelectedPage;
 
-            internal string GroupLabel(bool vn) { return vn ? (GroupVn ?? GroupEn ?? string.Empty) : (GroupEn ?? string.Empty); }
-            internal string TitleLabel(bool vn) { return vn ? (TitleVn ?? TitleEn ?? string.Empty) : (TitleEn ?? string.Empty); }
-            internal string DescLabel(bool vn) { return vn ? (DescVn ?? DescEn ?? string.Empty) : (DescEn ?? string.Empty); }
+            static bool IsZh { get { return OptionsHelper.CurrentOptions != null && OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN; } }
+            internal string GroupLabel(bool vn) { return IsZh ? (GroupZh ?? GroupEn ?? string.Empty) : vn ? (GroupVn ?? GroupEn ?? string.Empty) : (GroupEn ?? string.Empty); }
+            internal string TitleLabel(bool vn) { return IsZh ? (TitleZh ?? TitleEn ?? string.Empty) : vn ? (TitleVn ?? TitleEn ?? string.Empty) : (TitleEn ?? string.Empty); }
+            internal string DescLabel(bool vn) { return IsZh ? (DescZh ?? DescEn ?? string.Empty) : vn ? (DescVn ?? DescEn ?? string.Empty) : (DescEn ?? string.Empty); }
         }
 
         public enum Glyph {

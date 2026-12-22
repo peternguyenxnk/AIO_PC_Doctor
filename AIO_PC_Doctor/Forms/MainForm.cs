@@ -4659,6 +4659,34 @@ namespace AIO_PC_Doctor {
             List<SidebarNav.NavHub> hubs = new List<SidebarNav.NavHub>();
             HashSet<TabPage> mapped = new HashSet<TabPage>();
 
+            // Simplified Chinese main-menu labels (owner 2026-12-22):
+            // sidebar/hero must follow EN/VI/zh-Hans, not fall back to EN.
+            Func<string, string> ZhGroup = g =>
+                g == "HOME" ? "主页" : g == "SYSTEM & APPS" ? "系统与应用" :
+                g == "SECURITY & COMPLIANCE" ? "安全与合规" :
+                g == "DIAGNOSTICS" ? "诊断" :
+                g == "MAINTENANCE & REPORTS" ? "维护与报告" : "应用设置";
+            Func<string, string> ZhTitle = id =>
+                id == "overview" ? "总览" : id == "playbooks" ? "剧本" :
+                id == "general" ? "通用" : id == "tweaks" ? "系统优化" :
+                id == "apps" ? "应用与软件" : id == "recovery" ? "恢复与历史" :
+                id == "compliance" ? "合规与策略" : id == "threats" ? "威胁与隐私" :
+                id == "network" ? "网络" : id == "hardware" ? "硬件与磁盘" :
+                id == "maint" ? "维护与工具" : id == "reports" ? "报告与审计" : "设置";
+            Func<string, string> ZhDesc = id =>
+                id == "overview" ? "实时系统健康、分数与遥测。" :
+                id == "playbooks" ? "一键自动化 IT 服务台故障排查流程。" :
+                id == "general" ? "通用 + Windows 功能开关目录。" :
+                id == "tweaks" ? "性能、隐私、高级优化、注册表修复与 Shell/字体。" :
+                id == "apps" ? "安装常用应用、便携应用、UWP/启动项与许可证审计。" :
+                id == "recovery" ? "还原点、优化撤销与系统/扫描历史。" :
+                id == "compliance" ? "CIS 基准、执行控制与浏览器/账户安全状态。" :
+                id == "threats" ? "YARA 恶意软件扫描、隔离与安全擦除。" :
+                id == "network" ? "流量监控、适配器、Wi-Fi 分析、DNS、Hosts 与局域网工具。" :
+                id == "hardware" ? "硬件传感器、诊断、磁盘/USB/电池健康与驱动。" :
+                id == "maint" ? "清理与文件工具及实用工具。" :
+                id == "reports" ? "警报与审计链、健康报告与云就绪。" :
+                "外观、语言、DPI 与应用偏好。";
             Func<string, string, string, string, string, string, string, SidebarNav.Glyph, bool, TabPage[], SidebarNav.NavHub> addHub =
                 (id, gEn, gVn, tEn, tVn, dEn, dVn, glyph, pinned, pages) =>
                 {
@@ -4671,6 +4699,9 @@ namespace AIO_PC_Doctor {
                         TitleVn = tVn,
                         DescEn = dEn,
                         DescVn = dVn,
+                        GroupZh = ZhGroup(gEn),
+                        TitleZh = ZhTitle(id),
+                        DescZh = ZhDesc(id),
                         Icon = glyph,
                         PinnedBottom = pinned
                     };

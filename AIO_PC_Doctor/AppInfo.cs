@@ -35,6 +35,7 @@ namespace AIO_PC_Doctor {
     {"TCP Optimizer", new Info{En="Network tuning tool.",Vi="Tinh chỉnh mạng.",Url="https://www.speedguide.net"}},
     {"Chromium", new Info{En="Open-source browser base.",Vi="Nền trình duyệt mã mở.",Url="https://www.chromium.org"}},
     {"Vivaldi", new Info{En="Customizable browser.",Vi="Trình duyệt tùy biến.",Url="https://vivaldi.com"}},
+    {"UniKey", new Info{En="Vietnamese input method.",Vi="Bộ gõ tiếng Việt.",Url="https://www.unikey.org"}},
    };
   internal static string Tooltip(string appName, bool vietnamese) {
    Info info;

@@ -8631,10 +8631,10 @@ namespace AIO_PC_Doctor {
             if (integratorTab == null) return;
             FlowLayoutPanel bar = new FlowLayoutPanel {
                 Dock = DockStyle.None, AutoSize = false,
-                WrapContents = true, Padding = new Padding(Draw.SI(14), Draw.SI(8), Draw.SI(14), Draw.SI(8))
+                WrapContents = true, BackColor = System.Drawing.Color.FromArgb(29,38,35), ForeColor = System.Drawing.Color.FromArgb(230,236,233), Padding = new Padding(Draw.SI(14), Draw.SI(8), Draw.SI(14), Draw.SI(8))
             };
             Label title = new Label {
-                AutoSize = true,
+                AutoSize = true, ForeColor = System.Drawing.Color.FromArgb(230,236,233),
                 Text = I18n.Pick("AIO right-click menu:", "Menu chuột phải AIO:")
             };
             bar.Controls.Add(title);
@@ -8643,7 +8643,7 @@ namespace AIO_PC_Doctor {
                 ContextMenuHelper.Verb v = verb;
                 CheckBox cb = new CheckBox {
                     Name = v.Id, Tag = v,
-                    AutoSize = true, Text = ContextMenuHelper.Label(v),
+                    AutoSize = true, ForeColor = System.Drawing.Color.FromArgb(230,236,233), Text = ContextMenuHelper.Label(v),
                     Checked = read(v),
                     Margin = new Padding(Draw.SI(10), 0, 0, 0)
                 };

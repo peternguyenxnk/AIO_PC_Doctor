@@ -111,6 +111,10 @@
     <Compile Include="LanUserLookup.cs" />
     <Compile Include="NetworkExtras.cs" />
     <Compile Include="BrowserCleaner.cs" />
+    <Compile Include="UsbInstallControls.cs" />
+    <Compile Include="RegistryFixes.cs" />
+    <Compile Include="MoreFeatures.cs" />
+    <Compile Include="AppHoverInfo.cs" />
     <Compile Include="LanDiscovery.cs" />
     <Compile Include="TicketSummary.cs" />
     <Compile Include="ReportHistory.cs" />

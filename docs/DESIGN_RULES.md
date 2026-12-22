@@ -4,6 +4,10 @@
 
 Owner decision 2026-12-22: the Dashboard **Overview is the reference standard and is locked** — do not redesign it; improve only with certainty and evidence. Every other panel must match Overview's spacing discipline instead of cramming controls until text is lost.
 
+## Complete audit rule (owner 2026-12-22)
+
+Every feature wave, audit all, miss nothing: static (empty catch, async void, cross-thread check false, Sleep/DoEvents, Process/WebClient dispose+TLS1.2+, dead code, secrets, TODO), architecture (MainForm god object split by hub, services layer), tests (regression per bug, populated cold, language/theme/DPI matrix), performance (startup phases, handle/GDI, switch ms, memory), security (TLS, checksum, registry backup/undo, admin gates), UX (contrast both themes, 100/125/150/200%, narrow, keyboard, tooltips EN/VI/zh), docs/README/issue log/checkpoint, CI build/tests/ZIP smoke/artifact, device evidence before Done. Report counts, severity, root cause; never claim 100% without evidence.
+
 ## Non-negotiable rules
 
 1. **No cramming.** If content does not fit, wrap, scroll or paginate — never shrink row height, font or padding below the tokens below to force a fit.

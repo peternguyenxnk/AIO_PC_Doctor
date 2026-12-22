@@ -694,5 +694,7 @@
 	"licenseCopied": "Copied - paste into elevated {0} and press Enter yourself. Nothing was run.",
 	"licenseCopyBlocked": "Not copied: check the field above (missing/invalid value).",
 	"desktopWatermarkHide": "Hide desktop version watermark",
-	"desktopWatermarkHideCaution": "Cosmetic only: does not activate Windows and may not remove the 'Activate Windows' notice. Restart Explorer (or sign out/in) to see the change; the app never forces it."
+	"desktopWatermarkHideCaution": "Cosmetic only: does not activate Windows and may not remove the 'Activate Windows' notice. Restart Explorer (or sign out/in) to see the change; the app never forces it.",
+	"adblockBasic": "Basic ad blocking",
+	"adblockUlti": "Ultimate ad blocking"
 }

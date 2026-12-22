@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Globalization;
 using System.Linq;
+using System.Net;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
@@ -146,6 +147,16 @@ namespace AIO_PC_Doctor {
 
         static void MainInner(string[] switches)
         {
+            // Enforce TLS 1.2+ globally for all outbound HTTP (Rule: security).
+            // .NET Framework 4.8 defaults to SSL3/TLS1.0 on older Windows;
+            // without this, WebClient/HttpClient may negotiate weak ciphers.
+            try
+            {
+                ServicePointManager.SecurityProtocol =
+                    SecurityProtocolType.Tls12 | SecurityProtocolType.Tls13;
+            }
+            catch { /* Tls13 may not exist on older frameworks; Tls12 is enough */ }
+
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
             Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e)
             {

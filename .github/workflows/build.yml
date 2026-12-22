@@ -70,6 +70,17 @@ jobs:
       - name: Check shared dashboard with fixtures
         run: node scripts/dashboard-test.cjs
 
+      - name: Lint — warn on empty catch blocks
+        shell: pwsh
+        run: |
+          $count = (Get-ChildItem -Path "${{ steps.find_sln.outputs.SLN_DIR }}" -Recurse -Filter "*.cs" |
+            Select-String -Pattern 'catch\s*\{' -AllMatches |
+            Measure-Object).Count
+          Write-Host "Empty catch blocks found: $count"
+          if ($count -gt 500) {
+            Write-Warning "Empty catch count ($count) exceeds threshold (500). Review and add logging."
+          }
+
       - name: Restore NuGet packages
         shell: pwsh
         run: |

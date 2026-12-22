@@ -382,9 +382,31 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        /// <summary>
+        /// Launch a process and dispose it safely. Use instead of raw Process.Start
+        /// to avoid handle leaks over long sessions.
+        /// </summary>
+        internal static void LaunchProcess(string fileName, string arguments = null)
+        {
+            try
+            {
+                using (Process p = new Process())
+                {
+                    p.StartInfo.FileName = fileName;
+                    if (!string.IsNullOrEmpty(arguments))
+                        p.StartInfo.Arguments = arguments;
+                    p.Start();
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("Utilities.LaunchProcess", ex.Message, ex.StackTrace);
+            }
+        }
+
         internal static void FindFile(string fileName)
         {
-            if (File.Exists(fileName)) Process.Start("explorer.exe", $"/select, \"{fileName}\"");
+            if (File.Exists(fileName)) LaunchProcess("explorer.exe", $"/select, \"{fileName}\"");
         }
 
         internal static void FindFolder(string folder)

@@ -2161,6 +2161,7 @@ namespace AIO_PC_Doctor {
             if (!_disableHostsEditor)
             {
                 GetHostsEntries();
+                InitHostsBackupBar();
             }
             else
             {
@@ -5341,6 +5342,68 @@ namespace AIO_PC_Doctor {
 
             if (listDesktopItems.Items.Count > 0) listDesktopItems.SelectedIndex = 0;
             UpdateIntegratorCounts();
+        }
+
+
+        // Hosts backup/restore (owner 2026-12-22): timestamped
+        // backups beside hosts, restore latest, open folder.
+        void InitHostsBackupBar()
+        {
+            Control host = listHostEntries.Parent;
+            if (host == null) return;
+            var bar = new FlowLayoutPanel {
+                Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true,
+                Padding = new Padding(Draw.SI(10), Draw.SI(6), Draw.SI(10), Draw.SI(6))
+            };
+            string hostsPath = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.System),
+                "drivers\\etc\\hosts");
+            var backup = new Button { AutoSize = true,
+                Text = I18n.Pick("Backup hosts now", "Sao lưu hosts ngay") };
+            backup.Click += (s2, e2) =>
+            {
+                try
+                {
+                    string dest = hostsPath + ".aio-backup-" +
+                        DateTime.Now.ToString("yyyyMMdd-HHmmss");
+                    System.IO.File.Copy(hostsPath, dest, true);
+                    MessageBox.Show(I18n.Pick("Hosts backed up to:\n", "Đã sao lưu hosts tới:\n") + dest,
+                        Constants.APP_NAME, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                catch (Exception ex) { MessageBox.Show(ex.Message, Constants.APP_NAME); }
+            };
+            var restore = new Button { AutoSize = true,
+                Text = I18n.Pick("Restore latest backup", "Khôi phục bản sao lưu mới nhất") };
+            restore.Click += (s2, e2) =>
+            {
+                try
+                {
+                    string dir = System.IO.Path.GetDirectoryName(hostsPath);
+                    string[] files = System.IO.Directory.GetFiles(dir, "hosts.aio-backup-*");
+                    if (files.Length == 0)
+                    {
+                        MessageBox.Show(I18n.Pick("No hosts backup found.", "Không thấy bản sao lưu hosts."),
+                            Constants.APP_NAME);
+                        return;
+                    }
+                    Array.Sort(files);
+                    string latest = files[files.Length - 1];
+                    if (MessageBox.Show(I18n.Pick("Restore hosts from:\n", "Khôi phục hosts từ:\n") + latest + "?",
+                        Constants.APP_NAME, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+                    System.IO.File.Copy(latest, hostsPath, true);
+                    GetHostsEntries();
+                    MessageBox.Show(I18n.Pick("Hosts restored.", "Đã khôi phục hosts."), Constants.APP_NAME);
+                }
+                catch (Exception ex) { MessageBox.Show(ex.Message, Constants.APP_NAME); }
+            };
+            var openFolder = new Button { AutoSize = true,
+                Text = I18n.Pick("Open hosts folder", "Mở thư mục hosts") };
+            openFolder.Click += (s2, e2) =>
+                System.Diagnostics.Process.Start("explorer.exe",
+                    "/select,\"" + hostsPath + "\"");
+            bar.Controls.AddRange(new Control[] { backup, restore, openFolder });
+            host.Controls.Add(bar);
+            bar.BringToFront();
         }
 
         private void GetHostsEntries()

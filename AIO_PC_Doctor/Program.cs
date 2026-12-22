@@ -151,6 +151,7 @@ namespace AIO_PC_Doctor {
             {
                 AppLog.Error("Program.ThreadException", e.Exception);
                 try { Logger.LogError("Program.ThreadException", e.Exception.Message, e.Exception.StackTrace); } catch { }
+                ErrorPopup.Show(e.Exception, "UI thread", false);
             };
             AppDomain.CurrentDomain.AssemblyResolve += CurrentDomain_AssemblyResolve;
             EmbeddedAssembly.Load(_jsonAssembly, _jsonAssembly.Replace("AIO_PC_Doctor.", string.Empty));
@@ -510,10 +511,7 @@ namespace AIO_PC_Doctor {
             {
                 try
                 {
-                    MessageBox.Show(Constants.APP_NAME + " hit an unexpected error and will close.\n\n"
-                        + error.GetType().Name + ": " + error.Message
-                        + "\n\nDetails were written to the logs folder:\n" + AppLog.LogDirectory,
-                        Constants.APP_NAME, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    ErrorPopup.Show(error, "Unhandled (logs: " + AppLog.LogDirectory + ")", true);
                 }
                 catch { }
             }

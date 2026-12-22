@@ -160,6 +160,7 @@ namespace AIO_PC_Doctor {
             _timer = new System.Windows.Forms.Timer { Interval = 2000 };
             _timer.Tick += (s, e) =>
             {
+                RefreshWidgets();
                 if (!Visible || !IsHandleCreated || !_autoRefreshChk.Checked) return;
                 RefreshActiveTab(true);
             };
@@ -221,11 +222,12 @@ namespace AIO_PC_Doctor {
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 2,
+                RowCount = 3,
                 Padding = new Padding(Draw.SI(14), Draw.SI(10), Draw.SI(14), Draw.SI(10))
             };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // toolbar, never clips buttons
+            root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // widgets (owner locked 2026-12-22)
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
             Controls.Add(root);
 
@@ -302,7 +304,87 @@ namespace AIO_PC_Doctor {
                 _tabAdapters, _tabConnections, _tabPorts, _tabProcesses, _tabArp, _tabDns, _tabWifi, _tabScan
             });
             _tabs.SelectedIndexChanged += (s, e) => RefreshActiveTab(false);
-            root.Controls.Add(_tabs, 0, 1);
+            root.Controls.Add(BuildWidgetStrip(), 0, 1);
+            root.Controls.Add(_tabs, 0, 2);
+        }
+
+
+        Label _healthLbl, _alertLbl;
+        Control BuildWidgetStrip()
+        {
+            var strip = new FlowLayoutPanel {
+                Dock = DockStyle.Fill, AutoSize = true, WrapContents = true,
+                Padding = new Padding(Draw.SI(10), Draw.SI(6), Draw.SI(10), Draw.SI(6)),
+                BorderStyle = BorderStyle.FixedSingle
+            };
+            _healthLbl = new Label { AutoSize = true,
+                Font = Typography.Get(10f, Typography.Weight.Semibold),
+                Text = I18n.Pick("Internet health: checking...", "Sức khỏe internet: đang kiểm tra...") };
+            _alertLbl = new Label { AutoSize = true,
+                Font = Typography.Get(9.5f, Typography.Weight.Regular),
+                Margin = new Padding(Draw.SI(16), 0, 0, 0) };
+            var pause = new CheckBox { AutoSize = true,
+                Text = I18n.Pick("Pause", "Tạm dừng"),
+                Margin = new Padding(Draw.SI(16), 0, 0, 0) };
+            pause.CheckedChanged += (s2, e2) =>
+            {
+                if (pause.Checked) _timer.Stop(); else _timer.Start();
+            };
+            var interval = new ComboBox { Width = Draw.SI(80),
+                DropDownStyle = ComboBoxStyle.DropDownList };
+            interval.Items.AddRange(new object[] { "1s", "2s", "5s", "10s" });
+            interval.SelectedIndex = 1;
+            interval.SelectedIndexChanged += (s2, e2) =>
+            {
+                int[] ms = { 1000, 2000, 5000, 10000 };
+                _timer.Interval = ms[interval.SelectedIndex];
+            };
+            var export = MakeButton(I18n.Pick("Export snapshot", "Xuất snapshot"), 150, ExportSnapshot);
+            strip.Controls.AddRange(new Control[] { _healthLbl, _alertLbl, pause, interval, export });
+            return strip;
+        }
+
+        void RefreshWidgets()
+        {
+            if (_healthLbl == null || _lvAdapters == null) return;
+            int up = 0; string alert = string.Empty;
+            foreach (ListViewItem item in _lvAdapters.Items)
+            {
+                string state = item.SubItems.Count > 1 ? item.SubItems[1].Text : string.Empty;
+                string ip = item.SubItems.Count > 2 ? item.SubItems[2].Text : string.Empty;
+                if (state.IndexOf("Up", StringComparison.OrdinalIgnoreCase) >= 0) up++;
+                if (ip.StartsWith("169.254"))
+                    alert = item.Text + I18n.Pick(": DHCP failed (169.254 address)",
+                                                  ": DHCP thất bại (địa chỉ 169.254)");
+            }
+            _healthLbl.Text = I18n.Pick("Internet health: ", "Sức khỏe internet: ") +
+                (up > 0 ? I18n.Pick("Online", "Trực tuyến") : I18n.Pick("Offline", "Ngoại tuyến")) +
+                " (" + up + "/" + _lvAdapters.Items.Count + " adapters up)";
+            _alertLbl.Text = alert.Length > 0
+                ? I18n.Pick("Alert: ", "Cảnh báo: ") + alert
+                : I18n.Pick("No alerts", "Không cảnh báo");
+        }
+
+        void ExportSnapshot()
+        {
+            try
+            {
+                string path = System.IO.Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+                    "network-snapshot-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".csv");
+                var sb = new System.Text.StringBuilder();
+                sb.AppendLine("Adapter,State,IP,Gateway,Down,Up,TotalRX,TotalTX,LinkSpeed,MAC");
+                foreach (ListViewItem item in _lvAdapters.Items)
+                {
+                    var cells = new System.Collections.Generic.List<string>();
+                    foreach (ListViewItem.ListViewSubItem sub in item.SubItems)
+                        cells.Add("\"" + (sub.Text ?? string.Empty).Replace("\"", "\"\"") + "\"");
+                    sb.AppendLine(string.Join(",", cells));
+                }
+                System.IO.File.WriteAllText(path, sb.ToString());
+                _statusLbl.Text = I18n.Pick("Snapshot saved: ", "Đã lưu snapshot: ") + path;
+            }
+            catch (Exception ex) { _statusLbl.Text = ex.Message; }
         }
 
         TabPage BuildAdaptersTab()

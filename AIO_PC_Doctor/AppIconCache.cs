@@ -17,6 +17,19 @@ namespace AIO_PC_Doctor {
     case "discord": return "discord.com"; case "signal": return "signal.org";
     case "telegram": return "telegram.org"; case "viber": return "viber.com";
     case "teamviewer": return "teamviewer.com"; case "rustdesk": return "rustdesk.com";
+    case "openshell": return "open-shell.github.io";
+    case "foxit pdf reader": return "foxit.com";
+    case "directx": case "visual c++ redist": return "microsoft.com";
+    case "f.lux": return "justgetflux.com";
+    case "wincdemu": return "wincdemu.sysprogs.org";
+    case "revo uninstaller": return "revouninstaller.com";
+    case "ddu": return "wagnardsoft.com";
+    case "balena etcher": return "etcher.balena.io";
+    case "tcp optimizer": return "speedguide.net";
+    case "chromium": return "chromium.org";
+    case "vivaldi": return "vivaldi.com";
+    case "tor browser": return "torproject.org";
+    case "unikey": return "unikey.org";
     default: return null;
    }
   }

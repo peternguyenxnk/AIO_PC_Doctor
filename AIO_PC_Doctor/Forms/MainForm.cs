@@ -1928,6 +1928,7 @@ namespace AIO_PC_Doctor {
             SafeInit("InitYaraScannerTab", InitYaraScannerTab);
             SafeInit("InitDiagnosticsTab", InitDiagnosticsTab);
             SafeInit("InitAppHoverInfo", InitAppHoverInfo);
+            SafeInit("InitAppIcons", InitAppIcons);
             SafeInit("InitApplicationConfigTab", InitApplicationConfigTab);
             SafeInit("InitAlertsAuditTab", InitAlertsAuditTab);
             SafeInit("InitSoftwareLicenseTab", InitSoftwareLicenseTab);
@@ -8674,6 +8675,28 @@ namespace AIO_PC_Doctor {
 
         // Explorer right-click extensions (owner 2026-12-22): toggles
         // docked under Shell & Fonts; per-user verbs, default off.
+        void InitAppIcons() { WalkAppIcons(this); }
+        void WalkAppIcons(System.Windows.Forms.Control root) {
+            foreach (System.Windows.Forms.Control c in root.Controls) {
+                var cb = c as System.Windows.Forms.CheckBox;
+                string domain = cb == null ? null : AppIconCache.DomainFor(cb.Text.Trim());
+                if (cb != null && domain != null && cb.Parent != null) {
+                    var pic = new System.Windows.Forms.PictureBox {
+                        Size = new System.Drawing.Size(24, 24),
+                        Location = new System.Drawing.Point(cb.Left - 30, cb.Top),
+                        SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom,
+                        BackColor = System.Drawing.Color.Transparent };
+                    cb.Parent.Controls.Add(pic); pic.BringToFront();
+                    string d = domain; string letter = cb.Text.Trim();
+                    System.Threading.Tasks.Task.Run(() => {
+                        try { var img = AppIconCache.Get(d, letter);
+                            if (!pic.IsDisposed) pic.BeginInvoke(new Action(() => { pic.Image = img; }));
+                        } catch { }
+                    });
+                }
+                WalkAppIcons(c);
+            }
+        }
         readonly System.Windows.Forms.ToolTip _appToolTip = new System.Windows.Forms.ToolTip();
         void InitAppHoverInfo() { WalkAppHover(this); }
         void WalkAppHover(System.Windows.Forms.Control root) {

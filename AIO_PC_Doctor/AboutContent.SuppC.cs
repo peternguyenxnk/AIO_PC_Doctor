@@ -7,6 +7,47 @@ namespace AIO_PC_Doctor {
     internal static partial class AboutContent {
         internal static AboutSection[] SuppCSectionsFor(string workspaceName)
         {
+            if (workspaceName == "playbooksTab") return new[] {
+                S("How to use each playbook and every button",
+                  "Cách dùng từng playbook và từng nút",
+                  "每个剧本与每个按钮的使用方法",
+                  "Pick a playbook by symptom in the list (18 playbooks: lost internet, printer, Outlook, Teams, slow PC, full disk, Windows Update, Wi-Fi, domain, BSOD, suspected malware, VPN/RDP, high CPU/RAM, drivers and more). Read its symptom and step count first; one playbook at a time.\n\n" +
+                  "Buttons, in order of use:\n" +
+                  "- Start Playbook (read-only checks first): begins the guided flow. Read-only checks run first; nothing changes yet.\n" +
+                  "- Open Linked Tool: opens the real workspace for the current step (no duplicated tools). Do the work there, then return.\n" +
+                  "- Mark Step Done: records the current step as completed and moves to the next. Before the first CHANGE step you must explicitly confirm, and a System Restore Point is created and verified.\n" +
+                  "- Skip Step: skips a step that does not apply; the skip is audit-logged with its reason.\n" +
+                  "- Verify Result: shows the verification checklist; reproduce the original symptom with the user before closing.\n" +
+                  "- Rollback Guidance: per-step undo text plus History & Recovery > Restore & Undo and the restore point. A restore point is not a backup of user files.\n" +
+                  "- Evidence / Report: collects checks, changes and verification for the ticket.\n" +
+                  "- Finish Playbook: closes the flow with its outcome; unfinished steps stay visible, never silently marked done.\n" +
+                  "- Printer Troubleshooter / Windows Update Troubleshooter / Crash Dumps (BSOD): direct entry to those three guided tools, described in their own sections above.\n\n" +
+                  "Step types: READ-ONLY never changes anything and never demands a restore point. CHANGE needs explicit confirmation. EVIDENCE records proof. If a step fails, stop, read Rollback Guidance, and verify before trying the next change: one change at a time is the lesson.",
+                  "Chọn playbook theo triệu chứng trong danh sách (18 playbook: mất mạng, máy in, Outlook, Teams, máy chậm, đầy đĩa, Windows Update, Wi-Fi, domain, BSOD, nghi mã độc, VPN/RDP, CPU/RAM cao, driver và hơn nữa). Đọc triệu chứng và số bước trước; mỗi lần một playbook.\n\n" +
+                  "Các nút, theo thứ tự dùng:\n" +
+                  "- Start Playbook (read-only checks first): bắt đầu luồng hướng dẫn. Kiểm tra chỉ đọc chạy trước; chưa thay đổi gì.\n" +
+                  "- Open Linked Tool: mở workspace thật của bước hiện tại (không nhân bản công cụ). Làm việc ở đó rồi quay lại.\n" +
+                  "- Mark Step Done: ghi bước hiện tại hoàn thành và sang bước tiếp. Trước bước CHANGE đầu tiên bạn phải xác nhận rõ, và System Restore Point được tạo và kiểm chứng.\n" +
+                  "- Skip Step: bỏ qua bước không áp dụng; việc bỏ qua được ghi audit kèm lý do.\n" +
+                  "- Verify Result: hiện checklist kiểm chứng; tái hiện triệu chứng gốc cùng người dùng trước khi đóng.\n" +
+                  "- Rollback Guidance: hướng dẫn hoàn tác từng bước cộng History & Recovery > Restore & Undo và điểm khôi phục. Điểm khôi phục không phải bản sao lưu file người dùng.\n" +
+                  "- Evidence / Report: thu thập kiểm tra, thay đổi và kiểm chứng cho ticket.\n" +
+                  "- Finish Playbook: đóng luồng với kết quả; bước chưa xong vẫn hiện rõ, không bao giờ tự đánh dấu xong.\n" +
+                  "- Printer Troubleshooter / Windows Update Troubleshooter / Crash Dumps (BSOD): vào thẳng ba công cụ hướng dẫn đó, mô tả ở mục riêng phía trên.\n\n" +
+                  "Loại bước: READ-ONLY không thay đổi gì và không đòi điểm khôi phục. CHANGE cần xác nhận rõ. EVIDENCE ghi bằng chứng. Nếu một bước lỗi, dừng lại, đọc Rollback Guidance và kiểm chứng trước khi thử thay đổi tiếp: mỗi lần một thay đổi là bài học.",
+                  "在列表中按症状选择剧本（18 个剧本：断网、打印机、Outlook、Teams、电脑慢、磁盘满、Windows Update、Wi-Fi、域、BSOD、疑似恶意软件、VPN/RDP、CPU/RAM 高、驱动等）。先阅读症状与步骤数；一次只运行一个剧本。\n\n" +
+                  "按钮，按使用顺序：\n" +
+                  "- Start Playbook (read-only checks first)：开始引导流程。先运行只读检查；尚不更改任何内容。\n" +
+                  "- Open Linked Tool：打开当前步骤的真实工作区（不重复工具）。在那里完成工作后返回。\n" +
+                  "- Mark Step Done：将当前步骤记为完成并进入下一步。第一个 CHANGE 步骤前必须明确确认，并创建和验证系统还原点。\n" +
+                  "- Skip Step：跳过不适用的步骤；跳过会连同原因写入审计日志。\n" +
+                  "- Verify Result：显示验证清单；关闭前与用户一起复现原始症状。\n" +
+                  "- Rollback Guidance：每步撤销说明，以及 History & Recovery > Restore & Undo 与还原点。还原点不是用户文件备份。\n" +
+                  "- Evidence / Report：收集检查、更改与验证结果用于工单。\n" +
+                  "- Finish Playbook：以结果关闭流程；未完成步骤保持可见，绝不静默标记完成。\n" +
+                  "- Printer Troubleshooter / Windows Update Troubleshooter / Crash Dumps (BSOD)：直接进入这三个引导工具，详见上方各自章节。\n\n" +
+                  "步骤类型：READ-ONLY 不更改任何内容，也不要求还原点。CHANGE 需要明确确认。EVIDENCE 记录证据。若某步失败，停下来，阅读 Rollback Guidance 并验证后再尝试下一步更改：一次只做一个更改是核心经验。")
+            };
             if (workspaceName == "modernAppsTab") return new[] {
                 S("Autoruns-lite (Apps & Startup)",
                   "Tự khởi động — Autoruns-lite (Ứng dụng & Khởi động)",

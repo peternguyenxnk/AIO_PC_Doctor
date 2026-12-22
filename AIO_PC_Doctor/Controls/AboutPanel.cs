@@ -193,7 +193,8 @@ namespace AIO_PC_Doctor {
             _currentMatch = 0;
             _links.Clear();
 
-            Font titleFont = Typography.Get(14f, Typography.Weight.Display);
+            Font titleFont = Typography.Get(15f, Typography.Weight.Display);
+            Font spacerFont = Typography.Get(6f, Typography.Weight.Regular);
             Font bodyFont = Typography.Get(11f, Typography.Weight.Regular);
             Font linkFont = new Font(bodyFont, FontStyle.Underline);
             _body.SuspendLayout();
@@ -202,10 +203,12 @@ namespace AIO_PC_Doctor {
                 _body.Clear();
                 foreach (AboutSection section in _sections)
                 {
+                    // Headings in text color, never link blue (owner 2026-12-22).
                     Append(section.Title.Trim() + "\n", titleFont,
-                        palette.AccentText, 0);
+                        palette.TextPrimary, 0);
+                    Append("\n", spacerFont, palette.TextPrimary, 0);
                     AppendBody(section.Body.Trim(), bodyFont, linkFont, palette);
-                    Append("\n\n", bodyFont, palette.TextPrimary, 0);
+                    Append("\n\n", spacerFont, palette.TextPrimary, 0);
                 }
                 _body.SelectionStart = 0;
                 _body.SelectionLength = 0;
@@ -220,16 +223,28 @@ namespace AIO_PC_Doctor {
         // and URLs become underlined, clickable link ranges.
         void AppendBody(string text, Font bodyFont, Font linkFont, Palette palette)
         {
-            string[] lines = text.Replace("\r\n", "\n").Split('\n');
+            string[] lines = text.Replace("\\r\\n", "\n").Replace("\\n", "\n").Replace("\r\n", "\n").Split('\n');
+            Font boldFont = Typography.Get(11f, Typography.Weight.Semibold);
+            Font spacerFont = Typography.Get(5f, Typography.Weight.Regular);
             for (int i = 0; i < lines.Length; i++)
             {
                 string line = lines[i];
                 bool bullet = line.StartsWith("- ") ||
                     line.StartsWith("• ") || line.StartsWith("* ");
-                int indent = bullet ? Draw.SI(16) : 0;
-                AppendWithLinks(line, bodyFont, linkFont, palette, indent);
+                int indent = bullet ? Draw.SI(20) : 0;
+                // Lead-ins such as "How to read them:" render as bold
+                // sub-headings so every About page scans the same way.
+                bool leadIn = !bullet && line.TrimEnd().EndsWith(":") &&
+                    line.Trim().Length <= 40;
+                AppendWithLinks(line, leadIn ? boldFont : bodyFont,
+                    linkFont, palette, indent);
                 if (i < lines.Length - 1)
+                {
                     Append("\n", bodyFont, palette.TextPrimary, indent);
+                    // Paragraph breathing room between blocks.
+                    if (line.Trim().Length == 0 || leadIn)
+                        Append("\n", spacerFont, palette.TextPrimary, 0);
+                }
             }
         }
 
@@ -244,8 +259,8 @@ namespace AIO_PC_Doctor {
                 if (url.Length == 0) continue;
                 int urlStart = match.Index;
                 if (urlStart > pos)
-                    Append(text.Substring(pos, urlStart - pos), bodyFont,
-                        palette.TextPrimary, indent);
+                    AppendBadges(text.Substring(pos, urlStart - pos),
+                        bodyFont, palette, indent);
                 _links.Add(new LinkRange
                 {
                     Start = _body.TextLength,
@@ -256,9 +271,36 @@ namespace AIO_PC_Doctor {
                 pos = urlStart + url.Length;
             }
             if (pos < text.Length)
-                Append(text.Substring(pos), bodyFont, palette.TextPrimary, indent);
+                AppendBadges(text.Substring(pos), bodyFont, palette, indent);
             else if (text.Length == 0)
                 Append(string.Empty, bodyFont, palette.TextPrimary, indent);
+        }
+
+        // PASS / WARN / CRIT render as muted-color bold tokens on both
+        // themes (no neon), matching the locked About spec.
+        void AppendBadges(string text, Font font, Palette palette, int indent)
+        {
+            bool dark = OptionsHelper.CurrentOptions != null &&
+                OptionsHelper.CurrentOptions.ThemeMode == ThemeMode.Dark;
+            Font bold = Typography.Get(11f, Typography.Weight.Semibold);
+            int pos = 0;
+            foreach (Match m in Regex.Matches(text, @"\b(PASS|WARN|CRIT)\b"))
+            {
+                if (m.Index > pos)
+                    Append(text.Substring(pos, m.Index - pos), font,
+                        palette.TextPrimary, indent);
+                Color color = m.Value == "PASS"
+                    ? (dark ? Color.FromArgb(169, 203, 169) : Color.FromArgb(47, 93, 51))
+                    : m.Value == "WARN"
+                    ? (dark ? Color.FromArgb(224, 201, 138) : Color.FromArgb(122, 90, 20))
+                    : (dark ? Color.FromArgb(227, 175, 162) : Color.FromArgb(138, 51, 36));
+                Append(m.Value, bold, color, indent);
+                pos = m.Index + m.Length;
+            }
+            if (pos < text.Length)
+                Append(text.Substring(pos), font, palette.TextPrimary, indent);
+            else if (text.Length == 0)
+                Append(string.Empty, font, palette.TextPrimary, indent);
         }
 
         void Append(string text, Font font, Color color, int indent)
@@ -418,11 +460,18 @@ namespace AIO_PC_Doctor {
             if (!_body.IsHandleCreated || _body.Width <= 0) return;
             try
             {
+                // Anti-overflow (owner 2026-12-22): cap the reading
+                // column at 960 logical px and keep a real right
+                // margin (scrollbar included) so text is never
+                // clipped at the right edge at 1366x768 / 1920x1080.
+                int left = Draw.SI(20);
+                int right = Math.Min(_body.Width - Draw.SI(28),
+                    left + Draw.SI(960));
                 var rect = new Rect
                 {
-                    Left = Draw.SI(16),
+                    Left = left,
                     Top = Draw.SI(12),
-                    Right = Math.Max(Draw.SI(17), _body.Width - Draw.SI(16)),
+                    Right = Math.Max(left + Draw.SI(120), right),
                     Bottom = Math.Max(Draw.SI(13), _body.Height - Draw.SI(8))
                 };
                 SendMessage(_body.Handle, 0xB3 /* EM_SETRECT */, IntPtr.Zero, ref rect);

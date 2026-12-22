@@ -239,4 +239,39 @@ If this tool helps you, please consider giving it a ⭐ star on GitHub. Thank yo
 
 New in 1.0.0 wave: Suspicious Ports watchlist, LAN discovery, plain-language glossary, ticket summary, baseline profiles, fleet/CLI/YAML helpers, report history, opt-in update check, official app icons.
 
+
+## Complete Feature Inventory (for agents — do not miss)
+
+Status key: Done = in source, Wiring = helper done UI pending,
+Planned = recorded not built. Locked areas must not be redesigned.
+
+| Area | Feature | Status |
+|---|---|---|
+| Home | Overview dashboard | Done, LOCKED |
+| Home | Playbooks + groups + Quick Actions | Wiring |
+| System | General toggles, System Tweaks, Shell & Fonts | Done |
+| System | Apps installer + official icons | Wiring |
+| System | Recovery, restore points, history | Done |
+| Security | CIS benchmark sort/groups/docs | Done |
+| Security | Execution Control descriptions | Done |
+| Security | YARA, Secure Erase, Suspicious Ports | Done/Wiring |
+| Network | Toolbox, DNS presets/benchmark/backup | Done |
+| Network | Monitor widgets + latency | Done |
+| Network | URL filtering categories + online update | Done |
+| Network | IP blacklist + custom sources | Done |
+| Network | LAN discovery, ports, Wake-on-LAN, inventory, new-device alert | Wiring |
+| Network | LAN user lookup (isolated WMI, authorized) | Done |
+| Network | Wi-Fi, DNS/DoH, IPv6, MTU, loss/jitter, proxy/VPN, firewall audit, cert, time, LAN bandwidth | Wiring |
+| Network | Hosts editor + backup/restore | Done |
+| Maintenance | Cleaner, browser cache/history, unlocker, utilities | Wiring |
+| Reports | Quick Report v3 pie, full report, developer card, history trend | Wiring |
+| Settings | Segmented theme/language EN/VI/zh | Done, LOCKED |
+| Settings | Context menu verbs, error popup copy | Done |
+| Advanced | Ticket summary, baseline profile, fleet, CLI JSON, YAML playbooks, plain-language, new-PC wizard | Wiring |
+| Advanced | Opt-in update check | Wiring |
+
+Agent rule: check this table + docs/FEATURE_CHECK_TREE.md +
+docs/ISSUE_LOG.md + docs/LANGUAGE_AUDIT.md before implementing;
+update this table in the same commit as any feature change.
+
 **Attribution requirement:** anyone who copies, modifies, or redistributes this software (with or without feature changes) must keep the reference to the original author visible: *Based on AIO_PC_Doctor by Peter Nguyen — https://github.com/peternguyenxnk/AIO_PC_Doctor*. See [NOTICE.md](NOTICE.md).

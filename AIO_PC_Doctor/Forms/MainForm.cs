@@ -1889,6 +1889,7 @@ namespace AIO_PC_Doctor {
         {
             AppLog.Trace("MainForm ctor: InitializeComponent start");
             InitializeComponent();
+            try { Icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location); } catch { }
             AppLog.Trace("MainForm ctor: InitializeComponent ok");
             _updateToolTip = new ToolTip(components)
             {

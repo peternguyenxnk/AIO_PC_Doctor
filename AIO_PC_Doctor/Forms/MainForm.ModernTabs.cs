@@ -345,12 +345,13 @@ namespace AIO_PC_Doctor {
             if (page == null) return false;
             TabControl parent = page.Parent as TabControl;
             if (parent == null || !parent.TabPages.Contains(page)) return false;
-            parent.SelectedTab = page;
             if (!ReferenceEquals(parent, tabCollection))
             {
-                TabPage host = parent.Parent as TabPage;
-                if (host != null) return SelectWorkspacePage(host);
+                Control ancestor = parent.Parent;
+                while (ancestor != null && !(ancestor is TabPage)) ancestor = ancestor.Parent;
+                if (ancestor == null || !SelectWorkspacePage((TabPage)ancestor)) return false;
             }
+            parent.SelectedTab = page;
             return parent.SelectedTab == page;
         }
 

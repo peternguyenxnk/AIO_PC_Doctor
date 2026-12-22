@@ -55,14 +55,15 @@ namespace AIO_PC_Doctor {
 
             // Fast file search -> Cleanup & Files host subtabs.
             TabControl cleanupInner = InnerTabsOf(_cleanupFilesHostTab);
-            if (cleanupInner != null) {
-                _fileSearchPanel = new FastFileSearchPanel();
-                _fileSearchPage = SuppCPage("fastFileSearchPage", _fileSearchPanel);
+            _fileSearchPanel = new FastFileSearchPanel();
+            _fileSearchPage = SuppCPage("fastFileSearchPage", _fileSearchPanel);
+            if (cleanupInner != null)
                 cleanupInner.TabPages.Add(_fileSearchPage);
-                RegisterSuppCLinks(_fileSearchPage,
-                    "file search", "fast file search", "find file",
-                    "tìm file", "tim file", "tìm tệp", "文件搜索");
-            } else AppLog.Warn("ui", "SuppC: Cleanup & Files host missing; file search skipped");
+            else
+                tabCollection.TabPages.Add(_fileSearchPage);
+            RegisterSuppCLinks(_fileSearchPage,
+                "file search", "fast file search", "find file",
+                "tìm file", "tim file", "tìm tệp", "文件搜索");
 
             RefreshSuppCLanguage();
         }

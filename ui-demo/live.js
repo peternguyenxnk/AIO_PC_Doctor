@@ -121,7 +121,7 @@ document.addEventListener('click',e=>{
  case 'close':return D.close()
  case 'h0':if(D.open)D.close();M.scrollIntoView({block:'start'});return
  case 'menu':return document.body.classList.toggle('fold')
- case 'theme':return document.body.classList.toggle('dark')
+ case 'theme':return send('theme')
  case 'pause':paused=!paused;return draw()
  case 'refresh':paused=false;send(key);return draw()
  case 'insights': case 'score':return dialog(word("Health score","Điểm sức khỏe","健康评分")+' · '+(h.Score??dash),'<p style="white-space:pre-wrap">'+esc(reasons||(!model.health?word("Collecting data","Đang thu thập dữ liệu","正在收集数据"):word("No deductions","Không có khoản trừ điểm","无扣分")))+'\n'+esc((excluded(h)).join('\n'))+'</p>')
@@ -144,6 +144,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='F8'||(e.ctrlKey&&e.key.toLowerCase()==='k')){e.preventDefault();send(e.key==='F8'?'native':'search')}
 })
 window.chrome.webview.addEventListener('message',({data})=>{
+ if(typeof data.dark==='boolean')document.body.classList.toggle('dark',data.dark)
  const next=data.language==='VN'||data.language==='CN'?data.language:'EN'
  const changed=dashboardLanguage!==next
  if(changed){

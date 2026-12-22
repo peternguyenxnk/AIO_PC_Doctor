@@ -125,6 +125,7 @@ namespace AIO_PC_Doctor
             return JsonConvert.SerializeObject(new {
                 version = typeof(MainForm).Assembly.GetName().Version.ToString(3),
                 author = Constants.AUTHOR,
+                dark = ThemeManager.Current.IsDark,
                 language = OptionsHelper.CurrentOptions.LanguageCode.ToString(),
                 health = s == null ? null : new {
                     s.PhysicalCores, s.LogicalProcessors, s.RamType, s.RamSpeedMhz, s.MachineModel,
@@ -147,6 +148,9 @@ namespace AIO_PC_Doctor
         {
             switch (key)
             {
+                case "theme":
+                    if (_topThemeBtn != null) _topThemeBtn.SelectedIndex = ThemeManager.Current.IsDark ? 0 : 1;
+                    return;
                 case "refresh": _overviewPanel.DoctorRefresh(); return;
                 case "native": doctorNative = true; SyncDoctor(); return;
                 case "search": ShowCommandPalette(); return;
@@ -165,13 +169,19 @@ namespace AIO_PC_Doctor
                     return;
                 case "h1": SelectWorkspacePage(playbooksTab); return;
                 case "h2": SelectWorkspacePage(universalTab); return;
-                case "h3": SelectWorkspacePage(_appsHostTab); return;
+                case "h3":
+                    foreach (var page in new[] { _appsHostTab, appsTab, portableAppsTab, modernAppsTab, softwareLicenseTab })
+                        if (SelectWorkspacePage(page)) break;
+                    return;
                 case "h4": case "41": ShowRestoreUndoSubTab(); return;
                 case "h5": case "44": SelectWorkspacePage(cisBenchmarkTab); return;
                 case "h6": case "53": case "55": SelectWorkspacePage(yaraScannerTab); return;
                 case "h7": SelectWorkspacePage(pingerTab); return;
                 case "h8": SelectWorkspacePage(indiciumTab); return;
-                case "h9": SelectWorkspacePage(_cleanupFilesHostTab); return;
+                case "h9":
+                    foreach (var page in new[] { _cleanupFilesHostTab, cleanerTab, fileHandlesTab, utilitiesTab, _fileSearchPage })
+                        if (SelectWorkspacePage(page)) break;
+                    return;
                 case "h10": case "131": ShowReportsDispatchSubTab(); return;
                 case "h11": SelectWorkspacePage(optionsTab); return;
                 case "43":

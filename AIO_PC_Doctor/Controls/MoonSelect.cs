@@ -52,7 +52,7 @@ namespace AIO_PC_Doctor {
             if (m.Msg == WM_PAINT && DropDownStyle != ComboBoxStyle.Simple)
             {
                 Palette p = ThemeManager.Current;
-                Color surface = Parent != null ? Parent.BackColor : p.WindowBg;
+                Color surface = Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p) : p.WindowBg;
 
                 using (var g = Graphics.FromHwnd(Handle))
                 {

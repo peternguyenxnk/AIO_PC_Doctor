@@ -176,7 +176,9 @@ namespace AIO_PC_Doctor.CoreTests {
                 using (shell)
                 using (registry)
                 {
-                    foreach (var name in new[] { "registryFixerTab", "optionsTab", "appsTab" })
+                    foreach (var name in new[] { "overviewTab", "playbooksTab", "universalTab", "registryFixerTab",
+                        "appsTab", "restoreUndoTab", "cisBenchmarkTab", "yaraScannerTab", "pingerTab",
+                        "indiciumTab", "cleanerTab", "applicationConfigTab", "optionsTab" })
                     foreach (var initial in new[] { ThemeMode.Dark, ThemeMode.Light })
                     using (var host = new Win.Form { ShowInTaskbar = false, Opacity = 0, Size = new Size(920, 560) })
                     using (var outer = new MoonTabs { Dock = Win.DockStyle.Fill })

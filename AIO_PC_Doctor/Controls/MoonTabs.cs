@@ -434,7 +434,7 @@ namespace AIO_PC_Doctor {
 
         Color IThemeContainer.ChildSurface
         {
-            get { return Parent != null ? Parent.BackColor : ThemeManager.Current.WindowBg; }
+            get { return Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, ThemeManager.Current) : ThemeManager.Current.WindowBg; }
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -443,7 +443,7 @@ namespace AIO_PC_Doctor {
 
             Palette p = ThemeManager.Current;
             Graphics g = e.Graphics;
-            g.Clear(Parent != null ? Parent.BackColor : p.WindowBg);
+            g.Clear(Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p) : p.WindowBg);
 
             if (HideHeaders || TabCount == 0) return;
 

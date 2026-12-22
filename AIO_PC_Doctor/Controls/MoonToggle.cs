@@ -137,7 +137,7 @@ namespace AIO_PC_Doctor {
         {
             Palette p = ThemeManager.Current;
             Graphics g = pevent.Graphics;
-            Color surface = Parent != null ? Parent.BackColor : p.WindowBg;
+            Color surface = Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p) : p.WindowBg;
             g.Clear(surface);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 

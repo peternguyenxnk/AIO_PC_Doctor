@@ -4868,7 +4868,7 @@ namespace AIO_PC_Doctor {
             SidebarNav.NavHub maintHub = addHub("maint", "MAINTENANCE & REPORTS", "BẢO TRÌ, TIỆN ÍCH & BÁO CÁO", "Maintenance & Tools", "Dọn dẹp & Tiện ích",
                 "Cleanup & Files (Cleaner, File Unlocker, File Recovery, Fast Search) & Utilities (PDF, Capture, Compress, ISO, Hex).",
                 "Dọn dẹp & Tệp (Dọn rác, Mở khóa tệp, Khôi phục file, Tìm nhanh) & Tiện ích (PDF, Chụp ảnh, Nén, ISO, Hex).",
-                SidebarNav.Glyph.Toolbox, false, new[] { _cleanupFilesHostTab, cleanerTab, fileHandlesTab, utilitiesTab });
+                SidebarNav.Glyph.Toolbox, false, new[] { _cleanupFilesHostTab, cleanerTab, fileHandlesTab, utilitiesTab, _fileSearchPage });
             addHub("reports", "MAINTENANCE & REPORTS", "BẢO TRÌ, TIỆN ÍCH & BÁO CÁO", "Reports & Audit", "Báo cáo & Kiểm toán",
                 "Alerts & Audit chain, Health Reports, CMDB Export & Cloud Readiness configuration.",
                 "Trung tâm cảnh báo, chuỗi kiểm toán ISO, xuất CMDB & cấu hình sẵn sàng Cloud.",

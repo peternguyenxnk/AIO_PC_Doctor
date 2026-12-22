@@ -230,3 +230,9 @@ licenses: [YARA notice](LICENSES/YARA-COPYING.txt) ·
 ---
 
 > Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.
+
+---
+
+**Developed by Peter Nguyen** — [github.com/peternguyenxnk/AIO_PC_Doctor](https://github.com/peternguyenxnk/AIO_PC_Doctor)
+
+If this tool helps you, please consider giving it a ⭐ star on GitHub. Thank you! ^^

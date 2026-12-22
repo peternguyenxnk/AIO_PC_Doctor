@@ -176,6 +176,25 @@ namespace AIO_PC_Doctor.CoreTests {
                 using (shell)
                 using (registry)
                 {
+                    var native = (Win.TabControl)owner.Controls.Find("tabCollection", true)[0];
+                    owner.InitFileSearch();
+                    var search = native.TabPages["fastFileSearchPage"];
+                    True(search != null && search.Controls[0] is FastFileSearchPanel, "standalone File Search");
+                    True(owner.SelectWorkspacePage(search), "File Search selection");
+                    owner.DoctorAction("h3");
+                    Equal("appsTab", native.SelectedTab.Name, "Dashboard Apps fallback");
+                    owner.DoctorAction("h9");
+                    Equal("cleanerTab", native.SelectedTab.Name, "Dashboard Maintenance fallback");
+                    using (var container = new Win.Panel())
+                    using (var nested = new MoonTabs())
+                    {
+                        search.Controls.Add(container);
+                        container.Controls.Add(nested);
+                        var target = new Win.TabPage("Audit");
+                        nested.TabPages.Add(target);
+                        True(owner.SelectWorkspacePage(target), "nested route through panel");
+                        True(native.SelectedTab == search && nested.SelectedTab == target, "visible ancestor path");
+                    }
                     foreach (var name in new[] { "overviewTab", "playbooksTab", "universalTab", "registryFixerTab",
                         "appsTab", "restoreUndoTab", "cisBenchmarkTab", "yaraScannerTab", "pingerTab",
                         "indiciumTab", "cleanerTab", "applicationConfigTab", "optionsTab" })

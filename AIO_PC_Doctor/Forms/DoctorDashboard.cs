@@ -144,7 +144,7 @@ namespace AIO_PC_Doctor
             });
         }
 
-        void DoctorAction(string key)
+        internal void DoctorAction(string key)
         {
             switch (key)
             {

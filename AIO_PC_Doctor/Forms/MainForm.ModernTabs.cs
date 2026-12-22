@@ -340,7 +340,7 @@ namespace AIO_PC_Doctor {
         // Select a workspace page whether it is top-level or nested
         // inside a combined host (issues 8-10). Returns false only
         // when the page is not hosted anywhere.
-        bool SelectWorkspacePage(TabPage page)
+        internal bool SelectWorkspacePage(TabPage page)
         {
             if (page == null) return false;
             TabControl parent = page.Parent as TabControl;

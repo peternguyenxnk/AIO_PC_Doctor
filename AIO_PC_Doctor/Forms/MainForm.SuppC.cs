@@ -53,6 +53,14 @@ namespace AIO_PC_Doctor {
                 CommandPaletteForm.RegisterDeepLink("wifi about", () => { SelectWorkspacePage(_wifiAnalyzerPage); _wifiAnalyzerPanel.SelectSubTab("about"); });
             } else AppLog.Warn("ui", "SuppC: Network host missing; Wi-Fi analyzer skipped");
 
+            InitFileSearch();
+
+            RefreshSuppCLanguage();
+        }
+
+
+        internal void InitFileSearch()
+        {
             // Fast file search -> Cleanup & Files host subtabs.
             TabControl cleanupInner = InnerTabsOf(_cleanupFilesHostTab);
             _fileSearchPanel = new FastFileSearchPanel();
@@ -64,10 +72,7 @@ namespace AIO_PC_Doctor {
             RegisterSuppCLinks(_fileSearchPage,
                 "file search", "fast file search", "find file",
                 "tìm file", "tim file", "tìm tệp", "文件搜索");
-
-            RefreshSuppCLanguage();
         }
-
 
         // Explicit Ctrl+K entries: deep links alone only reroute an
         // existing entry, they do not make these pages findable.

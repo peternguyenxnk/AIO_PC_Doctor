@@ -114,11 +114,31 @@ namespace AIO_PC_Doctor {
             top.Controls.Add(update);
             foreach (Category c in _cats)
             {
-                c.Box = new CheckBox { AutoSize = true,
+                // Modern card toggle: large button-style checkbox,
+                // red when blocking, clear state in text.
+                c.Box = new CheckBox { AutoSize = false,
+                    Appearance = Appearance.Button,
+                    TextAlign = System.Drawing.ContentAlignment.MiddleCenter,
+                    Width = Draw.SI(220), Height = Draw.SI(64),
+                    Font = Typography.Get(11f, Typography.Weight.Display),
                     Text = L(c.En, c.Vi),
-                    Margin = new Padding(Draw.SI(12), 0, 0, 0) };
+                    Margin = new Padding(Draw.SI(8)) };
+                Category cat = c;
+                c.Box.CheckedChanged += (s3, e3) => {
+                    cat.Box.Text = L(cat.En, cat.Vi) + (cat.Box.Checked
+                        ? L("\nBLOCKING", "\nĐANG CHẶN")
+                        : L("\nNot blocking", "\nKhông chặn"));
+                    cat.Box.BackColor = cat.Box.Checked
+                        ? System.Drawing.Color.FromArgb(138, 51, 36)
+                        : System.Drawing.Color.Transparent;
+                    cat.Box.ForeColor = cat.Box.Checked
+                        ? System.Drawing.Color.White
+                        : System.Drawing.Color.Empty;
+                };
                 c.Count = new Label { AutoSize = true,
-                    Text = CachedCount(c).ToString("N0") };
+                    Font = Typography.Get(12f, Typography.Weight.Display),
+                    Text = CachedCount(c).ToString("N0"),
+                    Margin = new Padding(0, Draw.SI(24), Draw.SI(12), 0) };
                 top.Controls.Add(c.Box);
                 top.Controls.Add(c.Count);
             }

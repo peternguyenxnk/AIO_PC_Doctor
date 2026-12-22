@@ -1931,6 +1931,8 @@ namespace AIO_PC_Doctor {
             SafeInit("InitAlertsAuditTab", InitAlertsAuditTab);
             SafeInit("InitSoftwareLicenseTab", InitSoftwareLicenseTab);
             SafeInit("InitPlaybooksTab", InitPlaybooksTab);
+            SafeInit("InitContextMenuToggles", InitContextMenuToggles);
+            SafeInit("HandleContextMenuVerb", HandleContextMenuVerb);
             SafeInit("InitCloudTab", InitCloudTab);
             SafeInit("InitUtilitiesTab", InitUtilitiesTab);
             SafeInit("InitPortableAppsTab", InitPortableAppsTab);
@@ -8483,6 +8485,62 @@ namespace AIO_PC_Doctor {
         {
             _softwareLicensePanel = new SoftwareLicensePanel();
             softwareLicenseTab = AddPanelTab("softwareLicenseTab", _softwareLicensePanel);
+        }
+
+
+        // Explorer right-click extensions (owner 2026-12-22): toggles
+        // docked under Shell & Fonts; per-user verbs, default off.
+        void InitContextMenuToggles()
+        {
+            if (integratorTab == null) return;
+            FlowLayoutPanel bar = new FlowLayoutPanel {
+                Dock = DockStyle.Bottom, AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = true, Padding = new Padding(Draw.SI(14), Draw.SI(8), Draw.SI(14), Draw.SI(8))
+            };
+            Label title = new Label {
+                AutoSize = true,
+                Text = I18n.Pick("AIO right-click menu:", "Menu chuột phải AIO:")
+            };
+            bar.Controls.Add(title);
+            foreach (ContextMenuHelper.Verb verb in ContextMenuHelper.Verbs)
+            {
+                ContextMenuHelper.Verb v = verb;
+                CheckBox cb = new CheckBox {
+                    AutoSize = true, Text = I18n.Pick(v.En, v.Vi),
+                    Checked = ContextMenuHelper.IsRegistered(v),
+                    Margin = new Padding(Draw.SI(10), 0, 0, 0)
+                };
+                cb.CheckedChanged += (sender, e) => {
+                    if (cb.Checked) ContextMenuHelper.Register(v);
+                    else ContextMenuHelper.Unregister(v);
+                };
+                bar.Controls.Add(cb);
+            }
+            integratorTab.Controls.Add(bar);
+            bar.BringToFront();
+        }
+
+
+        void HandleContextMenuVerb()
+        {
+            string verb = Program.PendingVerb;
+            string path = Program.PendingPath;
+            if (string.IsNullOrEmpty(verb)) return;
+            if (verb == "--copypath" && !string.IsNullOrEmpty(path))
+            {
+                Clipboard.SetText(path);
+                return;
+            }
+            TabPage page = null;
+            if (verb == "--scan") page = yaraScannerTab;
+            else if (verb == "--erase") page = secureEraseTab;
+            else if (verb == "--unlock") page = fileHandlesTab;
+            if (page != null && tabCollection.TabPages.Contains(page))
+                tabCollection.SelectedTab = page;
+            if (!string.IsNullOrEmpty(path))
+                MessageBox.Show(path, "AIO_PC_Doctor",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         void InitPlaybooksTab()

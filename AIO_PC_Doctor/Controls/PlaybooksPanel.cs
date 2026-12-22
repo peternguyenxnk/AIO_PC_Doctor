@@ -28,6 +28,7 @@ namespace AIO_PC_Doctor {
         internal event Func<string, bool> NavigateRequested; // returns true only when the target tab actually opened
 
         readonly ToolTip _toolTip = new ToolTip();
+            _toolTip.Popup += OnToolTipPopup;
         Label _status;
         bool _busy;
 
@@ -156,7 +157,19 @@ namespace AIO_PC_Doctor {
 
         void Hover(Control control, string english, string vietnamese)
         {
+            // Resolve language at display time, never frozen at
+            // construction: switching EN/VI/zh after the panel is
+            // built must retranslate tooltips too (2026-12-22).
+            control.Tag = new[] { english, vietnamese };
             _toolTip.SetToolTip(control, L(english, vietnamese));
+        }
+
+        void OnToolTipPopup(object sender, PopupEventArgs e)
+        {
+            string[] pair = e.AssociatedControl != null
+                ? e.AssociatedControl.Tag as string[] : null;
+            if (pair != null && pair.Length == 2)
+                _toolTip.SetToolTip(e.AssociatedControl, L(pair[0], pair[1]));
         }
 
         void SetStatus(string text)

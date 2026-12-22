@@ -274,10 +274,13 @@ namespace AIO_PC_Doctor {
             _restoreItemBtn = MakeButton(L("Restore Item", "Khôi phục mục"), 115, () => RestoreSelectedItem());
             _restoreDefaultsBtn = MakeButton(L("Restore All", "Khôi phục tất cả"), 115, () => RestoreAllDefaults());
 
+            var cisDocsBtn = MakeButton(L("CIS official docs", "Tài liệu CIS chính thức"), 160,
+                () => System.Diagnostics.Process.Start(
+                    "https://www.cisecurity.org/benchmark/microsoft_windows_desktop"));
             btnBar.Controls.AddRange(new Control[]
             {
                 _rescanBtn, _selectSafeBtn, _restorePointBtn, _applySelectedBtn,
-                _applyItemBtn, _restoreItemBtn, _restoreDefaultsBtn
+                _applyItemBtn, _restoreItemBtn, _restoreDefaultsBtn, cisDocsBtn
             });
             hdrGrid.Controls.Add(btnBar, 0, 4);
             root.Controls.Add(_headerCard, 0, 0);
@@ -573,8 +576,20 @@ namespace AIO_PC_Doctor {
             {
                 _table.BeginUpdate();
                 _table.Items.Clear();
+                _table.Groups.Clear();
+                _table.ShowGroups = true;
                 int shown = 0;
-                foreach (var c in _controls)
+                // Display order only (owner 2026-12-22): important +
+                // easy first - FAIL before PASS, Level 1 before
+                // Level 2, Low risk (easy/safe) before Medium/High,
+                // then category, then CIS ID. Grouped by category.
+                var ordered = _controls
+                    .OrderBy(c => c.IsNotApplicable ? 2 : (c.IsCompliant ? 1 : 0))
+                    .ThenBy(c => c.Level == "L1" ? 0 : (c.Level == "L2" ? 1 : 2))
+                    .ThenBy(c => c.RiskLevel == "Low" ? 0 : (c.RiskLevel == "Medium" ? 1 : 2))
+                    .ThenBy(c => CisBenchmarkHelper.CategoryText(c, Vn))
+                    .ThenBy(c => c.CisId);
+                foreach (var c in ordered)
                 {
                     if (!MatchesFilters(c)) continue;
                     shown++;
@@ -599,6 +614,14 @@ namespace AIO_PC_Doctor {
                         "\n" + detail.Meaning(Vn) +
                         "\n" + L("What may break: ", "Có thể hỏng gì: ") + detail.BreakRisk(Vn) +
                         "\n" + CisBenchmarkHelper.ProfileApplicabilityText(c, _profile, Vn);
+                    string cat = CisBenchmarkHelper.CategoryText(c, Vn);
+                    ListViewGroup grp = _table.Groups[cat];
+                    if (grp == null)
+                    {
+                        grp = new ListViewGroup(cat, cat);
+                        _table.Groups.Add(grp);
+                    }
+                    item.Group = grp;
                     _table.Items.Add(item);
                     if (selectedId != null && c.CisId == selectedId) item.Selected = true;
                 }

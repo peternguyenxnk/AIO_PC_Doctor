@@ -494,6 +494,12 @@ namespace AIO_PC_Doctor {
         {
             return new FlowLayoutPanel
             {
+                // AutoSize so a wrapped toolbar reports its true
+                // multi-row height to the AutoSize table row;
+                // Dock=Fill alone measured as one row and the next
+                // control covered row 2 (Playbooks, 2026-12-22).
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 Dock = DockStyle.Fill,
                 FlowDirection = FlowDirection.LeftToRight,
                 WrapContents = true,

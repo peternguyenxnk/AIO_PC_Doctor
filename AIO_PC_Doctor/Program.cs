@@ -69,6 +69,10 @@ namespace AIO_PC_Doctor {
         // Enables the corresponding Windows tab for Windows Server machines,
         // as well as the Advanced tweaks tab
         internal static bool UNSAFE_MODE = false;
+        // Explorer context-menu verb (owner 2026-12-22): set from
+        // --scan/--hash/--unlock/--erase/--copypath "<path>".
+        internal static string PendingVerb;
+        internal static string PendingPath;
 
         const string _jsonAssembly = @"AIO_PC_Doctor.Newtonsoft.Json.dll";
 
@@ -128,6 +132,14 @@ namespace AIO_PC_Doctor {
         static void Main(string[] switches)
         {
             Trace("Main entered, args=" + switches.Length);
+            for (int i = 0; i < switches.Length; i++)
+            {
+                if (switches[i].StartsWith("--"))
+                {
+                    PendingVerb = switches[i];
+                    if (i + 1 < switches.Length) PendingPath = switches[i + 1];
+                }
+            }
             try { MainInner(switches); }
             catch (Exception ex) { Fatal("Program.Main", ex, 13); }
         }

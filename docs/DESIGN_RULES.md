@@ -1,5 +1,7 @@
 # Design rules · AIO_PC_Doctor
 
+> Read `docs/ISSUE_LOG.md` first: every past defect, root cause, and the rule preventing recurrence.
+
 Owner decision 2026-12-22: the Dashboard **Overview is the reference standard and is locked** — do not redesign it; improve only with certainty and evidence. Every other panel must match Overview's spacing discipline instead of cramming controls until text is lost.
 
 ## Non-negotiable rules
@@ -61,6 +63,10 @@ Deliverables when built: complete HTML+CSS+light JS (no heavy libraries; state c
 ## Locked: About pages, all groups (owner Done 2026-12-22)
 
 Final sample `ui-demo/about-final.html` is the presentation template for every group's About page: search row, section cards, 960px anti-overflow column, headings in text color (never link blue), muted PASS/WARN/CRIT badges, "How to read them" callout, shortcut grid, Warm Paper / Forest Slate Dark, EN (default) / VI / zh-Hans. Native renderer `Controls/AboutPanel.cs` mirrors it within RichTextBox limits (heading color, 960px column, paragraph spacing, bold lead-ins, badge tokens). Locked hard: no redesign or drive-by changes; content figures/thresholds unchanged.
+
+## Wrapped toolbars reserve their full height (owner 2026-12-22)
+
+A wrapping toolbar must report its true multi-row height to layout (`PanelUi.Toolbar` is AutoSize/GrowAndShrink inside an AutoSize table row). Fixed-height rows for wrapping content are forbidden: the next control covers row 2. Verify every toolbar at narrow width with the longest language (VI/zh labels) — if it wraps, all rows stay fully visible, nothing covered, nothing clipped.
 
 ---
 

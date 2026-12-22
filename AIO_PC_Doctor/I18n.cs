@@ -209,6 +209,16 @@ namespace AIO_PC_Doctor {
         // English source -> { Vietnamese, Simplified Chinese }
         static readonly Dictionary<string, string[]> Table =
             new Dictionary<string, string[]>(StringComparer.Ordinal) {
+            // Shell & Fonts tab labels + common tabs (owner 2026-12-22):
+            // designer TabPage text must follow EN/VI/zh-Hans.
+            { "Info", new string[] { "Thông tin", "信息" } },
+            { "Add/Modify", new string[] { "Thêm/Sửa", "添加/修改" } },
+            { "Remove", new string[] { "Xóa mục", "移除" } },
+            { "Ready Menus", new string[] { "Menu có sẵn", "现成菜单" } },
+            { "Run Dialog", new string[] { "Hộp thoại Run", "运行对话框" } },
+            { "System Variables", new string[] { "Biến hệ thống", "系统变量" } },
+            { "Fonts", new string[] { "Phông chữ", "字体" } },
+            { "Main", new string[] { "Chính", "主页" } },
             // Language/DPI audit (1.0.2): strings that fell back to
             // English in Simplified Chinese (and VN for Cancelled.).
             { "Read-only checks first. Fixes ask for confirmation; clearing the queue discards waiting jobs.", new string[] { "Kiểm tra chỉ đọc trước. Sửa chữa sẽ hỏi xác nhận; xóa hàng đợi sẽ bỏ các lệnh in đang chờ.", "先进行只读检查。修复会要求确认；清除队列会丢弃等待中的作业。" } },

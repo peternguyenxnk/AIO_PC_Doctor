@@ -1,0 +1,50 @@
+# Issue Log — lessons learned, do not repeat
+
+> Positioning: every defect found in review/CI/owner testing, its root cause, and the rule that prevents recurrence. Read before touching UI, i18n, packaging, or CI.
+> Status: pilot, Windows verification pending. Owner: Peter. Updated 2026-12-22.
+
+## Rules distilled (checklist before every change)
+
+1. **Three languages or it is not done.** Every new label needs EN (default) + VI + zh-Hans at the same time. EN/VI-only fields silently fall back to English in Chinese mode (sidebar hubs, hero subtabs, Ctrl+K). Search for `IsVietnameseUi()` / `vn ?` ternaries when adding UI text.
+2. **Row height derives from the current font, at runtime.** Designer `ItemHeight` is never final; theming/DPI font growth must re-measure (`MoonList.RefreshItemHeights`, `NormalizeListBoxItemHeights`). Owner-drawn lists only re-measure when items are added.
+3. **No cramming.** Controls/text wrap, scroll, or paginate; never overlap, clip, or ellipsize silently. Counts shown once. Toolbars use measured buttons with one consistent style.
+4. **Custom paint respects text rectangles.** Dividers/decorations are positioned from measured text bounds, never fixed offsets that can strike through text.
+5. **About pages follow the locked template.** Headings in text color (never link blue), 960px reading column, paragraph spacing, muted PASS/WARN/CRIT. Content strings: real `\n\n` paragraph breaks; renderer normalizes double-escaped `\\n`.
+6. **Locked areas stay locked.** `<feature path>: Done` = no redesign/refactor/drive-by. `<feature path>: please fix ...` = scoped fix only, prove other areas unchanged. Locked: Overview, About Overview 1.1.5, segmented theme/language header, About all groups.
+7. **Verify identifiers against source before sending code.** Enum members, references, paths, button names — checked in the actual files, never from memory (`Typography.Weight.Bold` did not exist; `Display` does).
+8. **Packaging/CI must mirror reality.** If a dependency is not bundled, no pin guard, license entry, or ZIP-smoke expectation may reference it. Adding one means package + license + staging + smoke entries in the same change (PDFsharp lesson).
+9. **Assembly references are explicit.** Using a type means its assembly is referenced (`ZipFile` needs `System.IO.Compression.FileSystem`, not just `System.IO.Compression`).
+10. **Git order: commit first, rebase only on a clean tree.** `git pull --rebase` with unstaged changes fails. Push commands always start with `cd` to the project and explicit `git add` paths — never partial sets that split a feature across commits (MainForm without its new control breaks CI).
+11. **Source edited ≠ app updated.** The Windows exe only changes after push → CI green → download new artifact → run it. Always check the build stamp in screenshots before debugging "no change".
+12. **Discoverability is a feature.** A working feature buried as a subtab pill is effectively missing (General toggle catalog). Primary feature groups get left-sidebar entries.
+13. **Honest status, always.** No feature is "working" without Pass + evidence (screenshot/log) at a recorded Windows scaling %. Pilot warnings stay until owner verification.
+14. **Wrapped toolbars reserve full height.** AutoSize toolbar in AutoSize row; fixed-height wrapping rows forbidden — next control covers row 2. Verify narrow width + longest language.
+15. **Tooltips resolve language at display time.** Never freeze tooltip text at construction; language switch must retranslate hover text too.
+16. **README moves with features.** Every feature add/remove/change updates README in the same commit; every generated `.md` follows `docs/DOCUMENTATION_STANDARD.md`.
+
+## Issue history
+
+| Date | Issue | Root cause | Fix / rule |
+|---|---|---|---|
+| 2026-12-22 | List rows overlap (Shell & Fonts, Hosts) | Designer ItemHeight 21 < font height; owner-drawn lists never re-measured after theming | Rule 2 |
+| 2026-12-22 | Hero divider strikes through description | Fixed paint offset inside text rect | Rule 4 |
+| 2026-12-22 | General toggle group invisible | Buried subtab pill under System Tweaks | Own sidebar hub; Rule 12 |
+| 2026-12-22 | CI: `Typography.Weight.Bold` missing | Enum is Regular/Semibold/Display; code sent unverified | Rule 7 |
+| 2026-12-22 | CI: `ZipFile` not found in CoreTests | Missing `System.IO.Compression.FileSystem` reference | Rule 9 |
+| 2026-12-22 | Packaging fails on PDFsharp pin guard | Guard assumed package exists; StrictMode on absent property | Rule 8 |
+| 2026-12-22 | ZIP smoke demands PDFsharp DLLs/license | Smoke list stale vs staged contents | Rule 8 |
+| 2026-12-22 | `git pull --rebase` fails, unstaged changes | Wrong command order | Rule 10 |
+| 2026-12-22 | Playbooks toolbar crammed, mixed styles, clipped | 11 buttons, no measured wrap | Rule 3 (restyle open) |
+| 2026-12-22 | Fonts count shown twice | Duplicate count labels | Rule 3 (open) |
+| 2026-12-22 | About headings link-blue, text clipped right | Accent color + full-width column | Locked template; Rule 5 |
+| 2026-12-22 | Literal `\n\n` visible in About text | Double-escaped newlines in content | Renderer normalization; Rule 5 |
+| 2026-12-22 | Bright light theme too glaring | Pure-white surfaces | Warm Paper soft-light tokens |
+| 2026-12-22 | Chinese UI, English main menu | Sidebar/hero labels EN/VI-only | Rule 1 |
+| 2026-12-22 | "No change" after fix | Old exe still running; push/CI/download skipped | Rule 11 |
+| 2026-12-22 | Playbooks toolbar row 2 covered by list | FlowLayoutPanel Dock=Fill measured one row | AutoSize toolbar; Rule 14 |
+| 2026-12-22 | VI UI, English hover tooltip | Tooltip frozen at construction language | Resolve at Popup; Rule 15 |
+| 2026-12-22 | Partial push risk | Overlapping push commands, unconfirmed runs | Superset idempotent command; Rule 10 |
+
+---
+
+> Documentation standard: see `docs/DOCUMENTATION_STANDARD.md`. Positioning, honest status, highlights, and architecture notes are required in every generated Markdown file.

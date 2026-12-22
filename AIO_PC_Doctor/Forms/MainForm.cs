@@ -4712,7 +4712,7 @@ namespace AIO_PC_Doctor {
             {
                 page.TextChanged += (s, e) => UpdatePageTitle();
             }
-            tabCollection.SelectedIndexChanged += (s, e) => { UpdatePageTitle(); TabPage opened = tabCollection.SelectedTab; if (opened != null) AppLog.Info("panel", "open " + opened.Name); if (opened == overviewTab && _overviewPanel != null) _overviewPanel.EnsureReady(); if (opened == optionsTab) EnsureOptionsReady(); };
+            tabCollection.SelectedIndexChanged += (s, e) => { UpdatePageTitle(); TabPage opened = tabCollection.SelectedTab; if (opened != null) AppLog.Info("panel", "open " + opened.Name + " handles=" + System.Diagnostics.Process.GetCurrentProcess().HandleCount); if (opened == overviewTab && _overviewPanel != null) _overviewPanel.EnsureReady(); if (opened == optionsTab) EnsureOptionsReady(); };
 
             ThemeManager.SetRole(lblPageTitle, TextRole.Title);
             Typography.Pin(lblPageTitle, Typography.TitlePt, Typography.Weight.Display);

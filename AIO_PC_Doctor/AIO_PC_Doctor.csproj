@@ -115,6 +115,7 @@
     <Compile Include="RegistryFixes.cs" />
     <Compile Include="MoreFeatures.cs" />
     <Compile Include="AppHoverInfo.cs" />
+    <Compile Include="Controls\DiskPiePanel.cs" />
     <Compile Include="LanDiscovery.cs" />
     <Compile Include="TicketSummary.cs" />
     <Compile Include="ReportHistory.cs" />

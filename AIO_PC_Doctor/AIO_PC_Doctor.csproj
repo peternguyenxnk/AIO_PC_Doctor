@@ -778,7 +778,10 @@
     <EmbeddedResource Include="..\ui-demo\live.js"><LogicalName>Doctor.live.js</LogicalName></EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <Import Project="..\packages\Microsoft.Web.WebView2.1.0.2903.40\build\Microsoft.Web.WebView2.targets" />
+  <Import Project="..\packages\Microsoft.Web.WebView2.1.0.2903.40\build\Microsoft.Web.WebView2.targets" Condition="Exists('..\packages\Microsoft.Web.WebView2.1.0.2903.40\build\Microsoft.Web.WebView2.targets')" />
+  <Target Name="EnsureDoctorWebView2Targets" BeforeTargets="PrepareForBuild" Condition="!Exists('..\packages\Microsoft.Web.WebView2.1.0.2903.40\build\Microsoft.Web.WebView2.targets')">
+    <Error Text="WebView2 build targets are missing. Restore NuGet packages before building." />
+  </Target>
   <PropertyGroup>
     <PreBuildEvent>
     </PreBuildEvent>

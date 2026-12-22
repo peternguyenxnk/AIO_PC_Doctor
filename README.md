@@ -269,6 +269,7 @@ Planned = recorded not built. Locked areas must not be redesigned.
 | Settings | Context menu verbs, error popup copy | Done |
 | Advanced | Ticket summary, baseline profile, fleet, CLI JSON, YAML playbooks, plain-language, new-PC wizard | Wiring |
 | Advanced | Opt-in update check | Wiring |
+| Security | USB storage + install controls | Wiring |
 
 Agent rule: check this table + docs/FEATURE_CHECK_TREE.md +
 docs/ISSUE_LOG.md + docs/LANGUAGE_AUDIT.md before implementing;

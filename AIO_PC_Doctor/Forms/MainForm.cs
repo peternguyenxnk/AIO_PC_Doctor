@@ -8689,6 +8689,8 @@ namespace AIO_PC_Doctor {
                 if (ipb != null) ipb.RefreshLanguage();
                 ExecutionControlPanel exe = c as ExecutionControlPanel;
                 if (exe != null) exe.RefreshLanguage();
+                PlaybooksPanel pb = c as PlaybooksPanel;
+                if (pb != null) pb.RefreshLanguage();
                 if (c.HasChildren) RefreshAboutLanguages(c);
             }
         }

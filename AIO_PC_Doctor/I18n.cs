@@ -241,6 +241,11 @@ namespace AIO_PC_Doctor {
             { "Disable SMBv1 Protocol", new string[] { "Tắt giao thức SMBv1", "禁用 SMBv1 协议" } },
             { "Disable SMBv2 Protocol", new string[] { "Tắt giao thức SMBv2", "禁用 SMBv2 协议" } },
             { "Disable Defender Telemetry", new string[] { "Tắt telemetry Defender", "禁用 Defender 遥测" } },
+            { "No restrictions detected", new string[] { "Không phát hiện hạn chế", "未检测到限制" } },
+            { "Top talker", new string[] { "Dùng mạng nhiều nhất", "流量最大" } },
+            { "Developer", new string[] { "Nhà phát triển", "开发者" } },
+            { "Check for updates", new string[] { "Kiểm tra cập nhật", "检查更新" } },
+            { "Report history", new string[] { "Lịch sử báo cáo", "报告历史" } },
             { "Fonts", new string[] { "Phông chữ", "字体" } },
             { "Main", new string[] { "Chính", "主页" } },
             // Language/DPI audit (1.0.2): strings that fell back to

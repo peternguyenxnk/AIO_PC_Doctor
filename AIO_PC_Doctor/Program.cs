@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Globalization;
@@ -152,8 +152,11 @@ namespace AIO_PC_Doctor {
             // without this, WebClient/HttpClient may negotiate weak ciphers.
             try
             {
-                ServicePointManager.SecurityProtocol =
-                    SecurityProtocolType.Tls12 | SecurityProtocolType.Tls13;
+                // Set Tls12 first so it stays enforced even where
+                // Tls13 is unsupported and the second assignment throws.
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls13; }
+                catch (Exception exTls13) { Logger.LogError("TLS13 optional", exTls13.Message, exTls13.StackTrace); }
             }
             catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
 

@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -8237,6 +8237,11 @@ namespace AIO_PC_Doctor {
                 FluentMessageBox.Show(msg, Constants.APP_NAME, MessageBoxButtons.OK,
                     errors == 0 ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
                 LoadInstalledSoftware();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("MainForm.btnRestoreUwp_Click", ex.Message, ex.StackTrace);
+                FluentMessageBox.Show(ex.Message, Constants.APP_NAME, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally { btnRestoreUwp.Enabled = true; }
         }

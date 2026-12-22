@@ -726,8 +726,8 @@ namespace AIO_PC_Doctor {
                     : "Signal over time (red marker = weak or disconnected)";
                 using (var titleBrush = new SolidBrush(p.TextPrimary))
                 using (var mutedBrush = new SolidBrush(p.TextSecondary))
-                using (var gridPen = new Pen(p.Stroke, 1f))
                 var font = Typography.Get(8.5f, Typography.Weight.Regular); // cached, do not dispose
+                using (var gridPen = new Pen(p.Stroke, 1f))
                 {
                     g.DrawString(title, font, titleBrush, padL, Draw.SI(4));
                     g.DrawRectangle(gridPen, plot);
@@ -799,8 +799,8 @@ namespace AIO_PC_Doctor {
                     : " — estimated interference score per channel (green = recommended)");
                 using (var textBrush = new SolidBrush(p.TextPrimary))
                 using (var mutedBrush = new SolidBrush(p.TextSecondary))
-                using (var gridPen = new Pen(p.Stroke, 1f))
                 var font = Typography.Get(8.5f, Typography.Weight.Regular); // cached, do not dispose
+                using (var gridPen = new Pen(p.Stroke, 1f))
                 {
                     g.DrawString(title, font, textBrush, padL, Draw.SI(4));
                     g.DrawLine(gridPen, plot.Left, plot.Bottom, plot.Right, plot.Bottom);
@@ -874,8 +874,8 @@ namespace AIO_PC_Doctor {
                 int padL = Draw.SI(160), padR = Draw.SI(48), padT = Draw.SI(20);
                 int rowH = Math.Max(Draw.SI(32), (Height - padT * 2) / 4);
                 using (var textBrush = new SolidBrush(p.TextPrimary))
-                using (var trackBrush = new SolidBrush(p.Stroke))
                 var font = Typography.Get(9.25f, Typography.Weight.Regular); // cached
+                using (var trackBrush = new SolidBrush(p.Stroke))
                 {
                     for (int i = 0; i < 4; i++)
                     {

@@ -161,10 +161,15 @@ Write-Host "Published names for version $resolvedVersion : $publishedExeName, $p
 # script runs in both the CI and Release workflows.)
 [xml] $packagesConfig = Get-Content -LiteralPath (Join-Path $repoRoot 'AIO_PC_Doctor\packages.config') -Raw
 $pdfsharpPin = @($packagesConfig.packages.package | Where-Object { $_.id -eq 'PDFsharp-GDI' })
-if ($pdfsharpPin.Count -ne 1 -or $pdfsharpPin[0].version -ne '6.2.4') {
-    throw "PDFsharp-GDI must be pinned to exactly 6.2.4 (last MIT release); found: $($pdfsharpPin.version -join ', ')"
+if ($pdfsharpPin.Count -eq 0) {
+    # Not bundled (verified 2026-12-22: no PDFsharp package in
+    # packages.config); the pin guard only applies if it returns.
+    Write-Host 'PDFsharp-GDI not bundled; pin guard skipped'
+} elseif ($pdfsharpPin.Count -ne 1 -or $pdfsharpPin[0].version -ne '6.2.4') {
+    throw "PDFsharp-GDI must be pinned to exactly 6.2.4 (last MIT release); found: $(($pdfsharpPin | ForEach-Object { $_.version }) -join ', ')"
+} else {
+    Write-Host 'PDFsharp-GDI pin verified: 6.2.4'
 }
-Write-Host 'PDFsharp-GDI pin verified: 6.2.4'
 
 $manifestPath = Join-Path $repoRoot 'tools\yara-release.json'
 $licensePath = Join-Path $repoRoot 'LICENSES\YARA-COPYING.txt'

@@ -48,3 +48,6 @@ Verification: every hub EN -> VI -> zh -> EN, no restart, screenshot.
 - Fixed by hub: Compliance CIS rows, About pages all hubs, Network Monitor/URL/IP, Playbooks, Execution Control (Invalidate).
 - Locked header untouched.
 - Screenshot sequence needed: each hub EN -> VI -> zh -> EN without restart, build stamp newer than fix.
+
+## 20 languages fallback (2026-12-22)
+EN/VI/zh full. Other 17: legacy designer strings translated, code-built panels fallback EN clearly (I18n.Pick returns en). No mixed VI/zh leak.

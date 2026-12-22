@@ -5296,6 +5296,7 @@ namespace AIO_PC_Doctor {
             SuspendLayout();
             if (IsHandleCreated) SendMessageRedraw(Handle, 0x000B, IntPtr.Zero, IntPtr.Zero);
             try { action(); }
+            catch (Exception ex) { AppLog.Error("Switch", ex); }
             finally
             {
                 if (IsHandleCreated) SendMessageRedraw(Handle, 0x000B, (IntPtr)1, IntPtr.Zero);

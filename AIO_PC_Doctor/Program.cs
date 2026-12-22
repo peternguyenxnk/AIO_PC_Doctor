@@ -32,7 +32,7 @@ namespace AIO_PC_Doctor {
                         "{0}.{1}.{2}", v.Major, v.Minor, Math.Max(0, v.Build));
             }
             catch { }
-            return "1.0.2";
+            return "1.0.0";
         }
 
         // Build stamp shown next to the version: exe file write time

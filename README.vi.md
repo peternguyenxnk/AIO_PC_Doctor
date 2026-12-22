@@ -1,6 +1,6 @@
 # AIO PC Doctor — Tóm tắt tiếng Việt
 
-**AIO PC Doctor 1.0.2** là bộ công cụ hỗ trợ Windows với **bảng tổng quan WebView2**
+**AIO PC Doctor 1.0.0** là bộ công cụ hỗ trợ Windows với **bảng tổng quan WebView2**
 hiện đại nằm trên các công cụ WinForms gốc: chẩn đoán sức khỏe máy, 18 kịch bản xử lý
 sự cố, tinh chỉnh Windows, quản lý phần mềm, CIS, YARA, mạng, phần cứng, dọn dẹp,
 khôi phục và báo cáo kiểm toán.
@@ -15,7 +15,3 @@ khôi phục và báo cáo kiểm toán.
   chứng minh giao diện thật.
 
 [← English README](README.md)
-
----
-
-> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

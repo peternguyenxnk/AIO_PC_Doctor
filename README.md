@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/peternguyenxnk/AIO_PC_Doctor/actions"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-blue?style=for-the-badge" alt="CI: GitHub Actions"></a>
-  <img src="https://img.shields.io/badge/Version-1.0.2%20Pilot-orange?style=for-the-badge" alt="Version 1.0.2 Pilot">
+  <img src="https://img.shields.io/badge/Version-1.0.0%20Pilot-orange?style=for-the-badge" alt="Version 1.0.0 Pilot">
   <img src="https://img.shields.io/badge/Status-Windows%20verification%20pending-yellow?style=for-the-badge" alt="Status: Windows verification pending">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/.NET%20Framework-4.8-purple?style=for-the-badge" alt=".NET Framework 4.8">
@@ -29,7 +29,7 @@
 </p>
 
 > [!WARNING]
-> **AIO PC Doctor 1.0.2 is a dashboard pilot, not a release.** The revised WebView2
+> **AIO PC Doctor 1.0.0 is a dashboard pilot, not a release.** The revised WebView2
 > overview and the single standard ZIP still need a fresh Windows verification run:
 > startup, elevated WebView2 initialization, live data, navigation, native fallback,
 > DPI scaling and screenshots. There is no approved public download yet.
@@ -157,7 +157,7 @@ dashboard with Node, restores NuGet packages, builds Release, runs
 [AIO_PC_Doctor.CoreTests](AIO_PC_Doctor.CoreTests/README.md), packages **one standard
 ZIP** via [scripts/package-release.ps1](scripts/package-release.ps1), and verifies the
 ZIP contents and SHA-256. `version.txt` is the version source of truth and currently
-contains `1.0.2`.
+contains `1.0.0`.
 
 > [!NOTE]
 > There is no approved release download yet. A green CI run proves compilation,
@@ -236,3 +236,5 @@ licenses: [YARA notice](LICENSES/YARA-COPYING.txt) ·
 **Developed by Peter Nguyen** — [github.com/peternguyenxnk/AIO_PC_Doctor](https://github.com/peternguyenxnk/AIO_PC_Doctor)
 
 If this tool helps you, please consider giving it a ⭐ star on GitHub. Thank you! ^^
+
+**Attribution requirement:** anyone who copies, modifies, or redistributes this software (with or without feature changes) must keep the reference to the original author visible: *Based on AIO_PC_Doctor by Peter Nguyen — https://github.com/peternguyenxnk/AIO_PC_Doctor*. See [NOTICE.md](NOTICE.md).

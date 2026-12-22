@@ -199,7 +199,7 @@ namespace AIO_PC_Doctor {
             {
                 if (StretchToHost || AutoSize) return;
 
-                int pad = Draw.SI(10), icon = Draw.SI(24);
+                int pad = Draw.SI(10), icon = Draw.SI(32);
                 appImage.Bounds = new Rectangle(pad, (Height - icon) / 2, icon, icon);
                 int tx = pad + icon + Draw.SI(6);
                 int tw = Math.Max(0, Width - tx - Draw.SI(10));

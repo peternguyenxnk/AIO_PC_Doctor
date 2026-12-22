@@ -450,7 +450,7 @@ namespace AIO_PC_Doctor {
                 }
 
                 Color nameColor = rule != null && rule.LiveBlocked
-                    ? Color.FromArgb(239, 68, 68)
+                    ? ThemeManager.Current.Danger
                     : (e.Item.Checked ? p.TextPrimary : p.TextSecondary);
 
                 Rectangle textRect = new Rectangle(boxRect.Right + Draw.SI(8), e.Bounds.Y, Math.Max(0, e.Bounds.Right - boxRect.Right - Draw.SI(10)), e.Bounds.Height);
@@ -464,15 +464,15 @@ namespace AIO_PC_Doctor {
                 Color statusColor;
                 if (rule.DesiredBlocked != rule.LiveBlocked)
                 {
-                    statusColor = Color.FromArgb(245, 158, 11); // Amber pending
+                    statusColor = ThemeManager.Current.Warning; // Amber pending
                 }
                 else if (rule.LiveBlocked)
                 {
-                    statusColor = Color.FromArgb(239, 68, 68); // Red blocked
+                    statusColor = ThemeManager.Current.Danger; // Red blocked
                 }
                 else
                 {
-                    statusColor = Color.FromArgb(34, 197, 94); // Green allowed
+                    statusColor = ThemeManager.Current.Success; // Green allowed
                 }
 
                 Rectangle textRect = new Rectangle(e.Bounds.X + Draw.SI(8), e.Bounds.Y, Math.Max(0, e.Bounds.Width - Draw.SI(12)), e.Bounds.Height);
@@ -866,7 +866,7 @@ namespace AIO_PC_Doctor {
             Color pathColor = p.AccentText;
             Color keyColor = p.TextSecondary;
             Color valColor = p.TextPrimary;
-            Color statusColor = rule.LiveBlocked ? Color.FromArgb(239, 68, 68) : Color.FromArgb(34, 197, 94);
+            Color statusColor = rule.LiveBlocked ? ThemeManager.Current.Danger : ThemeManager.Current.Success;
 
             AppendColored("Target: ", keyColor, true);
             AppendColored(rule.Name + "  (" + rule.TypeLabel + (rule.IsCustom ? ", Custom" : "") + ")    ", valColor, true);
@@ -929,7 +929,7 @@ namespace AIO_PC_Doctor {
                 }
                 catch (Exception ex)
                 {
-                    AppendColored("Registry Error: " + ex.Message + "\r\n", Color.FromArgb(239, 68, 68), false);
+                    AppendColored("Registry Error: " + ex.Message + "\r\n", ThemeManager.Current.Danger, false);
                 }
             }
             else
@@ -950,7 +950,7 @@ namespace AIO_PC_Doctor {
                 }
                 catch (Exception ex)
                 {
-                    AppendColored("Registry Error: " + ex.Message + "\r\n", Color.FromArgb(239, 68, 68), false);
+                    AppendColored("Registry Error: " + ex.Message + "\r\n", ThemeManager.Current.Danger, false);
                 }
             }
 
@@ -960,7 +960,7 @@ namespace AIO_PC_Doctor {
                 AppendColored(rule.DesiredBlocked
                     ? "Will be BLOCKED when you click Apply Changes."
                     : "Will be UNBLOCKED (restored) when you click Apply Changes.",
-                    Color.FromArgb(245, 158, 11), true);
+                    ThemeManager.Current.Warning, true);
             }
 
             _previewBox.ResumeLayout();

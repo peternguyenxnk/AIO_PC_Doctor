@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -280,7 +280,7 @@ namespace AIO_PC_Doctor {
         {
             Palette p = ThemeManager.Current;
             Graphics g = e.Graphics;
-            g.Clear(Parent != null ? Parent.BackColor : p.WindowBg);
+            g.Clear(Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p) : p.WindowBg);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             bool isActive = !_obsolete && Enabled && Toggle != null && Toggle.Checked;

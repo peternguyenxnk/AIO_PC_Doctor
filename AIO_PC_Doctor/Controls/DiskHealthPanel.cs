@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -285,7 +285,7 @@ namespace AIO_PC_Doctor {
             switch (s) {
                 case DiskHealthStatus.Good: return p.Success;
                 case DiskHealthStatus.Watch: return p.Warning;
-                case DiskHealthStatus.Warning: return Color.FromArgb(230, 126, 34);
+                case DiskHealthStatus.Warning: return ThemeManager.Current.Warning;
                 case DiskHealthStatus.Critical: return p.Danger;
                 default: return p.TextSecondary;
             }

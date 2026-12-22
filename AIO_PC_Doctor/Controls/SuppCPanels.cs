@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -66,7 +66,7 @@ namespace AIO_PC_Doctor {
             PanelUi.AuditGeometry(this, GetType().Name);
         }
 
-        public void ApplyTheme(Palette palette)
+        public virtual void ApplyTheme(Palette palette)
         {
             PanelUi.ApplyTheme(this, palette);
         }

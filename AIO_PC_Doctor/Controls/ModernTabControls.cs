@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
@@ -75,7 +75,7 @@ namespace AIO_PC_Doctor {
         public void ApplyTheme(Palette palette)
         {
             if (!ReferenceEquals(base.Font, _pinned)) base.Font = _pinned;
-            BackColor = Parent != null ? Parent.BackColor : palette.WindowBg;
+            BackColor = Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, palette) : palette.WindowBg;
             ForeColor = Tones.Of(_tone, palette);
         }
     }
@@ -90,7 +90,7 @@ namespace AIO_PC_Doctor {
 
         public void ApplyTheme(Palette palette)
         {
-            BackColor = Parent != null ? Parent.BackColor : palette.WindowBg;
+            BackColor = Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, palette) : palette.WindowBg;
             ThemeManager.ThemeScrollbars(this);
         }
     }
@@ -174,7 +174,7 @@ namespace AIO_PC_Doctor {
         {
             Palette p = ThemeManager.Current;
             Graphics g = e.Graphics;
-            g.Clear(Parent != null ? Parent.BackColor : p.WindowBg);
+            g.Clear(Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p) : p.WindowBg);
             if (!_running) return;
 
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -222,7 +222,7 @@ namespace AIO_PC_Doctor {
         {
             Palette p = ThemeManager.Current;
             Graphics g = e.Graphics;
-            g.Clear(Parent != null ? Parent.BackColor : p.WindowBg);
+            g.Clear(Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p) : p.WindowBg);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);

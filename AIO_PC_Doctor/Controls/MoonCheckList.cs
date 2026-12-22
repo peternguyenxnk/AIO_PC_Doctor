@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
@@ -7,11 +7,12 @@ namespace AIO_PC_Doctor {
         {
             DoubleBuffered = true;
             BorderStyle = BorderStyle.None;
+            DrawMode = DrawMode.OwnerDrawFixed;
         }
 
         public void ApplyTheme(Palette palette)
         {
-            if (Parent != null) BackColor = Parent.BackColor;
+            BackColor = Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, palette) : palette.WindowBg;
             ForeColor = palette.TextPrimary;
             ThemeManager.ThemeScrollbars(this);
             Invalidate();

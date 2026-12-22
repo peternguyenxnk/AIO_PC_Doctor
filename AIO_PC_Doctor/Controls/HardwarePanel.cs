@@ -61,7 +61,7 @@ namespace AIO_PC_Doctor {
                 double used = Math.Max(0, Math.Min(100, UsedPercent));
                 double free = 100 - used;
                 Color fill = free < 10 ? p.Danger
-                    : free < 15 ? Color.FromArgb(251, 191, 36) : p.AccentText;
+                    : free < 15 ? p.Warning : p.AccentText;
                 int w = (int)Math.Round(r.Width * used / 100.0);
                 if (w > 0)
                     using (SolidBrush b = new SolidBrush(fill))

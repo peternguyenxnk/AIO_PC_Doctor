@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -26,7 +26,7 @@ namespace AIO_PC_Doctor {
     /// fought the host's manual Place() and the panel covered the
     /// workspace title/mode buttons on every layout pass.
     /// </summary>
-    internal sealed class WingetPanel : UserControl {
+    internal sealed class WingetPanel : UserControl, IThemeable {
         static string L(string en, string vn) { return I18n.Pick(en, vn); }
 
         const int VersionTimeoutMs = 15000;
@@ -191,10 +191,6 @@ namespace AIO_PC_Doctor {
                 FitColumns();
                 PanelUi.AuditGeometry(this, "WingetPanel");
             };
-            ThemeManager.ThemeChanged += (s, e) =>
-            {
-                if (!IsDisposed) PanelUi.ApplyTheme(this, ThemeManager.Current);
-            };
 
             RefreshLanguage();
             // Carries the dropped header subtitle's one safety fact
@@ -202,6 +198,11 @@ namespace AIO_PC_Doctor {
             SetStatus(L("Winget has not been checked yet. Press \"Check winget\". Nothing installs without your confirmation.",
                         "Chưa kiểm tra winget. Hãy bấm \"Kiểm tra winget\". Không có gì được cài khi chưa có xác nhận của bạn."));
             PanelUi.ApplyTheme(this, ThemeManager.Current);
+        }
+
+        public void ApplyTheme(Palette palette)
+        {
+            PanelUi.ApplyTheme(this, palette);
         }
 
         internal void RefreshLanguage()

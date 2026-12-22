@@ -115,6 +115,7 @@ with dry-run preview, and baseline drift comparison. Full traceability:
 | Reports | Audit evidence | Offline HTML report, asset inventory, diagnostic bundle, snapshot diff, redaction, SHA-256 | Available; mapping aid, not ISO certification |
 | Cloud | Local readiness only | Readiness checks and payload schemas | ⚪ Not deployed — no server, fleet control or remote push |
 | Settings | App configuration | Language, theme, behavior, settings export/import without secrets | Available |
+| Theme consistency | Warm Paper / Forest Dark | Whole-project sweep: stale-surface guard, every panel IThemeable, palette semantic colors, no mixed light/dark | Implemented, Windows verification pending |
 
 ## 🛡️ Safety by Design
 
@@ -362,3 +363,5 @@ Report format per item: `count before -> target -> files touched -> evidence`.
 Count went down (or to zero) in a recount, CI green on that commit, locked areas proven unchanged, README/issue log updated same commit, and — for anything user-visible — Peter's Windows screenshot/log confirms it.
 
 **Attribution requirement:** anyone who copies, modifies, or redistributes this software (with or without feature changes) must keep the reference to the original author visible: *Based on AIO_PC_Doctor by Peter Nguyen — https://github.com/peternguyenxnk/AIO_PC_Doctor*. See [NOTICE.md](NOTICE.md).
+
+- Apps catalog: official vendor icons load into the 32px app-card icon slot (replacing the placeholder glyph), with letter fallback offline; checkbox carries no duplicate image.

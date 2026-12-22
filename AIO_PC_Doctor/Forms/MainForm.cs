@@ -1,4 +1,4 @@
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -2394,7 +2394,7 @@ namespace AIO_PC_Doctor {
             Control host = boxDNS.Parent;
             if (host == null) return;
             var bar = new FlowLayoutPanel {
-                Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true, BackColor = System.Drawing.Color.FromArgb(29,38,35), ForeColor = System.Drawing.Color.FromArgb(230,236,233),
+                Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true, BackColor = ThemeManager.Current.Layer2, ForeColor = ThemeManager.Current.TextPrimary,
                 Padding = new Padding(Draw.SI(12), Draw.SI(8), Draw.SI(12), Draw.SI(8))
             };
             string[] presets = {
@@ -3601,8 +3601,28 @@ namespace AIO_PC_Doctor {
 
                     if (openImage == null)
                     {
-                        appCard.appImage.Image = PlaceholderAppIcon;
-                        GlyphTint.Apply(appCard.appImage, ThemeManager.Current);
+                        // Official icon replaces the 4-square placeholder
+                        // IN the appImage slot (32px, left of checkbox+text).
+                        // No glyph, no duplicate small checkbox image.
+                        appCard.OwnsImage = true;
+                        appCard.appTitle.Image = null;
+                        AppCard cardRef = appCard;
+                        string appName = x.Title;
+                        System.Threading.Tasks.Task.Run(() =>
+                        {
+                            try
+                            {
+                                var img = AppIconCache.GetFor(appName);
+                                if (!cardRef.IsDisposed)
+                                    cardRef.BeginInvoke(new Action(() =>
+                                    {
+                                        GlyphTint.Release(cardRef.appImage, cardRef.OwnsImage);
+                                        cardRef.appImage.Image = img;
+                                        cardRef.OwnsImage = true;
+                                    }));
+                            }
+                            catch (Exception exCaught) { Logger.LogError("AppIcon", exCaught.Message, exCaught.StackTrace); }
+                        });
                     }
                     else
                     {
@@ -5349,7 +5369,7 @@ namespace AIO_PC_Doctor {
             Control host = listHostEntries.Parent;
             if (host == null) return;
             var bar = new FlowLayoutPanel {
-                Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true, BackColor = System.Drawing.Color.FromArgb(29,38,35), ForeColor = System.Drawing.Color.FromArgb(230,236,233),
+                Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true, BackColor = ThemeManager.Current.Layer2, ForeColor = ThemeManager.Current.TextPrimary,
                 Padding = new Padding(Draw.SI(10), Draw.SI(6), Draw.SI(10), Draw.SI(6))
             };
             string hostsPath = System.IO.Path.Combine(
@@ -8556,28 +8576,21 @@ namespace AIO_PC_Doctor {
         void InitAppIcons() { WalkAppIcons(this); Shown += (a,b)=>WalkAppIcons(this); }
         void WalkAppIcons(System.Windows.Forms.Control root) {
             foreach (System.Windows.Forms.Control c in root.Controls) {
+                var card = c as AppCard;
+                if (card != null) {
+                    // Icon lives in appImage (32px); checkbox carries
+                    // NO image, so no small duplicate beside text and
+                    // no 4-square glyph left of the checkbox.
+                    card.appTitle.Image = null;
+                    card.appImage.Visible = true;
+                }
                 var cb = c as System.Windows.Forms.CheckBox;
-                string domain = cb == null ? null : AppIconCache.DomainFor(cb.Text.Trim());
-                if (cb != null && domain != null) {
-                    // No extra PictureBox: window handles are finite
-                    // (Win32Exception Error creating window handle).
-                    // Checkbox image reuses existing handle.
-                    // Hide sibling glyph label left of checkbox so
-                    // official color icon replaces it, not beside it.
-                    if (cb.Parent != null)
-                        foreach (System.Windows.Forms.Control sib in cb.Parent.Controls) {
-                            var lb = sib as System.Windows.Forms.Label;
-                            if (lb != null && lb.Right <= cb.Left + 4 && Math.Abs(lb.Top - cb.Top) < 24)
-                                lb.Visible = false;
-                        }
-                    cb.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-                    cb.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-                    string d = domain; string letter = cb.Text.Trim();
-                    System.Threading.Tasks.Task.Run(() => {
-                        try { var img = AppIconCache.Get(d, letter);
-                            if (!cb.IsDisposed) cb.BeginInvoke(new Action(() => { cb.Image = img; }));
-                        } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
-                    });
+                if (cb != null && cb.Parent != null) {
+                    foreach (System.Windows.Forms.Control sib in cb.Parent.Controls) {
+                        var lb = sib as System.Windows.Forms.Label;
+                        if (lb != null && lb.Text != null && lb.Text.Trim() == "\u229e")
+                            lb.Visible = false;
+                    }
                 }
                 WalkAppIcons(c);
             }

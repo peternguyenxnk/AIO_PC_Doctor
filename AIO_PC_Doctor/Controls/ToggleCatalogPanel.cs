@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Threading.Tasks;
@@ -734,7 +734,7 @@ namespace AIO_PC_Doctor
         {
             Palette p = ThemeManager.Current;
             Graphics g = e.Graphics;
-            g.Clear(Parent != null ? Parent.BackColor : p.WindowBg);
+            g.Clear(Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p) : p.WindowBg);
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             bool isActive = _toggle != null && _toggle.Checked && _toggle.Enabled;
             RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);

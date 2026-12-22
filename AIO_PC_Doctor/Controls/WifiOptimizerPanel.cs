@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -659,7 +659,7 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        public new void ApplyTheme(Palette p)
+        public override void ApplyTheme(Palette p)
         {
             base.ApplyTheme(p);
             if (_kpiCards != null)

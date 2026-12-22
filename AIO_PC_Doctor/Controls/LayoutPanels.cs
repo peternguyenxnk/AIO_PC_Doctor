@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -45,7 +45,7 @@ namespace AIO_PC_Doctor {
         {
             Palette p = ThemeManager.Current;
             Graphics g = e.Graphics;
-            g.Clear(Parent != null ? Parent.BackColor : p.WindowBg);
+            g.Clear(Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p) : p.WindowBg);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
@@ -358,7 +358,7 @@ namespace AIO_PC_Doctor {
         {
             Palette p = ThemeManager.Current;
             Graphics g = e.Graphics;
-            g.Clear(Parent != null ? Parent.BackColor : p.WindowBg);
+            g.Clear(Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p) : p.WindowBg);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);

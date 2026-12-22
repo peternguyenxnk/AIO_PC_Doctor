@@ -9,7 +9,7 @@ using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
     /// <summary>Network Toolbox tools panel (UI only; logic in NetworkToolsHelper + NetworkExtrasHelper), shown on the Tools page of Network &gt; Toolbox. Classified: Overview / Traceroute / DNS Lookup / Port Checker / Quick Fix / Public IP / Speed Test / Wake-on-LAN / Scan History.</summary>
-    internal sealed class NetworkToolsPanel : UserControl {
+    internal sealed class NetworkToolsPanel : UserControl, IThemeable {
         internal event Action<string> NavigateRequested;
         readonly ToolTip _tips = new ToolTip { InitialDelay = 400, ReshowDelay = 100, AutoPopDelay = 20000 };
         CancellationTokenSource _cts;
@@ -40,6 +40,11 @@ namespace AIO_PC_Doctor {
             // Public IP is NEVER fetched automatically.
             VisibleChanged += (sender, e) => { if (Visible) LoadInitialDataOnce(); };
             AppLog.Trace("NetworkToolsPanel ctor ok (data deferred)");
+        }
+
+        public void ApplyTheme(Palette palette)
+        {
+            PanelUi.ApplyTheme(this, palette);
         }
 
         void LoadInitialDataOnce()

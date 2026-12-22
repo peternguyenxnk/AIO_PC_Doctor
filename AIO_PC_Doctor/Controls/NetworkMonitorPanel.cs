@@ -90,7 +90,7 @@ namespace AIO_PC_Doctor {
                 peak *= 1.15;
 
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                DrawSeries(g, plot, _rxHistory, peak, Color.FromArgb(34, 197, 94));
+                DrawSeries(g, plot, _rxHistory, peak, ThemeManager.Current.Success);
                 DrawSeries(g, plot, _txHistory, peak, p.Accent);
                 g.SmoothingMode = SmoothingMode.None;
 
@@ -660,7 +660,7 @@ namespace AIO_PC_Doctor {
             if (string.Equals(cell, "Up", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(cell, "Established", StringComparison.OrdinalIgnoreCase))
             {
-                fg = Color.FromArgb(34, 197, 94);
+                fg = ThemeManager.Current.Success;
             }
             else if (string.Equals(cell, "Down", StringComparison.OrdinalIgnoreCase))
             {

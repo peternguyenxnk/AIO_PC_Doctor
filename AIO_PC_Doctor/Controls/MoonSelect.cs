@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -12,7 +12,7 @@ namespace AIO_PC_Doctor {
         private int buttonWidth = SystemInformation.HorizontalScrollBarArrowWidth;
         bool _hover;
 
-        Color borderColor = Color.Blue;
+        Color borderColor = ThemeManager.Current.Stroke;
         public Color BorderColor
         {
             get { return borderColor; }

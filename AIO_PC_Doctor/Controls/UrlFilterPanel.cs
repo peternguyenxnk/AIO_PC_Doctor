@@ -269,6 +269,19 @@ namespace AIO_PC_Doctor {
         public void ApplyTheme(Palette palette)
         {
             PanelUi.ApplyTheme(this, palette);
+            // Re-assert BLOCKING card state after the generic walk,
+            // which would otherwise flatten checked cards to palette
+            // checkbox colors until the next toggle.
+            foreach (Category c in _cats)
+            {
+                if (c.Box == null) continue;
+                c.Box.BackColor = c.Box.Checked
+                    ? System.Drawing.Color.FromArgb(138, 51, 36)
+                    : System.Drawing.Color.Transparent;
+                c.Box.ForeColor = c.Box.Checked
+                    ? System.Drawing.Color.White
+                    : palette.TextPrimary;
+            }
         }
 internal void RefreshLanguage() { Invalidate(); }
     }

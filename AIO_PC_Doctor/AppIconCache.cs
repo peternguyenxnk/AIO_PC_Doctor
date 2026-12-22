@@ -65,8 +65,29 @@ namespace AIO_PC_Doctor {
     case "motrix": return "motrix.app";
     case "deluge": return "deluge-torrent.org";
     case "megasync": return "mega" + ".nz";
+    case "qview": return "github.com";
+    case "foobar2000": return "foobar2000.org";
+    case "vlc media player": return "videolan.org";
+    case "potplayer": return "potplayer.tv";
+    case "gimp": return "gimp.org";
+    case "gyazo": return "gyazo.com";
+    case "lightshot": return "app.prntscr.com";
+    case "apple itunes": return "apple.com";
+    case "spotify": return "spotify.com";
+    case "bs.player": return "bsplayer.com";
+    case "mp3 tag": return "mp3tag.de";
+    case "audacity": return "audacityteam.org";
+    case "blender": return "blender.org";
+    case "obs studio": return "obsproject.com";
+    case "sharex": return "getsharex.com";
+    case "winamp": return "winamp.com";
+    case "k-lite codec pack": return "codecguide.com";
     default: return null;
    }
+  }
+  internal static Image GetFor(string appName) {
+   string domain = DomainFor(appName);
+   return domain == null ? Letter(appName) : Get(domain, appName);
   }
   internal static Image Get(string domain, string letter) {
    try {

@@ -86,7 +86,11 @@ namespace AIO_PC_Doctor {
             }
             else if (root.Parent != null)
             {
-                surface = root.Parent.BackColor;
+                // Never inherit a stale surface: a TabPage's parent is the
+                // (unthemed, default-light) TabControl, and lazy panels can
+                // be applied before their parent was themed. That produced
+                // light page + dark cards + white headings in Forest Dark.
+                surface = SurfaceOrWindow(root.Parent.BackColor, p);
             }
 
             root.SuspendLayout();
@@ -177,6 +181,17 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        // A surface whose luminance disagrees with the palette mode is
+        // stale (previous theme / designer default), never a design
+        // choice: fall back to the window background. Card surfaces
+        // (Layer1 white in light, dark in dark) always agree.
+        internal static Color SurfaceOrWindow(Color candidate, Palette p)
+        {
+            if (candidate.A < 255) return p.WindowBg;
+            bool candidateDark = ColorMath.Luminance(candidate) < 0.18;
+            return candidateDark == p.IsDark ? candidate : p.WindowBg;
+        }
+
         static void ApplyControl(Control c, Palette p, Color surface)
         {
             IThemeable themeable = c as IThemeable;
@@ -186,7 +201,42 @@ namespace AIO_PC_Doctor {
                 return;
             }
 
-            if (c is TabControl) return;
+            if (c is TabControl)
+            {
+                c.BackColor = p.WindowBg;
+                c.ForeColor = p.TextPrimary;
+                return;
+            }
+
+            if (c is ToolStrip)
+            {
+                ApplyMenu((ToolStrip)c);
+                return;
+            }
+
+            if (c is DataGridView)
+            {
+                DataGridView grid = (DataGridView)c;
+                grid.BackgroundColor = surface;
+                grid.BackColor = surface;
+                grid.ForeColor = p.TextPrimary;
+                grid.GridColor = p.Stroke;
+                grid.DefaultCellStyle.BackColor = p.Layer1;
+                grid.DefaultCellStyle.ForeColor = p.TextPrimary;
+                grid.DefaultCellStyle.SelectionBackColor = p.Selection;
+                grid.DefaultCellStyle.SelectionForeColor = p.TextPrimary;
+                grid.AlternatingRowsDefaultCellStyle.BackColor = p.Layer2;
+                grid.AlternatingRowsDefaultCellStyle.ForeColor = p.TextPrimary;
+                grid.ColumnHeadersDefaultCellStyle.BackColor = p.Layer2;
+                grid.ColumnHeadersDefaultCellStyle.ForeColor = p.TextPrimary;
+                grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = p.Selection;
+                grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = p.TextPrimary;
+                grid.RowHeadersDefaultCellStyle.BackColor = p.Layer2;
+                grid.RowHeadersDefaultCellStyle.ForeColor = p.TextPrimary;
+                grid.EnableHeadersVisualStyles = false;
+                ThemeScrollbars(c);
+                return;
+            }
 
             if (c is LinkLabel)
             {
@@ -207,6 +257,10 @@ namespace AIO_PC_Doctor {
                     lblTag.StartsWith("risk:", StringComparison.Ordinal) ||
                     lblTag == "badge" || lblTag == "chip"))
                 {
+                    // Semantic foreground is owner-set; background must
+                    // still follow the surface or badges keep the
+                    // previous theme's fill after a switch.
+                    if (c.BackColor.A == 255) c.BackColor = surface;
                     return;
                 }
                 if (c.BackColor.A == 255 || c.BackColor != Color.Transparent) c.BackColor = surface;

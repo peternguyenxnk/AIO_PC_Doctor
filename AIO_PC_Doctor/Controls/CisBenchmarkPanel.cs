@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -439,15 +439,15 @@ namespace AIO_PC_Doctor {
             {
                 // PASS / FAIL / N/A badge colours.
                 fg = ctrl.IsNotApplicable
-                    ? Color.FromArgb(245, 158, 11)
-                    : (ctrl.IsCompliant ? Color.FromArgb(34, 197, 94) : Color.FromArgb(248, 113, 113));
+                    ? ThemeManager.Current.Warning
+                    : (ctrl.IsCompliant ? ThemeManager.Current.Success : ThemeManager.Current.Danger);
                 font = Typography.Get(9F, Typography.Weight.Semibold);
             }
             else if (e.ColumnIndex == 3 && ctrl != null)
             {
                 fg = ctrl.RiskLevel == "High"
-                    ? Color.FromArgb(248, 113, 113)
-                    : (ctrl.RiskLevel == "Medium" ? Color.FromArgb(245, 158, 11) : Color.FromArgb(34, 197, 94));
+                    ? ThemeManager.Current.Danger
+                    : (ctrl.RiskLevel == "Medium" ? ThemeManager.Current.Warning : ThemeManager.Current.Success);
                 font = Typography.Get(8.5f, Typography.Weight.Semibold);
             }
             else if (e.ColumnIndex == 4 || e.ColumnIndex == 9)
@@ -1043,15 +1043,15 @@ namespace AIO_PC_Doctor {
                 L("   |   Expected: ", "   |   Kỳ vọng: ") + CisBenchmarkHelper.ExpectedValueText(c, Vn) +
                 L("   |   Actual: ", "   |   Thực tế: ") + (c.CurrentValueText ?? "-") +
                 L("   |   Weight: ", "   |   Trọng số: ") + weight,
-                c.IsNotApplicable ? Color.FromArgb(245, 158, 11)
-                    : (c.IsCompliant ? Color.FromArgb(34, 197, 94) : Color.FromArgb(248, 113, 113)), true);
+                c.IsNotApplicable ? ThemeManager.Current.Warning
+                    : (c.IsCompliant ? ThemeManager.Current.Success : ThemeManager.Current.Danger), true);
             AppendLine(L("Scoring profile: ", "Hồ sơ chấm điểm: ") +
                 CisBenchmarkHelper.ProfileName(_profile) + " — " +
                 CisBenchmarkHelper.ProfileApplicabilityText(c, _profile, Vn), p.TextSecondary, false);
             AppendLine(L("Meaning: ", "Ý nghĩa: ") + detail.Meaning(Vn), p.TextPrimary, false);
             AppendLine(L("Blind-tick risk — what may break: ", "Rủi ro tick mù — có thể hỏng gì: ") +
                 detail.BreakRisk(Vn),
-                CisBenchmarkHelper.IsRisky(c) ? Color.FromArgb(248, 113, 113) : p.TextPrimary, CisBenchmarkHelper.IsRisky(c));
+                CisBenchmarkHelper.IsRisky(c) ? ThemeManager.Current.Danger : p.TextPrimary, CisBenchmarkHelper.IsRisky(c));
             AppendLine(L("Impact note: ", "Ghi chú tác động: ") +
                 CisBenchmarkHelper.ImpactText(c, Vn), p.TextSecondary, false);
             string remediation = detail.Remediation(Vn);

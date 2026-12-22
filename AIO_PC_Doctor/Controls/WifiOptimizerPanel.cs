@@ -143,7 +143,7 @@ namespace AIO_PC_Doctor {
             lbl.Dock = DockStyle.Top;
             lbl.Height = Draw.SI(18);
             lbl.AutoEllipsis = true;
-            val = PanelUi.Label("N/A", 14f, Typography.Weight.Bold, false);
+            val = PanelUi.Label("N/A", 14f, Typography.Weight.Display, false);
             val.Dock = DockStyle.Fill;
             val.AutoEllipsis = true;
             card.Controls.Add(val);

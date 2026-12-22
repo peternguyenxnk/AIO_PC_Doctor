@@ -24,6 +24,44 @@ Owner decision 2026-12-22: the Dashboard **Overview is the reference standard an
 - Fonts tab duplicate count label (rule 6).
 - Full 12-group feature verification per the Windows checklist; no feature is "working" without a marked Pass + evidence.
 
+## Owner lock / fix protocol (2026-12-22)
+
+- Owner comment `<feature path>: Done` locks that feature's UI and behavior hard: no redesign, no refactor, no drive-by changes. Locked so far: Overview dashboard.
+- Owner comment `<feature path>: please fix ...` means fix exactly the stated issue, scoped to that feature, without affecting other parts. Shared-mechanism fixes must prove other locked/unaffected areas are unchanged.
+
+## Planned: theme + language segmented select (owner approved 2026-12-22)
+
+- Segmented pill toggles, 48px tall, labelled groups, 30px separation, wrap on narrow width.
+- Theme: Soft Light (warm off-white `#F4F1EA`, card `#FBF9F4`, muted slate accent `#5B7A99`) / Dark. No pure-white light theme (glare).
+- Language: EN (default) / VI / 简体中文 as the three main languages.
+- Scope: Settings/sidebar only; Overview remains locked.
+
+## Locked: About Overview page revision (owner Done 2026-12-22)
+
+Sample implemented at `ui-demo/about-overview.html` and locked hard per owner lock protocol: no redesign or drive-by changes. Port into the app must preserve this spec exactly.
+
+Content constraints (mandatory, from original image):
+- Keep structure and technical figures unchanged: About Overview; Machine summary cards (8 cards, cores/threads, GiB = 2^30 bytes, 512 GB -> ~476 GiB, Not exposed); Health score and health cards (start 100, PASS/WARN/CRIT, <15% warn, <10% critical, battery <80%, driver errors, SMART); Shortcut widgets (Benchmark/Diagnostics, YARA, Restore/Undo, Network, Security Posture).
+- Never alter figures, warning thresholds, or invent specs.
+- "Not exposed" explanation becomes its own note block at the end of Machine summary cards, not a sub-point of GiB.
+
+Theme tokens via `data-theme`:
+- `soft-light` (Warm Paper, default): --bg #F4F1EA, --surface #FCFBF7, --text #1C211F, --muted #5C6460, --border #DDD6C7, --accent #3F627E.
+- `forest-dark` (Forest Slate Dark): --bg #141A18, --surface #1D2623, --text #E6ECE9, --muted #9AA7A1, --border #2C3A35, --accent #6B9AC4.
+- PASS/WARN/CRIT badges: muted high-contrast backgrounds on both themes, no neon in Dark.
+
+Layout/technical:
+- Typography "Inter","Segoe UI",system-ui,-apple-system,sans-serif; no default link-blue H2; `font-variant-numeric: tabular-nums` for all figures/units.
+- Anti-overflow: container max-width 960px, margin 0 auto, box-sizing border-box, overflow-wrap anywhere; no right-edge clipping at 1366x768 and 1920x1080.
+- Each main section in a 12px-radius card, 1px solid var(--border); "How to read them" in callout with left --accent border; 6 shortcut widgets in a tidy grid.
+- Compact toggle at top switching Warm Paper / Forest Slate Dark, persisted in localStorage.
+
+Deliverables when built: complete HTML+CSS+light JS (no heavy libraries; state clearly if React/Tailwind), short change list vs original image, responsive + contrast checklist for both themes at 1366x768 and 1920x1080.
+
+## Locked: About pages, all groups (owner Done 2026-12-22)
+
+Final sample `ui-demo/about-final.html` is the presentation template for every group's About page: search row, section cards, 960px anti-overflow column, headings in text color (never link blue), muted PASS/WARN/CRIT badges, "How to read them" callout, shortcut grid, Warm Paper / Forest Slate Dark, EN (default) / VI / zh-Hans. Native renderer `Controls/AboutPanel.cs` mirrors it within RichTextBox limits (heading color, 960px column, paragraph spacing, bold lead-ins, badge tokens). Locked hard: no redesign or drive-by changes; content figures/thresholds unchanged.
+
 ---
 
 > Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](../docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

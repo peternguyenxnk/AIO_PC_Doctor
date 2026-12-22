@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="soft-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIO PC Doctor — About final sample (all groups)</title>
+<style>
+  :root, [data-theme="soft-light"]{
+    --bg:#F4F1EA; --surface:#FCFBF7; --text:#1C211F; --muted:#5C6460;
+    --border:#DDD6C7; --accent:#3F627E; --track:#E9E2D2;
+    --pass-bg:#DCE8DC; --pass:#2F5D33; --warn-bg:#F0E2C4; --warn:#7A5A14; --crit-bg:#EFD3CE; --crit:#8A3324;
+  }
+  [data-theme="forest-dark"]{
+    --bg:#141A18; --surface:#1D2623; --text:#E6ECE9; --muted:#9AA7A1;
+    --border:#2C3A35; --accent:#6B9AC4; --track:#24302B;
+    --pass-bg:#24382A; --pass:#A9CBA9; --warn-bg:#3D3520; --warn:#E0C98A; --crit-bg:#3E2A26; --crit:#E3AFA2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+    font-variant-numeric:tabular-nums; transition:background .25s,color .25s}
+  .container{max-width:960px;margin:0 auto;padding:24px 20px 40px;overflow-wrap:anywhere}
+  .controls{display:flex;flex-wrap:wrap;gap:30px;justify-content:flex-end;margin-bottom:20px}
+  .lbl{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+  .seg{display:flex;background:var(--track);border:1px solid var(--border);border-radius:999px;padding:4px;gap:4px}
+  .seg button{border:none;cursor:pointer;height:48px;padding:0 20px;border-radius:999px;
+    font-size:15px;font-weight:600;background:transparent;color:var(--muted);transition:all .18s}
+  .seg button.active{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  h1{font-size:26px;margin:0 0 6px}
+  h2{font-size:18px;margin:0 0 12px;color:var(--text)}
+  .sub{color:var(--muted);margin:0 0 20px;line-height:1.55}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+  .mini{border:1px solid var(--border);border-radius:12px;padding:14px}
+  .mini .k{font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}
+  .mini .v{font-size:20px;font-weight:700;margin:6px 0 4px}
+  .mini .d{font-size:13px;color:var(--muted);line-height:1.5}
+  .note{margin-top:16px;border:1px dashed var(--border);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);line-height:1.55}
+  .callout{border-left:4px solid var(--accent);background:var(--surface);border-radius:0 12px 12px 0;
+    border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);
+    padding:16px 20px;margin-bottom:20px;line-height:1.6}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.04em}
+  .pass{background:var(--pass-bg);color:var(--pass)} .warn{background:var(--warn-bg);color:var(--warn)} .crit{background:var(--crit-bg);color:var(--crit)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:10px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+  .score{font-size:44px;font-weight:800;line-height:1}
+  .shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .shortcut{border:1px solid var(--border);border-radius:12px;padding:16px;background:var(--surface);cursor:pointer;text-align:left;color:var(--text);font:inherit}
+  .shortcut b{display:block;margin-bottom:4px}
+  .shortcut span{color:var(--muted);font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="controls">
+    <div><div class="lbl" data-i18n="theme">THEME</div><div class="seg" id="themeSeg"></div></div>
+    <div><div class="lbl" data-i18n="language">LANGUAGE</div><div class="seg" id="langSeg"></div></div>
+  </div>
+
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:20px">
+    <input placeholder="Search this About page..." style="flex:1;height:44px;padding:0 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit">
+    <span style="color:var(--muted);font-size:13px">7 sections</span>
+    <button style="height:44px;padding:0 18px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-weight:600">Clear</button>
+  </div>
+  <h1 data-i18n="title">About Overview</h1>
+  <p class="sub" data-i18n="intro">The Overview is the locked reference dashboard: real machine state, clear warnings, honest N/A instead of invented values.</p>
+
+  <section class="card">
+    <h2 data-i18n="machine">Machine summary</h2>
+    <div class="grid" id="machineGrid"></div>
+    <div class="note" data-i18n="notExposed"></div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="health">Health score and health cards</h2>
+    <p><span class="score">100</span> <span data-i18n="scoreStart"></span></p>
+    <table>
+      <tr><th data-i18n="check">Check</th><th data-i18n="rule">Rule</th><th>Status</th></tr>
+      <tr><td data-i18n="diskFree">Free disk space</td><td>&lt;15% WARN · &lt;10% CRIT</td><td><span class="badge pass">PASS</span></td></tr>
+      <tr><td data-i18n="battery">Battery health</td><td>&lt;80% <span data-i18n="warnWord">warning</span></td><td><span class="badge warn">WARN</span></td></tr>
+      <tr><td data-i18n="drivers">Driver errors</td><td data-i18n="driverRule">Any device error is reported</td><td><span class="badge pass">PASS</span></td></tr>
+      <tr><td>SMART</td><td data-i18n="smartRule">Disk health from SMART data</td><td><span class="badge crit">CRIT</span></td></tr>
+    </table>
+  </section>
+
+  <div class="callout">
+    <h2 data-i18n="how">How to read them</h2>
+    <p data-i18n="howBody" style="margin:0"></p>
+  </div>
+
+  <section class="card">
+    <h2 data-i18n="shortcuts">Shortcut widgets</h2>
+    <div class="shortcuts" id="shortcutGrid"></div>
+  </section>
+<section class="card">
+    <h2>Live bars</h2>
+    <p style="line-height:1.65;margin:0">Six live bars sample about once per second while Overview is visible: CPU, temperature, RAM, CPU clock, disk I/O, and battery. Hatched zones mark warning and critical ranges.</p>
+    <div class="callout" style="margin:16px 0 0"><b>How to read them</b>
+      <ul style="line-height:1.65;margin:8px 0 0;padding-left:20px">
+        <li>A brief CPU or disk spike when opening an app is normal. Sustained near-100 percent with a slow machine is the signal.</li>
+        <li>RAM near full plus heavy disk I/O often means paging.</li>
+        <li>Temperature and clock are only as good as the sensors firmware exposes; a VM may report neither.</li>
+        <li>Sampling stops when the tab is hidden, so a background Overview costs no wake-ups.</li>
+      </ul></div>
+  </section>
+  <section class="card">
+    <h2>60-second charts, Refresh, Pause, Quick Cleanup</h2>
+    <p style="line-height:1.65;margin:0">Two charts keep the last 60 seconds: CPU load with reported clock, and temperature with RAM and disk throughput. Refresh re-reads the static summary and score. Pause freezes live bars and charts. Quick Cleanup jumps to the Cleaner workspace; it does not delete anything from Overview itself.</p>
+  </section>
+</div>
+
+<script>
+const I18N = {
+en:{theme:'THEME',language:'LANGUAGE',title:'About Overview',
+ intro:'The Overview is the locked reference dashboard: real machine state, clear warnings, honest N/A instead of invented values.',
+ machine:'Machine summary',health:'Health score and health cards',check:'Check',rule:'Rule',
+ scoreStart:'starting score — deductions only from real checks (PASS / WARN / CRIT).',
+ diskFree:'Free disk space',battery:'Battery health',drivers:'Driver errors',warnWord:'warning',
+ driverRule:'Any device error is reported',smartRule:'Disk health from SMART data',
+ how:'How to read them',howBody:'PASS means the check is healthy, WARN needs attention soon, CRIT needs action now. Unknown sensors stay N/A — never invented.',
+ shortcuts:'Shortcut widgets',
+ cards:[['CPU','cores / threads','Physical cores and logical threads, read from Windows.'],
+  ['Memory','GiB','GiB = 2^30 bytes.'],
+  ['Storage','512 GB → ~476 GiB','Vendor GB converted to GiB.'],
+  ['GPU','Not exposed','See note below.'],
+  ['Battery','N/A','Honest N/A when Windows exposes no value.'],
+  ['Disk health','SMART','SMART status per drive.'],
+  ['Drivers','Errors','Device error count.'],
+  ['Network','Adapters','Active adapters and link state.']],
+ notExposed:'Note — “Not exposed”: Windows does not provide a documented value for this item on this machine, so the dashboard shows Not exposed / N/A instead of guessing.',
+ widgets:[['Benchmark','Quick CPU / disk benchmark.'],['Diagnostics','Guided diagnostic commands.'],
+  ['YARA','Malware triage scan.'],['Restore / Undo','Restore points and change undo.'],
+  ['Network','Toolbox, monitor, hosts.'],['Security Posture','CIS, execution control, browser posture.']]},
+vi:{theme:'GIAO DIỆN',language:'NGÔN NGỮ',title:'Giới thiệu Overview',
+ intro:'Overview là dashboard tham chiếu đã khóa: trạng thái máy thật, cảnh báo rõ, N/A trung thực thay số bịa.',
+ machine:'Tóm tắt máy',health:'Điểm sức khỏe và thẻ sức khỏe',check:'Kiểm tra',rule:'Quy tắc',
+ scoreStart:'điểm khởi đầu — chỉ trừ điểm từ kiểm tra thật (PASS / WARN / CRIT).',
+ diskFree:'Dung lượng trống',battery:'Sức khỏe pin',drivers:'Lỗi driver',warnWord:'cảnh báo',
+ driverRule:'Mọi lỗi thiết bị đều được báo',smartRule:'Sức khỏe đĩa từ dữ liệu SMART',
+ how:'Cách đọc',howBody:'PASS là khỏe, WARN cần chú ý sớm, CRIT cần xử lý ngay. Cảm biến không rõ giữ N/A — không bao giờ bịa.',
+ shortcuts:'Widget lối tắt',
+ cards:[['CPU','cores / threads','Nhân vật lý và luồng logic, đọc từ Windows.'],
+  ['Bộ nhớ','GiB','GiB = 2^30 bytes.'],
+  ['Lưu trữ','512 GB → ~476 GiB','GB của hãng đổi sang GiB.'],
+  ['GPU','Not exposed','Xem ghi chú bên dưới.'],
+  ['Pin','N/A','N/A trung thực khi Windows không có giá trị.'],
+  ['Sức khỏe đĩa','SMART','Trạng thái SMART từng ổ.'],
+  ['Driver','Lỗi','Số lỗi thiết bị.'],
+  ['Mạng','Adapter','Adapter đang hoạt động và trạng thái link.']],
+ notExposed:'Ghi chú — “Not exposed”: Windows không cung cấp giá trị có tài liệu cho mục này trên máy này, nên dashboard hiện Not exposed / N/A thay vì đoán.',
+ widgets:[['Benchmark','Đo nhanh CPU / đĩa.'],['Diagnostics','Lệnh chẩn đoán có hướng dẫn.'],
+  ['YARA','Quét phân loại mã độc.'],['Restore / Undo','Điểm khôi phục và hoàn tác thay đổi.'],
+  ['Network','Toolbox, monitor, hosts.'],['Security Posture','CIS, execution control, posture trình duyệt.']]},
+zh:{theme:'主题',language:'语言',title:'关于 Overview',
+ intro:'Overview 是已锁定的参考仪表板：真实机器状态、清晰警告、诚实的 N/A，不编造数值。',
+ machine:'机器摘要',health:'健康分数与健康卡片',check:'检查',rule:'规则',
+ scoreStart:'起始分数——仅根据真实检查扣分（PASS / WARN / CRIT）。',
+ diskFree:'磁盘可用空间',battery:'电池健康',drivers:'驱动错误',warnWord:'警告',
+ driverRule:'任何设备错误都会报告',smartRule:'基于 SMART 数据的磁盘健康',
+ how:'如何阅读',howBody:'PASS 表示健康，WARN 需要尽快关注，CRIT 需要立即处理。未知传感器保持 N/A——绝不编造。',
+ shortcuts:'快捷小部件',
+ cards:[['CPU','cores / threads','物理核心与逻辑线程，从 Windows 读取。'],
+  ['内存','GiB','GiB = 2^30 bytes。'],
+  ['存储','512 GB → ~476 GiB','厂商 GB 换算为 GiB。'],
+  ['GPU','Not exposed','见下方说明。'],
+  ['电池','N/A','Windows 无数值时诚实显示 N/A。'],
+  ['磁盘健康','SMART','每块磁盘的 SMART 状态。'],
+  ['驱动','错误','设备错误数量。'],
+  ['网络','适配器','活动适配器与链路状态。']],
+ notExposed:'说明——“Not exposed”：Windows 未为此机器上的该项目提供有文档记录的数值，因此仪表板显示 Not exposed / N/A，而不是猜测。',
+ widgets:[['Benchmark','快速 CPU / 磁盘基准测试。'],['Diagnostics','引导式诊断命令。'],
+  ['YARA','恶意软件分类扫描。'],['Restore / Undo','还原点与变更撤销。'],
+  ['Network','工具箱、监控、hosts。'],['Security Posture','CIS、执行控制、浏览器状态。']]}
+};
+let lang = localStorage.getItem('aio-lang') || 'en';
+let theme = localStorage.getItem('aio-theme') || 'soft-light';
+function seg(el, items, current, onPick){
+  el.innerHTML='';
+  items.forEach(it=>{
+    const b=document.createElement('button'); b.textContent=it.label;
+    if(it.value===current) b.className='active';
+    b.onclick=()=>onPick(it.value);
+    el.appendChild(b);
+  });
+}
+function render(){
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
+  const t = I18N[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t[el.dataset.i18n] || el.textContent; });
+  seg(document.getElementById('themeSeg'),
+    [{value:'soft-light',label:'☀ Warm Paper'},{value:'forest-dark',label:'🌙 Forest Dark'}], theme,
+    v=>{ theme=v; localStorage.setItem('aio-theme',v); render(); });
+  seg(document.getElementById('langSeg'),
+    [{value:'en',label:'EN'},{value:'vi',label:'VI'},{value:'zh',label:'简体中文'}], lang,
+    v=>{ lang=v; localStorage.setItem('aio-lang',v); render(); });
+  document.getElementById('machineGrid').innerHTML =
+    t.cards.map(c=>'<div class="mini"><div class="k">'+c[0]+'</div><div class="v">'+c[1]+'</div><div class="d">'+c[2]+'</div></div>').join('');
+  document.getElementById('shortcutGrid').innerHTML =
+    t.widgets.map(w=>'<button class="shortcut"><b>'+w[0]+'</b><span>'+w[1]+'</span></button>').join('');
+}
+render();
+</script>
+</body>
+</html>

@@ -4497,13 +4497,13 @@ namespace AIO_PC_Doctor {
                 Title = IsVietnameseUi() ? "Đổi giao diện Sáng / Tối" : "Toggle Light / Dark Theme",
                 Detail = IsVietnameseUi() ? "Giao diện" : "Appearance",
                 Keywords = "theme light dark sang toi giao dien",
-                Go = () => { if (_topThemeBtn != null) _topThemeBtn.PerformClick(); }
+                Go = () => { if (_topThemeBtn != null) _topThemeBtn.SelectedIndex = _topThemeBtn.SelectedIndex == 0 ? 1 : 0; }
             });
             entries.Add(new CommandPaletteEntry {
                 Title = IsVietnameseUi() ? "Đổi ngôn ngữ VN / EN" : "Switch Language VN / EN",
                 Detail = IsVietnameseUi() ? "Ngôn ngữ" : "Language",
                 Keywords = "language vn en tieng viet english ngon ngu",
-                Go = () => { if (_topLangBtn != null) _topLangBtn.PerformClick(); }
+                Go = () => { if (_topLangBtn != null) _topLangBtn.SelectedIndex = (_topLangBtn.SelectedIndex + 1) % 3; }
             });
             entries.Add(new CommandPaletteEntry {
                 Title = I18n.T("Keyboard shortcuts"),
@@ -4631,8 +4631,8 @@ namespace AIO_PC_Doctor {
         }
 
         private HeroBannerBar _heroBanner;
-        private FluentButton _topThemeBtn;
-        private FluentButton _topLangBtn;
+        private SegmentedToggle _topThemeBtn;
+        private SegmentedToggle _topLangBtn;
 
         private void InitHeroBannerAndHubs()
         {
@@ -4774,18 +4774,20 @@ namespace AIO_PC_Doctor {
         {
             if (_topThemeBtn != null) return;
 
-            _topThemeBtn = new FluentButton
+            // Locked segmented design (owner Done 2026-12-22), always
+            // visible in the header: Warm Paper / Forest Dark and
+            // EN (default) / VI / zh-Hans, 30px separation.
+            _topThemeBtn = new SegmentedToggle
             {
-                Kind = ButtonKind.Standard,
-                Font = Typography.Get(9f, Typography.Weight.Semibold),
-                Height = Draw.SI(30),
-                Width = Draw.SI(116),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                TabStop = false
+                Items = new[] { "☀ Warm Paper", "🌙 Forest Dark" },
+                Font = Typography.Get(10.5f, Typography.Weight.Semibold),
+                Height = Draw.SI(44),
+                Width = Draw.SI(300),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
-            _topThemeBtn.Click += (s, e) =>
+            _topThemeBtn.SelectedIndexChanged += (s2, e) =>
             {
-                bool wantDark = OptionsHelper.CurrentOptions.ThemeMode != ThemeMode.Dark;
+                bool wantDark = _topThemeBtn.SelectedIndex == 1;
                 OptionsHelper.CurrentOptions.ThemeMode = wantDark ? ThemeMode.Dark : ThemeMode.Light;
                 if (themeModeToggle != null) themeModeToggle.ToggleChecked = wantDark;
                 RefreshTheme();
@@ -4793,26 +4795,27 @@ namespace AIO_PC_Doctor {
                 UpdateTopCornerControls();
             };
 
-            _topLangBtn = new FluentButton
+            _topLangBtn = new SegmentedToggle
             {
-                Kind = ButtonKind.Standard,
-                Font = Typography.GetMono(9f, FontStyle.Bold),
-                Height = Draw.SI(30),
-                Width = Draw.SI(48),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                TabStop = false
+                Items = new[] { "EN", "VI", "简体中文" },
+                Font = Typography.Get(10.5f, Typography.Weight.Semibold),
+                Height = Draw.SI(44),
+                Width = Draw.SI(260),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
-            _topLangBtn.Click += (s, e) =>
+            _topLangBtn.SelectedIndexChanged += (s2, e) =>
             {
-                bool wantVn = OptionsHelper.CurrentOptions.LanguageCode != LanguageCode.VN;
-                string target = wantVn ? Constants.VIETNAMESE : Constants.ENGLISH;
+                LanguageCode next = _topLangBtn.SelectedIndex == 1 ? LanguageCode.VN
+                    : _topLangBtn.SelectedIndex == 2 ? LanguageCode.CN : LanguageCode.EN;
+                string target = next == LanguageCode.VN ? Constants.VIETNAMESE
+                    : next == LanguageCode.CN ? Constants.CHINESE : Constants.ENGLISH;
                 if (boxLang != null && boxLang.Items.Contains(target))
                 {
                     boxLang.SelectedItem = target;
                 }
                 else
                 {
-                    OptionsHelper.CurrentOptions.LanguageCode = wantVn ? LanguageCode.VN : LanguageCode.EN;
+                    OptionsHelper.CurrentOptions.LanguageCode = next;
                     OptionsHelper.SaveSettings();
                     Translate();
                 }
@@ -4838,7 +4841,7 @@ namespace AIO_PC_Doctor {
         {
             if (_topThemeBtn == null || _topLangBtn == null || tpanel == null) return;
             int padR = Draw.SI(16);
-            int gap = Draw.SI(8);
+            int gap = Draw.SI(30);
             int y = Math.Max(Draw.SI(8), (tpanel.Height - _topThemeBtn.Height) / 2);
             _topLangBtn.Location = new Point(Math.Max(Draw.SI(300), tpanel.Width - padR - _topLangBtn.Width), y);
             _topThemeBtn.Location = new Point(Math.Max(Draw.SI(180), _topLangBtn.Left - gap - _topThemeBtn.Width), y);
@@ -4883,10 +4886,11 @@ namespace AIO_PC_Doctor {
             if (_topThemeBtn == null || _topThemeBtn.IsDisposed || _topLangBtn == null || _topLangBtn.IsDisposed) return;
             bool isDark = OptionsHelper.CurrentOptions != null && OptionsHelper.CurrentOptions.ThemeMode == ThemeMode.Dark;
             bool vn = IsVietnameseUi();
-            _topThemeBtn.Text = isDark
-                ? (vn ? "☾  Tối" : "☾  Dark")
-                : (vn ? "☀  Sáng" : "☀  Light");
-            _topLangBtn.Text = vn ? "VN" : "EN";
+            _topThemeBtn.SetSelectedSilently(isDark ? 1 : 0);
+            LanguageCode lang = OptionsHelper.CurrentOptions != null
+                ? OptionsHelper.CurrentOptions.LanguageCode : LanguageCode.EN;
+            _topLangBtn.SetSelectedSilently(lang == LanguageCode.VN ? 1
+                : lang == LanguageCode.CN ? 2 : 0);
             _topThemeBtn.ApplyTheme(ThemeManager.Current);
             _topLangBtn.ApplyTheme(ThemeManager.Current);
             PositionTopCornerControls();

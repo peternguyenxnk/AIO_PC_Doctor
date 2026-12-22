@@ -198,6 +198,7 @@ cover the WebView2 contract and UI layout rules.
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | UI tokens, typography, cards and layout rules |
 | [docs/DESIGN_RULES.md](docs/DESIGN_RULES.md) | Locked Overview reference, no-cramming and verification rules |
 | [docs/FEATURE_CHECK_TREE.md](docs/FEATURE_CHECK_TREE.md) | Feature check tree by UI hub, with report IDs |
+| [ui-demo/about-overview.html](ui-demo/about-overview.html) | Locked About Overview sample: Warm Paper / Forest Slate Dark, EN/VI/简体中文 |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 | [FAQ.md](FAQ.md) | Frequently asked questions |
 | [docs/AUTOMATION.md](docs/AUTOMATION.md) | Automation switches and schemas |

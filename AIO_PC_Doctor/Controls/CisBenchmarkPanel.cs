@@ -556,6 +556,7 @@ namespace AIO_PC_Doctor {
                 CisBenchmarkHelper.ScoreMethodologyFor(_controls, _profile, Vn));
         }
 
+        internal void RefreshLanguage() { RefreshTable(); }
         void RefreshTable()
         {
             if (_table == null) return;

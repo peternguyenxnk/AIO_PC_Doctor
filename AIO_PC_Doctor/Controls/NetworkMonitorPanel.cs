@@ -924,7 +924,7 @@ namespace AIO_PC_Doctor {
             _scanCts = new CancellationTokenSource();
 
             string prefix = _subnetBox.Text.Trim();
-            _scanStatusLbl.Text = "Scanning " + prefix + "1-254 (ICMP + ARP + Reverse DNS)...";
+            _scanStatusLbl.Text = I18n.Pick("Scanning ", "Đang quét ") + prefix + "1-254 (ICMP + ARP + Reverse DNS)...";
 
             try
             {
@@ -963,7 +963,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                if (!IsDisposed) _scanStatusLbl.Text = "Scan error: " + ex.Message;
+                if (!IsDisposed) _scanStatusLbl.Text = I18n.Pick("Scan error: ", "Lỗi quét: ") + ex.Message;
             }
             finally
             {

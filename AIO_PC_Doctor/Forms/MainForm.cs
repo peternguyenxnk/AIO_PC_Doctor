@@ -2148,7 +2148,7 @@ namespace AIO_PC_Doctor {
             // STARTUP ITEMS are loaded after the first form frame so registry/folder scans do not delay launch.
             if (!_disableStartupTool)
             {
-                panelStartup.EmptyText = "Loading startup items…";
+                panelStartup.EmptyText = I18n.Pick("Loading startup items…", "Đang tải mục khởi động…");
             }
             else
             {
@@ -5282,7 +5282,7 @@ namespace AIO_PC_Doctor {
         // suspend redraw+layout so the switch is one paint, not a
         // visible cascade (owner report 2026-12-22: switching felt
         // jerky). Display-only; no behavior change.
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessage")]
         static extern IntPtr SendMessageRedraw(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
         void WithRedrawSuspended(Action action)
@@ -5433,7 +5433,7 @@ namespace AIO_PC_Doctor {
         {
             _startupItemsLoad++;
             _startUpItems = StartupHelper.GetStartupItems();
-            panelStartup.EmptyText = "No startup items found";
+            panelStartup.EmptyText = I18n.Pick("No startup items found", "Không tìm thấy mục khởi động");
             PopulateStartupCards();
         }
 
@@ -5446,7 +5446,7 @@ namespace AIO_PC_Doctor {
                 if (load != _startupItemsLoad || IsDisposed || Disposing) return;
 
                 _startUpItems = items;
-                panelStartup.EmptyText = "No startup items found";
+                panelStartup.EmptyText = I18n.Pick("No startup items found", "Không tìm thấy mục khởi động");
                 PopulateStartupCards();
             }
             catch (Exception ex)
@@ -5454,7 +5454,7 @@ namespace AIO_PC_Doctor {
                 Logger.LogError("MainForm.LoadStartupItemsAsync", ex.Message, ex.StackTrace);
                 if (load != _startupItemsLoad || IsDisposed || Disposing) return;
 
-                panelStartup.EmptyText = "Unable to load startup items";
+                panelStartup.EmptyText = I18n.Pick("Unable to load startup items", "Không tải được mục khởi động");
                 panelStartup.Invalidate();
             }
         }
@@ -5508,7 +5508,7 @@ namespace AIO_PC_Doctor {
             txtStartupSearch.HandleCreated += (s, e) => SetStartupSearchCue();
             if (txtStartupSearch.IsHandleCreated) SetStartupSearchCue();
 
-            panelStartup.EmptyText = "No startup items found";
+            panelStartup.EmptyText = I18n.Pick("No startup items found", "Không tìm thấy mục khởi động");
             UpdateStartupFooter();
         }
 
@@ -8679,6 +8679,8 @@ namespace AIO_PC_Doctor {
             {
                 AboutPanel ap = c as AboutPanel;
                 if (ap != null) ap.RefreshLanguage();
+                CisBenchmarkPanel cis = c as CisBenchmarkPanel;
+                if (cis != null) cis.RefreshLanguage();
                 if (c.HasChildren) RefreshAboutLanguages(c);
             }
         }

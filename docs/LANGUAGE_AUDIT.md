@@ -31,3 +31,14 @@ Any frozen English in VI/zh is a defect; log in ISSUE_LOG.md.
 ---
 Documentation standard: clear positioning, honest status, highlights,
 Mermaid architecture — see docs/DOCUMENTATION_STANDARD.md.
+
+## Full audit 2026-12-22 12:17 (owner request: all tabs, banners, descriptions)
+Checked staged sources for hardcoded Text, vn ternaries, frozen rows.
+- Sidebar: EN/VI/zh done. Hero pills: EN/VI/zh done. About: re-render done.
+- CIS rows: RefreshLanguage added. Toggle catalog: 24 entries added.
+- Hardcoded status fixed: startup EmptyText, network scan status (EN/VI,
+  zh via I18n table fallback until entries added).
+- Remaining: ExecutionControl descriptions zh + repopulate, Playbooks
+  detail text EN, Ctrl+K entries, other panels RefreshLanguage wiring,
+  MessageBox/toast strings, empty VI/zh About bodies.
+Verification: every hub EN -> VI -> zh -> EN, no restart, screenshot.

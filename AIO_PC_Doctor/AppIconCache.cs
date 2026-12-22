@@ -4,6 +4,22 @@ namespace AIO_PC_Doctor {
  // runtime, caches under %AppData%, letter fallback offline.
  // No trademark icons are bundled in the repo.
  internal static class AppIconCache {
+  internal static string DomainFor(string appName) {
+   switch ((appName ?? "").Trim().ToLowerInvariant()) {
+    case "7-zip": return "7-zip.org"; case "peazip": return "peazip.github.io";
+    case "winrar": return "win-rar.com"; case "libreoffice": return "libreoffice.org";
+    case "adobe reader": return "adobe.com"; case "sumatrapdf": return "sumatrapdfreader.org";
+    case "everything": return "voidtools.com"; case "rufus": return "rufus.ie";
+    case "malwarebytes": return "malwarebytes.com"; case "virtualbox": return "virtualbox.org";
+    case "mozilla firefox": case "mozilla firefox esr": return "mozilla.org";
+    case "google chrome": return "google.com"; case "microsoft edge": return "microsoft.com";
+    case "brave": return "brave.com"; case "opera": return "opera.com";
+    case "discord": return "discord.com"; case "signal": return "signal.org";
+    case "telegram": return "telegram.org"; case "viber": return "viber.com";
+    case "teamviewer": return "teamviewer.com"; case "rustdesk": return "rustdesk.com";
+    default: return null;
+   }
+  }
   internal static Image Get(string domain, string letter) {
    try {
     string dir = Path.Combine(Environment.GetFolderPath(

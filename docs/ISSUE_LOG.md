@@ -69,3 +69,4 @@ The label bar overlapped the editor in the Windows fixture when its wrapped heig
 - SendMessage P/Invoke EntryPoint required.
 - CIS/About frozen language: RefreshLanguage on switch.
 - Empty hero band: reserved height must match painted content.
+- MoonList Win32 1400 build 122: never toggle DrawMode inside OnHandleCreated; uniform OwnerDrawFixed height from font/DPI, RefreshItemHeights sets ItemHeight only. Device verification pending.

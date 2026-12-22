@@ -38,6 +38,7 @@ namespace AIO_PC_Doctor.CoreTests {
             {
                 Run("Catalog card initialization, resize and localization", TestCatalogCards);
                 Run("Shell and Fonts production pages and Info shortcuts", TestShellRoutes);
+                Run("MoonList populated before first activation no 1400", TestMoonListPopulatedCold); 
                 Run("Display language and saved preferences", TestDisplayLanguages);
                 Run("Partition type guards", TestPartitionTypes);
                 Run("WinForms tab selection, theme and retained input", TestWorkspaceSwitch);
@@ -93,6 +94,34 @@ namespace AIO_PC_Doctor.CoreTests {
             Console.WriteLine("Core tests: " + passed + " passed, " +
                               failed + " failed.");
             return failed == 0 ? 0 : 1;
+        }
+
+        static void TestMoonListPopulatedCold()
+        {
+            foreach (int count in new[] { 0, 1, 25, 1000 })
+            using (var form = new Win.Form())
+            using (var tabs = new Win.TabControl { Dock = Win.DockStyle.Fill })
+            {
+                var first = new Win.TabPage("first");
+                var second = new Win.TabPage("second");
+                var list = new MoonList { Dock = Win.DockStyle.Fill };
+                for (int i = 0; i < count; i++) list.Items.Add("item " + i);
+                True(!list.IsHandleCreated, "cold handle absent " + count);
+                second.Controls.Add(list);
+                tabs.TabPages.Add(first); tabs.TabPages.Add(second);
+                form.Controls.Add(tabs);
+                form.Show();
+                tabs.SelectedTab = second;
+                form.PerformLayout(); list.Refresh();
+                True(list.IsHandleCreated, "handle created " + count);
+                True(list.DrawMode == Win.DrawMode.OwnerDrawFixed, "fixed draw " + count);
+                True(list.ItemHeight >= list.Font.Height, "row height " + count);
+                list.Font = new Font(list.Font.FontFamily, 14f);
+                list.RefreshItemHeights();
+                tabs.SelectedTab = first; tabs.SelectedTab = second;
+                form.PerformLayout(); list.Refresh();
+                form.Hide();
+            }
         }
 
         static void TestCatalogCards()

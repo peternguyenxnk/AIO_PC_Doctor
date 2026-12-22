@@ -2402,7 +2402,7 @@ namespace AIO_PC_Doctor {
             foreach (string p in presets)
             {
                 string preset = p;
-                var b = new Button { AutoSize = true, Text = preset };
+                var b = new Button { AutoSize = true, Text = preset, Padding = new Padding(Draw.SI(14), Draw.SI(8), Draw.SI(14), Draw.SI(8)), Margin = new Padding(Draw.SI(6)), Font = new System.Drawing.Font("Segoe UI", 10, System.Drawing.FontStyle.Bold) };
                 b.Click += (s2, e2) =>
                 {
                     BackupDns();
@@ -2413,10 +2413,10 @@ namespace AIO_PC_Doctor {
                 };
                 bar.Controls.Add(b);
             }
-            var bench = new Button { AutoSize = true,
+            var bench = new Button { AutoSize = true, Padding = new Padding(Draw.SI(14), Draw.SI(8), Draw.SI(14), Draw.SI(8)), Margin = new Padding(Draw.SI(6)),
                 Text = I18n.Pick("Benchmark DNS", "Đo tốc độ DNS") };
             bench.Click += async (s2, e2) => await BenchmarkDnsAsync();
-            var restore = new Button { AutoSize = true,
+            var restore = new Button { AutoSize = true, Padding = new Padding(Draw.SI(14), Draw.SI(8), Draw.SI(14), Draw.SI(8)), Margin = new Padding(Draw.SI(6)),
                 Text = I18n.Pick("Restore previous DNS", "Khôi phục DNS trước") };
             restore.Click += (s2, e2) =>
             {
@@ -4973,7 +4973,7 @@ namespace AIO_PC_Doctor {
             if (_topThemeBtn == null || _topLangBtn == null || tpanel == null) return;
             int padR = Draw.SI(16);
             int gap = Draw.SI(30);
-            int y = Math.Max(Draw.SI(8), (tpanel.Height - _topThemeBtn.Height) / 2);
+            int y = Draw.SI(6); // moved up per owner, size unchanged
             _topLangBtn.Location = new Point(Math.Max(Draw.SI(300), tpanel.Width - padR - _topLangBtn.Width), y);
             _topThemeBtn.Location = new Point(Math.Max(Draw.SI(180), _topLangBtn.Left - gap - _topThemeBtn.Width), y);
 
@@ -8681,17 +8681,16 @@ namespace AIO_PC_Doctor {
             foreach (System.Windows.Forms.Control c in root.Controls) {
                 var cb = c as System.Windows.Forms.CheckBox;
                 string domain = cb == null ? null : AppIconCache.DomainFor(cb.Text.Trim());
-                if (cb != null && domain != null && cb.Parent != null) {
-                    var pic = new System.Windows.Forms.PictureBox {
-                        Size = new System.Drawing.Size(24, 24),
-                        Location = new System.Drawing.Point(cb.Left - 30, cb.Top),
-                        SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom,
-                        BackColor = System.Drawing.Color.Transparent };
-                    cb.Parent.Controls.Add(pic); pic.BringToFront();
+                if (cb != null && domain != null) {
+                    // No extra PictureBox: window handles are finite
+                    // (Win32Exception Error creating window handle).
+                    // Checkbox image reuses existing handle.
+                    cb.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
+                    cb.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
                     string d = domain; string letter = cb.Text.Trim();
                     System.Threading.Tasks.Task.Run(() => {
                         try { var img = AppIconCache.Get(d, letter);
-                            if (!pic.IsDisposed) pic.BeginInvoke(new Action(() => { pic.Image = img; }));
+                            if (!cb.IsDisposed) cb.BeginInvoke(new Action(() => { cb.Image = img; }));
                         } catch { }
                     });
                 }

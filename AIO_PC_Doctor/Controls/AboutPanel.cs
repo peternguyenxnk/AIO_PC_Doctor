@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -488,7 +488,7 @@ namespace AIO_PC_Doctor {
                 };
                 SendMessage(_body.Handle, 0xB3 /* EM_SETRECT */, IntPtr.Zero, ref rect);
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         void ApplyCue()

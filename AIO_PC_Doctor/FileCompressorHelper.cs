@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -411,7 +411,7 @@ namespace AIO_PC_Doctor {
                             foreach (PropertyItem property in properties)
                             {
                                 try { flat.SetPropertyItem(property); }
-                                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                             }
                             ImageCodecInfo encoder =
                                 ImageCompressionHelper.GetEncoder("image/jpeg");

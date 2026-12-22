@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -306,7 +306,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
 
             try
             {
@@ -329,7 +329,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             if (snap.OsCaption.Length == 0)
             {
                 try { snap.OsCaption = Utilities.GetOS(); }
@@ -435,7 +435,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
 
             if (snap.DiskModel.Length == 0)
             {
@@ -470,7 +470,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         static void CollectSystemDrive(OverviewSnapshot snap)
@@ -487,7 +487,7 @@ namespace AIO_PC_Doctor {
                     snap.SystemDriveFreeBytes = drive.AvailableFreeSpace;
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         static void CollectGpu(OverviewSnapshot snap)
@@ -529,7 +529,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             BuildGpuDetail(snap);
         }
 
@@ -569,7 +569,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
 
             if (!snap.BatteryPresent) return;
             // root\WMI capacity classes are the reliable source on most
@@ -649,7 +649,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         static bool? InvokeTpmBool(ManagementObject tpm, string method, string outName)
@@ -689,7 +689,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return null;
         }
 
@@ -711,7 +711,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return 0;
         }
 
@@ -735,7 +735,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         /// <summary>
@@ -772,7 +772,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
 
             try
             {
@@ -799,7 +799,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return extras;
         }
 
@@ -1135,12 +1135,12 @@ namespace AIO_PC_Doctor {
         internal static WidgetData CollectWidgets()
         {
             WidgetData w = new WidgetData();
-            try { CollectDiagWidget(w); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
-            try { CollectYaraWidget(w); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
-            try { CollectCisWidget(w); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
-            try { CollectRestoreWidget(w); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
-            try { CollectNetworkWidget(w); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
-            try { CollectUpdatesWidget(w); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { CollectDiagWidget(w); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+            try { CollectYaraWidget(w); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+            try { CollectCisWidget(w); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+            try { CollectRestoreWidget(w); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+            try { CollectNetworkWidget(w); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+            try { CollectUpdatesWidget(w); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return w;
         }
 
@@ -1380,7 +1380,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return 0;
         }
     }

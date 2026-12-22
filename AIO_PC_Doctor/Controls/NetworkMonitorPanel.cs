@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -353,10 +353,10 @@ namespace AIO_PC_Doctor {
                         if (_healthLbl != null && e.Reply != null &&
                             e.Reply.Status == System.Net.NetworkInformation.IPStatus.Success)
                             _healthLbl.Text += " · 1.1.1.1 " + e.Reply.RoundtripTime + " ms";
-                    } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 };
                 ping.SendAsync("1.1.1.1", 1200, null);
-            } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
         void RefreshWidgets()
         {

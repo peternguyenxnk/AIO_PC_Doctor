@@ -1,4 +1,4 @@
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -209,7 +209,7 @@ namespace AIO_PC_Doctor {
                     if (pack != null) packs.Add(pack);
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             packs.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
             return packs;
         }
@@ -244,7 +244,7 @@ namespace AIO_PC_Doctor {
                         pack.Enabled = (bool)enabled;
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             int enabledFiles = 0, disabledFiles = 0;
             try
             {
@@ -254,7 +254,7 @@ namespace AIO_PC_Doctor {
                     else if (IsDisabledRuleFile(file)) disabledFiles++;
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             pack.RuleFileCount = enabledFiles + disabledFiles;
             if (pack.RuleFileCount > 0) pack.Enabled = enabledFiles > 0;
             return pack;
@@ -375,7 +375,7 @@ namespace AIO_PC_Doctor {
             if (!IsHttpsUrl(entry.ReleaseApiUrl, out apiUri) ||
                 !string.Equals(apiUri.Host, "api.github.com", StringComparison.OrdinalIgnoreCase))
                 return new ReleaseAsset { Error = "Catalog release endpoint is not a valid https://api.github.com URL." };
-            try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             using (HttpClient client = NewHttpClient())
             using (HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, apiUri))
             {
@@ -544,7 +544,7 @@ namespace AIO_PC_Doctor {
             bool keepFile = false;
             try
             {
-                try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 using (HttpClient client = NewHttpClient())
                 using (HttpResponseMessage response = await client
                            .GetAsync(uri, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false))
@@ -898,7 +898,7 @@ namespace AIO_PC_Doctor {
                         if (IsRuleFile(file)) return subdirs[0];
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return staging;
         }
 
@@ -1082,7 +1082,7 @@ namespace AIO_PC_Doctor {
                         if (backup != null) CopyTree(backup, destination, "backup-info.json");
                     }
                 }
-                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 return "Installing the rule pack failed (" + ex.GetType().Name + "): " + ex.Message + ".";
             }
             finally { TryDeleteFolder(incoming); }
@@ -1122,7 +1122,7 @@ namespace AIO_PC_Doctor {
                 File.WriteAllText(metaPath, meta.ToString(Formatting.Indented),
                     new UTF8Encoding(false));
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         // ------------------------------------------------------------------ enable / disable
@@ -1232,7 +1232,7 @@ namespace AIO_PC_Doctor {
                     UpdatePackEnabledFlag(pack.Folder, false);
                     disabled.Add(pack.Name);
                 }
-                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
             return disabled;
         }
@@ -1454,7 +1454,7 @@ namespace AIO_PC_Doctor {
             Array.Sort(subdirs, (a, b) => b.Length.CompareTo(a.Length));
             foreach (string dir in subdirs)
             {
-                try { Directory.Delete(dir, false); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                try { Directory.Delete(dir, false); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
         }
 
@@ -1482,12 +1482,12 @@ namespace AIO_PC_Doctor {
 
         static void TryDeleteFolder(string folder)
         {
-            try { if (folder != null && Directory.Exists(folder)) Directory.Delete(folder, true); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { if (folder != null && Directory.Exists(folder)) Directory.Delete(folder, true); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         static void TryDeleteFile(string path)
         {
-            try { if (!string.IsNullOrEmpty(path) && File.Exists(path)) File.Delete(path); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { if (!string.IsNullOrEmpty(path) && File.Exists(path)) File.Delete(path); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         static RulePackResult Fail(string message)

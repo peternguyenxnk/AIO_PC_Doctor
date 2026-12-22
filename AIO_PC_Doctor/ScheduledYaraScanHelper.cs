@@ -1,4 +1,4 @@
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -323,7 +323,7 @@ namespace AIO_PC_Doctor {
                                "compromise. Quarantine is manual, from the YARA Scanner tab.");
 
             string html = string.Empty;
-            try { html = File.ReadAllText(htmlPath, Encoding.UTF8); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { html = File.ReadAllText(htmlPath, Encoding.UTF8); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             GeneratedAuditReport report = new GeneratedAuditReport
             {
                 ReportId = "YARA-" + result.FinishedUtc.ToString("yyyyMMdd-HHmmss",

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -99,7 +99,7 @@ namespace AIO_PC_Doctor {
         {
             if (progress != null)
             {
-                try { progress(message); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                try { progress(message); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
         }
 
@@ -317,7 +317,7 @@ namespace AIO_PC_Doctor {
                     proc.WaitForExit(timeoutMs);
                     if (!proc.HasExited)
                     {
-                        try { proc.Kill(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        try { proc.Kill(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                         return stdout + "\n(Timed out after " + timeoutMs + " ms)";
                     }
                     return string.IsNullOrWhiteSpace(stderr) ? stdout : (stdout + "\n" + stderr);

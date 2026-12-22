@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -151,7 +151,7 @@ namespace AIO_PC_Doctor {
                 }
                 finally
                 {
-                    try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 }
                 AuditChainHelper.Append("DiagnosticBundle",
                     "Diagnostic bundle created (" +
@@ -446,11 +446,11 @@ namespace AIO_PC_Doctor {
                                 CultureInfo.InvariantCulture)
                         });
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     finally { p.Dispose(); }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             rows.Sort((x, y) => long.Parse(y[2], CultureInfo.InvariantCulture)
                 .CompareTo(long.Parse(x[2], CultureInfo.InvariantCulture)));
             b.AppendLine("Name | PID | Memory | CPU seconds (total)");

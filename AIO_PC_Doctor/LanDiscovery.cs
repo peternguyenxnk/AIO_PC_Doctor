@@ -1,4 +1,4 @@
-using System; using System.Collections.Generic; using System.Net; using System.Net.NetworkInformation; using System.Threading.Tasks;
+﻿using System; using System.Collections.Generic; using System.Net; using System.Net.NetworkInformation; using System.Threading.Tasks;
 namespace AIO_PC_Doctor {
  // LAN 1-3: discovery + common-port scan. Authorized networks only,
  // rate-limited, common ports default. Traffic of other machines is
@@ -14,10 +14,10 @@ namespace AIO_PC_Doctor {
       var reply = await ping.SendPingAsync(ip, 300);
       if (reply.Status == IPStatus.Success) {
        string host = "";
-       try { host = Dns.GetHostEntry(ip).HostName; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+       try { host = Dns.GetHostEntry(ip).HostName; } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
        found.Add(ip + " " + host + " " + reply.RoundtripTime + "ms");
       }
-     } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+     } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
     }
    }
    return found;

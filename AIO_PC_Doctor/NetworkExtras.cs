@@ -1,4 +1,4 @@
-using System; using System.Net; using System.Net.NetworkInformation; using System.Net.Security; using System.Net.Sockets;
+﻿using System; using System.Net; using System.Net.NetworkInformation; using System.Net.Security; using System.Net.Sockets;
 namespace AIO_PC_Doctor {
  // Network missing wave: Wi-Fi/DNS/IPv6/MTU/loss/proxy/firewall/
  // cert/time/LAN bandwidth helpers. Read-only, isolated try/catch.
@@ -17,7 +17,7 @@ namespace AIO_PC_Doctor {
      foreach (var a in ni.GetIPProperties().UnicastAddresses)
       if (a.Address.AddressFamily == AddressFamily.InterNetworkV6 &&
           !a.Address.IsIPv6LinkLocal) return true;
-   } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+   } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
    return false;
   }
   internal static DateTime CertExpiry(string host) {

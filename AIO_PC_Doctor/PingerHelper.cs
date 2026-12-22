@@ -122,7 +122,7 @@ namespace AIO_PC_Doctor {
                 using (System.Diagnostics.Process p = System.Diagnostics.Process.Start(psi))
                 {
                     string output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
-                    if (!p.WaitForExit(20000)) { try { p.Kill(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); } return "netsh timed out: " + args; }
+                    if (!p.WaitForExit(20000)) { try { p.Kill(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); } return "netsh timed out: " + args; }
                     return p.ExitCode == 0 ? string.Empty
                         : "netsh failed (exit " + p.ExitCode + "): " + output.Trim();
                 }

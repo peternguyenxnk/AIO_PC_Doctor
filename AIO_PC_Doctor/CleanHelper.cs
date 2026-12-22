@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -142,7 +142,7 @@ namespace AIO_PC_Doctor {
                     {
                         PreviewCleanList.Add(file.FullName);
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 }
 
                 foreach (DirectoryInfo dir in di.GetDirectories("*", SearchOption.AllDirectories))
@@ -151,10 +151,10 @@ namespace AIO_PC_Doctor {
                     {
                         PreviewCleanList.Add(dir.FullName);
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         internal static void Clean()
@@ -195,7 +195,7 @@ namespace AIO_PC_Doctor {
                 foreach (string dir in Directory.GetDirectories(userData, "Profile *"))
                     result.Add(Path.Combine(dir, tail));
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return result;
         }
 
@@ -263,7 +263,7 @@ namespace AIO_PC_Doctor {
                     totalSize = totalSize.AddBytes(file.Length);
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
 
             return totalSize;
         }

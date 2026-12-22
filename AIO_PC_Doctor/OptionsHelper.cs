@@ -1,4 +1,4 @@
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -348,7 +348,7 @@ namespace AIO_PC_Doctor {
                     CurrentOptions.ThemeMode = ThemeMode.Light;
                 CurrentOptions.Theme = Palette.DefaultAccent;
                 CurrentOptions.ThemeDefaultVersion = 2;
-                try { SaveSettings(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                try { SaveSettings(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 AppLog.Info("theme", "unified Royal Blue accent migration applied");
             }
 

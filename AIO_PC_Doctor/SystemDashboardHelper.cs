@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -118,7 +118,7 @@ namespace AIO_PC_Doctor {
                             _hasCpuBaseline = true;
                         }
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     try
                     {
                         long received, sent, linkBitsPerSecond;
@@ -129,13 +129,13 @@ namespace AIO_PC_Doctor {
                         _prevNetTimeUtc = DateTime.UtcNow;
                         _hasNetBaseline = true;
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     try
                     {
                         if (_diskBusy != null) _diskBusy.NextValue();
                         if (_diskBytes != null) _diskBytes.NextValue();
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 }
             }
 
@@ -285,7 +285,7 @@ namespace AIO_PC_Doctor {
                 {
                     _memFailureLogged = true;
                     try { AppLog.Warn("Dashboard", "RAM N/A: " + primaryError); }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 }
             }
 
@@ -294,7 +294,7 @@ namespace AIO_PC_Doctor {
                 if (_memSourceLogged) return;
                 _memSourceLogged = true;
                 try { AppLog.Info("Dashboard", "RAM source: " + source); }
-                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
 
             long MemoryTotalFromWmi()
@@ -334,7 +334,7 @@ namespace AIO_PC_Doctor {
                         }
                     }
                 }
-                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 return 0;
             }
 

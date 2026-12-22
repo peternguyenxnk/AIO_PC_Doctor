@@ -1,4 +1,4 @@
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -423,7 +423,7 @@ namespace AIO_PC_Doctor {
             {
                 if (File.Exists(path)) File.Delete(path);
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         private static void ValidateDownloadedExecutable(string path)
@@ -750,7 +750,7 @@ namespace AIO_PC_Doctor {
                     "CurrentBuild", null);
                 if (v != null) int.TryParse(v.ToString(), out build);
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             bool win11 = Utilities.CurrentWindowsVersion == WindowsVersion.Windows11 || build >= 22000;
             // HomeGroup removed in Windows 10 1803 (build 17134).
             if (build >= 17134) DisableObsolete(homegroupSw, "HomeGroup was removed from Windows 10 1803+; this switch has no effect.");
@@ -1889,7 +1889,7 @@ namespace AIO_PC_Doctor {
         {
             AppLog.Trace("MainForm ctor: InitializeComponent start");
             InitializeComponent();
-            try { Icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { Icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             AppLog.Trace("MainForm ctor: InitializeComponent ok");
             _updateToolTip = new ToolTip(components)
             {
@@ -3846,7 +3846,7 @@ namespace AIO_PC_Doctor {
                     revealFailsafe.Dispose();
                     if (IsDisposed) return;
                     _revealPending = false;
-                    try { WindowChrome.Cloak(this, false); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    try { WindowChrome.Cloak(this, false); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     Opacity = 1;
                     Program.Trace("reveal failsafe fired, window forced visible");
                 };
@@ -3934,7 +3934,7 @@ namespace AIO_PC_Doctor {
                         launcherIcon.ShowBalloonTip(10000, title, text,
                             ToolTipIcon.Warning);
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 });
             });
         }
@@ -3991,7 +3991,7 @@ namespace AIO_PC_Doctor {
             file.DropDownItems.Add(MenuItem("Open logs folder", "Mở thư mục log",
                 "What it does: Opens the folder with app.log, startup-trace.log and crash.log.\nWhat happens: File Explorer opens; nothing is changed.\nIf you don't: Logs stay on disk for troubleshooting later.",
                 "Là gì: Mở thư mục chứa app.log, startup-trace.log và crash.log.\nKhi bấm: File Explorer mở ra; không có gì bị thay đổi.\nNếu không bấm: Log vẫn nằm trên đĩa để kiểm tra sau.",
-                () => { try { System.Diagnostics.Process.Start(AppLog.LogDirectory); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); } }));
+                () => { try { System.Diagnostics.Process.Start(AppLog.LogDirectory); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); } }));
             file.DropDownItems.Add(new ToolStripSeparator());
             file.DropDownItems.Add(MenuItem("Exit", "Thoát",
                 "Exits this app completely (even when minimize-to-tray is on; the window X only hides to tray). Settings already applied stay applied.",
@@ -4247,7 +4247,7 @@ namespace AIO_PC_Doctor {
                     (build.Length > 0 ? "  •  Build " + build : string.Empty);
                 UpdateBottomStatusBar();
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         // Navigation completeness gate (owner incident 2026-12-19:
@@ -4950,7 +4950,7 @@ namespace AIO_PC_Doctor {
         sealed class AdminLogFilter : System.Windows.Forms.IMessageFilter {
             public bool PreFilterMessage(ref System.Windows.Forms.Message m) {
                 if (AdminLogEnabled && m.Msg == 0x0201) // WM_LBUTTONDOWN
-                    try { AppLog.Info("Admin", "Click hwnd=" + m.HWnd); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    try { AppLog.Info("Admin", "Click hwnd=" + m.HWnd); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 return false;
             }
         }
@@ -7516,7 +7516,7 @@ namespace AIO_PC_Doctor {
             {
                 Clipboard.SetText(_shodanIP);
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         private void copyIPB_Click(object sender, EventArgs e)
@@ -7525,7 +7525,7 @@ namespace AIO_PC_Doctor {
             {
                 Clipboard.SetText(txtPingInput.Text);
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         private void txtPingInput_KeyDown(object sender, KeyEventArgs e)
@@ -7781,7 +7781,7 @@ namespace AIO_PC_Doctor {
             {
                 Clipboard.SetText(specsTree.SelectedNode.Text);
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         private void toolStripMenuItem2_Click(object sender, EventArgs e)
@@ -7845,7 +7845,7 @@ namespace AIO_PC_Doctor {
             {
                 Clipboard.SetText(GetSpecsToString(specsTree));
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         private void btnSaveHW_Click(object sender, EventArgs e)
@@ -7988,7 +7988,7 @@ namespace AIO_PC_Doctor {
                 Clipboard.SetText(ip);
                 FlashDnsCopied();
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         private void DisplayCurrentDNS()
@@ -8002,7 +8002,7 @@ namespace AIO_PC_Doctor {
                 _currentDNS = PingerHelper.GetDNSFromNetworkAdapter(PingerHelper.NetworkAdapters[boxAdapter.SelectedIndex]).ToArray();
                 ShowCurrentDNS();
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             finally { pingerTab.Focus(); }
         }
         private void boxAdapter_SelectedIndexChanged(object sender, EventArgs e)
@@ -8571,7 +8571,7 @@ namespace AIO_PC_Doctor {
                     System.Threading.Tasks.Task.Run(() => {
                         try { var img = AppIconCache.Get(d, letter);
                             if (!cb.IsDisposed) cb.BeginInvoke(new Action(() => { cb.Image = img; }));
-                        } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     });
                 }
                 WalkAppIcons(c);
@@ -8592,19 +8592,19 @@ namespace AIO_PC_Doctor {
             foreach (Control c in root.Controls)
             {
                 AboutPanel ap = c as AboutPanel;
-                if (ap != null) try { ap.RefreshLanguage(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                if (ap != null) try { ap.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 CisBenchmarkPanel cis = c as CisBenchmarkPanel;
-                if (cis != null) try { cis.RefreshLanguage(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                if (cis != null) try { cis.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 NetworkMonitorPanel mon = c as NetworkMonitorPanel;
-                if (mon != null) try { mon.RefreshLanguage(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                if (mon != null) try { mon.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 UrlFilterPanel url = c as UrlFilterPanel;
-                if (url != null) try { url.RefreshLanguage(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                if (url != null) try { url.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 IpBlockPanel ipb = c as IpBlockPanel;
-                if (ipb != null) try { ipb.RefreshLanguage(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                if (ipb != null) try { ipb.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 ExecutionControlPanel exe = c as ExecutionControlPanel;
-                if (exe != null) try { exe.RefreshLanguage(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                if (exe != null) try { exe.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 PlaybooksPanel pb = c as PlaybooksPanel;
-                if (pb != null) try { pb.RefreshLanguage(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                if (pb != null) try { pb.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 if (c.HasChildren) RefreshAboutLanguages(c);
             }
         }

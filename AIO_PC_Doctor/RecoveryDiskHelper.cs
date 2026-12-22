@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -170,7 +170,7 @@ namespace AIO_PC_Doctor {
             try {
                 foreach (string p in Directory.GetFileSystemEntries(folder))
                     existing.Add(Path.GetFileName(p));
-            } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return Path.Combine(folder, UniqueFileName(name, existing));
         }
 
@@ -212,7 +212,7 @@ namespace AIO_PC_Doctor {
                     output.Write(buffer, 0, read);
                 }
             }
-            try { File.SetLastWriteTime(dest, File.GetLastWriteTime(source)); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { File.SetLastWriteTime(dest, File.GetLastWriteTime(source)); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         static void CopyDirectory(string source, string dest, CancellationToken token,
@@ -316,7 +316,7 @@ namespace AIO_PC_Doctor {
                         if (!string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(letter))
                             letters[id] = letter;
                     }
-                } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 using (var searcher = new ManagementObjectSearcher(
                     "SELECT ID, VolumeName, DeviceObject, InstallDate FROM Win32_ShadowCopy"))
                 foreach (ManagementObject mo in searcher.Get()) {
@@ -334,7 +334,7 @@ namespace AIO_PC_Doctor {
                             info.InstallLocal = ManagementDateTimeConverter.ToDateTime(raw);
                             info.HasInstallTime = true;
                         }
-                    } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     if (info.DeviceObject.Length > 0) list.Add(info);
                 }
             } catch (Exception ex) {
@@ -402,7 +402,7 @@ namespace AIO_PC_Doctor {
                             SizeBytes = isDir ? -1 : new FileInfo(path).Length
                         };
                         entries.Add(entry);
-                    } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 }
             } catch (Exception ex) {
                 error = ex.Message;
@@ -541,7 +541,7 @@ namespace AIO_PC_Doctor {
                 } finally {
                     if (result.WroteTestFile && testFile != null) {
                         try { if (File.Exists(testFile)) File.Delete(testFile); }
-                        catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     }
                 }
             } catch (OperationCanceledException) {
@@ -563,7 +563,7 @@ namespace AIO_PC_Doctor {
                 try {
                     long size = new FileInfo(file).Length;
                     if (size > bestSize) { bestSize = size; best = file; }
-                } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
             return best;
         }
@@ -702,7 +702,7 @@ namespace AIO_PC_Doctor {
                             Convert.ToString(mo["SizeRemaining"]) ?? "-1"
                         };
                     }
-                } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 var bitlocker = BitLockerByLetter();
                 using (var searcher = new ManagementObjectSearcher(scope,
                     new ObjectQuery("SELECT DiskNumber, PartitionNumber, DriveLetter, Type, GptType, Size, IsBoot, IsSystem, IsHidden, IsReadOnly, IsOffline FROM MSFT_Partition")))
@@ -779,7 +779,7 @@ namespace AIO_PC_Doctor {
                     map[letter] = status == 1 ? "BitLocker on"
                         : status == 0 ? "BitLocker off" : "BitLocker ?";
                 }
-            } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return map;
         }
     }

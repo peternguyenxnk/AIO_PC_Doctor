@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -157,7 +157,7 @@ namespace AIO_PC_Doctor {
                             deletedFiles++;
                             freedBytes += len;
                         }
-                        catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     }
                 }
 

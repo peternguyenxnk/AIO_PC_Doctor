@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Management;
@@ -73,7 +73,7 @@ namespace AIO_PC_Doctor {
                 report.SystemBatteryPresent =
                     SystemInformation.PowerStatus.BatteryChargeStatus != BatteryChargeStatus.NoSystemBattery;
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
 
             List<BatteryInfo> win32 = ReadWin32Batteries();
             List<StaticData> statics = ReadStaticData();
@@ -158,7 +158,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return batteries;
         }
 
@@ -187,7 +187,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return result;
         }
 
@@ -205,7 +205,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return values;
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Management;
 using System.ServiceProcess;
@@ -686,7 +686,7 @@ namespace AIO_PC_Doctor {
                 if (string.Equals(saved, "Windows10", StringComparison.OrdinalIgnoreCase))
                     return CisScoringProfile.Windows10;
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return CisScoringProfile.Windows11;
         }
 
@@ -699,7 +699,7 @@ namespace AIO_PC_Doctor {
                     profile == CisScoringProfile.Windows10 ? "Windows10" : "Windows11";
                 OptionsHelper.SaveSettings();
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         internal static void ProbeAll(List<CisControl> controls)
@@ -1021,7 +1021,7 @@ namespace AIO_PC_Doctor {
                             }
                         }
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     return true;
                 }
 

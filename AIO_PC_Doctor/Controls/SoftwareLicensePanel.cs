@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -1178,7 +1178,7 @@ namespace AIO_PC_Doctor {
                     " visibleRows=" + visibleRows +
                     " copyEnabled=" + copyEnabled);
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         static string StatusText(LicenseAdminHelper.CommandDef def)
@@ -1640,7 +1640,7 @@ namespace AIO_PC_Doctor {
                     ? L(" Clear the clipboard after use.", " Xóa clipboard sau khi dùng.")
                     : string.Empty));
             try { TipBubble.ShowHover(ui.CopyButton, L("Copied", "Đã sao chép"), toast); }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             // Log the command ID only - never the command text,
             // which may contain a product key.
             AppLog.Info("license", "command copied (not run): " + def.Id);

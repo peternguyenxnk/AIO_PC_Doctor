@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -57,7 +57,7 @@ namespace AIO_PC_Doctor {
                     copy.Click += (s, e) =>
                     {
                         try { Clipboard.SetText(details); copy.Text = I18n.Pick("Copied!", "Đã sao chép!"); }
-                        catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     };
                     bar.Controls.AddRange(new Control[] { close, copy });
                     form.Controls.Add(box);
@@ -67,7 +67,7 @@ namespace AIO_PC_Doctor {
                     form.ShowDialog();
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
     }
 }

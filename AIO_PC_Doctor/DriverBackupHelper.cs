@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -72,7 +72,7 @@ namespace AIO_PC_Doctor {
                 try {
                     ParseInfVersion(File.ReadAllText(inf), preview);
                 }
-                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 if (!string.IsNullOrEmpty(preview.CatalogFile))
                 {
                     string catalog = Path.Combine(
@@ -96,12 +96,12 @@ namespace AIO_PC_Doctor {
                 string dir = pending.Pop();
                 string[] files = null;
                 try { files = Directory.GetFiles(dir, "*.inf"); }
-                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 if (files != null)
                     foreach (string file in files) yield return file;
                 string[] subdirs = null;
                 try { subdirs = Directory.GetDirectories(dir); }
-                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 if (subdirs != null)
                     foreach (string sub in subdirs) pending.Push(sub);
             }
@@ -165,15 +165,15 @@ namespace AIO_PC_Doctor {
                     {
                         fileCount++;
                         try { totalBytes += new FileInfo(file).Length; }
-                        catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     }
                 }
-                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 try {
                     foreach (string sub in Directory.GetDirectories(dir))
                         pending.Push(sub);
                 }
-                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
         }
 

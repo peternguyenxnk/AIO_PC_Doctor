@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -429,9 +429,9 @@ namespace AIO_PC_Doctor {
                         .Replace('\r', ' ').Replace('\n', ' ') +
                     Environment.NewLine, new UTF8Encoding(false));
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             try { AuditChainHelper.Append(action, detail ?? string.Empty); }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
     }
 }

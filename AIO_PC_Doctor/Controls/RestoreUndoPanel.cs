@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -635,7 +635,7 @@ namespace AIO_PC_Doctor {
                 try {
                     AuditChainHelper.Append("RestorePointCreate",
                         "success=" + result.Success + " name=" + name);
-                } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 PanelUi.Ui(this, () =>
                 {
                     if (IsDisposed) return;

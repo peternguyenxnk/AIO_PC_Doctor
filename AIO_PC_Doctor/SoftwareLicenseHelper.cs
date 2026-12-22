@@ -1,4 +1,4 @@
-using Microsoft.Win32;
+﻿using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -325,7 +325,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             if (string.IsNullOrWhiteSpace(products))
             {
                 items.Add(new LicenseInfoItem
@@ -352,7 +352,7 @@ namespace AIO_PC_Doctor {
                 if ((ospp.Output ?? string.Empty).IndexOf("LICENSED", StringComparison.OrdinalIgnoreCase) >= 0)
                     officeStatus = "Licensed";
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             items.Add(new LicenseInfoItem
             {
                 Product = "Microsoft Office (Click-to-Run)",

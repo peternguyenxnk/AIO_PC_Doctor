@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Runtime.CompilerServices;
@@ -148,7 +148,7 @@ namespace AIO_PC_Doctor {
                     _setStyle.Invoke(c, new object[] { BufferStyles, true });
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
 
             c.ControlAdded += (s, e) => EnableBufferingTree(e.Control);
         }
@@ -521,7 +521,7 @@ namespace AIO_PC_Doctor {
                     _dpiScale = scale;
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         internal static float S(float value)

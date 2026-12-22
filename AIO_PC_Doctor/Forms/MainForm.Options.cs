@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -841,7 +841,7 @@ namespace AIO_PC_Doctor {
             sb.AppendLine("Start with Windows (registry Run): " + IsAutoStartRegistered());
             sb.AppendLine("Update on launch: " + OptionsHelper.CurrentOptions.UpdateOnLaunch);
             bool dpi = false;
-            try { dpi = OptionsHelper.IsPerMonitorV2DpiEnabled(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { dpi = OptionsHelper.IsPerMonitorV2DpiEnabled(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             sb.AppendLine("High-DPI PerMonitorV2 config: " + dpi);
             sb.AppendLine("Logs folder: " + AppLog.LogDirectory +
                 (AppLog.UsingFallback ? " (fallback)" : " (next to exe)"));

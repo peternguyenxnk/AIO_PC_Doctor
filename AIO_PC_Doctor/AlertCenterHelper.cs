@@ -418,7 +418,7 @@ namespace AIO_PC_Doctor {
                             });
                         }
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 }
             }
             catch (Exception ex)
@@ -499,7 +499,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             if (!anySignal)
                 notes.Add("SMART: not exposed by this disk/bus (normal for VM/USB/many NVMe).");
             else
@@ -529,7 +529,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             if (present && (design <= 0 || full <= 0))
             {
                 design = Math.Max(design, QueryRootWmiLong(
@@ -893,7 +893,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return 0;
         }
     }

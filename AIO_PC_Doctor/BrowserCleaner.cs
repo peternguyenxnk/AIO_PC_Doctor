@@ -1,4 +1,4 @@
-using System; using System.Collections.Generic; using System.IO;
+﻿using System; using System.Collections.Generic; using System.IO;
 namespace AIO_PC_Doctor {
  // Browser cache/history clearing. Preview sizes first, confirm,
  // close-browser warning in UI. Paths per vendor documentation.
@@ -19,7 +19,7 @@ namespace AIO_PC_Doctor {
     long total = 0;
     if (!Directory.Exists(path)) return 0;
     foreach (var f in Directory.GetFiles(path, "*", SearchOption.AllDirectories))
-     try { total += new FileInfo(f).Length; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+     try { total += new FileInfo(f).Length; } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
     return total;
    } catch { return 0; }
   }

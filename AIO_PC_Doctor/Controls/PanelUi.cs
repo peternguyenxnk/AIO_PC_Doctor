@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -121,7 +121,7 @@ namespace AIO_PC_Doctor {
                 AuditChildren(root, context ?? root.GetType().Name, log,
                     allowOverlap, ref issues);
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return issues;
         }
 
@@ -234,7 +234,7 @@ namespace AIO_PC_Doctor {
                 if (log != null) log(line);
                 else System.Diagnostics.Debug.WriteLine(line);
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         internal static Label Label(string text, float size, Typography.Weight weight, bool secondary)
@@ -866,10 +866,10 @@ namespace AIO_PC_Doctor {
                             "Gauge paint failed (" + (Title ?? "?") + "): " +
                             ex.GetType().Name + ": " + ex.Message);
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 }
                 try { PaintFallback(e.Graphics); }
-                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
         }
 

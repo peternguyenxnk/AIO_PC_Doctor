@@ -1,4 +1,4 @@
-using Microsoft.Win32;
+﻿using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -156,7 +156,7 @@ namespace AIO_PC_Doctor {
                         if (v is int && (int)v != 0) return true;
                     }
                 }
-                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
             return false;
         }
@@ -174,7 +174,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return false;
         }
 

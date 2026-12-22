@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -117,7 +117,7 @@ namespace AIO_PC_Doctor {
                     foreach (string f in Directory.GetFiles(spool))
                     {
                         jobs++;
-                        try { bytes += new FileInfo(f).Length; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        try { bytes += new FileInfo(f).Length; } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     }
                 }
                 lines.Add(new CheckLine("Print queue (spool files)",
@@ -265,7 +265,7 @@ namespace AIO_PC_Doctor {
                         SearchOption.AllDirectories))
                     {
                         files++;
-                        try { size += new FileInfo(f).Length; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        try { size += new FileInfo(f).Length; } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     }
                 }
                 lines.Add(new CheckLine("Update download cache",
@@ -295,7 +295,7 @@ namespace AIO_PC_Doctor {
                     @"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired"))
                     if (k != null) return true;
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return false;
         }
 
@@ -320,7 +320,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return "unknown";
         }
 
@@ -426,7 +426,7 @@ namespace AIO_PC_Doctor {
                 string full = Path.Combine(win, "MEMORY.DMP");
                 if (File.Exists(full)) list.Add(ReadDump(full));
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             list.Sort((a, b) => b.Modified.CompareTo(a.Modified));
             // Correlate the newest dump with the WER bugcheck event
             // when the header alone did not yield a code.
@@ -487,7 +487,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return d;
         }
 
@@ -529,7 +529,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         static void Explain(DumpInfo d)

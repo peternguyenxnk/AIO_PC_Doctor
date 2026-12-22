@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -114,7 +114,7 @@ namespace AIO_PC_Doctor {
                                 "reg|" + spot[0] + "|" + spot[2] + "|" + valueName));
                         }
                     }
-                } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
             return list;
         }
@@ -149,7 +149,7 @@ namespace AIO_PC_Doctor {
                         list.Add(Entry(AutorunCategory.StartupFolders, name, file, folder[1],
                             enabled, true, "reg|" + folder[0] + "|StartupFolder|" + name));
                     }
-                } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
             return list;
         }
@@ -188,10 +188,10 @@ namespace AIO_PC_Doctor {
                                     "  Start=" + start,
                                     start != 4, !drivers, "svc|" + name));
                             }
-                        } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     }
                 }
-            } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return list.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList();
         }
 
@@ -291,7 +291,7 @@ namespace AIO_PC_Doctor {
                                 Path.GetFileName(profile), true, false, null));
                         }
                     }
-                } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
             try {
                 string ff = Path.Combine(roaming, @"Mozilla\Firefox\Profiles");
@@ -304,7 +304,7 @@ namespace AIO_PC_Doctor {
                                 "Firefox: " + Path.GetFileName(file), file,
                                 Path.GetFileName(profile), true, false, null));
                     }
-            } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return list;
         }
 
@@ -324,7 +324,7 @@ namespace AIO_PC_Doctor {
                     string name = text.Substring(open + 1, close - open - 1);
                     return name.StartsWith("__MSG_") ? null : name;
                 }
-            } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return null;
         }
 
@@ -420,7 +420,7 @@ namespace AIO_PC_Doctor {
                     process.Start();
                     string output = process.StandardOutput.ReadToEnd();
                     if (!process.WaitForExit(timeoutMs)) {
-                        try { process.Kill(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        try { process.Kill(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                         return null;
                     }
                     return process.ExitCode == 0 ? output : null;

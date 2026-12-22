@@ -1,4 +1,4 @@
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -119,8 +119,8 @@ namespace AIO_PC_Doctor {
             }
             public void Dispose()
             {
-                try { if (_held && _mutex != null) _mutex.ReleaseMutex(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
-                try { if (_mutex != null) _mutex.Dispose(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                try { if (_held && _mutex != null) _mutex.ReleaseMutex(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                try { if (_mutex != null) _mutex.Dispose(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
         }
 

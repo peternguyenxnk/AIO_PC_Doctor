@@ -1,4 +1,4 @@
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -75,7 +75,7 @@ namespace AIO_PC_Doctor {
                     if (File.Exists(alias)) return alias;
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return null;
         }
 
@@ -147,7 +147,7 @@ namespace AIO_PC_Doctor {
                     lock (gate) output.AppendLine(e.Data);
                     if (onLine != null)
                     {
-                        try { onLine(e.Data); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        try { onLine(e.Data); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     }
                 };
                 proc.OutputDataReceived += handler;
@@ -179,7 +179,7 @@ namespace AIO_PC_Doctor {
                 {
                     result.Cancelled = done == cancelWait && token.IsCancellationRequested;
                     result.TimedOut = !result.Cancelled;
-                    try { if (!proc.HasExited) proc.Kill(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    try { if (!proc.HasExited) proc.Kill(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     // Give the killed process a moment to flush/close pipes.
                     await Task.WhenAny(exited.Task, Task.Delay(3000)).ConfigureAwait(false);
                 }
@@ -187,8 +187,8 @@ namespace AIO_PC_Doctor {
                 {
                     // WaitForExit() with no timeout also flushes the async
                     // output readers, so no trailing lines are lost.
-                    try { proc.WaitForExit(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
-                    try { result.ExitCode = proc.ExitCode; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    try { proc.WaitForExit(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                    try { result.ExitCode = proc.ExitCode; } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 }
 
                 lock (gate) result.Output = output.ToString();

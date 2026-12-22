@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -437,7 +437,7 @@ namespace AIO_PC_Doctor {
             }
             finally
             {
-                try { if (File.Exists(testFile)) File.Delete(testFile); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                try { if (File.Exists(testFile)) File.Delete(testFile); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
         }
 
@@ -541,7 +541,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return null;
         }
 
@@ -576,7 +576,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
 
             // root\WMI classes are the reliable source on most laptops; Win32_Battery
             // capacity fields are frequently blank even when a battery exists.
@@ -646,7 +646,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return 0;
         }
 

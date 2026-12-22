@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
@@ -73,7 +73,7 @@ namespace AIO_PC_Doctor {
             {
                 if (!string.IsNullOrEmpty(box.Text))
                 {
-                    try { Clipboard.SetText(box.Text); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    try { Clipboard.SetText(box.Text); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     SetStatus(I18n.T("Hash copied to clipboard."));
                 }
             });
@@ -346,7 +346,7 @@ namespace AIO_PC_Doctor {
             string file = _list.SelectedItems[0].Tag as string;
             if (string.IsNullOrEmpty(file) || !File.Exists(file)) return;
             try { Process.Start("explorer.exe", "/select,\"" + file + "\""); }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         public void ApplyTheme(Palette palette)

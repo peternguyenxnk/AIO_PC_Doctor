@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -726,7 +726,7 @@ namespace AIO_PC_Doctor {
                         Task<string> stderr = process.StandardError.ReadToEndAsync();
                         if (!process.WaitForExit(120000))
                         {
-                            try { process.Kill(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                            try { process.Kill(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                             AppLog.Warn("license", "admin option " + optionForLog + " timed out");
                             return new Result
                             {

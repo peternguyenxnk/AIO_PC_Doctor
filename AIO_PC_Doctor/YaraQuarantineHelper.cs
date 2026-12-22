@@ -1,4 +1,4 @@
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -101,7 +101,7 @@ namespace AIO_PC_Doctor {
                         return "Refused: this is the running AIO_PC_Doctor executable itself.";
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return null;
         }
 
@@ -233,7 +233,7 @@ namespace AIO_PC_Doctor {
                         entry.SizeBytes = info.Length;
                         entry.QuarantinedUtc = info.LastWriteTimeUtc;
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 }
                 entries.Add(entry);
             }
@@ -359,7 +359,7 @@ namespace AIO_PC_Doctor {
 
         static void TryDelete(string path)
         {
-            try { if (File.Exists(path)) File.Delete(path); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { if (File.Exists(path)) File.Delete(path); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         static QuarantineResult Fail(string message)
@@ -404,7 +404,7 @@ namespace AIO_PC_Doctor {
                     if (File.Exists(AuditPath)) File.Replace(temp, AuditPath, null);
                     else File.Move(temp, AuditPath);
                 }
-                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
             // R2: mirror quarantine actions into the hash-chained audit log.
             // File name only (no full path) to keep the chain shareable.

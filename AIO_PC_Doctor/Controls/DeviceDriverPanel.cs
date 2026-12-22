@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -642,7 +642,7 @@ namespace AIO_PC_Doctor {
                         File.WriteAllText(Path.Combine(outDir, "DriverBackupManifest.txt"),
                             manifest, new UTF8Encoding(true));
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     AuditChainHelper.Append("DriverBackup",
                         "packages=" + packages.Count + " files=" + fileCount +
                         " bytes=" + totalBytes);

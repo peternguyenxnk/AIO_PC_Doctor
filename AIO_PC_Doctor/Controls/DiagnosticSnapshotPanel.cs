@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -541,7 +541,7 @@ namespace AIO_PC_Doctor {
                 if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
                     Process.Start("explorer.exe", "\"" + dir + "\"");
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
         }
 
         public void ApplyTheme(Palette palette)

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -597,7 +597,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             if (!any)
                 Add(data, "Storage", "INFO", "SSD temperature / wear / power-on hours",
                     "Not exposed by this disk/bus (common for virtual disks in a VM, USB enclosures and some SATA drives). " +
@@ -665,7 +665,7 @@ namespace AIO_PC_Doctor {
                             (nic.Speed / 1000000.0).ToString("0", CultureInfo.InvariantCulture) + " Mbps";
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
 
             IndiciumHelper.GetNetworkAdapters();
             HashSet<string> seen = new HashSet<string>();

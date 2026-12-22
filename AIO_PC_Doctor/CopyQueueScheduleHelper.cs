@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -195,7 +195,7 @@ namespace AIO_PC_Doctor {
             sb.AppendLine("  <Principals>");
             sb.AppendLine("    <Principal id=\"Author\">");
             string userId = string.Empty;
-            try { userId = WindowsIdentity.GetCurrent().Name; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { userId = WindowsIdentity.GetCurrent().Name; } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             if (userId.Length > 0)
                 sb.AppendLine("      <UserId>" + XmlEscape(userId) + "</UserId>");
             sb.AppendLine("      <LogonType>InteractiveToken</LogonType>");
@@ -267,7 +267,7 @@ namespace AIO_PC_Doctor {
                       FirstLine(result.Output);
                 return result;
             }
-            finally { try { File.Delete(xmlPath); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); } }
+            finally { try { File.Delete(xmlPath); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); } }
         }
 
         internal static SchtasksResult DeleteTask(string taskPath)

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -827,7 +827,7 @@ namespace AIO_PC_Doctor {
                     if (File.Exists(candidate)) return candidate;
                     if (!System.IO.Path.HasExtension(candidate) && File.Exists(candidate + ".exe")) return candidate + ".exe";
                 }
-                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             }
             return null;
         }

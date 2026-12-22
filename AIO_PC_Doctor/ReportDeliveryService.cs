@@ -1,4 +1,4 @@
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -28,7 +28,7 @@ namespace AIO_PC_Doctor {
             {
                 ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
 
             HttpClient client = new HttpClient();
             client.Timeout = TimeSpan.FromSeconds(30);
@@ -294,7 +294,7 @@ namespace AIO_PC_Doctor {
                             ok = j["ok"] != null && j["ok"].Value<bool>();
                             if (j["description"] != null) description = j["description"].ToString();
                         }
-                        catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                         if (!resp.IsSuccessStatusCode || !ok)
                         {
                             return Fail("Telegram", "Telegram Bot API rejected the send (HTTP " +

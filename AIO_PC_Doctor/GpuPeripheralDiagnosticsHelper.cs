@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -488,8 +488,8 @@ namespace AIO_PC_Doctor {
         static void StopSpeakerPlayerLocked()
         {
             if (_speakerPlayer == null) return;
-            try { _speakerPlayer.Stop(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
-            try { _speakerPlayer.Dispose(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { _speakerPlayer.Stop(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+            try { _speakerPlayer.Dispose(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             _speakerPlayer = null;
         }
 

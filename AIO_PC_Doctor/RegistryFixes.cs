@@ -1,4 +1,4 @@
-using System; using System.Diagnostics; using System.IO;
+﻿using System; using System.Diagnostics; using System.IO;
 namespace AIO_PC_Doctor {
  // Registry Fixes 1-7: probe status, extra restores, .reg backup,
  // hover docs, rescan timestamp, Explorer restart button action.
@@ -18,7 +18,7 @@ namespace AIO_PC_Doctor {
    try {
     foreach (var p in Process.GetProcessesByName("explorer")) p.Kill();
     Process.Start("explorer.exe");
-   } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+   } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
   }
  }
 }

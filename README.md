@@ -242,6 +242,17 @@ If this tool helps you, please consider giving it a ⭐ star on GitHub. Thank yo
 New in 1.0.0 wave: Suspicious Ports watchlist, LAN discovery, plain-language glossary, ticket summary, baseline profiles, fleet/CLI/YAML helpers, report history, opt-in update check, official app icons.
 
 
+## For AI agents — read this first (single entry point)
+
+Precedence when rules seem to overlap, highest first:
+1. Owner's latest explicit instruction in the current task.
+2. Locked areas (`Done` = locked hard) — never redesign/refactor them.
+3. `docs/ISSUE_LOG.md` (past defects, do not repeat) + `docs/DESIGN_RULES.md` (design + complete-audit rule).
+4. This README: feature inventory below + Complete Audit Checklist.
+5. `docs/FEATURE_CHECK_TREE.md`, `docs/LANGUAGE_AUDIT.md`, other docs.
+
+One rule, one home: audit waves live only in the checklist below; design tokens only in DESIGN_RULES; past defects only in ISSUE_LOG. Do not copy a rule into a second file — link to its home. If two statements conflict, follow the higher-precedence source and fix the lower one in the same commit.
+
 ## Complete Feature Inventory (for agents — do not miss)
 
 Status key: Done = in source, Wiring = helper done UI pending,
@@ -280,5 +291,74 @@ Planned = recorded not built. Locked areas must not be redesigned.
 Agent rule: check this table + docs/FEATURE_CHECK_TREE.md +
 docs/ISSUE_LOG.md + docs/LANGUAGE_AUDIT.md before implementing;
 update this table in the same commit as any feature change.
+
+## Complete Audit Checklist (for AI agents — follow every wave)
+
+Status: prepared 2026-12-22, awaiting owner go-ahead. No code changed by this section.
+Positioning: the working checklist behind the complete-audit principle in `docs/DESIGN_RULES.md`. Nothing is marked fixed from this list alone — every item needs a before/after count, a build, and device evidence where it touches UI.
+
+### How to use
+
+1. Wave 0 first: recount everything on current `main`. External screenshot analysis was directionally right but severity-inflated, and one claim was wrong (CoreTests exists; it just has no test framework). Do not fix from screenshot numbers.
+2. One wave per commit. README + `docs/ISSUE_LOG.md` updated in the same commit as any fix.
+3. Locked areas stay locked (Overview, About presentation, segmented theme/language header, Quick Report, Disk Health pie). Audit fixes must prove locked areas unchanged.
+4. No empty `catch`, no `Thread.Sleep` / `Application.DoEvents` as a freeze fix, no control-per-row in large catalogs, no partial push.
+
+### Wave 0 — Baseline counts (no code change)
+
+- Empty / swallowed `catch` blocks: count + file list
+- `async void` methods: count, split event handlers vs non-handlers
+- `CheckForIllegalCrossThreadCalls = false` and direct cross-thread UI access sites
+- `Thread.Sleep` / `DoEvents` sites
+- `Process` / `WebClient` / stream usage without `Dispose`/`using`
+- TLS settings: `SecurityProtocol` value, any protocol downgrade
+- Dead code: unused telemetry, unreachable branches, stale TODO/FIXME
+- Manual JSON string building sites
+- i18n: keys missing in VI / zh-Hans, frozen-at-construction strings, tooltips not resolved at display time
+- MainForm size: lines, responsibilities, hub count
+- Startup phases + handle/GDI count + theme/language switch ms from log
+
+Report format per item: `count before -> target -> files touched -> evidence`.
+
+### Wave 1 — Safety first
+
+- TLS 1.2+ enforced for all outbound calls; no silent downgrade
+- `async void` non-handlers converted to `async Task`; handlers wrapped with logged try/catch
+- Cross-thread checks re-enabled; UI updates marshalled via `Invoke`/`BeginInvoke` or synchronization context
+- Empty catches replaced with logged handling (admin log file only, never passwords)
+- `Process`/network objects disposed deterministically
+
+### Wave 2 — Reliability
+
+- Remove `Sleep`/`DoEvents` freeze workarounds; fix the blocking call instead
+- Handle budget: virtualize large catalogs, lazy-load heavy panels one at a time, never build all About/heavy panels at once
+- Dead telemetry removed or wired honestly (no fake data)
+- Manual JSON replaced with a serializer where output is parsed by others
+- Registry/service changes keep backup + undo + admin gate
+
+### Wave 3 — Architecture (incremental, last)
+
+- Split MainForm by hub into panels/services, one hub per commit, behavior unchanged
+- Helpers hold no UI logic; UI holds no probe/apply logic
+- New class names searched against source first (the AppInfo collision rule)
+- Every new file registered in csproj in the same commit
+
+### Wave 4 — UX matrix
+
+- Contrast in Warm Paper and Forest Dark on every hub, not only bottom bars
+- Scaling 100 / 125 / 150 / 200%, narrow width, longest language (zh/VI) — no crammed or clipped text
+- EN -> VI -> zh-Hans -> EN switch per hub; other 17 languages fall back to EN clearly
+- Keyboard path + tooltips in EN/VI/zh
+
+### Wave 5 — Tests, CI, evidence
+
+- CoreTests regression per fixed bug (populated-cold pattern for list/handle bugs)
+- CI: build + CoreTests + packaging ZIP smoke green on the exact commit
+- Device evidence before Done: screenshot + log + scaling % (CI green is not device pass)
+- Destructive checks only in VM / with restore point, else marked Blocked
+
+### Definition of done for an audit item
+
+Count went down (or to zero) in a recount, CI green on that commit, locked areas proven unchanged, README/issue log updated same commit, and — for anything user-visible — Peter's Windows screenshot/log confirms it.
 
 **Attribution requirement:** anyone who copies, modifies, or redistributes this software (with or without feature changes) must keep the reference to the original author visible: *Based on AIO_PC_Doctor by Peter Nguyen — https://github.com/peternguyenxnk/AIO_PC_Doctor*. See [NOTICE.md](NOTICE.md).

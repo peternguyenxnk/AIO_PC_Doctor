@@ -121,7 +121,7 @@ namespace AIO_PC_Doctor {
                             rxBytes = v4.BytesReceived;
                             txBytes = v4.BytesSent;
                         }
-                        catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     }
 
                     double downKBps = 0;
@@ -196,7 +196,7 @@ namespace AIO_PC_Doctor {
                             adapter.DnsServers.Add(dns.ToString());
                         }
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
 
                     adapters.Add(adapter);
                 }
@@ -225,14 +225,14 @@ namespace AIO_PC_Doctor {
                     {
                         map[p.Id] = p.ProcessName;
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     finally
                     {
                         p.Dispose();
                     }
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return map;
         }
 
@@ -343,7 +343,7 @@ namespace AIO_PC_Doctor {
                     });
                 }
             }
-            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
 
             return connections;
         }
@@ -706,7 +706,7 @@ namespace AIO_PC_Doctor {
                             item.WorkingSetMB = p.WorkingSet64 / (1024 * 1024);
                         }
                     }
-                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     finally
                     {
                         p.Dispose();

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -143,7 +143,7 @@ namespace AIO_PC_Doctor {
                 using (var searcher = new ManagementObjectSearcher(scope, wql))
                 using (ManagementObjectCollection rows = searcher.Get())
                     foreach (ManagementBaseObject row in rows) list.Add(row);
-            } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return list;
         }
 
@@ -355,7 +355,7 @@ namespace AIO_PC_Doctor {
                             count++;
                     }
                 }
-            } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return count;
         }
 

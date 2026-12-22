@@ -3526,6 +3526,7 @@ namespace AIO_PC_Doctor {
             // language switch never leaves the previous language behind.
             I18n.Apply(this);
             FeatureDescriptions.Apply(this);
+            RefreshAboutLanguages(this); // CIS/About/Monitor rows re-render
         }
 
         private void GetFootprint()

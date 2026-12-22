@@ -42,3 +42,9 @@ Checked staged sources for hardcoded Text, vn ternaries, frozen rows.
   detail text EN, Ctrl+K entries, other panels RefreshLanguage wiring,
   MessageBox/toast strings, empty VI/zh About bodies.
 Verification: every hub EN -> VI -> zh -> EN, no restart, screenshot.
+
+## 2026-12-22 fix pass (code-confirmed, screenshot pending)
+- Root cause: RefreshAboutLanguages existed but was never called in Translate(); now called at end.
+- Fixed by hub: Compliance CIS rows, About pages all hubs, Network Monitor/URL/IP, Playbooks, Execution Control (Invalidate).
+- Locked header untouched.
+- Screenshot sequence needed: each hub EN -> VI -> zh -> EN without restart, build stamp newer than fix.

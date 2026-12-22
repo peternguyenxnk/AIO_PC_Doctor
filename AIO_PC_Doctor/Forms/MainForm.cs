@@ -2024,7 +2024,7 @@ namespace AIO_PC_Doctor {
             SafeInit("InitSuppC", InitSuppC);
             SafeInit("SetupNavigation", SetupNavigation);
             Shown += (sender, args) => {
-                tabCollection.SelectedIndexChanged += (control, change) => SyncDoctor();
+                tabCollection.SelectedIndexChanged += (control, change) => { SyncDoctor(); try { if (tabCollection.SelectedTab != null) { I18n.Apply(tabCollection.SelectedTab); RefreshAboutLanguages(tabCollection.SelectedTab); } } catch { } };
                 SyncDoctor();
             };
             // About tab in every workspace (standing rule): appended
@@ -3524,8 +3524,9 @@ namespace AIO_PC_Doctor {
             // Code-built panels snapshot their language at construction;
             // re-localize built controls (Overview subtree excluded) so a
             // language switch never leaves the previous language behind.
-            I18n.Apply(this);
-            FeatureDescriptions.Apply(this);
+            // Perf: localize visible tab now; hidden tabs on selection (generation check in SyncDoctor)
+            try { if (tabCollection != null && tabCollection.SelectedTab != null) I18n.Apply(tabCollection.SelectedTab); } catch { }
+            try { FeatureDescriptions.Apply(tabCollection != null && tabCollection.SelectedTab != null ? (Control)tabCollection.SelectedTab : this); } catch { }
             RefreshAboutLanguages(this); // CIS/About/Monitor rows re-render
         }
 

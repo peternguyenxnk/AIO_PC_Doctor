@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/peternguyenxnk/AIO_PC_Doctor/actions"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-blue?style=for-the-badge" alt="CI: GitHub Actions"></a>
+  <a href="https://github.com/peternguyenxnk/AIO_PC_Doctor/actions"><img src="https://github.com/peternguyenxnk/AIO_PC_Doctor/actions/workflows/build.yml/badge.svg" alt="CI: GitHub Actions"></a>
   <img src="https://img.shields.io/badge/Version-1.0.0%20Pilot-orange?style=for-the-badge" alt="Version 1.0.0 Pilot">
   <img src="https://img.shields.io/badge/Status-Windows%20verification%20pending-yellow?style=for-the-badge" alt="Status: Windows verification pending">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge" alt="Windows 10 and 11">

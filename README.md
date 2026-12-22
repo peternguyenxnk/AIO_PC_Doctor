@@ -279,7 +279,7 @@ Planned = recorded not built. Locked areas must not be redesigned.
 | Maintenance | Cleaner, browser cache/history, unlocker, utilities | Wiring |
 | Reports | Quick Report v3 pie, full report, developer card, history trend | Wiring |
 | Settings | Segmented theme/language EN/VI/zh | Done, LOCKED |
-| Settings | Context menu verbs, error popup copy | Done |
+| Settings | Context menu verbs (large toggle cards, EN/VI/zh), error popup copy | Done |
 | Advanced | Ticket summary, baseline profile, fleet, CLI JSON, YAML playbooks, plain-language, new-PC wizard | Wiring |
 | Advanced | Opt-in update check | Wiring |
 | Security | USB storage + install controls | Wiring |

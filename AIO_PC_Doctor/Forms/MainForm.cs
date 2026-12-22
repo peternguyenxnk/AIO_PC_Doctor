@@ -8625,27 +8625,173 @@ namespace AIO_PC_Doctor {
             });
         }
 
+
+        static Color ShellAccent(int i)
+        {
+            Color[] accents = {
+                Color.FromArgb(14, 165, 164), Color.FromArgb(59, 130, 246),
+                Color.FromArgb(139, 92, 246), Color.FromArgb(239, 68, 68),
+                Color.FromArgb(245, 158, 11), Color.FromArgb(34, 197, 94),
+                Color.FromArgb(236, 72, 153)
+            };
+            return accents[i % accents.Length];
+        }
+
+        /// <summary>Large modern toggle card for one Explorer verb
+        /// (owner 2026-12-22). Owner-drawn CheckBox: exactly one
+        /// window handle per verb (no child controls), native
+        /// Checked/CheckedChanged/keyboard, Tag/Text contract kept
+        /// for RefreshShellCaptions. Colours come from the active
+        /// Palette (Warm Paper / Forest Dark) plus a per-verb
+        /// accent; cached Typography fonts are never disposed.</summary>
+        sealed class ShellToggleCard : CheckBox, IThemeable
+        {
+            readonly Color _accent;
+            bool _hover;
+
+            internal ShellToggleCard(Color accent)
+            {
+                _accent = accent;
+                SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                         ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+                AutoSize = false;
+                Size = new Size(Draw.SI(348), Draw.SI(80));
+                Cursor = Cursors.Hand;
+                AccessibleRole = AccessibleRole.CheckButton;
+            }
+
+            public void ApplyTheme(Palette palette) { Invalidate(); }
+
+            protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+            protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
+            protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+            protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
+            protected override void OnCheckedChanged(EventArgs e) { Invalidate(); base.OnCheckedChanged(e); }
+            protected override void OnTextChanged(EventArgs e)
+            {
+                AccessibleName = Text;
+                Invalidate();
+                base.OnTextChanged(e);
+            }
+
+            string StateText
+            {
+                get
+                {
+                    LanguageCode lang = OptionsHelper.CurrentOptions != null
+                        ? OptionsHelper.CurrentOptions.LanguageCode : LanguageCode.EN;
+                    if (lang == LanguageCode.VN) return Checked ? "BẬT" : "TẮT";
+                    if (lang == LanguageCode.CN) return Checked ? "开" : "关";
+                    return Checked ? "ON" : "OFF";
+                }
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                Palette p = ThemeManager.Current;
+                Graphics g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.Clear(Parent != null ? Parent.BackColor : p.WindowBg);
+
+                RectangleF card = new RectangleF(1f, 1f, Width - 2f, Height - 2f);
+                Color fill = Checked
+                    ? ColorMath.Blend(p.Layer1, _accent, p.IsDark ? 0.22 : 0.13)
+                    : (_hover ? p.Layer1Hover : p.Layer1);
+                Color border = Focused || _hover ? _accent
+                    : Checked ? ColorMath.Blend(p.Stroke, _accent, 0.55) : p.Stroke;
+                using (GraphicsPath path = Draw.RoundedRect(card, Draw.S(16)))
+                {
+                    using (SolidBrush b = new SolidBrush(fill)) g.FillPath(b, path);
+                    using (Pen pen = new Pen(border, Math.Max(1f, Draw.S(Focused ? 2f : 1.2f))))
+                        g.DrawPath(pen, path);
+                }
+
+                // Accent medallion: check when on, dot when off.
+                float med = Draw.S(40);
+                RectangleF medRect = new RectangleF(Draw.S(16), (Height - med) / 2f, med, med);
+                using (SolidBrush b = new SolidBrush(Checked ? _accent
+                        : ColorMath.Blend(p.Layer1, _accent, p.IsDark ? 0.35 : 0.25)))
+                    g.FillEllipse(b, medRect);
+                if (Checked)
+                {
+                    using (Pen pen = new Pen(Color.White, Math.Max(2f, Draw.S(3f))))
+                    {
+                        pen.StartCap = LineCap.Round; pen.EndCap = LineCap.Round;
+                        float cx = medRect.X + med / 2f, cy = medRect.Y + med / 2f;
+                        g.DrawLines(pen, new[] {
+                            new PointF(cx - Draw.S(8), cy),
+                            new PointF(cx - Draw.S(2), cy + Draw.S(6)),
+                            new PointF(cx + Draw.S(9), cy - Draw.S(7)) });
+                    }
+                }
+                else
+                {
+                    float dot = Draw.S(10);
+                    using (SolidBrush b = new SolidBrush(_accent))
+                        g.FillEllipse(b, medRect.X + (med - dot) / 2f,
+                            medRect.Y + (med - dot) / 2f, dot, dot);
+                }
+
+                // Switch track + knob, right inset.
+                float trackW = Draw.S(66), trackH = Draw.S(36);
+                RectangleF track = new RectangleF(Width - Draw.S(16) - trackW,
+                    (Height - trackH) / 2f, trackW, trackH);
+                using (GraphicsPath tp = Draw.RoundedRect(track, trackH / 2f))
+                using (SolidBrush b = new SolidBrush(Checked ? _accent
+                        : ColorMath.Blend(p.Stroke, p.Layer1, 0.35)))
+                    g.FillPath(b, tp);
+                float knob = trackH - Draw.S(8);
+                float knobX = Checked ? track.Right - Draw.S(4) - knob
+                                      : track.X + Draw.S(4);
+                using (SolidBrush b = new SolidBrush(Color.White))
+                    g.FillEllipse(b, knobX, track.Y + Draw.S(4), knob, knob);
+
+                // Label (cached font: never dispose) + state caption.
+                Font labelFont = Typography.Get(11.5f, Typography.Weight.Semibold);
+                Font stateFont = Typography.Get(9f, Typography.Weight.Semibold);
+                float textX = medRect.Right + Draw.S(14);
+                float textW = Math.Max(Draw.S(40), track.X - Draw.S(12) - textX);
+                using (SolidBrush b = new SolidBrush(p.TextPrimary))
+                using (StringFormat fmt = new StringFormat {
+                    Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center,
+                    Trimming = StringTrimming.EllipsisWord })
+                    g.DrawString(Text, labelFont, b,
+                        new RectangleF(textX, Draw.S(8), textW, Height - Draw.S(34)), fmt);
+                using (SolidBrush b = new SolidBrush(Checked ? _accent : p.TextSecondary))
+                    g.DrawString(StateText, stateFont, b,
+                        new PointF(textX, Height - Draw.S(26)));
+            }
+        }
+
         void BuildShellActions(Func<ContextMenuHelper.Verb, bool> read,
             Action<ContextMenuHelper.Verb, bool> write)
         {
             if (integratorTab == null) return;
+            Palette pal = ThemeManager.Current;
             FlowLayoutPanel bar = new FlowLayoutPanel {
                 Dock = DockStyle.None, AutoSize = false,
-                WrapContents = true, BackColor = System.Drawing.Color.FromArgb(29,38,35), ForeColor = System.Drawing.Color.FromArgb(230,236,233), Padding = new Padding(Draw.SI(14), Draw.SI(8), Draw.SI(14), Draw.SI(8))
+                WrapContents = true, BackColor = pal.WindowBg, ForeColor = pal.TextPrimary,
+                Padding = new Padding(Draw.SI(14), Draw.SI(10), Draw.SI(14), Draw.SI(12))
             };
             Label title = new Label {
-                AutoSize = true, ForeColor = System.Drawing.Color.FromArgb(230,236,233),
-                Text = I18n.Pick("AIO right-click menu:", "Menu chuột phải AIO:")
+                AutoSize = true, ForeColor = pal.TextPrimary,
+                Font = Typography.Get(13f, Typography.Weight.Display),
+                Margin = new Padding(Draw.SI(6), Draw.SI(2), 0, Draw.SI(8)),
+                Text = OptionsHelper.CurrentOptions != null &&
+                       OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN
+                    ? "AIO 右键菜单：" : I18n.Pick("AIO right-click menu:", "Menu chuột phải AIO:")
             };
             bar.Controls.Add(title);
+            bar.SetFlowBreak(title, true);
+            int accentIndex = 0;
             foreach (ContextMenuHelper.Verb verb in ContextMenuHelper.Verbs)
             {
                 ContextMenuHelper.Verb v = verb;
-                CheckBox cb = new CheckBox {
+                ShellToggleCard cb = new ShellToggleCard(ShellAccent(accentIndex++)) {
                     Name = v.Id, Tag = v,
-                    AutoSize = true, ForeColor = System.Drawing.Color.FromArgb(230,236,233), Text = ContextMenuHelper.Label(v),
+                    Text = ContextMenuHelper.Label(v),
                     Checked = read(v),
-                    Margin = new Padding(Draw.SI(10), 0, 0, 0)
+                    Margin = new Padding(Draw.SI(6))
                 };
                 bool syncing = false;
                 cb.CheckedChanged += (sender, e) => {

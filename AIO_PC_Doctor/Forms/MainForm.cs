@@ -5303,9 +5303,7 @@ namespace AIO_PC_Doctor {
         private void RefreshTheme()
         {
             OptionsHelper.SyncPalette();
-            pendingTheme.Clear();
-            foreach (TabPage page in tabCollection.TabPages)
-                if (page != tabCollection.SelectedTab) pendingTheme.Add(page);
+            pendingTheme.Clear(); // sync theme all pages immediately, no mixed light/dark
             ThemeManager.Apply(this, tabCollection);
             if (tabCollection.SelectedTab != null) RefreshVisibleHelp(tabCollection.SelectedTab);
             LogoArt.Apply(pictureBox1);

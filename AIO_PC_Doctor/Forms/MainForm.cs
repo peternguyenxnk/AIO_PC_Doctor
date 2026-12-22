@@ -8060,17 +8060,13 @@ namespace AIO_PC_Doctor {
                 OptionsHelper.CurrentOptions.LanguageCode = LanguageCode.HR;
             }
 
-            OptionsHelper.SaveSettings();
-            OptionsHelper.LoadTranslation();
-            WithRedrawSuspended(() => Translate());
-
-            FixTabHeaderWidth(tabCollection);
-            FixTabHeaderWidth(synapse);
-            FixTabHeaderWidth(netTools);
-            if (_networkTabs != null && _networkTabs.TabPages.Count > 0)
-                FixTabHeaderWidth(_networkTabs);
-
-            btnUpdate.Focus();
+            try {
+                OptionsHelper.SaveSettings();
+                OptionsHelper.LoadTranslation();
+                WithRedrawSuspended(() => Translate());
+            } catch (Exception ex) { AppLog.Error("LanguageSwitch", ex); }
+            // FixTabHeaderWidth forces handle creation on hidden tabs
+            // (Win32Exception window handle) - skipped on switch.
         }
 
         private void cleanDriveB_Click(object sender, EventArgs e)

@@ -263,7 +263,7 @@ Planned = recorded not built. Locked areas must not be redesigned.
 | Home | Overview dashboard | Done, LOCKED |
 | Home | Playbooks + groups + Quick Actions | Wiring |
 | System | General toggles, System Tweaks, Shell & Fonts | Done |
-| System | Apps installer + official icons | Wiring |
+| System | Apps installer + official icons all catalog, glyph hidden, 32px checkbox image | Wiring, Windows screenshot pending |
 | System | Recovery, restore points, history | Done |
 | Security | CIS benchmark sort/groups/docs | Done |
 | Security | Execution Control descriptions | Done |

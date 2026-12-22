@@ -9,6 +9,10 @@
 
 The label bar overlapped the editor in the Windows fixture when its wrapped height changed. Keep the footer and editor in one measured layout pass. Exercise actual pivot hit testing and visible children after resizing. Registry cards now follow their current parent after About injection. The original invalid handle remains a device verification item. See [CI scope](BUILD_119_REPAIR.md).
 
+## App icons glyph · 2026-12-22
+
+Apps catalog showed 4-square glyph because DomainFor missing most apps; expanded all screenshot apps, hide glyph sibling, checkbox ImageBeforeText 32px, no PictureBox/handle. External-image HTML demo cannot prove icons (preview blocks them); Windows screenshot after online fetch is evidence.
+
 ## Rules distilled (checklist before every change)
 
 1. **Three languages or it is not done.** Every new label needs EN (default) + VI + zh-Hans at the same time. EN/VI-only fields silently fall back to English in Chinese mode (sidebar hubs, hero subtabs, Ctrl+K). Search for `IsVietnameseUi()` / `vn ?` ternaries when adding UI text.

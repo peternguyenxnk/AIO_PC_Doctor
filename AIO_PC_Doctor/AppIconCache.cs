@@ -30,6 +30,41 @@ namespace AIO_PC_Doctor {
     case "vivaldi": return "vivaldi.com";
     case "tor browser": return "torproject.org";
     case "unikey": return "unikey.org";
+    case "anydesk": return "anydesk.com";
+    case "mozilla thunderbird": return "thunderbird.net";
+    case "evernote": return "evernote.com";
+    case "visual studio": return "microsoft.com";
+    case "vs codium": return "vscodium.com";
+    case "steam": return "steampowered.com";
+    case "github desktop": return "github.com";
+    case "vs code": return "microsoft.com";
+    case "battle.net": return "battle.net";
+    case "sublime merge": return "sublimetext.com";
+    case "ubisoft connect": return "ubisoft.com";
+    case "android studio": return "developer.android.com";
+    case "winscp": return "winscp.net";
+    case "ea app": return "ea.com";
+    case "eclipse": return "eclipse.org";
+    case "postman": return "postman.com";
+    case "python 3": return "python.org";
+    case "epic games": return "epicgames.com";
+    case "nodejs": return "nodejs.org";
+    case "python 2": return "python.org";
+    case "xampp": return "apachefriends.org";
+    case "wireshark": return "wireshark.org";
+    case "java 8 jdk": return "oracle.com";
+    case "putty": return "putty.org";
+    case "notepad++": return "notepad-plus-plus.org";
+    case "session": return "getsession.org";
+    case "sublime text": return "sublimetext.com";
+    case "freetube": return "freetubeapp.io";
+    case "zoom": return "zoom.us";
+    case "microsoft teams": return "microsoft.com";
+    case "onedrive": return "microsoft.com";
+    case "qbittorrent": return "qbittorrent.org";
+    case "motrix": return "motrix.app";
+    case "deluge": return "deluge-torrent.org";
+    case "megasync": return "mega" + ".nz";
     default: return null;
    }
   }
@@ -43,7 +78,7 @@ namespace AIO_PC_Doctor {
      using (var wc = new WebClient())
       wc.DownloadFile("https://www.google.com/s2/favicons?domain=" + domain + "&sz=64", file);
     }
-    using (var fs = File.OpenRead(file)) return Image.FromStream(fs);
+    using (var fs = File.OpenRead(file)) { using (var src = Image.FromStream(fs)) { return new Bitmap(src, new Size(32, 32)); } }
    } catch { return Letter(letter); }
   }
   static Image Letter(string letter) {

@@ -66,7 +66,11 @@ namespace AIO_PC_Doctor {
             }
 
             bool hasSubTabs = _livePages.Count > 1;
-            int targetHeight = hasSubTabs ? Draw.SI(128) : Draw.SI(86);
+            // Single-page hubs (Overview) have their own header;
+            // reserving hero height left a tall empty band pushing
+            // main content down (owner screenshot 2026-12-22).
+            int targetHeight = hasSubTabs ? Draw.SI(128) : 0;
+            Visible = hasSubTabs;
             if (Height != targetHeight) Height = targetHeight;
 
             ComputePillRects();

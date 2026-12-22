@@ -29,3 +29,7 @@ saved from the application, webhook URLs, bot tokens and SMTP passwords are
 protected with Windows DPAPI for the current Windows account. If a secret is
 ever committed, rotate it immediately — removing it from the latest commit
 does not remove it from Git history.
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

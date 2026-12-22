@@ -23,3 +23,7 @@ AIO_PC_Doctor.CoreTests\bin\Release\AIO_PC_Doctor.CoreTests.exe
 
 Exit code 0 means all tests passed. To build without running the
 tests, pass `/p:RunCoreTests=false` to MSBuild.
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](../docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

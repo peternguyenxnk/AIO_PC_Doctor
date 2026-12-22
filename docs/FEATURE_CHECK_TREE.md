@@ -1,0 +1,92 @@
+# Feature check tree · AIO_PC_Doctor
+
+Owner workflow (2026-12-22): check one item at a time in the running app, then report by ID. Mark: `OK` works · `UI` display error · `FAIL` feature broken · `BLOCKED` cannot test safely · `?` unsure. Screenshot name = ID (for example `3.2.1.png`). Destructive items (cleanup, secure erase, registry writes, driver install, restore, `/unsafe`): VM snapshot / fresh restore point first, otherwise `BLOCKED`.
+
+Report template (copy, fill, send):
+
+```text
+ID: 3.2.1
+Status: UI / FAIL / OK / BLOCKED
+Scaling: 100% / 125% / 150%
+What happened:
+Screenshot: attached
+```
+
+## 1 · HOME
+
+- [ ] 1.1 Overview (locked reference — report only, no redesign)
+  - [ ] 1.1.1 Health score + score details dialog
+  - [ ] 1.1.2 Metric cards + 1m/5m range
+  - [ ] 1.1.3 Shortcuts / quick actions navigation
+  - [ ] 1.1.4 Detail panels (drives, priority, volumes)
+- [ ] 1.2 Playbooks
+  - [ ] 1.2.1 Toolbar buttons (known: mixed styles, clipped borders)
+  - [ ] 1.2.2 Start / step done / skip / verify / rollback / evidence / finish
+  - [ ] 1.2.3 Printer / Windows Update / Crash Dumps troubleshooters
+
+## 2 · SYSTEM & APPS
+
+- [ ] 2.1 General (new sidebar hub 2026-12-22)
+  - [ ] 2.1.1 General toggle sections (scroll, columns, filter box)
+  - [ ] 2.1.2 Windows Features sections (System/Privacy/Gaming/Taskbar/Extras)
+  - [ ] 2.1.3 Toggle on/off + state read-back + undo recording
+  - [ ] 2.1.4 Advanced (only in UNSAFE_MODE — expect hidden otherwise)
+- [ ] 2.2 System Tweaks
+  - [ ] 2.2.1 Registry Fixes
+  - [ ] 2.2.2 Shell & Fonts → About / Info / Add-Modify
+  - [ ] 2.2.3 Shell & Fonts → Delete (desktop entries list)
+  - [ ] 2.2.4 Shell & Fonts → Ready Menus
+  - [ ] 2.2.5 Shell & Fonts → Run Dialog (keywords list)
+  - [ ] 2.2.6 Shell & Fonts → System Variables (list + add)
+  - [ ] 2.2.7 Shell & Fonts → Fonts (list, make default, duplicate count known)
+- [ ] 2.3 Apps & Software
+  - [ ] 2.3.1 App Installer (catalog, install)
+  - [ ] 2.3.2 Portable Apps
+  - [ ] 2.3.3 UWP / Startup / Autoruns
+  - [ ] 2.3.4 Software License audit
+- [ ] 2.4 Recovery & History
+  - [ ] 2.4.1 Restore points / Restore & Undo
+  - [ ] 2.4.2 System & Scan History
+
+## 3 · SECURITY & COMPLIANCE
+
+- [ ] 3.1 Compliance & Policy
+  - [ ] 3.1.1 CIS Benchmark (scan, list, restore defaults)
+  - [ ] 3.1.2 Execution Control
+  - [ ] 3.1.3 Browser / Account security posture
+- [ ] 3.2 Threat & Privacy
+  - [ ] 3.2.1 YARA scanner (rules, scan, quarantine)
+  - [ ] 3.2.2 Secure Erase (VM only)
+
+## 4 · DIAGNOSTICS
+
+- [ ] 4.1 Network
+  - [ ] 4.1.1 Toolbox (ping, DNS switcher, LAN tools)
+  - [ ] 4.1.2 Monitor (live traffic, adapters)
+  - [ ] 4.1.3 Wi-Fi Analyzer / Optimizer tabs
+  - [ ] 4.1.4 Hosts editor (entries list, search, restore default)
+- [ ] 4.2 Hardware & Disk
+  - [ ] 4.2.1 Hardware sensors / inventory
+  - [ ] 4.2.2 Diagnostics commands / error catalog
+  - [ ] 4.2.3 Device drivers
+  - [ ] 4.2.4 Disk health SMART / USB / battery / Disk I/O
+
+## 5 · MAINTENANCE & REPORTS
+
+- [ ] 5.1 Maintenance & Tools
+  - [ ] 5.1.1 Cleaner (VM/snapshot first)
+  - [ ] 5.1.2 File Unlocker / File Recovery
+  - [ ] 5.1.3 Utilities (PDF, capture, compress, ISO, hex, hash)
+- [ ] 5.2 Reports & Audit
+  - [ ] 5.2.1 Reports export (HTML/CSV, redaction)
+  - [ ] 5.2.2 Alerts & Audit chain
+  - [ ] 5.2.3 Cloud Readiness
+
+## 6 · APP SETTINGS
+
+- [ ] 6.1 Settings (theme light/dark, EN/VI language, DPI, tray, autostart, update check)
+- [ ] 6.2 Cross-cutting: sidebar collapse, Ctrl+K palette, F8 dashboard, About tab in each workspace, window resize narrow/wide
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](../docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

@@ -100,3 +100,7 @@ probe covering it; never write `(expr & mask) == mask` in YARA.
       restore, scheduled scan, process double-click scan, Scan
       Targets layout EN/VN × light/dark × DPI 100/150/200,
       `[Geometry]` log issues=0.
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](../docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

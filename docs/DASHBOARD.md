@@ -29,3 +29,7 @@ Microsoft documents [WinForms integration](https://learn.microsoft.com/en-us/mic
 ## Dashboard revision
 
 The score panel highlights the largest reported deduction. Hardware fields come from the existing static snapshot. Live detail lines show memory usage, combined disk throughput and separate receive and send rates. The group filter accepts Vietnamese without accents. CI publishes the standard ZIP only. The optional packaging switch remains available for manual builds.
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](../docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

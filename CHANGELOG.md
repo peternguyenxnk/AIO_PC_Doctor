@@ -26,3 +26,7 @@ Expanded the live readings, highlighted the largest deduction, added group filte
 - Added a WebView2 dashboard with native navigation and fallback. Shared the browser reference template and styles. Added renderer fixtures and package requirements.
 - Corrected catalog image paths and escaped literal control characters in localized JSON while checking decoded value equality.
 - Organized reference guides under docs. Preserved FAQ at the root for application links.
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

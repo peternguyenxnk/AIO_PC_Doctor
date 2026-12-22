@@ -241,3 +241,7 @@ remains protected: this standard never authorizes Overview edits.
   overlapped buttons or text, group headers, subtab titles and
   toggle ON/OFF alignment. Until then the batch is reported as
   local-only, pending CI + Windows smoke + owner confirmation.
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](../docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

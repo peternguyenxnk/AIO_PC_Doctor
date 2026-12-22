@@ -25,7 +25,7 @@
   <a href="#-build--run">Build</a> ·
   <a href="#-known-limitations">Limitations</a> ·
   <a href="#-documentation">Docs</a> ·
-  <a href="#-tóm-tắt-tiếng-việt">Tiếng Việt</a>
+  <a href="README.vi.md">Tiếng Việt</a>
 </p>
 
 > [!WARNING]
@@ -196,12 +196,18 @@ cover the WebView2 contract and UI layout rules.
 | [ui-demo/inventory.md](ui-demo/inventory.md) | 154 entries in 12 groups, traced to source |
 | [docs/DASHBOARD.md](docs/DASHBOARD.md) | Dashboard design and validation guide |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | UI tokens, typography, cards and layout rules |
+| [docs/DESIGN_RULES.md](docs/DESIGN_RULES.md) | Locked Overview reference, no-cramming and verification rules |
+| [docs/FEATURE_CHECK_TREE.md](docs/FEATURE_CHECK_TREE.md) | Feature check tree by UI hub, with report IDs |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 | [FAQ.md](FAQ.md) | Frequently asked questions |
 | [docs/AUTOMATION.md](docs/AUTOMATION.md) | Automation switches and schemas |
 | [docs/CONFS.md](docs/CONFS.md) | Configuration reference |
 | [docs/FEED.md](docs/FEED.md) | App catalog feed notes |
 | [docs/YARA_BEST_PRACTICE.md](docs/YARA_BEST_PRACTICE.md) | YARA architecture, rules and smoke checks |
+
+## 🔧 Maintenance rule
+
+Every feature addition, removal or behavior change updates this README (highlights, feature groups/table, limitations, documentation index) in the same commit. A feature change without a README update is incomplete.
 
 ## 🙏 Attribution & License
 
@@ -214,24 +220,12 @@ licenses: [YARA notice](LICENSES/YARA-COPYING.txt) ·
 
 ---
 
-## 🇻🇳 Tóm tắt tiếng Việt
-
-**AIO PC Doctor 1.0.2** là bộ công cụ hỗ trợ Windows với **bảng tổng quan WebView2**
-hiện đại nằm trên các công cụ WinForms gốc: chẩn đoán sức khỏe máy, 18 kịch bản xử lý
-sự cố, tinh chỉnh Windows, quản lý phần mềm, CIS, YARA, mạng, phần cứng, dọn dẹp,
-khôi phục và báo cáo kiểm toán.
-
-- **154 mục nghiệp vụ trong 12 nhóm**, cộng 3 trang Ctrl+K, truy vết tới mã nguồn
-  trong [ui-demo/inventory.md](ui-demo/inventory.md).
-- Dữ liệu do C# đọc thật từ Windows; thiếu cảm biến thì ghi `N/A`, không bịa số.
-  Điểm sức khỏe và phần trừ điểm minh bạch.
-- Thao tác nguy hiểm có cảnh báo, xác nhận và đường hoàn tác khi nền tảng cho phép.
-- **Trạng thái hiện tại: bản thử dashboard, chờ kiểm chứng trên Windows, chưa phát
-  hành.** CI xanh chỉ chứng minh biên dịch, kiểm tra lõi và đóng gói một ZIP; chưa
-  chứng minh giao diện thật.
-
 <div align="center">
 
 🩺 **AIO PC Doctor** · Diagnose · Guide · Harden · Recover · Report
 
 </div>
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

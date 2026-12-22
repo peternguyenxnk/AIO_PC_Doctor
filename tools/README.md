@@ -12,3 +12,7 @@ Release ZIPs bundle the official VirusTotal YARA Windows x64 command-line engine
 The binary is intentionally not committed to this repository. CI downloads the pinned official release asset, verifies its SHA-256 against `tools/yara-release.json`, extracts only `yara64.exe`, validates the bundled template rule, and then creates the release ZIP.
 
 To update YARA, change the version, asset name, URL, and SHA-256 in `tools/yara-release.json` together, then run the CI build and Windows smoke test before publishing.
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](../docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

@@ -50,3 +50,7 @@
 
 - `AIO_PC_Doctor.exe /disablehpet`
 - `AIO_PC_Doctor.exe /enablehpet`
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](../docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

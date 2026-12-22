@@ -34,3 +34,7 @@ match is an indicator to investigate, never proof of malware, and
 never triggers automatic delete/quarantine. See
 `docs/YARA_BEST_PRACTICE.md` for the design comparison and smoke
 checklist (missing engine / clean folder / harmless match / cancel).
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](../docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

@@ -78,3 +78,7 @@ features on your device.
 
 We hope these answers have provided clarity on common questions. If you require further assistance, please
 don't hesitate to reach out to our support team for personalized help.
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

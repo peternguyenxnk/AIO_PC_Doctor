@@ -23,3 +23,7 @@ Owner decision 2026-12-22: the Dashboard **Overview is the reference standard an
 - Playbooks toolbar: mixed bordered/borderless buttons and clipped top borders in the wrapped row — align to rule 4 after a Windows screenshot at known scaling.
 - Fonts tab duplicate count label (rule 6).
 - Full 12-group feature verification per the Windows checklist; no feature is "working" without a marked Pass + evidence.
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](../docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

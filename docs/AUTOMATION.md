@@ -186,3 +186,7 @@ Exit codes: `0` scan completed with no matches, `4` matches found, `3` scan
 completed but at least one dispatch failed (queued for retry), `1` scan
 could not run (engine, rules or targets missing, or results could not be
 saved).
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](../docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

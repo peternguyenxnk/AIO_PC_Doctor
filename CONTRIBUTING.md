@@ -42,3 +42,7 @@ packages one standard ZIP and verifies its contents and SHA-256.
 
 By contributing, you agree that your contributions are licensed under the
 [GPL-3.0](LICENSE), the same license as the project.
+
+---
+
+> Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](docs/DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.

@@ -5186,11 +5186,25 @@ namespace AIO_PC_Doctor {
         // suspend redraw+layout so the switch is one paint, not a
         // visible cascade (owner report 2026-12-22: switching felt
         // jerky). Display-only; no behavior change.
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        static extern IntPtr SendMessageRedraw(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
         void WithRedrawSuspended(Action action)
         {
+            // WM_SETREDRAW (0x000B) + SuspendLayout: bulk theme/
+            // language mutation paints once at the end instead of
+            // cascading through thousands of controls.
+            var sw = System.Diagnostics.Stopwatch.StartNew();
             SuspendLayout();
+            if (IsHandleCreated) SendMessageRedraw(Handle, 0x000B, IntPtr.Zero, IntPtr.Zero);
             try { action(); }
-            finally { ResumeLayout(true); Invalidate(true); }
+            finally
+            {
+                if (IsHandleCreated) SendMessageRedraw(Handle, 0x000B, (IntPtr)1, IntPtr.Zero);
+                ResumeLayout(true);
+                Invalidate(true);
+                AppLog.Info("Switch", "redraw-suspended switch took " + sw.ElapsedMilliseconds + " ms");
+            }
         }
 
         private void RefreshTheme()
@@ -7886,7 +7900,7 @@ namespace AIO_PC_Doctor {
 
             OptionsHelper.SaveSettings();
             OptionsHelper.LoadTranslation();
-            Translate();
+            WithRedrawSuspended(Translate);
 
             FixTabHeaderWidth(tabCollection);
             FixTabHeaderWidth(synapse);

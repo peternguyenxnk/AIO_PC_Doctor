@@ -5320,14 +5320,11 @@ namespace AIO_PC_Doctor {
             // cascading through thousands of controls.
             var sw = System.Diagnostics.Stopwatch.StartNew();
             SuspendLayout();
-            if (IsHandleCreated) SendMessageRedraw(Handle, 0x000B, IntPtr.Zero, IntPtr.Zero);
-            try { action(); }
+            try { action(); } // no WM_SETREDRAW: blanking icons feels frozen
             catch (Exception ex) { AppLog.Error("Switch", ex); }
             finally
             {
-                if (IsHandleCreated) SendMessageRedraw(Handle, 0x000B, (IntPtr)1, IntPtr.Zero);
                 ResumeLayout(true);
-                Invalidate(true);
                 AppLog.Info("Switch", "redraw-suspended switch took " + sw.ElapsedMilliseconds + " ms");
             }
         }

@@ -3,7 +3,7 @@ namespace AIO_PC_Doctor {
  // Hover info for App Installer: plain description + official site.
  // Tooltip text = description + official URL; click opens site in
  // UI wiring. EN/VI descriptions, zh fallback EN until translated.
- internal static class AppInfo {
+ internal static class AppHoverInfo {
   internal sealed class Info { public string En; public string Vi; public string Url; }
   internal static readonly Dictionary<string,Info> Catalog =
    new Dictionary<string,Info> {

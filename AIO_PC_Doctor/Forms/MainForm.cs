@@ -8679,8 +8679,8 @@ namespace AIO_PC_Doctor {
         void WalkAppHover(System.Windows.Forms.Control root) {
             foreach (System.Windows.Forms.Control c in root.Controls) {
                 var cb = c as System.Windows.Forms.CheckBox;
-                if (cb != null && AppInfo.Catalog.ContainsKey(cb.Text.Trim()))
-                    _appToolTip.SetToolTip(cb, AppInfo.Tooltip(cb.Text.Trim(), IsVietnameseUi()));
+                if (cb != null && AppHoverInfo.Catalog.ContainsKey(cb.Text.Trim()))
+                    _appToolTip.SetToolTip(cb, AppHoverInfo.Tooltip(cb.Text.Trim(), IsVietnameseUi()));
                 WalkAppHover(c);
             }
         }

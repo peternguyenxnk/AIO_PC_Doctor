@@ -4823,7 +4823,7 @@ namespace AIO_PC_Doctor {
                 bool wantDark = _topThemeBtn.SelectedIndex == 1;
                 OptionsHelper.CurrentOptions.ThemeMode = wantDark ? ThemeMode.Dark : ThemeMode.Light;
                 if (themeModeToggle != null) themeModeToggle.ToggleChecked = wantDark;
-                RefreshTheme();
+                WithRedrawSuspended(RefreshTheme);
                 OptionsHelper.SaveSettings();
                 UpdateTopCornerControls();
             };
@@ -5180,6 +5180,17 @@ namespace AIO_PC_Doctor {
             if (_colorOverrider == null) return;
             _colorOverrider.SetColor(KnownColor.Highlight, ThemeManager.Current.Selection.ToArgb());
             _colorOverrider.SetColor(KnownColor.HighlightText, ThemeManager.Current.TextPrimary.ToArgb());
+        }
+
+        // Theme/language switches repaint thousands of controls;
+        // suspend redraw+layout so the switch is one paint, not a
+        // visible cascade (owner report 2026-12-22: switching felt
+        // jerky). Display-only; no behavior change.
+        void WithRedrawSuspended(Action action)
+        {
+            SuspendLayout();
+            try { action(); }
+            finally { ResumeLayout(true); Invalidate(true); }
         }
 
         private void RefreshTheme()

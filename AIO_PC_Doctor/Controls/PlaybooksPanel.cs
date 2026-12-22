@@ -28,7 +28,6 @@ namespace AIO_PC_Doctor {
         internal event Func<string, bool> NavigateRequested; // returns true only when the target tab actually opened
 
         readonly ToolTip _toolTip = new ToolTip();
-            _toolTip.Popup += OnToolTipPopup;
         Label _status;
         bool _busy;
 
@@ -58,6 +57,7 @@ namespace AIO_PC_Doctor {
         {
             DoubleBuffered = true;
             Dock = DockStyle.Fill;
+            _toolTip.Popup += OnToolTipPopup;
             _toolTip.InitialDelay = 450;
             _toolTip.AutoPopDelay = 12000;
             BuildUi();

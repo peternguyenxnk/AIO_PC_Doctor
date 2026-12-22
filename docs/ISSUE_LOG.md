@@ -43,6 +43,7 @@
 | 2026-12-22 | "No change" after fix | Old exe still running; push/CI/download skipped | Rule 11 |
 | 2026-12-22 | Playbooks toolbar row 2 covered by list | FlowLayoutPanel Dock=Fill measured one row | AutoSize toolbar; Rule 14 |
 | 2026-12-22 | VI UI, English hover tooltip | Tooltip frozen at construction language | Resolve at Popup; Rule 15 |
+| 2026-12-22 | CI CS1519 PlaybooksPanel | Event wiring inserted after field initializer, not in ctor | Verify insertion point is inside a method body |
 | 2026-12-22 | Partial push risk | Overlapping push commands, unconfirmed runs | Superset idempotent command; Rule 10 |
 
 ---

@@ -2024,7 +2024,7 @@ namespace AIO_PC_Doctor {
             SafeInit("InitSuppC", InitSuppC);
             SafeInit("SetupNavigation", SetupNavigation);
             Shown += (sender, args) => {
-                tabCollection.SelectedIndexChanged += (control, change) => { SyncDoctor(); try { if (tabCollection.SelectedTab != null) { I18n.Apply(tabCollection.SelectedTab); RefreshAboutLanguages(tabCollection.SelectedTab); } } catch { } };
+                tabCollection.SelectedIndexChanged += (control, change) => SyncDoctor(); // no I18n walk on selection: handle exhaustion
                 SyncDoctor();
             };
             // About tab in every workspace (standing rule): appended

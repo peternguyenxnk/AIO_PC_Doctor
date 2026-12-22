@@ -4256,17 +4256,17 @@ namespace AIO_PC_Doctor {
         {
             try
             {
-                if (overviewTab != null &&
-                    tabCollection.TabPages.Contains(overviewTab) &&
-                    tabCollection.Controls.Contains(overviewTab))
+                if (optionsTab != null &&
+                    tabCollection.TabPages.Contains(optionsTab) &&
+                    tabCollection.Controls.Contains(optionsTab))
                 {
-                    if (tabCollection.SelectedTab != overviewTab)
-                        tabCollection.SelectedTab = overviewTab;
+                    if (tabCollection.SelectedTab != optionsTab)
+                        tabCollection.SelectedTab = optionsTab;
                 }
                 else
                 {
                     AppLog.Warn("tabs", where +
-                        ": overviewTab is not a tab member; selecting first page");
+                        ": optionsTab is not a tab member; selecting first page");
                     if (tabCollection.TabPages.Count > 0)
                         tabCollection.SelectedIndex = 0;
                 }

@@ -5,6 +5,10 @@
 > Positioning: every defect found in review/CI/owner testing, its root cause, and the rule that prevents recurrence. Read before touching UI, i18n, packaging, or CI.
 > Status: pilot, Windows verification pending. Owner: Peter. Updated 2026-12-22.
 
+## System Tweaks regression · 2026-12-22
+
+The label bar overlapped the editor in the Windows fixture when its wrapped height changed. Keep the footer and editor in one measured layout pass. Exercise actual pivot hit testing and visible children after resizing. Registry cards now follow their current parent after About injection. The original invalid handle remains a device verification item. See [CI scope](BUILD_119_REPAIR.md).
+
 ## Rules distilled (checklist before every change)
 
 1. **Three languages or it is not done.** Every new label needs EN (default) + VI + zh-Hans at the same time. EN/VI-only fields silently fall back to English in Chinese mode (sidebar hubs, hero subtabs, Ctrl+K). Search for `IsVietnameseUi()` / `vn ?` ternaries when adding UI text.

@@ -1,18 +1,20 @@
 # Build 119 repair plan · System Tweaks and language consistency
 
-**2026-12-22 · Diagnosis recorded · Implementation open**
+**2026-12-22 · Test branch ready · Device verification pending**
 Baseline [Windows build 119](https://github.com/peternguyenxnk/AIO_PC_Doctor/actions/runs/51027825700) on main at `41d698f`. The 45 passing tests included a small WinForms fixture. They did not exercise the production Shell & Fonts page tree. Owner retest failed. Changes are on the test branch. Check the final checkpoint below for verification status.
 
 ## Resume here
+
+Use [the Windows run](https://github.com/peternguyenxnk/AIO_PC_Doctor/actions/runs/51033258019) for code revision 96de7cb on codex/p06-p09-tweaks-language. Keep main unchanged until owner review. First retest at 200% scaling in a fresh extraction. Exercise rapid Shell clicks and the two Info shortcuts after changing themes and languages. Record ShellTabs requests, completions and any cancellation alongside the screenshot. Do not upload machine logs to the public repository.
 
 Check the latest checkpoint before claiming a row. Read [issue history](ISSUE_LOG.md), [feature IDs](FEATURE_CHECK_TREE.md) and [language audit](LANGUAGE_AUDIT.md). Check the current revision and local changes. Preserve any intervening work. Use the AIO_PC_Doctor repository only. Never commit machine logs, screenshots with host details or settings.
 
 | Work | State | Owner | Next action | Exit evidence |
 |---|---|---|---|---|
-| P06 · reproduce | Trace added | Codex · codex/p06-p09-tweaks-language | Capture the failing child during Info → Add/Modify | Red Windows test or trace identifying the failing subtree |
-| P07 · restore navigation | In progress | Codex · codex/p06-p09-tweaks-language | Correct the verified lifecycle fault and audit 2.2 | Before/after trace and route matrix |
-| P08 · language | Claimed | Codex · codex/p06-p09-tweaks-language | Test saved languages and the two selectors against one policy | Fallback matrix and live switch checks |
-| P09 · integration | CI pending | Codex | Verify on Windows with production controls | Revision, CI run, UI results and remaining blockers |
+| P06 · reproduce | Trace active | Free | Inspect ShellTabs on the affected device | Window handle failure was not reproduced on the hosted runner |
+| P07 · restore navigation | Navigation CI passed | Free | Verify physical keyboard, DPI, dialogs and real execution with recovery | See matrix below |
+| P08 · language | Automated checks passed | Free | Review all visible and previously hidden screens | Legacy choices use EN, including TW |
+| P09 · integration | Build 122 passed | Free | Owner retest and recovery-safe action validation | 47 core tests, dashboard fixtures and packaging |
 
 Claim a row and record your branch, revision and files before editing. If another agent owns it, take an independent row. P06/P07 own ModernTabControls and Integrator. P08 owns localization resources and helpers. Coordinate edits to MainForm.cs and CoreTests/Program.cs through one writer at a time. Update the row and append a checkpoint after each test or before interruption. Record the last successful step and exact next failing case. Do not mark an untested route OK.
 
@@ -29,14 +31,14 @@ Fix the first proven failure at its source. Preserve handlers, input and safety 
 
 | ID | Required checks | Status |
 |---|---|---|
-| 2.2.1 | Registry Fixes loads, selection and cancellation work | Open logged, actions unverified |
-| 2.2.2 | About, Info, Add/Modify. Both Info shortcuts, all five item types, browse, icon, position, Shift and validation | Visual mismatch reported |
-| 2.2.3 | Delete list, selection and cancellation | Pending |
-| 2.2.4 | Ready Menus, state readback and cancel paths | Pending |
-| 2.2.5 | Run Dialog, keyword list, editor and validation | Pending |
-| 2.2.6 | System Variables, list and editor | Pending |
-| 2.2.7 | Fonts, list, duplicates and default state | Pending |
-| Shared | All seven context-menu checkboxes, state and callbacks through test doubles | Pending |
+| 2.2.1 | Registry Fixes loads, selection and cancellation work | Eight selection checks passed. Apply and Explorer restart untested |
+| 2.2.2 | About, Info, Add/Modify. Both Info shortcuts, all five item types, browse, icon, position, Shift and validation | Two shortcuts, five types and retained input passed. File pickers and writes pending |
+| 2.2.3 | Delete list, selection and cancellation | List visible. Deletion untested |
+| 2.2.4 | Ready Menus, state readback and cancel paths | Page and PMB visible. OS toggles untested |
+| 2.2.5 | Run Dialog, keyword list, editor and validation | Keyword editor visible. Registration untested |
+| 2.2.6 | System Variables, list and editor | Input visible. Writes untested |
+| 2.2.7 | Fonts, list, duplicates and default state | List visible. Installation and default change untested |
+| Shared | All seven context-menu checkboxes, state and callbacks through test doubles | Seven simulated register/remove pairs passed. No OS writes |
 
 Separate navigation from execution. Use fakes for writes. Block real registry, environment, shell and font changes until an authorized disposable Windows environment has verified recovery. Record blocked cases individually.
 
@@ -61,4 +63,4 @@ Run dashboard checks, Windows Release, existing core tests and new nested naviga
 | 2026-12-22 | Codex · P06 | Matched 1400 to native selection. Added request and completion logging without reading input values. | First failing child unconfirmed. Capture ShellTabs events on Windows. |\n| 2026-12-22 | Codex · P07 | Cancellable Shell selection prepares the requested visible subtree parent first. Added production page fixture, Info shortcuts and 64 selections. | Windows execution pending. No registry or shell writes exercised. |\n| 2026-12-22 | Codex · P08 | Unified settings, startup and toolbar. Kept legacy preference separately. EN baseline with VN/CN overlays. | Verify saved language round trip, hidden pages and live dashboard. |
 | 2026-12-22 | Codex · P09 | Dashboard follows the native language even while paused. New C# tests cover saved preferences and Shell controls. | Verify branch workflow and record result. |
 | 2026-12-22 | Codex · 944f730 | Windows run 51032449812 passed 47 tests and packaging. Expanded coverage to pivot clicks, eight Registry options and seven simulated Explorer actions. | Check follow-up workflow before acceptance. |
-| 2026-12-22 | Codex · a436941 | Run 51032976239 failed the new footer overlap assertion during a language change. | Measure the footer and editor in the same layout pass and rerun the unchanged assertion. |\n
+| 2026-12-22 | Codex · a436941 | Run 51032976239 failed the new footer overlap assertion during a language change. | Measure the footer and editor in the same layout pass and rerun the unchanged assertion. |\n| 2026-12-22 | Codex · 96de7cb | Run 51033258019 passed 47 core tests, including 64 nested pivot clicks across two widths. ZIP verified. | Capture physical Windows results. No merge or release. |

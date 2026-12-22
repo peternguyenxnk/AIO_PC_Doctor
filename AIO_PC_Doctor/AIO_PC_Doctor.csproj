@@ -103,6 +103,15 @@
     <Compile Include="ContextMenuHelper.cs" />
     <Compile Include="ErrorPopup.cs" />
     <Compile Include="AppIconCache.cs" />
+    <Compile Include="SuspiciousPorts.cs" />
+    <Compile Include="BaselineProfile.cs" />
+    <Compile Include="PlainLanguage.cs" />
+    <Compile Include="FleetAndCli.cs" />
+    <Compile Include="LanExtras.cs" />
+    <Compile Include="LanUserLookup.cs" />
+    <Compile Include="NetworkExtras.cs" />
+    <Compile Include="LanDiscovery.cs" />
+    <Compile Include="TicketSummary.cs" />
     <Compile Include="ReportHistory.cs" />
     <Compile Include="UpdateChecker.cs" />
     <Compile Include="Controls\UrlFilterPanel.cs" />

@@ -180,5 +180,6 @@ namespace AIO_PC_Doctor {
         }
 
         public void ApplyTheme(Palette palette) { PanelUi.ApplyTheme(this, palette); }
+internal void RefreshLanguage() { Invalidate(); }
     }
 }

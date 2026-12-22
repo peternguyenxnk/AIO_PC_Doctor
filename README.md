@@ -237,4 +237,6 @@ licenses: [YARA notice](LICENSES/YARA-COPYING.txt) ·
 
 If this tool helps you, please consider giving it a ⭐ star on GitHub. Thank you! ^^
 
+New in 1.0.0 wave: Suspicious Ports watchlist, LAN discovery, plain-language glossary, ticket summary, baseline profiles, fleet/CLI/YAML helpers, report history, opt-in update check, official app icons.
+
 **Attribution requirement:** anyone who copies, modifies, or redistributes this software (with or without feature changes) must keep the reference to the original author visible: *Based on AIO_PC_Doctor by Peter Nguyen — https://github.com/peternguyenxnk/AIO_PC_Doctor*. See [NOTICE.md](NOTICE.md).

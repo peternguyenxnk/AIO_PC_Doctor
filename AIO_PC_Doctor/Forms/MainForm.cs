@@ -8681,6 +8681,14 @@ namespace AIO_PC_Doctor {
                 if (ap != null) ap.RefreshLanguage();
                 CisBenchmarkPanel cis = c as CisBenchmarkPanel;
                 if (cis != null) cis.RefreshLanguage();
+                NetworkMonitorPanel mon = c as NetworkMonitorPanel;
+                if (mon != null) mon.RefreshLanguage();
+                UrlFilterPanel url = c as UrlFilterPanel;
+                if (url != null) url.RefreshLanguage();
+                IpBlockPanel ipb = c as IpBlockPanel;
+                if (ipb != null) ipb.RefreshLanguage();
+                ExecutionControlPanel exe = c as ExecutionControlPanel;
+                if (exe != null) exe.RefreshLanguage();
                 if (c.HasChildren) RefreshAboutLanguages(c);
             }
         }

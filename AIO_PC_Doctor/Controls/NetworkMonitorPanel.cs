@@ -1043,5 +1043,6 @@ namespace AIO_PC_Doctor {
             _chart.Invalidate();
             Invalidate();
         }
+internal void RefreshLanguage() { RefreshWidgets(); }
     }
 }

@@ -1334,5 +1334,6 @@ namespace AIO_PC_Doctor {
             UpdateInspectorForCurrentSelection();
             Invalidate();
         }
+internal void RefreshLanguage() { Invalidate(); }
     }
 }

@@ -2394,7 +2394,7 @@ namespace AIO_PC_Doctor {
             Control host = boxDNS.Parent;
             if (host == null) return;
             var bar = new FlowLayoutPanel {
-                Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true,
+                Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true, BackColor = System.Drawing.Color.FromArgb(29,38,35), ForeColor = System.Drawing.Color.FromArgb(230,236,233),
                 Padding = new Padding(Draw.SI(12), Draw.SI(8), Draw.SI(12), Draw.SI(8))
             };
             string[] presets = {
@@ -5354,7 +5354,7 @@ namespace AIO_PC_Doctor {
             Control host = listHostEntries.Parent;
             if (host == null) return;
             var bar = new FlowLayoutPanel {
-                Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true,
+                Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true, BackColor = System.Drawing.Color.FromArgb(29,38,35), ForeColor = System.Drawing.Color.FromArgb(230,236,233),
                 Padding = new Padding(Draw.SI(10), Draw.SI(6), Draw.SI(10), Draw.SI(6))
             };
             string hostsPath = System.IO.Path.Combine(

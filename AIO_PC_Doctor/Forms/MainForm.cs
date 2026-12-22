@@ -1927,6 +1927,7 @@ namespace AIO_PC_Doctor {
             SafeInit("InitDashboardTab", InitDashboardTab);
             SafeInit("InitYaraScannerTab", InitYaraScannerTab);
             SafeInit("InitDiagnosticsTab", InitDiagnosticsTab);
+            SafeInit("InitAppHoverInfo", InitAppHoverInfo);
             SafeInit("InitApplicationConfigTab", InitApplicationConfigTab);
             SafeInit("InitAlertsAuditTab", InitAlertsAuditTab);
             SafeInit("InitSoftwareLicenseTab", InitSoftwareLicenseTab);
@@ -8673,6 +8674,16 @@ namespace AIO_PC_Doctor {
 
         // Explorer right-click extensions (owner 2026-12-22): toggles
         // docked under Shell & Fonts; per-user verbs, default off.
+        readonly System.Windows.Forms.ToolTip _appToolTip = new System.Windows.Forms.ToolTip();
+        void InitAppHoverInfo() { WalkAppHover(this); }
+        void WalkAppHover(System.Windows.Forms.Control root) {
+            foreach (System.Windows.Forms.Control c in root.Controls) {
+                var cb = c as System.Windows.Forms.CheckBox;
+                if (cb != null && AppInfo.Catalog.ContainsKey(cb.Text.Trim()))
+                    _appToolTip.SetToolTip(cb, AppInfo.Tooltip(cb.Text.Trim(), IsVietnameseUi()));
+                WalkAppHover(c);
+            }
+        }
         static void RefreshAboutLanguages(Control root)
         {
             foreach (Control c in root.Controls)

@@ -22,6 +22,19 @@ namespace AIO_PC_Doctor {
     {"VirtualBox", new Info{En="Virtual machines by Oracle.",Vi="Máy ảo của Oracle.",Url="https://www.virtualbox.org"}},
     {"Rufus", new Info{En="Create bootable USB drives.",Vi="Tạo USB khởi động.",Url="https://rufus.ie"}},
     {"Everything", new Info{En="Instant file search.",Vi="Tìm file tức thì.",Url="https://www.voidtools.com"}},
+    {"OpenShell", new Info{En="Start menu replacement.",Vi="Thay thế menu Start.",Url="https://open-shell.github.io/Open-Shell-Menu"}},
+    {"SumatraPDF", new Info{En="Lightweight PDF reader.",Vi="Đọc PDF nhẹ.",Url="https://www.sumatrapdfreader.org"}},
+    {"Foxit PDF Reader", new Info{En="PDF reader by Foxit.",Vi="Đọc PDF Foxit.",Url="https://www.foxit.com/pdf-reader"}},
+    {"DirectX", new Info{En="Microsoft graphics runtime.",Vi="Thư viện đồ họa Microsoft.",Url="https://www.microsoft.com/download"}},
+    {"F.lux", new Info{En="Screen color temperature.",Vi="Nhiệt độ màu màn hình.",Url="https://justgetflux.com"}},
+    {"WinCDEmu", new Info{En="Mount ISO images.",Vi="Gắn ảnh ISO.",Url="https://wincdemu.sysprogs.org"}},
+    {"Revo Uninstaller", new Info{En="Thorough uninstaller.",Vi="Gỡ cài đặt triệt để.",Url="https://www.revouninstaller.com"}},
+    {"DDU", new Info{En="Display driver uninstaller.",Vi="Gỡ driver hiển thị.",Url="https://www.wagnardsoft.com"}},
+    {"Malwarebytes", new Info{En="Anti-malware scanner.",Vi="Quét phần mềm độc hại.",Url="https://www.malwarebytes.com"}},
+    {"Balena Etcher", new Info{En="Flash OS images to USB.",Vi="Ghi ảnh hệ điều hành USB.",Url="https://etcher.balena.io"}},
+    {"TCP Optimizer", new Info{En="Network tuning tool.",Vi="Tinh chỉnh mạng.",Url="https://www.speedguide.net"}},
+    {"Chromium", new Info{En="Open-source browser base.",Vi="Nền trình duyệt mã mở.",Url="https://www.chromium.org"}},
+    {"Vivaldi", new Info{En="Customizable browser.",Vi="Trình duyệt tùy biến.",Url="https://vivaldi.com"}},
    };
   internal static string Tooltip(string appName, bool vietnamese) {
    Info info;

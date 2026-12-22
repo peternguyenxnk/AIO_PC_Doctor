@@ -2030,7 +2030,7 @@ namespace AIO_PC_Doctor {
             // About tab in every workspace (standing rule): appended
             // beside existing sub-tabs, or content wrapped so About
             // sits next to it. Isolated per workspace inside.
-            Shown += (a,b)=>{ try { InitAboutTabs(); } catch { } }; // Perf lazy About ~6.25s off startup path
+            SafeInit("InitAboutTabs", InitAboutTabs); // reverted lazy: handle exhaustion on tab switch
             // Overview is the home/landing tab: land on it at launch.
             EnsureOverviewSelected("ctor after SetupNavigation");
 

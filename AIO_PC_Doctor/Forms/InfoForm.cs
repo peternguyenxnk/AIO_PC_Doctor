@@ -51,7 +51,7 @@ namespace AIO_PC_Doctor {
             {
                 Clipboard.SetText(txtInfo.Text);
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
     }
 }

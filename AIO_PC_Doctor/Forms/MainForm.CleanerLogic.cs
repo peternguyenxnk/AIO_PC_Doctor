@@ -103,7 +103,7 @@ namespace AIO_PC_Doctor {
                 for (int i = 0; i < items.Length; i++)
                 {
                     cats[i] = ClassifyCleanPath(items[i]);
-                    try { if (File.Exists(items[i])) sizes[i] = new FileInfo(items[i]).Length; } catch { }
+                    try { if (File.Exists(items[i])) sizes[i] = new FileInfo(items[i]).Length; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
 
                 UI(() =>

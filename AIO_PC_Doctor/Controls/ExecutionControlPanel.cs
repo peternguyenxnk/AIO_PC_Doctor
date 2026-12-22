@@ -621,7 +621,7 @@ namespace AIO_PC_Doctor {
                                 @"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\" + ext + @"\UserChoice"))
                                 if (uc != null) userChoice = uc.GetValue("ProgId", "") as string;
                         }
-                        catch { }
+                        catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                         if (!string.IsNullOrEmpty(userChoice) &&
                             !userChoice.StartsWith("AIO_PC_DoctorBlocked_", StringComparison.OrdinalIgnoreCase) &&
                             progId.StartsWith("AIO_PC_DoctorBlocked_", StringComparison.OrdinalIgnoreCase))

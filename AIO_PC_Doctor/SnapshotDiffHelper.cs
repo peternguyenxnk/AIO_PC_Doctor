@@ -155,7 +155,7 @@ namespace AIO_PC_Doctor {
                         disks[drive.Name] = "free " + Gb(drive.AvailableFreeSpace) +
                             " of " + Gb(drive.TotalSize);
                     }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
             }
             catch { disks["(unavailable)"] = "N/A"; }
@@ -258,7 +258,7 @@ namespace AIO_PC_Doctor {
                     list.Add(f);
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             list.Sort((x, y) => string.Compare(y.CreatedLocal, x.CreatedLocal,
                 StringComparison.Ordinal));
             return list;

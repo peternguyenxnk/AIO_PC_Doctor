@@ -52,7 +52,7 @@ namespace AIO_PC_Doctor {
                 {
                     PingReply reply = null;
                     try { reply = ping.Send(target, 2000, buffer, new PingOptions(ttl, true)); }
-                    catch (PingException) { }
+                    catch (PingException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     Hop hop = new Hop { Ttl = ttl };
                     if (reply == null) { hop.Address = "*"; hop.Ms = -1; hop.Status = "No reply"; }
                     else { hop.Address = reply.Address == null ? "*" : reply.Address.ToString(); hop.Ms = reply.RoundtripTime; hop.Status = reply.Status.ToString(); }
@@ -149,7 +149,7 @@ namespace AIO_PC_Doctor {
                     waited += 100;
                     if (token.IsCancellationRequested || waited >= timeoutMs)
                     {
-                        try { p.Kill(); } catch (InvalidOperationException) { }
+                        try { p.Kill(); } catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                         return (outTask.Result + errTask.Result).Trim() + Environment.NewLine + "(stopped: " + (token.IsCancellationRequested ? "cancelled" : "timeout") + ")";
                     }
                 }

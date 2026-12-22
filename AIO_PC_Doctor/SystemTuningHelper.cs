@@ -1598,7 +1598,7 @@ namespace AIO_PC_Doctor {
                     key.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.SecurityAndMaintenance", true).DeleteValue("Enabled", false);
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         internal static void DisableCloudClipboard()

@@ -48,7 +48,7 @@ namespace AIO_PC_Doctor {
         void UI(Action a)
         {
             if (IsDisposed || !IsHandleCreated) return;
-            try { BeginInvoke(a); } catch (InvalidOperationException) { }
+            try { BeginInvoke(a); } catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static CardPanel NewCard(Control parent)

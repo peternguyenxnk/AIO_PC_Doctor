@@ -119,7 +119,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             finally
             {
                 ReleaseDC(Handle, dc);

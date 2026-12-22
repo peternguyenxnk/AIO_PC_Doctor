@@ -151,7 +151,7 @@ namespace AIO_PC_Doctor {
                 }
                 finally
                 {
-                    try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+                    try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
                 AuditChainHelper.Append("DiagnosticBundle",
                     "Diagnostic bundle created (" +
@@ -446,11 +446,11 @@ namespace AIO_PC_Doctor {
                                 CultureInfo.InvariantCulture)
                         });
                     }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     finally { p.Dispose(); }
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             rows.Sort((x, y) => long.Parse(y[2], CultureInfo.InvariantCulture)
                 .CompareTo(long.Parse(x[2], CultureInfo.InvariantCulture)));
             b.AppendLine("Name | PID | Memory | CPU seconds (total)");

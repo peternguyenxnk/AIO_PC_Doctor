@@ -365,8 +365,8 @@ namespace AIO_PC_Doctor {
                             ? 0
                             : new FileInfo(path).Length;
                     }
-                    catch (IOException) { }
-                    catch (UnauthorizedAccessException) { }
+                    catch (IOException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (UnauthorizedAccessException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     ListViewItem item = new ListViewItem(Path.GetFileName(
                         path.TrimEnd(Path.DirectorySeparatorChar,
                             Path.AltDirectorySeparatorChar)));

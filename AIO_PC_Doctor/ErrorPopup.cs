@@ -57,7 +57,7 @@ namespace AIO_PC_Doctor {
                     copy.Click += (s, e) =>
                     {
                         try { Clipboard.SetText(details); copy.Text = I18n.Pick("Copied!", "Đã sao chép!"); }
-                        catch { }
+                        catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     };
                     bar.Controls.AddRange(new Control[] { close, copy });
                     form.Controls.Add(box);
@@ -67,7 +67,7 @@ namespace AIO_PC_Doctor {
                     form.ShowDialog();
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
     }
 }

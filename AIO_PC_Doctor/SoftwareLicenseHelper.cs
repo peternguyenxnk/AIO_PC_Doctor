@@ -173,15 +173,15 @@ namespace AIO_PC_Doctor {
                                 if (!byKey.ContainsKey(key)) byKey[key] = item;
                             }
                         }
-                        catch (System.Security.SecurityException) { /* skip entry */ }
-                        catch (UnauthorizedAccessException) { /* skip entry */ }
-                        catch (IOException) { /* skip entry */ }
+                        catch (System.Security.SecurityException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        catch (UnauthorizedAccessException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        catch (IOException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     }
                 }
             }
-            catch (System.Security.SecurityException) { /* view not readable */ }
-            catch (UnauthorizedAccessException) { /* view not readable */ }
-            catch (IOException) { /* view not readable */ }
+            catch (System.Security.SecurityException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (UnauthorizedAccessException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (IOException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         internal static List<LicenseInfoItem> CollectLicenseInfo()
@@ -325,10 +325,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception)
-            {
-                // Treated as "not detected" below.
-            }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             if (string.IsNullOrWhiteSpace(products))
             {
                 items.Add(new LicenseInfoItem
@@ -355,7 +352,7 @@ namespace AIO_PC_Doctor {
                 if ((ospp.Output ?? string.Empty).IndexOf("LICENSED", StringComparison.OrdinalIgnoreCase) >= 0)
                     officeStatus = "Licensed";
             }
-            catch (Exception) { /* honest installed/not-exposed below */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             items.Add(new LicenseInfoItem
             {
                 Product = "Microsoft Office (Click-to-Run)",

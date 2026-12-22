@@ -207,7 +207,7 @@ namespace AIO_PC_Doctor {
                         snap.SystemDriveTotalBytes = drive.TotalSize;
                     }
                 }
-                catch { /* stays N/A */ }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
 
             try

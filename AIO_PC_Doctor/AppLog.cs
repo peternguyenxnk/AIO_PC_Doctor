@@ -71,11 +71,11 @@ namespace AIO_PC_Doctor {
                 if (_logDirectory != null) return;
 
                 string exeDir = null;
-                try { exeDir = AppDomain.CurrentDomain.BaseDirectory; } catch { }
+                try { exeDir = AppDomain.CurrentDomain.BaseDirectory; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 if (string.IsNullOrEmpty(exeDir))
                 {
                     try { exeDir = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName); }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
 
                 if (!string.IsNullOrEmpty(exeDir))
@@ -101,7 +101,7 @@ namespace AIO_PC_Doctor {
                         return;
                     }
                 }
-                catch { }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
                 string temp = Path.Combine(Path.GetTempPath(), "AIO_PC_Doctor", "logs");
                 TryUseDirectory(temp);
@@ -186,11 +186,11 @@ namespace AIO_PC_Doctor {
                     Version v = asm.GetName().Version;
                     if (v != null) version = v.ToString();
                 }
-                catch { }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
                 string exeName = "?";
                 try { exeName = Path.GetFileName(Process.GetCurrentProcess().MainModule.FileName); }
-                catch { }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
                 Info("session", "=== AIO_PC_Doctor session start ===");
                 Info("session", "version=" + version
@@ -205,7 +205,7 @@ namespace AIO_PC_Doctor {
                 Info("session", "logDirectory=" + LogDirectory
                     + (UsingFallback ? " (fallback: exe folder not writable)" : " (exe folder)"));
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         internal static bool OpenLogFolder()
@@ -255,7 +255,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static bool SwitchToFallback()
@@ -272,7 +272,7 @@ namespace AIO_PC_Doctor {
                     return true;
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return false;
         }
 
@@ -292,7 +292,7 @@ namespace AIO_PC_Doctor {
                 }
                 File.Move(path, path + ".1");
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static readonly Regex SecretPattern = new Regex(
@@ -310,7 +310,7 @@ namespace AIO_PC_Doctor {
                 text = SecretPattern.Replace(text, "$1=[redacted]");
                 text = UrlQueryPattern.Replace(text, "$1?[redacted]");
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             if (text.Length > MaxMessageChars)
                 text = text.Substring(0, MaxMessageChars) + " ...[truncated]";
             return text;

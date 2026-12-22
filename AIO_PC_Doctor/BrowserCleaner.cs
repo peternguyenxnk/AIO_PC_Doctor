@@ -19,7 +19,7 @@ namespace AIO_PC_Doctor {
     long total = 0;
     if (!Directory.Exists(path)) return 0;
     foreach (var f in Directory.GetFiles(path, "*", SearchOption.AllDirectories))
-     try { total += new FileInfo(f).Length; } catch { }
+     try { total += new FileInfo(f).Length; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
     return total;
    } catch { return 0; }
   }

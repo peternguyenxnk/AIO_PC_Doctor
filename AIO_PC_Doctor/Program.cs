@@ -32,7 +32,7 @@ namespace AIO_PC_Doctor {
                     return string.Format(CultureInfo.InvariantCulture,
                         "{0}.{1}.{2}", v.Major, v.Minor, Math.Max(0, v.Build));
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return "1.0.0";
         }
 
@@ -47,7 +47,7 @@ namespace AIO_PC_Doctor {
                     return File.GetLastWriteTimeUtc(path).ToString(
                         "yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture);
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return string.Empty;
         }
 
@@ -60,7 +60,7 @@ namespace AIO_PC_Doctor {
                 Version v = Assembly.GetExecutingAssembly().GetName().Version;
                 if (v != null) return v.Major + v.Minor / 10f;
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return Major + Minor / 10f;
         }
 
@@ -114,7 +114,7 @@ namespace AIO_PC_Doctor {
         static void Fatal(string where, Exception ex, int exitCode)
         {
             Trace("FATAL " + where + ": " + ex.GetType().FullName + ": " + ex.Message);
-            try { Logger.LogError(where, ex.Message, ex.StackTrace); } catch { }
+            try { Logger.LogError(where, ex.Message, ex.StackTrace); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             AppLog.Crash(where, ex);
             if (!SILENT_MODE)
             {
@@ -124,7 +124,7 @@ namespace AIO_PC_Doctor {
                         + "\n\nDetails were written to the logs folder:\n" + AppLog.LogDirectory,
                         Constants.APP_NAME, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
-                catch { }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
             Environment.Exit(exitCode);
         }
@@ -155,7 +155,7 @@ namespace AIO_PC_Doctor {
                 ServicePointManager.SecurityProtocol =
                     SecurityProtocolType.Tls12 | SecurityProtocolType.Tls13;
             }
-            catch { /* Tls13 may not exist on older frameworks; Tls12 is enough */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
             Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e)
@@ -164,7 +164,7 @@ namespace AIO_PC_Doctor {
                 var nativeError = e.Exception as System.ComponentModel.Win32Exception;
                 if (nativeError != null)
                     AppLog.Info("ui", "Win32 error=" + nativeError.NativeErrorCode + AppLog.UiResources());
-                try { Logger.LogError("Program.ThreadException", e.Exception.Message, e.Exception.StackTrace); } catch { }
+                try { Logger.LogError("Program.ThreadException", e.Exception.Message, e.Exception.StackTrace); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 ErrorPopup.Show(e.Exception, "UI thread", false);
             };
             AppDomain.CurrentDomain.AssemblyResolve += CurrentDomain_AssemblyResolve;
@@ -175,7 +175,7 @@ namespace AIO_PC_Doctor {
             DPI_PREFERENCE = int.TryParse(Convert.ToString(dpiRaw, CultureInfo.InvariantCulture), out dpiValue) ? dpiValue : 96;
             Trace("embedded assembly + DPI ok, dpi=" + DPI_PREFERENCE);
             bool elevated = false;
-            try { elevated = Utilities.IsAdmin(); } catch { }
+            try { elevated = Utilities.IsAdmin(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             AppLog.LogSessionStart(elevated, switches.Length == 1 ? "switch" : "gui");
             if (DPI_PREFERENCE <= 0)
             {
@@ -520,14 +520,14 @@ namespace AIO_PC_Doctor {
             Exception error = e.ExceptionObject as Exception;
             if (error == null) { Trace("UnhandledException non-Exception object"); return; }
             AppLog.Crash("Program.Main-UnhandledException", error);
-            try { Logger.LogError("Program.Main-UnhandledException", error.Message, error.StackTrace); } catch { }
+            try { Logger.LogError("Program.Main-UnhandledException", error.Message, error.StackTrace); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             if (!SILENT_MODE)
             {
                 try
                 {
                     ErrorPopup.Show(error, "Unhandled (logs: " + AppLog.LogDirectory + ")", true);
                 }
-                catch { }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
         }
 

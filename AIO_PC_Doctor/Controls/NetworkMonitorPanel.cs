@@ -353,10 +353,10 @@ namespace AIO_PC_Doctor {
                         if (_healthLbl != null && e.Reply != null &&
                             e.Reply.Status == System.Net.NetworkInformation.IPStatus.Success)
                             _healthLbl.Text += " · 1.1.1.1 " + e.Reply.RoundtripTime + " ms";
-                    } catch { }
+                    } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 };
                 ping.SendAsync("1.1.1.1", 1200, null);
-            } catch { }
+            } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
         void RefreshWidgets()
         {

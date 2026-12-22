@@ -506,7 +506,7 @@ namespace AIO_PC_Doctor {
             if (string.IsNullOrWhiteSpace(path)) return;
             string p = path.Trim();
             // Expand %SystemRoot%-style values from the registry.
-            try { p = Environment.ExpandEnvironmentVariables(p); } catch { }
+            try { p = Environment.ExpandEnvironmentVariables(p); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             if (p.Length >= 2 && char.IsLetter(p[0]) && p[1] == ':') {
                 string letter = char.ToUpperInvariant(p[0]) + ":";
                 if (!map.ContainsKey(letter)) map[letter] = template;

@@ -387,7 +387,7 @@ namespace AIO_PC_Doctor {
                     Department = _departmentBox.Text.Trim()
                 });
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         void ShowInventory(AssetInventory inv)

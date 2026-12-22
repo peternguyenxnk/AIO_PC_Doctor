@@ -541,7 +541,7 @@ namespace AIO_PC_Doctor {
                 if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
                     Process.Start("explorer.exe", "\"" + dir + "\"");
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         public void ApplyTheme(Palette palette)

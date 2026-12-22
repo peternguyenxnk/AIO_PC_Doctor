@@ -490,13 +490,13 @@ namespace AIO_PC_Doctor {
                     if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir)) Process.Start("explorer.exe", "\"" + dir + "\"");
                 }
             }
-            catch (Win32Exception) { }
+            catch (Win32Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static void CopyActivityPath(ActivityEntry row)
         {
             try { Clipboard.SetText(row.Path); }
-            catch (ExternalException) { }
+            catch (ExternalException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         void ExcludeActivityFolder(ActivityEntry row)

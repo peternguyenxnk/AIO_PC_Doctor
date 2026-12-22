@@ -429,9 +429,9 @@ namespace AIO_PC_Doctor {
                         .Replace('\r', ' ').Replace('\n', ' ') +
                     Environment.NewLine, new UTF8Encoding(false));
             }
-            catch { /* best-effort local log */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             try { AuditChainHelper.Append(action, detail ?? string.Empty); }
-            catch { /* audit mirror is best-effort here */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
     }
 }

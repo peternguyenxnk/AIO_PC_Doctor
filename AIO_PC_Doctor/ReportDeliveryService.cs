@@ -28,7 +28,7 @@ namespace AIO_PC_Doctor {
             {
                 ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
             HttpClient client = new HttpClient();
             client.Timeout = TimeSpan.FromSeconds(30);
@@ -294,7 +294,7 @@ namespace AIO_PC_Doctor {
                             ok = j["ok"] != null && j["ok"].Value<bool>();
                             if (j["description"] != null) description = j["description"].ToString();
                         }
-                        catch { /* non-JSON body: treated as failure below */ }
+                        catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                         if (!resp.IsSuccessStatusCode || !ok)
                         {
                             return Fail("Telegram", "Telegram Bot API rejected the send (HTTP " +

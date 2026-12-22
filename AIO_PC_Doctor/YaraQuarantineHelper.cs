@@ -101,7 +101,7 @@ namespace AIO_PC_Doctor {
                         return "Refused: this is the running AIO_PC_Doctor executable itself.";
                 }
             }
-            catch { /* cannot identify own exe: the folder checks above still apply */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return null;
         }
 
@@ -233,7 +233,7 @@ namespace AIO_PC_Doctor {
                         entry.SizeBytes = info.Length;
                         entry.QuarantinedUtc = info.LastWriteTimeUtc;
                     }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
                 entries.Add(entry);
             }
@@ -359,7 +359,7 @@ namespace AIO_PC_Doctor {
 
         static void TryDelete(string path)
         {
-            try { if (File.Exists(path)) File.Delete(path); } catch { }
+            try { if (File.Exists(path)) File.Delete(path); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static QuarantineResult Fail(string message)
@@ -404,7 +404,7 @@ namespace AIO_PC_Doctor {
                     if (File.Exists(AuditPath)) File.Replace(temp, AuditPath, null);
                     else File.Move(temp, AuditPath);
                 }
-                catch { /* audit failure must not undo a completed quarantine action */ }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
             // R2: mirror quarantine actions into the hash-chained audit log.
             // File name only (no full path) to keep the chain shareable.

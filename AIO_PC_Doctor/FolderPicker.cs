@@ -99,9 +99,7 @@ namespace AIO_PC_Doctor {
                         SHCreateItemFromParsingName(path, IntPtr.Zero, ref shellItemId, out initialFolder);
                         dialog.SetFolder(initialFolder);
                     }
-                    catch (COMException) {
-                        // A stale or inaccessible initial path should not prevent folder selection.
-                    }
+                    catch (COMException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
 
                 IntPtr ownerHandle = owner == null ? IntPtr.Zero : owner.Handle;

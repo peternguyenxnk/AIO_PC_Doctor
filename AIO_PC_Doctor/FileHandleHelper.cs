@@ -109,7 +109,7 @@ namespace AIO_PC_Doctor {
                 {
                     processes.Add(Process.GetProcessById(processInfo[i].Process.dwProcessId));
                 }
-                catch { }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
             return processes;
         }

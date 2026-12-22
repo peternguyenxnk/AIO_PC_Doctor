@@ -55,7 +55,7 @@ namespace AIO_PC_Doctor {
                     if (!string.IsNullOrWhiteSpace(text)) return text;
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
             return fallback;
         }

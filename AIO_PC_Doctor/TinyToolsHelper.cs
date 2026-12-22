@@ -284,7 +284,7 @@ namespace AIO_PC_Doctor {
                     string stderr = process.StandardError.ReadToEnd();
                     if (!process.WaitForExit(60000))
                     {
-                        try { process.Kill(); } catch (Exception) { }
+                        try { process.Kill(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                         error = "Windows storage command timed out.";
                         return null;
                     }

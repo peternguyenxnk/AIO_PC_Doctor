@@ -73,7 +73,7 @@ namespace AIO_PC_Doctor {
                 report.SystemBatteryPresent =
                     SystemInformation.PowerStatus.BatteryChargeStatus != BatteryChargeStatus.NoSystemBattery;
             }
-            catch { /* power status unavailable; WMI below decides */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
             List<BatteryInfo> win32 = ReadWin32Batteries();
             List<StaticData> statics = ReadStaticData();
@@ -158,7 +158,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* no Win32_Battery data; root\WMI may still have some */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return batteries;
         }
 
@@ -187,7 +187,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* class not implemented by this firmware */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return result;
         }
 
@@ -205,7 +205,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* class not implemented by this firmware */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return values;
         }
 

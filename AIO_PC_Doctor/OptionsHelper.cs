@@ -348,7 +348,7 @@ namespace AIO_PC_Doctor {
                     CurrentOptions.ThemeMode = ThemeMode.Light;
                 CurrentOptions.Theme = Palette.DefaultAccent;
                 CurrentOptions.ThemeDefaultVersion = 2;
-                try { SaveSettings(); } catch { }
+                try { SaveSettings(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 AppLog.Info("theme", "unified Royal Blue accent migration applied");
             }
 

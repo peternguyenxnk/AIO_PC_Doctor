@@ -283,7 +283,7 @@ namespace AIO_PC_Doctor {
             foreach (string candidate in candidates)
             {
                 try { if (File.Exists(candidate)) return Path.GetFullPath(candidate); }
-                catch { /* malformed PATH entry: skip */ }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
             return null;
         }
@@ -324,7 +324,7 @@ namespace AIO_PC_Doctor {
                             ModifiedLocal = info.LastWriteTime
                         });
                     }
-                    catch { /* file vanished while listing */ }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
             }
             rules.Sort((a, b) => string.Compare(a.Path, b.Path, StringComparison.OrdinalIgnoreCase));
@@ -395,8 +395,8 @@ namespace AIO_PC_Doctor {
             }
             finally
             {
-                try { if (File.Exists(probe)) File.Delete(probe); } catch { }
-                try { if (indexFile != null && File.Exists(indexFile)) File.Delete(indexFile); } catch { }
+                try { if (File.Exists(probe)) File.Delete(probe); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                try { if (indexFile != null && File.Exists(indexFile)) File.Delete(indexFile); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
         }
 
@@ -465,13 +465,13 @@ namespace AIO_PC_Doctor {
                         Path = string.Empty,
                         WorkingSetBytes = 0
                     };
-                    try { info.WorkingSetBytes = process.WorkingSet64; } catch { }
-                    try { info.StartTimeUtcTicks = process.StartTime.ToUniversalTime().Ticks; } catch { }
+                    try { info.WorkingSetBytes = process.WorkingSet64; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    try { info.StartTimeUtcTicks = process.StartTime.ToUniversalTime().Ticks; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     try
                     {
                         if (process.MainModule != null) info.Path = process.MainModule.FileName ?? string.Empty;
                     }
-                    catch { /* protected / other-session process: path stays blank */ }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     list.Add(info);
                 }
             }
@@ -557,7 +557,7 @@ namespace AIO_PC_Doctor {
                 if (run.ExitCode != 0 && result.Findings.Count == findingsBefore &&
                     stderr.Length == 0 && !run.Cancelled && !run.TimedOut)
                     result.Errors.Add(target.Display + ": yara64.exe exited with code " + run.ExitCode + ".");
-                try { if (indexFile != null && File.Exists(indexFile)) File.Delete(indexFile); } catch { }
+                try { if (indexFile != null && File.Exists(indexFile)) File.Delete(indexFile); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
 
             return FinishScan(result);
@@ -707,7 +707,7 @@ namespace AIO_PC_Doctor {
                 else
                 {
                     finding.Sha256 = ComputeSha256(matched);
-                    try { finding.SizeBytes = new FileInfo(matched).Length; } catch { }
+                    try { finding.SizeBytes = new FileInfo(matched).Length; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     hashCache[matched] = finding;
                 }
             }
@@ -818,13 +818,13 @@ namespace AIO_PC_Doctor {
                 try {
                     if (!process.WaitForExit(5000))
                     {
-                        try { process.CancelOutputRead(); } catch { }
-                        try { process.CancelErrorRead(); } catch { }
+                        try { process.CancelOutputRead(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        try { process.CancelErrorRead(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                         process.WaitForExit(1000);
                     }
                     // Parameterless WaitForExit flushes async readers.
                     else process.WaitForExit();
-                } catch { }
+                } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 try { result.ExitCode = process.ExitCode; } catch { result.ExitCode = -1; }
             }
 
@@ -838,7 +838,7 @@ namespace AIO_PC_Doctor {
 
         static void KillQuietly(Process process)
         {
-            try { if (!process.HasExited) process.Kill(); } catch { }
+            try { if (!process.HasExited) process.Kill(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         /// <summary>Windows command-line quoting (CommandLineToArgvW rules).</summary>

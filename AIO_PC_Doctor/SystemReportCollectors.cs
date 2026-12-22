@@ -389,7 +389,7 @@ namespace AIO_PC_Doctor {
         {
             if (progress == null) return;
             try { progress(message); }
-            catch { /* progress UI must never break collection */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static void Note(SystemReportData data, string note)
@@ -475,15 +475,15 @@ namespace AIO_PC_Doctor {
                                 if (!byKey.ContainsKey(key)) byKey[key] = item;
                             }
                         }
-                        catch (System.Security.SecurityException) { /* skip unreadable entry */ }
-                        catch (UnauthorizedAccessException) { /* skip unreadable entry */ }
-                        catch (IOException) { /* skip unreadable entry */ }
+                        catch (System.Security.SecurityException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        catch (UnauthorizedAccessException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        catch (IOException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     }
                 }
             }
-            catch (System.Security.SecurityException) { /* view not readable */ }
-            catch (UnauthorizedAccessException) { /* view not readable */ }
-            catch (IOException) { /* view not readable */ }
+            catch (System.Security.SecurityException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (UnauthorizedAccessException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (IOException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static string FormatInstallDate(string raw)
@@ -561,16 +561,16 @@ namespace AIO_PC_Doctor {
                         Observation = string.Empty
                     };
                     try { item.WorkingSetBytes = process.WorkingSet64; }
-                    catch (InvalidOperationException) { /* exited */ }
-                    catch (System.ComponentModel.Win32Exception) { /* access denied */ }
+                    catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (System.ComponentModel.Win32Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     try
                     {
                         if (process.MainModule != null)
                             item.Path = process.MainModule.FileName ?? string.Empty;
                     }
-                    catch (InvalidOperationException) { /* exited / system process */ }
-                    catch (System.ComponentModel.Win32Exception) { /* access denied */ }
-                    catch (NotSupportedException) { /* 32/64-bit mismatch */ }
+                    catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (System.ComponentModel.Win32Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (NotSupportedException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     if (!string.IsNullOrEmpty(item.Path))
                     {
                         try
@@ -578,8 +578,8 @@ namespace AIO_PC_Doctor {
                             FileVersionInfo info = FileVersionInfo.GetVersionInfo(item.Path);
                             item.PublisherText = (info.CompanyName ?? string.Empty).Trim();
                         }
-                        catch (FileNotFoundException) { /* raced exit */ }
-                        catch (IOException) { /* unreadable */ }
+                        catch (FileNotFoundException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        catch (IOException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     }
                     item.Observation = ProcessObservation(item);
                     items.Add(item);
@@ -635,14 +635,14 @@ namespace AIO_PC_Doctor {
                         StartType = "Unknown"
                     };
                     try { item.Name = service.ServiceName ?? string.Empty; }
-                    catch (InvalidOperationException) { /* removed while listing */ }
+                    catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     try { item.DisplayName = service.DisplayName ?? string.Empty; }
-                    catch (InvalidOperationException) { /* removed while listing */ }
+                    catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     try { item.Status = service.Status.ToString(); }
-                    catch (InvalidOperationException) { /* removed while listing */ }
+                    catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     try { item.StartType = service.StartType.ToString(); }
-                    catch (InvalidOperationException) { /* removed while listing */ }
-                    catch (System.ComponentModel.Win32Exception) { /* access denied */ }
+                    catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (System.ComponentModel.Win32Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     items.Add(item);
                 }
             }
@@ -697,9 +697,9 @@ namespace AIO_PC_Doctor {
                         }
                     }
                 }
-                catch (System.Security.SecurityException) { /* not readable */ }
-                catch (UnauthorizedAccessException) { /* not readable */ }
-                catch (IOException) { /* not readable */ }
+                catch (System.Security.SecurityException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (UnauthorizedAccessException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (IOException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
         }
 
@@ -721,8 +721,8 @@ namespace AIO_PC_Doctor {
                     });
                 }
             }
-            catch (UnauthorizedAccessException) { /* not readable */ }
-            catch (IOException) { /* not readable */ }
+            catch (UnauthorizedAccessException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (IOException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static string StartupObservation(string command)
@@ -855,7 +855,7 @@ namespace AIO_PC_Doctor {
                     }
                     item.Dns = string.Join(", ", dns.ToArray());
                 }
-                catch (NetworkInformationException) { /* adapter raced down */ }
+                catch (NetworkInformationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 items.Add(item);
             }
             return items;
@@ -1192,8 +1192,8 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (ManagementException) { /* membership unknown; accounts still listed */ }
-            catch (UnauthorizedAccessException) { /* membership unknown */ }
+            catch (ManagementException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (UnauthorizedAccessException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
             List<AccountItem> items = new List<AccountItem>();
             using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(
@@ -1262,8 +1262,8 @@ namespace AIO_PC_Doctor {
                     if (!process.WaitForExit(timeoutSeconds * 1000))
                     {
                         try { process.Kill(); }
-                        catch (InvalidOperationException) { /* already exited */ }
-                        catch (System.ComponentModel.Win32Exception) { /* cannot kill */ }
+                        catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                        catch (System.ComponentModel.Win32Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                         error = "timed out after " + timeoutSeconds + " s";
                         return false;
                     }

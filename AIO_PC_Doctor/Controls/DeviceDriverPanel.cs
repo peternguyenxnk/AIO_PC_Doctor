@@ -642,7 +642,7 @@ namespace AIO_PC_Doctor {
                         File.WriteAllText(Path.Combine(outDir, "DriverBackupManifest.txt"),
                             manifest, new UTF8Encoding(true));
                     }
-                    catch { /* manifest is best-effort; export result stands */ }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     AuditChainHelper.Append("DriverBackup",
                         "packages=" + packages.Count + " files=" + fileCount +
                         " bytes=" + totalBytes);

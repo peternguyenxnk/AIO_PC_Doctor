@@ -79,7 +79,7 @@ namespace AIO_PC_Doctor {
                         }
                     }
                 }
-                catch { }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 // Fallback must not assume the build-output name: the
                 // published exe is renamed at packaging time
                 // (AIO_PC_Doctor_VERSION.exe). FriendlyName is the file
@@ -207,7 +207,7 @@ namespace AIO_PC_Doctor {
                     if (!process.WaitForExit(SchtasksTimeoutMs))
                     {
                         try { process.Kill(); }
-                        catch { }
+                        catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                         return new SchtasksResult
                         {
                             Success = false, ExitCode = -1,

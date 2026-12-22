@@ -488,8 +488,8 @@ namespace AIO_PC_Doctor {
         static void StopSpeakerPlayerLocked()
         {
             if (_speakerPlayer == null) return;
-            try { _speakerPlayer.Stop(); } catch { }
-            try { _speakerPlayer.Dispose(); } catch { }
+            try { _speakerPlayer.Stop(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { _speakerPlayer.Dispose(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             _speakerPlayer = null;
         }
 

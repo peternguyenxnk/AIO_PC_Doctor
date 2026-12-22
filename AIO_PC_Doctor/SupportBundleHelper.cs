@@ -99,7 +99,7 @@ namespace AIO_PC_Doctor {
         {
             if (progress != null)
             {
-                try { progress(message); } catch { }
+                try { progress(message); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
         }
 
@@ -317,7 +317,7 @@ namespace AIO_PC_Doctor {
                     proc.WaitForExit(timeoutMs);
                     if (!proc.HasExited)
                     {
-                        try { proc.Kill(); } catch { }
+                        try { proc.Kill(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                         return stdout + "\n(Timed out after " + timeoutMs + " ms)";
                     }
                     return string.IsNullOrWhiteSpace(stderr) ? stdout : (stdout + "\n" + stderr);

@@ -582,7 +582,7 @@ namespace AIO_PC_Doctor {
                     files = Directory.GetFiles(LongPath(current));
                     dirs = Directory.GetDirectories(LongPath(current));
                 }
-                catch { }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 foreach (string f in files) yield return StripLongPrefix(f);
                 foreach (string d in dirs)
                 {
@@ -613,7 +613,7 @@ namespace AIO_PC_Doctor {
             string reason;
             CopyPlanAction action = Decide(job, source, dest, out reason);
             long size = 0;
-            try { size = new FileInfo(LongPath(source)).Length; } catch { }
+            try { size = new FileInfo(LongPath(source)).Length; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             preview.Items.Add(new CopyPlanItem {
                 Action = action, Source = source, Destination = dest,
                 Size = size, Reason = reason
@@ -639,7 +639,7 @@ namespace AIO_PC_Doctor {
         static void AddDelete(CopyPreview preview, string path)
         {
             long size = 0;
-            try { size = new FileInfo(LongPath(path)).Length; } catch { }
+            try { size = new FileInfo(LongPath(path)).Length; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             preview.Items.Add(new CopyPlanItem {
                 Action = CopyPlanAction.Delete, Source = path,
                 Destination = string.Empty, Size = size,
@@ -811,7 +811,7 @@ namespace AIO_PC_Doctor {
                     File.SetLastWriteTimeUtc(LongPath(temp),
                         File.GetLastWriteTimeUtc(LongPath(item.Source)));
                 }
-                catch { }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
                 bool move = item.Action == CopyPlanAction.MoveCopy;
                 if (job.VerifySha256 || move)
@@ -999,7 +999,7 @@ namespace AIO_PC_Doctor {
             {
                 if (_share != null)
                 {
-                    try { WNetCancelConnection2(_share, 0, false); } catch { }
+                    try { WNetCancelConnection2(_share, 0, false); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     _share = null;
                 }
             }
@@ -1138,7 +1138,7 @@ namespace AIO_PC_Doctor {
                 log.Add("EXIT " + exitCode);
                 File.WriteAllLines(logPath, log.ToArray(), new UTF8Encoding(false));
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return exitCode;
         }
 
@@ -1180,7 +1180,7 @@ namespace AIO_PC_Doctor {
                     "export strips protected secret");
                 check(loaded[0].SmbUserName == "backup", "export keeps user name");
             }
-            finally { try { File.Delete(temp); } catch { } }
+            finally { try { File.Delete(temp); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); } }
             return failures.Count == 0 ? 0 : 1;
         }
     }

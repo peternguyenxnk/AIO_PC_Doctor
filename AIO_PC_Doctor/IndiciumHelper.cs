@@ -165,7 +165,7 @@ namespace AIO_PC_Doctor {
                             mobo.Chipset = Convert.ToString(mo2.Properties["Description"].Value);
                         }
                     }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
                     try
                     {
@@ -175,7 +175,7 @@ namespace AIO_PC_Doctor {
                             mobo.Revision = Convert.ToString(mo3.Properties["RevisionNumber"].Value);
                         }
                     }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
                     try
                     {
@@ -185,7 +185,7 @@ namespace AIO_PC_Doctor {
                             mobo.SystemModel = Convert.ToString(mo4.Properties["Model"].Value);
                         }
                     }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
                     ManagementObjectSearcher searcher5 = new ManagementObjectSearcher("SELECT * FROM Win32_BIOS");
                     foreach (ManagementObject mo5 in searcher5.Get())

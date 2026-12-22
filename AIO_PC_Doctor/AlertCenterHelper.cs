@@ -418,10 +418,7 @@ namespace AIO_PC_Doctor {
                             });
                         }
                     }
-                    catch (Exception)
-                    {
-                        // One unreadable drive must not stop the other checks.
-                    }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
             }
             catch (Exception ex)
@@ -502,10 +499,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception)
-            {
-                // Classic SMART prediction is absent on many NVMe/USB/VM disks.
-            }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             if (!anySignal)
                 notes.Add("SMART: not exposed by this disk/bus (normal for VM/USB/many NVMe).");
             else
@@ -535,10 +529,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception)
-            {
-                // Fall through to root\WMI capacities below.
-            }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             if (present && (design <= 0 || full <= 0))
             {
                 design = Math.Max(design, QueryRootWmiLong(
@@ -902,10 +893,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (Exception)
-            {
-                // Not exposed on this hardware.
-            }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return 0;
         }
     }

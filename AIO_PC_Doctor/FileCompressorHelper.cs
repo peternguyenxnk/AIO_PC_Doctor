@@ -225,8 +225,8 @@ namespace AIO_PC_Doctor {
         static void TryDelete(string path)
         {
             try { if (path != null && File.Exists(path)) File.Delete(path); }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
+            catch (IOException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (UnauthorizedAccessException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static string NormalizeDirPrefix(string dir)
@@ -267,8 +267,8 @@ namespace AIO_PC_Doctor {
                 if (IsUnderDirectory(file, outPrefix) || IsIgnoredSystemOrTempFile(file))
                     continue;
                 try { total += new FileInfo(file).Length; }
-                catch (IOException) { }
-                catch (UnauthorizedAccessException) { }
+                catch (IOException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (UnauthorizedAccessException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
             return total;
         }
@@ -411,7 +411,7 @@ namespace AIO_PC_Doctor {
                             foreach (PropertyItem property in properties)
                             {
                                 try { flat.SetPropertyItem(property); }
-                                catch (Exception) { /* one bad item must not fail the batch */ }
+                                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                             }
                             ImageCodecInfo encoder =
                                 ImageCompressionHelper.GetEncoder("image/jpeg");

@@ -538,7 +538,7 @@ namespace AIO_PC_Doctor {
                 if (localMachine) Registry.LocalMachine.OpenSubKey(path, true).DeleteValue(valueName, false);
                 if (!localMachine) Registry.CurrentUser.OpenSubKey(path, true).DeleteValue(valueName, false);
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         internal static void TryDeleteRegistryValueDefaultUsers(string path, string valueName)
@@ -547,7 +547,7 @@ namespace AIO_PC_Doctor {
             {
                 Registry.Users.OpenSubKey(path, true).DeleteValue(valueName, false);
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         internal static void DisableProtectedService(string serviceName)
@@ -719,7 +719,7 @@ namespace AIO_PC_Doctor {
                 if (ddg) Process.Start(string.Format("https://duckduckgo.com/?q={0}", term));
                 if (!ddg) Process.Start(string.Format("https://www.google.com/search?q={0}", term));
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         internal static void EnableLoginVerbose()

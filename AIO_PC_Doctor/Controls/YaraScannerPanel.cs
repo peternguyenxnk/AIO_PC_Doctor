@@ -2413,7 +2413,7 @@ namespace AIO_PC_Doctor {
         static void OpenExternal(string target)
         {
             try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }
-            catch { /* browser/explorer unavailable: nothing else to do */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         public void ApplyTheme(Palette palette)

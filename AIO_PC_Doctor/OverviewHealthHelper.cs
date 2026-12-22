@@ -306,7 +306,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* hostname fallback stays */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
             try
             {
@@ -329,7 +329,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* fallback below */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             if (snap.OsCaption.Length == 0)
             {
                 try { snap.OsCaption = Utilities.GetOS(); }
@@ -435,7 +435,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* Win32_DiskDrive fallback below */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
             if (snap.DiskModel.Length == 0)
             {
@@ -470,7 +470,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* not exposed stays honest */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static void CollectSystemDrive(OverviewSnapshot snap)
@@ -487,7 +487,7 @@ namespace AIO_PC_Doctor {
                     snap.SystemDriveFreeBytes = drive.AvailableFreeSpace;
                 }
             }
-            catch { /* zeros render as N/A */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static void CollectGpu(OverviewSnapshot snap)
@@ -529,7 +529,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* no adapter exposed: panel shows Not exposed */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             BuildGpuDetail(snap);
         }
 
@@ -569,7 +569,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* no battery data */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
             if (!snap.BatteryPresent) return;
             // root\WMI capacity classes are the reliable source on most
@@ -649,7 +649,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* no TPM instance / access denied: not counted */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static bool? InvokeTpmBool(ManagementObject tpm, string method, string outName)
@@ -689,7 +689,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* honest N/A */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return null;
         }
 
@@ -711,7 +711,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* 0 = not exposed */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return 0;
         }
 
@@ -735,7 +735,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* desktop/VM: stays null */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         /// <summary>
@@ -772,7 +772,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* fall through to ACPI zone */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
             try
             {
@@ -799,7 +799,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* not exposed */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return extras;
         }
 
@@ -1135,12 +1135,12 @@ namespace AIO_PC_Doctor {
         internal static WidgetData CollectWidgets()
         {
             WidgetData w = new WidgetData();
-            try { CollectDiagWidget(w); } catch { }
-            try { CollectYaraWidget(w); } catch { }
-            try { CollectCisWidget(w); } catch { }
-            try { CollectRestoreWidget(w); } catch { }
-            try { CollectNetworkWidget(w); } catch { }
-            try { CollectUpdatesWidget(w); } catch { }
+            try { CollectDiagWidget(w); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { CollectYaraWidget(w); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { CollectCisWidget(w); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { CollectRestoreWidget(w); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { CollectNetworkWidget(w); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            try { CollectUpdatesWidget(w); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return w;
         }
 
@@ -1380,7 +1380,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* class not implemented by this firmware */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return 0;
         }
     }

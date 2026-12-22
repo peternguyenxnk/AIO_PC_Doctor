@@ -148,7 +148,7 @@ namespace AIO_PC_Doctor {
                     _setStyle.Invoke(c, new object[] { BufferStyles, true });
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
             c.ControlAdded += (s, e) => EnableBufferingTree(e.Control);
         }
@@ -521,7 +521,7 @@ namespace AIO_PC_Doctor {
                     _dpiScale = scale;
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         internal static float S(float value)

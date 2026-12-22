@@ -121,7 +121,7 @@ namespace AIO_PC_Doctor {
                             rxBytes = v4.BytesReceived;
                             txBytes = v4.BytesSent;
                         }
-                        catch { }
+                        catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     }
 
                     double downKBps = 0;
@@ -196,7 +196,7 @@ namespace AIO_PC_Doctor {
                             adapter.DnsServers.Add(dns.ToString());
                         }
                     }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
                     adapters.Add(adapter);
                 }
@@ -225,14 +225,14 @@ namespace AIO_PC_Doctor {
                     {
                         map[p.Id] = p.ProcessName;
                     }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     finally
                     {
                         p.Dispose();
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return map;
         }
 
@@ -343,7 +343,7 @@ namespace AIO_PC_Doctor {
                     });
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
             return connections;
         }
@@ -706,7 +706,7 @@ namespace AIO_PC_Doctor {
                             item.WorkingSetMB = p.WorkingSet64 / (1024 * 1024);
                         }
                     }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     finally
                     {
                         p.Dispose();

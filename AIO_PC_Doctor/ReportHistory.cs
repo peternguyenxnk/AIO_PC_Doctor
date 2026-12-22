@@ -11,7 +11,7 @@ namespace AIO_PC_Doctor {
     Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
     File.AppendAllText(FilePath, string.Format("{0:yyyy-MM-dd HH:mm},{1},{2},{3},{4}\n",
       DateTime.Now, score, pass, warn, crit));
-   } catch { }
+   } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
   }
   internal static string[] ReadAll() {
    try { return File.Exists(FilePath) ? File.ReadAllLines(FilePath) : new string[0]; }

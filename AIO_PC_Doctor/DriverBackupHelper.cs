@@ -72,7 +72,7 @@ namespace AIO_PC_Doctor {
                 try {
                     ParseInfVersion(File.ReadAllText(inf), preview);
                 }
-                catch { /* unreadable INF still counts as a package */ }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 if (!string.IsNullOrEmpty(preview.CatalogFile))
                 {
                     string catalog = Path.Combine(
@@ -96,12 +96,12 @@ namespace AIO_PC_Doctor {
                 string dir = pending.Pop();
                 string[] files = null;
                 try { files = Directory.GetFiles(dir, "*.inf"); }
-                catch { /* skip unreadable folder */ }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 if (files != null)
                     foreach (string file in files) yield return file;
                 string[] subdirs = null;
                 try { subdirs = Directory.GetDirectories(dir); }
-                catch { /* skip unreadable folder */ }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 if (subdirs != null)
                     foreach (string sub in subdirs) pending.Push(sub);
             }
@@ -165,15 +165,15 @@ namespace AIO_PC_Doctor {
                     {
                         fileCount++;
                         try { totalBytes += new FileInfo(file).Length; }
-                        catch { /* size unknown for this file */ }
+                        catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     }
                 }
-                catch { /* skip unreadable folder */ }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 try {
                     foreach (string sub in Directory.GetDirectories(dir))
                         pending.Push(sub);
                 }
-                catch { /* skip unreadable folder */ }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
         }
 

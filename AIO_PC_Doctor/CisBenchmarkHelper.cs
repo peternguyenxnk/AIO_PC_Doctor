@@ -686,7 +686,7 @@ namespace AIO_PC_Doctor {
                 if (string.Equals(saved, "Windows10", StringComparison.OrdinalIgnoreCase))
                     return CisScoringProfile.Windows10;
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return CisScoringProfile.Windows11;
         }
 
@@ -699,7 +699,7 @@ namespace AIO_PC_Doctor {
                     profile == CisScoringProfile.Windows10 ? "Windows10" : "Windows11";
                 OptionsHelper.SaveSettings();
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         internal static void ProbeAll(List<CisControl> controls)
@@ -1021,7 +1021,7 @@ namespace AIO_PC_Doctor {
                             }
                         }
                     }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     return true;
                 }
 

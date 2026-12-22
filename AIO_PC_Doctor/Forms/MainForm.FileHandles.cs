@@ -131,7 +131,7 @@ namespace AIO_PC_Doctor {
                     string dir = Path.GetDirectoryName(_fhPath.Text.Trim().Trim('"'));
                     if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir)) dlg.InitialDirectory = dir;
                 }
-                catch (ArgumentException) { }
+                catch (ArgumentException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 _fhPath.Text = dlg.FileName;
                 FindFileLockers(dlg.FileName);
@@ -291,7 +291,7 @@ namespace AIO_PC_Doctor {
                         else failed++;
                     }
                 }
-                catch (ArgumentException) { }
+                catch (ArgumentException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 catch (Exception ex) when (ex is Win32Exception || ex is InvalidOperationException || ex is NotSupportedException) { failed++; }
             }
 
@@ -309,7 +309,7 @@ namespace AIO_PC_Doctor {
         {
             if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
             try { Process.Start("explorer.exe", "/select,\"" + path + "\""); }
-            catch (Win32Exception) { }
+            catch (Win32Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         void SetFileHandlesStatus(string text, LabelTone tone)

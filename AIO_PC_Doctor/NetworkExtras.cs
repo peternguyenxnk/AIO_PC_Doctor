@@ -17,7 +17,7 @@ namespace AIO_PC_Doctor {
      foreach (var a in ni.GetIPProperties().UnicastAddresses)
       if (a.Address.AddressFamily == AddressFamily.InterNetworkV6 &&
           !a.Address.IsIPv6LinkLocal) return true;
-   } catch { }
+   } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
    return false;
   }
   internal static DateTime CertExpiry(string host) {

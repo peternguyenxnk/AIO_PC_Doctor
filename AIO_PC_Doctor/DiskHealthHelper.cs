@@ -143,7 +143,7 @@ namespace AIO_PC_Doctor {
                 using (var searcher = new ManagementObjectSearcher(scope, wql))
                 using (ManagementObjectCollection rows = searcher.Get())
                     foreach (ManagementBaseObject row in rows) list.Add(row);
-            } catch { /* source unavailable: caller records N/A */ }
+            } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return list;
         }
 
@@ -355,7 +355,7 @@ namespace AIO_PC_Doctor {
                             count++;
                     }
                 }
-            } catch { }
+            } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return count;
         }
 

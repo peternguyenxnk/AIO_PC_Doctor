@@ -493,7 +493,7 @@ namespace AIO_PC_Doctor {
                     string error = process.StandardError.ReadToEnd();
                     if (!process.WaitForExit(60000))
                     {
-                        try { process.Kill(); } catch { }
+                        try { process.Kill(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                         message = "vssadmin timed out after 60 seconds.";
                         return false;
                     }
@@ -640,7 +640,7 @@ namespace AIO_PC_Doctor {
                 if (!string.IsNullOrEmpty(root) && root.Length >= 2)
                     return root.Substring(0, 2).ToUpperInvariant();
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return "C:";
         }
 
@@ -766,7 +766,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return string.Empty;
         }
 

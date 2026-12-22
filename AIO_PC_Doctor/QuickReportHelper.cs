@@ -103,7 +103,7 @@ namespace AIO_PC_Doctor {
             }
             finally
             {
-                try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+                try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
 
             return new QuickReportResult {

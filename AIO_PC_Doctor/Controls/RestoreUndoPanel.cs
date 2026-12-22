@@ -635,7 +635,7 @@ namespace AIO_PC_Doctor {
                 try {
                     AuditChainHelper.Append("RestorePointCreate",
                         "success=" + result.Success + " name=" + name);
-                } catch { /* audit mirror is best-effort */ }
+                } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 PanelUi.Ui(this, () =>
                 {
                     if (IsDisposed) return;

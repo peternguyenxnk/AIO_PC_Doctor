@@ -119,7 +119,7 @@ namespace AIO_PC_Doctor {
             if (info == null) return false;
 
             try { _glyphs.Add(image, info); }
-            catch (System.ArgumentException) { }
+            catch (System.ArgumentException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return info.IsWhiteGlyph;
         }
 

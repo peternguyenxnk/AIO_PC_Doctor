@@ -827,7 +827,7 @@ namespace AIO_PC_Doctor {
                     if (File.Exists(candidate)) return candidate;
                     if (!System.IO.Path.HasExtension(candidate) && File.Exists(candidate + ".exe")) return candidate + ".exe";
                 }
-                catch { }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
             return null;
         }

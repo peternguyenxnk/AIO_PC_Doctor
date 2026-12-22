@@ -121,7 +121,7 @@ namespace AIO_PC_Doctor {
                 AuditChildren(root, context ?? root.GetType().Name, log,
                     allowOverlap, ref issues);
             }
-            catch { /* the guard must never break layout */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return issues;
         }
 
@@ -234,7 +234,7 @@ namespace AIO_PC_Doctor {
                 if (log != null) log(line);
                 else System.Diagnostics.Debug.WriteLine(line);
             }
-            catch { /* logging must not break layout either */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         internal static Label Label(string text, float size, Typography.Weight weight, bool secondary)
@@ -713,8 +713,8 @@ namespace AIO_PC_Doctor {
             }
             // ObjectDisposedException derives from InvalidOperationException, so the
             // specific clause must come first (CS0160 otherwise).
-            catch (ObjectDisposedException) { }
-            catch (InvalidOperationException) { }
+            catch (ObjectDisposedException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         internal static void AppendLog(TextBox box, string line)
@@ -866,10 +866,10 @@ namespace AIO_PC_Doctor {
                             "Gauge paint failed (" + (Title ?? "?") + "): " +
                             ex.GetType().Name + ": " + ex.Message);
                     }
-                    catch { /* logging must not break paint either */ }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
                 try { PaintFallback(e.Graphics); }
-                catch { /* last resort: leave the card blank, no red X */ }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
         }
 

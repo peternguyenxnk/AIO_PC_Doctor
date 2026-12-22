@@ -271,7 +271,7 @@ namespace AIO_PC_Doctor {
                             return Environment.ExpandEnvironmentVariables(value.Trim().Trim('"'));
                     }
                 }
-                catch { /* try next hive */ }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 finally { if (baseKey != null) baseKey.Dispose(); }
             }
             return null;
@@ -285,7 +285,7 @@ namespace AIO_PC_Doctor {
                 if (Directory.Exists(root))
                     list.AddRange(Directory.GetDirectories(root, pattern));
             }
-            catch { /* locked/inaccessible root: treated as not found, noted by caller state */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return list;
         }
 
@@ -346,7 +346,7 @@ namespace AIO_PC_Doctor {
                         DateTime written = File.GetLastWriteTimeUtc(candidate);
                         if (written > newest) { newest = written; manifestPath = candidate; }
                     }
-                    catch { /* unreadable version folder: skip it, keep scanning */ }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
                 if (manifestPath == null) continue;
                 ExtensionInfo ext = ParseChromiumManifest(def, profileName,
@@ -526,7 +526,7 @@ namespace AIO_PC_Doctor {
                             if (message.Length > 0) return message;
                         }
                     }
-                    catch { /* fall through to ID display */ }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
                 return id + " (localized name not resolved)";
             }

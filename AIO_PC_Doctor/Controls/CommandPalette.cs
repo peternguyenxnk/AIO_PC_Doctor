@@ -146,7 +146,7 @@ namespace AIO_PC_Doctor {
             Close();
             // A stale entry (page moved into a combined host) must
             // never crash the palette.
-            try { if (go != null) go(); } catch { }
+            try { if (go != null) go(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         void Refill()

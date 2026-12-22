@@ -267,7 +267,7 @@ namespace AIO_PC_Doctor {
             {
                 if (!string.IsNullOrEmpty(_console.Text))
                 {
-                    try { Clipboard.SetText(_console.Text); _statusLabel.Text = L("Copied log to clipboard.", "Đã sao chép nhật ký."); } catch { }
+                    try { Clipboard.SetText(_console.Text); _statusLabel.Text = L("Copied log to clipboard.", "Đã sao chép nhật ký."); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
             };
             clearLogBtn.Click += (s, e) => _console.Clear();
@@ -421,7 +421,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             _baselineMetaLabel.Text = L("No Baseline saved yet. Click 'Save Current State as Baseline' first.",
                                         "Chưa có Baseline nào. Bấm 'Lưu Trạng thái Làm Baseline' trước.");
         }
@@ -453,7 +453,7 @@ namespace AIO_PC_Doctor {
                         {
                             AppendLog(Environment.NewLine + res.Summary);
                             SetBusy(false, L("Bundle exported successfully.", "Xuất gói hỗ trợ thành công."));
-                            try { Process.Start("explorer.exe", "/select,\"" + res.ZipPath + "\""); } catch { }
+                            try { Process.Start("explorer.exe", "/select,\"" + res.ZipPath + "\""); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                         }
                         else
                         {

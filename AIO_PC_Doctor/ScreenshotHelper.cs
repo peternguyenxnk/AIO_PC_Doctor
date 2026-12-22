@@ -222,12 +222,12 @@ namespace AIO_PC_Doctor {
                 for (int i = 0; i < files.Length - keep; i++)
                 {
                     try { File.Delete(files[i]); }
-                    catch (IOException) { /* a locked history file is kept */ }
-                    catch (UnauthorizedAccessException) { /* kept */ }
+                    catch (IOException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (UnauthorizedAccessException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
             }
-            catch (IOException) { /* history trimming is best-effort */ }
-            catch (UnauthorizedAccessException) { /* best-effort */ }
+            catch (IOException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (UnauthorizedAccessException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         /// <summary>Deletes every local history capture. Returns
@@ -261,8 +261,8 @@ namespace AIO_PC_Doctor {
                 files.Sort(StringComparer.OrdinalIgnoreCase);
                 files.Reverse();
             }
-            catch (IOException) { /* return what we have */ }
-            catch (UnauthorizedAccessException) { /* return what we have */ }
+            catch (IOException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (UnauthorizedAccessException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return files;
         }
     }

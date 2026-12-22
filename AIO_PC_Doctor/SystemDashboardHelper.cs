@@ -118,7 +118,7 @@ namespace AIO_PC_Doctor {
                             _hasCpuBaseline = true;
                         }
                     }
-                    catch { /* Sample() will surface the failure as a warning */ }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     try
                     {
                         long received, sent, linkBitsPerSecond;
@@ -129,13 +129,13 @@ namespace AIO_PC_Doctor {
                         _prevNetTimeUtc = DateTime.UtcNow;
                         _hasNetBaseline = true;
                     }
-                    catch { /* Sample() will surface the failure as a warning */ }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     try
                     {
                         if (_diskBusy != null) _diskBusy.NextValue();
                         if (_diskBytes != null) _diskBytes.NextValue();
                     }
-                    catch { /* SampleDisk() will surface the failure as a warning */ }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
             }
 
@@ -285,7 +285,7 @@ namespace AIO_PC_Doctor {
                 {
                     _memFailureLogged = true;
                     try { AppLog.Warn("Dashboard", "RAM N/A: " + primaryError); }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
             }
 
@@ -294,7 +294,7 @@ namespace AIO_PC_Doctor {
                 if (_memSourceLogged) return;
                 _memSourceLogged = true;
                 try { AppLog.Info("Dashboard", "RAM source: " + source); }
-                catch { }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
 
             long MemoryTotalFromWmi()
@@ -334,7 +334,7 @@ namespace AIO_PC_Doctor {
                         }
                     }
                 }
-                catch { /* caller falls through to honest N/A */ }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 return 0;
             }
 

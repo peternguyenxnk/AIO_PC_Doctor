@@ -14,10 +14,10 @@ namespace AIO_PC_Doctor {
       var reply = await ping.SendPingAsync(ip, 300);
       if (reply.Status == IPStatus.Success) {
        string host = "";
-       try { host = Dns.GetHostEntry(ip).HostName; } catch { }
+       try { host = Dns.GetHostEntry(ip).HostName; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
        found.Add(ip + " " + host + " " + reply.RoundtripTime + "ms");
       }
-     } catch { }
+     } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
     }
    }
    return found;

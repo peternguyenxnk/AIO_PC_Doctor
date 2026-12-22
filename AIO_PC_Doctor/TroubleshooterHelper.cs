@@ -117,7 +117,7 @@ namespace AIO_PC_Doctor {
                     foreach (string f in Directory.GetFiles(spool))
                     {
                         jobs++;
-                        try { bytes += new FileInfo(f).Length; } catch { }
+                        try { bytes += new FileInfo(f).Length; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     }
                 }
                 lines.Add(new CheckLine("Print queue (spool files)",
@@ -265,7 +265,7 @@ namespace AIO_PC_Doctor {
                         SearchOption.AllDirectories))
                     {
                         files++;
-                        try { size += new FileInfo(f).Length; } catch { }
+                        try { size += new FileInfo(f).Length; } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     }
                 }
                 lines.Add(new CheckLine("Update download cache",
@@ -295,7 +295,7 @@ namespace AIO_PC_Doctor {
                     @"SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired"))
                     if (k != null) return true;
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return false;
         }
 
@@ -320,7 +320,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return "unknown";
         }
 
@@ -426,7 +426,7 @@ namespace AIO_PC_Doctor {
                 string full = Path.Combine(win, "MEMORY.DMP");
                 if (File.Exists(full)) list.Add(ReadDump(full));
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             list.Sort((a, b) => b.Modified.CompareTo(a.Modified));
             // Correlate the newest dump with the WER bugcheck event
             // when the header alone did not yield a code.
@@ -487,7 +487,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return d;
         }
 
@@ -529,7 +529,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static void Explain(DumpInfo d)

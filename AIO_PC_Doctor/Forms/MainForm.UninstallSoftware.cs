@@ -167,7 +167,7 @@ namespace AIO_PC_Doctor {
                 if (translationList != null && translationList.ContainsKey(key))
                     return translationList[key];
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return fallback;
         }
 

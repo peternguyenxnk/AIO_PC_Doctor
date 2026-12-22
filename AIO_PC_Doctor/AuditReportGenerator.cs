@@ -299,7 +299,7 @@ namespace AIO_PC_Doctor {
         {
             if (progress == null) return;
             try { progress(message); }
-            catch { /* progress UI must never break generation */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static ComputerHealthReport.HealthData CollectHealthWithTimeout()
@@ -582,7 +582,7 @@ namespace AIO_PC_Doctor {
                     entries.Add(line);
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return entries;
         }
 

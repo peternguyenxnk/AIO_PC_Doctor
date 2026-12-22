@@ -437,7 +437,7 @@ namespace AIO_PC_Doctor {
             }
             finally
             {
-                try { if (File.Exists(testFile)) File.Delete(testFile); } catch { }
+                try { if (File.Exists(testFile)) File.Delete(testFile); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
         }
 
@@ -541,7 +541,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return null;
         }
 
@@ -576,7 +576,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* handled below as "no battery data" */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
             // root\WMI classes are the reliable source on most laptops; Win32_Battery
             // capacity fields are frequently blank even when a battery exists.
@@ -646,7 +646,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* class not implemented by this firmware */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return 0;
         }
 

@@ -362,7 +362,7 @@ namespace AIO_PC_Doctor
                             @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"))
                             if (k != null) approved = k.GetValue("OneDrive") as byte[];
                     }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     if (approved != null && approved.Length > 0 && approved[0] == 3)
                         return R(ToggleLiveState.Off, "Disabled in Startup apps.", "Đã tắt trong Startup apps.");
                     return R(ToggleLiveState.On, "", "");
@@ -384,7 +384,7 @@ namespace AIO_PC_Doctor
                         using (RegistryKey k = root.OpenSubKey(path))
                             if (k != null) count += k.GetValueNames().Length;
                     }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return count;
         }
 
@@ -400,7 +400,7 @@ namespace AIO_PC_Doctor
                 using (Process p = Process.Start(psi))
                 {
                     string output = p.StandardOutput.ReadToEnd();
-                    if (!p.WaitForExit(15000)) { try { p.Kill(); } catch { } return ""; }
+                    if (!p.WaitForExit(15000)) { try { p.Kill(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); } return ""; }
                     return output ?? "";
                 }
             }
@@ -429,14 +429,14 @@ namespace AIO_PC_Doctor
                     {
                         bool on = Convert.ToBoolean(mo["RealTimeProtectionEnabled"]);
                         bool tamper = false;
-                        try { tamper = Convert.ToBoolean(mo["IsTamperProtected"]); } catch { }
+                        try { tamper = Convert.ToBoolean(mo["IsTamperProtected"]); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                         return R(on ? ToggleLiveState.On : ToggleLiveState.Off,
                             "Tamper Protection " + (tamper ? "ON" : "off") + ". Change in Windows Security.",
                             "Tamper Protection " + (tamper ? "BẬT" : "tắt") + ". Thay đổi trong Windows Security.");
                     }
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return R(ToggleLiveState.Unknown, "Could not query Defender status.", "Không truy vấn được trạng thái Defender.");
         }
 
@@ -450,7 +450,7 @@ namespace AIO_PC_Doctor
                         @"SOFTWARE\Microsoft\Windows Defender\Exclusions\" + sub))
                         if (k != null) count += k.GetValueNames().Length;
                 }
-                catch { }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return R(count > 0 ? ToggleLiveState.On : ToggleLiveState.Off,
                 count + " exclusion entries readable (review in Windows Security).",
                 count + " mục loại trừ đọc được (kiểm tra trong Windows Security).");
@@ -504,7 +504,7 @@ namespace AIO_PC_Doctor
                         matched.Add(rule);
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return matched;
         }
 
@@ -527,7 +527,7 @@ namespace AIO_PC_Doctor
                     if (profiles == int.MaxValue || (profiles & 3) != 0) enabledPrivateDomain++;
                     else if ((profiles & 4) != 0) enabledPublicOnly++;
                 }
-                catch { }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
             if (enabled == 0) return R(ToggleLiveState.Off, rules.Count + " rules, all disabled.", rules.Count + " rule, đều tắt.");
             if (enabledPrivateDomain == 0 && enabledPublicOnly > 0)

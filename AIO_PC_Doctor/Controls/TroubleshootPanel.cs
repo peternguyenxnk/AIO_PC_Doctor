@@ -395,7 +395,7 @@ namespace AIO_PC_Doctor {
             if (e == null) return;
             string text = _errorsMode ? e.Command + " - " + e.Title : e.Command;
             try { Clipboard.SetText(text); _status.Text = Pick("Copied.", "Đã sao chép.", "已复制。"); }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         void RelatedCommands()
@@ -407,7 +407,7 @@ namespace AIO_PC_Doctor {
 
         void OpenMicrosoftSupport()
         {
-            try { Process.Start("https://support.microsoft.com/windows"); } catch { }
+            try { Process.Start("https://support.microsoft.com/windows"); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         void OpenAdminShell(bool powershell)
@@ -477,8 +477,8 @@ namespace AIO_PC_Doctor {
                     _running.BeginErrorReadLine();
                     while (!_running.WaitForExit(500))
                     {
-                        if (token.IsCancellationRequested) { try { _running.Kill(); } catch { } error = "cancelled"; break; }
-                        if (sw.Elapsed.TotalSeconds > timeoutSec) { try { _running.Kill(); } catch { } error = "timeout"; break; }
+                        if (token.IsCancellationRequested) { try { _running.Kill(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); } error = "cancelled"; break; }
+                        if (sw.Elapsed.TotalSeconds > timeoutSec) { try { _running.Kill(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); } error = "timeout"; break; }
                     }
                     if (error == null) exit = _running.ExitCode;
                 }

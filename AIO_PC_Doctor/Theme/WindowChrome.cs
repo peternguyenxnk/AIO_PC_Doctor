@@ -63,7 +63,7 @@ namespace AIO_PC_Doctor {
                     return new Version(info.dwMajorVersion, info.dwMinorVersion, info.dwBuildNumber);
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return Environment.OSVersion.Version;
         }
 
@@ -94,7 +94,7 @@ namespace AIO_PC_Doctor {
         {
             if (control == null || !control.IsHandleCreated) return;
             try { RedrawWindow(control.Handle, IntPtr.Zero, IntPtr.Zero, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW | RDW_FRAME); }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         internal static void Apply(Form form, Palette palette)
@@ -125,7 +125,7 @@ namespace AIO_PC_Doctor {
                     DwmSetWindowAttribute(form.Handle, DWMWA_BORDER_COLOR, ref border, sizeof(int));
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         /// <summary>
@@ -139,7 +139,7 @@ namespace AIO_PC_Doctor {
             {
                 SetWindowTheme(control.Handle, palette.IsDark ? "DarkMode_Explorer" : "Explorer", null);
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         internal static void ApplyComboTheme(Control combo, Palette palette)
@@ -150,7 +150,7 @@ namespace AIO_PC_Doctor {
             {
                 SetWindowTheme(combo.Handle, palette.IsDark ? "DarkMode_CFD" : "CFD", null);
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         /// <summary>
@@ -167,7 +167,7 @@ namespace AIO_PC_Doctor {
                 int border = ToColorRef(palette.Stroke);
                 DwmSetWindowAttribute(popup.Handle, DWMWA_BORDER_COLOR, ref border, sizeof(int));
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static int ToColorRef(System.Drawing.Color c)

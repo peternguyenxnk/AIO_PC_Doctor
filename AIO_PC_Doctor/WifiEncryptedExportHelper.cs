@@ -496,11 +496,7 @@ namespace AIO_PC_Doctor {
                 if (auth != null && auth.InnerText.Trim().Length > 0)
                     profile.Authentication = auth.InnerText.Trim();
             }
-            catch
-            {
-                // Manifest metadata is best-effort; the XML itself is what
-                // netsh consumes, and import re-validates the root element.
-            }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return profile;
         }
 
@@ -536,12 +532,7 @@ namespace AIO_PC_Doctor {
                 if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
                     Directory.Delete(dir, true);
             }
-            catch
-            {
-                // Best effort: temp profile XML must not linger, but a
-                // locked file must not mask the real result. The folder
-                // name is random and under the user temp directory.
-            }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         static void WriteAtomic(string destinationPath, byte[] bytes)
@@ -559,7 +550,7 @@ namespace AIO_PC_Doctor {
             finally
             {
                 try { if (File.Exists(temp)) File.Delete(temp); }
-                catch { }
+                catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             }
         }
 

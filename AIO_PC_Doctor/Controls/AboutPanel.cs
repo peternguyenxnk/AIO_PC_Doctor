@@ -488,7 +488,7 @@ namespace AIO_PC_Doctor {
                 };
                 SendMessage(_body.Handle, 0xB3 /* EM_SETRECT */, IntPtr.Zero, ref rect);
             }
-            catch { /* inset is cosmetic; never break the panel */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         void ApplyCue()

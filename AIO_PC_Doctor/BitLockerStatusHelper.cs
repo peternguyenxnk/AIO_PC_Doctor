@@ -134,7 +134,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch { /* keep property values; unknown stays unknown */ }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
             // Key protector TYPES only (0 = all types). Protector IDs are
             // used transiently to ask each type and are not stored/shown.

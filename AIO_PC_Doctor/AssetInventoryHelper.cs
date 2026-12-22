@@ -965,7 +965,7 @@ namespace AIO_PC_Doctor {
         {
             if (progress == null) return;
             try { progress(message); }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
     }
 }

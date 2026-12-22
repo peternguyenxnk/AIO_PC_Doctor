@@ -594,8 +594,8 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
-            catch (NetworkInformationException) { }
-            catch (SocketException) { }
+            catch (NetworkInformationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            catch (SocketException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return "255.255.255.255";
         }
 

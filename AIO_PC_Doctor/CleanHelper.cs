@@ -142,7 +142,7 @@ namespace AIO_PC_Doctor {
                     {
                         PreviewCleanList.Add(file.FullName);
                     }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
 
                 foreach (DirectoryInfo dir in di.GetDirectories("*", SearchOption.AllDirectories))
@@ -151,10 +151,10 @@ namespace AIO_PC_Doctor {
                     {
                         PreviewCleanList.Add(dir.FullName);
                     }
-                    catch { }
+                    catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         internal static void Clean()
@@ -195,7 +195,7 @@ namespace AIO_PC_Doctor {
                 foreach (string dir in Directory.GetDirectories(userData, "Profile *"))
                     result.Add(Path.Combine(dir, tail));
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             return result;
         }
 
@@ -263,7 +263,7 @@ namespace AIO_PC_Doctor {
                     totalSize = totalSize.AddBytes(file.Length);
                 }
             }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
 
             return totalSize;
         }

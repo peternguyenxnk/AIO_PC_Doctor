@@ -73,7 +73,7 @@ namespace AIO_PC_Doctor {
             {
                 if (!string.IsNullOrEmpty(box.Text))
                 {
-                    try { Clipboard.SetText(box.Text); } catch { }
+                    try { Clipboard.SetText(box.Text); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                     SetStatus(I18n.T("Hash copied to clipboard."));
                 }
             });
@@ -346,7 +346,7 @@ namespace AIO_PC_Doctor {
             string file = _list.SelectedItems[0].Tag as string;
             if (string.IsNullOrEmpty(file) || !File.Exists(file)) return;
             try { Process.Start("explorer.exe", "/select,\"" + file + "\""); }
-            catch { }
+            catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
         }
 
         public void ApplyTheme(Palette palette)

@@ -726,7 +726,7 @@ namespace AIO_PC_Doctor {
                         Task<string> stderr = process.StandardError.ReadToEndAsync();
                         if (!process.WaitForExit(120000))
                         {
-                            try { process.Kill(); } catch (Exception) { }
+                            try { process.Kill(); } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                             AppLog.Warn("license", "admin option " + optionForLog + " timed out");
                             return new Result
                             {

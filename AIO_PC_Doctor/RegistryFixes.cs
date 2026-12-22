@@ -18,7 +18,7 @@ namespace AIO_PC_Doctor {
    try {
     foreach (var p in Process.GetProcessesByName("explorer")) p.Kill();
     Process.Start("explorer.exe");
-   } catch { }
+   } catch (Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
   }
  }
 }

@@ -1076,8 +1076,8 @@ namespace AIO_PC_Doctor {
                     }
                     else AppendLog("[REPORT] " + message);
                 }
-                catch (ObjectDisposedException) { /* panel closed mid-report */ }
-                catch (InvalidOperationException) { /* handle not created yet */ }
+                catch (ObjectDisposedException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             };
         }
 

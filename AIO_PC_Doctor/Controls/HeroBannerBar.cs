@@ -138,6 +138,8 @@ namespace AIO_PC_Doctor {
             // Friendly, clear sub-tab labels while keeping exact original tabs underneath
             switch (p.Name)
             {
+                case "universalTab": return vn ? "Chung" : "General";
+                case "advancedTab": return vn ? "Nâng cao" : "Advanced";
                 case "integratorTab": return vn ? "Shell & Phông chữ" : "Shell & Fonts";
                 case "fileHandlesTab": return vn ? "Mở khóa tệp" : "File Unlocker";
                 case "appsTab": return vn ? "Cài ứng dụng" : "App Installer";

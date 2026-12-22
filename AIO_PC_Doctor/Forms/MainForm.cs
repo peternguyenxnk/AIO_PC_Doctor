@@ -4700,10 +4700,18 @@ namespace AIO_PC_Doctor {
                 SidebarNav.Glyph.Book, false, new[] { playbooksTab });
 
             // 2. SYSTEM & APPS
+            // General gets its own left-sidebar entry (owner
+            // 2026-12-22): the toggle catalog was buried as a subtab
+            // pill under System Tweaks and effectively invisible.
+            // Advanced stays UNSAFE_MODE-gated inside this hub.
+            addHub("general", "SYSTEM & APPS", "HỆ THỐNG & PHẦN MỀM", "General", "Chung",
+                "General + Windows Features toggle catalog: performance, privacy, gaming, taskbar & extras.",
+                "Danh mục công tắc Chung + Tính năng Windows: hiệu năng, riêng tư, gaming, taskbar & extras.",
+                SidebarNav.Glyph.Windows, false, new[] { universalTab, advancedTab });
             addHub("tweaks", "SYSTEM & APPS", "HỆ THỐNG & PHẦN MỀM", "System Tweaks", "Tinh chỉnh Windows",
                 "Windows performance, privacy, advanced tweaks, Registry fixes & Shell/Fonts.",
                 "Tối ưu hiệu năng, riêng tư, tinh chỉnh nâng cao, sửa Registry & Shell/Fonts.",
-                SidebarNav.Glyph.Sliders, false, new[] { universalTab, advancedTab, registryFixerTab, integratorTab });
+                SidebarNav.Glyph.Sliders, false, new[] { registryFixerTab, integratorTab });
             addHub("apps", "SYSTEM & APPS", "HỆ THỐNG & PHẦN MỀM", "Apps & Software", "Ứng dụng & Bản quyền",
                 "Install common apps, Portable Apps, UWP/Startup/Autoruns & audit Software Licenses.",
                 "Cài ứng dụng nhanh, Portable Apps, gỡ UWP/Startup/Autoruns & kiểm kê bản quyền.",

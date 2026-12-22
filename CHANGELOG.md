@@ -7,6 +7,7 @@
 - Fixed MoonList stale row heights (Hosts entries and all 12 MoonLists): `RefreshItemHeights` re-runs MeasureItem on font change, handle creation, theming and DPI change; designer `ItemHeight=21` on 6 lists is superseded at runtime.
 - Added `docs/DESIGN_RULES.md`: Dashboard Overview locked as the reference standard; no-cramming, measured-height, toolbar-wrap and 100/125/150% verification rules.
 - Still open: Playbooks toolbar mixed button styles/clipped borders, Fonts duplicate count label, full feature verification on Windows.
+- General toggle catalog now has its own left-sidebar hub (SYSTEM & APPS → General/Chung, Windows glyph) instead of being buried as a subtab pill under System Tweaks; Advanced remains UNSAFE_MODE-gated inside it. Hero subtab labels for General/Advanced added (EN/VI).
 
 ## Wi-Fi Optimizer (read-only) in Wi-Fi Analyzer
 

@@ -190,6 +190,8 @@ cover the WebView2 contract and UI layout rules.
 
 ## 📚 Documentation
 
+[Workspace background regression](docs/ISSUE_LOG.md#late-workspace-pages) covers Registry Fixes, Settings and App Installer on first open and after switching themes.
+
 **Active handoff** · [Build 119 repair plan and agent checkpoints](docs/BUILD_119_REPAIR.md) — System Tweaks and language fallback.
 
 | Document | Purpose |

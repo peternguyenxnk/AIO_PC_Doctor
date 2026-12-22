@@ -37,6 +37,7 @@ namespace AIO_PC_Doctor.CoreTests {
             try
             {
                 Run("Catalog card initialization, resize and localization", TestCatalogCards);
+                Run("Late workspace backgrounds in both themes", TestWorkspaceBackgrounds);
                 Run("Shell and Fonts production pages and Info shortcuts", TestShellRoutes);
                 Run("MoonList populated before first activation no 1400", TestMoonListPopulatedCold); 
                 Run("Display language and saved preferences", TestDisplayLanguages);
@@ -163,6 +164,63 @@ namespace AIO_PC_Doctor.CoreTests {
             Equal(LanguageCode.EN, Options.EffectiveLanguage((LanguageCode)999), "unknown language");
             var invalid = Newtonsoft.Json.JsonConvert.DeserializeObject<Options>("{\"LanguageCode\":\"invalid\"}");
             Equal(LanguageCode.EN, invalid.LanguageCode, "invalid saved language");
+        }
+
+        static void TestWorkspaceBackgrounds()
+        {
+            Palette original = ThemeManager.Current;
+            Win.TabPage shell, registry;
+            try
+            {
+                using (var owner = new MainForm(out shell, out registry, v => false, (v, enabled) => { }))
+                using (shell)
+                using (registry)
+                {
+                    foreach (var name in new[] { "registryFixerTab", "optionsTab", "appsTab" })
+                    foreach (var initial in new[] { ThemeMode.Dark, ThemeMode.Light })
+                    using (var host = new Win.Form { ShowInTaskbar = false, Opacity = 0, Size = new Size(920, 560) })
+                    using (var outer = new MoonTabs { Dock = Win.DockStyle.Fill })
+                    {
+                        var workspace = new Win.TabPage { Name = name };
+                        var input = new Win.TextBox { Text = "retained", Left = 40, Top = 40 };
+                        workspace.Controls.Add(input);
+                        outer.TabPages.Add(workspace);
+                        host.Controls.Add(outer);
+                        ThemeManager.SetTheme(initial, original.Accent);
+                        ThemeManager.Apply(host);
+                        owner.AddAboutTab(workspace);
+                        host.Show();
+                        var tabs = (MoonTabs)workspace.Controls[0];
+                        var main = tabs.TabPages["workspaceMainPage"];
+                        True(main != null && main.AutoScroll && tabs.SelectedTab == main, name + " landing page");
+                        var other = initial == ThemeMode.Dark ? ThemeMode.Light : ThemeMode.Dark;
+                        foreach (var mode in new[] { initial, other, initial })
+                        {
+                            if (ThemeManager.Current.Mode != mode)
+                            {
+                                ThemeManager.SetTheme(mode, original.Accent);
+                                ThemeManager.Apply(host, outer);
+                            }
+                            foreach (Win.TabPage page in tabs.TabPages)
+                            {
+                                True(!page.UseVisualStyleBackColor, name + " custom background");
+                                Equal(ThemeManager.Current.WindowBg.ToArgb(), page.BackColor.ToArgb(),
+                                    name + " " + page.Name + " " + mode);
+                            }
+                            tabs.SelectedIndex = 0;
+                            tabs.SelectedTab = main;
+                            True(main.Visible && input.Parent == main && input.Text == "retained", name + " state");
+                            using (var image = new Bitmap(main.Width, main.Height))
+                            {
+                                main.DrawToBitmap(image, main.ClientRectangle);
+                                Equal(ThemeManager.Current.WindowBg.ToArgb(), image.GetPixel(8, 8).ToArgb(),
+                                    name + " painted margin " + mode);
+                            }
+                        }
+                    }
+                }
+            }
+            finally { ThemeManager.SetTheme(original.Mode, original.Accent); }
         }
 
         static void TestShellRoutes()

@@ -43,7 +43,7 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        void AddAboutTab(TabPage workspace)
+        internal void AddAboutTab(TabPage workspace)
         {
             AboutSection[] sections = AboutContent.For(workspace.Name);
             if (sections == null || sections.Length == 0) return;
@@ -92,11 +92,8 @@ namespace AIO_PC_Doctor {
                 Alignment = TabAlignment.Top,
                 Font = Typography.Get(10f, Typography.Weight.Semibold)
             };
-            var main = new TabPage(AboutContent.Pick("Main", "Chính", "主要"))
-            {
-                Name = "workspaceMainPage",
-                AutoScroll = true
-            };
+            var main = NewWorkspacePage("workspaceMainPage", AboutContent.Pick("Main", "Chính", "主要"));
+            main.AutoScroll = true;
             TabPage aboutPage = NewAboutPage(sections);
             var moved = new List<Control>();
             foreach (Control child in workspace.Controls) moved.Add(child);
@@ -164,14 +161,25 @@ namespace AIO_PC_Doctor {
                 text == "关于";
         }
 
+        // These pages are inserted after the initial theme walk. Color the
+        // exposed margins before first paint without re-theming their contents.
+        static TabPage NewWorkspacePage(string name, string title)
+        {
+            var palette = ThemeManager.Current;
+            return new TabPage(title)
+            {
+                Name = name,
+                UseVisualStyleBackColor = false,
+                BackColor = palette.WindowBg,
+                ForeColor = palette.TextPrimary
+            };
+        }
+
         TabPage NewAboutPage(AboutSection[] sections)
         {
-            var page = new TabPage(AboutContent.Pick("About", "Giới thiệu", "关于"))
-            {
-                Name = "aboutTabPage",
-                Margin = new Padding(0),
-                Padding = new Padding(0)
-            };
+            var page = NewWorkspacePage("aboutTabPage", AboutContent.Pick("About", "Giới thiệu", "关于"));
+            page.Margin = new Padding(0);
+            page.Padding = new Padding(0);
             page.Controls.Add(new AboutPanel(sections));
             return page;
         }

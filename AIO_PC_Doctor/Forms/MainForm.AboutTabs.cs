@@ -43,6 +43,25 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        // About injection moves functional controls to an inner Main page.
+        // Layout and scrolling must follow the control that owns their bounds.
+        static void TrackWorkspaceLayout(Control anchor, Action arrange)
+        {
+            var page = anchor.Parent as ScrollableControl;
+            LayoutEventHandler layout = (sender, args) => arrange();
+            if (page != null) page.Layout += layout;
+            anchor.ParentChanged += (sender, args) =>
+            {
+                if (page != null)
+                {
+                    page.Layout -= layout;
+                    if (!page.Disposing) page.AutoScrollMinSize = System.Drawing.Size.Empty;
+                }
+                page = anchor.Parent as ScrollableControl;
+                if (page != null) page.Layout += layout;
+            };
+        }
+
         internal void AddAboutTab(TabPage workspace)
         {
             AboutSection[] sections = AboutContent.For(workspace.Name);

@@ -190,7 +190,7 @@ cover the WebView2 contract and UI layout rules.
 
 ## 📚 Documentation
 
-[Workspace theme and feature audit](docs/WORKSPACE_THEME_AUDIT.md) tracks sidebar routes and pending Windows checks.
+[Workspace theme and feature audit](docs/WORKSPACE_THEME_AUDIT.md) tracks all 13 sidebar workspaces, the build #144 follow-up, and pending Windows button checks.
 
 [Workspace background regression](docs/ISSUE_LOG.md#late-workspace-pages) covers Registry Fixes, Settings and App Installer on first open and after switching themes.
 

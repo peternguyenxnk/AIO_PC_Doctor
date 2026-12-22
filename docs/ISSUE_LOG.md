@@ -17,6 +17,10 @@ Apps catalog showed 4-square glyph because DomainFor missing most apps; expanded
 
 Registry Fixes, Settings and App Installer showed the Windows default background around themed controls on dark startup. MainForm adds the About and Main pages after its first theme pass. Initialize those pages from the active palette when creating them. Keep the existing theme walk for later changes. The Windows regression test uses the production wrapper with sample content and checks an exposed pixel, retained input and both palette directions. Real-device verification at 200% scaling remains pending.
 
+## Build #144 follow-up
+
+App Installer, Cleaner and File Handles calculated layout using the outer workspace after About injection moved their controls to Main. Layout now follows the parent of the content. File Search now reports an empty selection for Copy path, cancels its scan on disposal, and restores its controls on search failure. The Windows fixture clicks Copy path and Search and checks missing-folder feedback and a filtered temporary-folder result.
+
 ## Rules distilled (checklist before every change)
 
 1. **Three languages or it is not done.** Every new label needs EN (default) + VI + zh-Hans at the same time. EN/VI-only fields silently fall back to English in Chinese mode (sidebar hubs, hero subtabs, Ctrl+K). Search for `IsVietnameseUi()` / `vn ?` ternaries when adding UI text.

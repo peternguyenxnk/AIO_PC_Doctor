@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -37,6 +38,7 @@ namespace AIO_PC_Doctor.CoreTests {
             try
             {
                 Run("Catalog card initialization, resize and localization", TestCatalogCards);
+                Run("File Search buttons, validation and filtered results", TestFileSearchButtons);
                 Run("Late workspace backgrounds in both themes", TestWorkspaceBackgrounds);
                 Run("Shell and Fonts production pages and Info shortcuts", TestShellRoutes);
                 Run("MoonList populated before first activation no 1400", TestMoonListPopulatedCold); 
@@ -164,6 +166,50 @@ namespace AIO_PC_Doctor.CoreTests {
             Equal(LanguageCode.EN, Options.EffectiveLanguage((LanguageCode)999), "unknown language");
             var invalid = Newtonsoft.Json.JsonConvert.DeserializeObject<Options>("{\"LanguageCode\":\"invalid\"}");
             Equal(LanguageCode.EN, invalid.LanguageCode, "invalid saved language");
+        }
+
+        static IEnumerable<Win.Control> Descendants(Win.Control parent)
+        {
+            foreach (Win.Control child in parent.Controls)
+            {
+                yield return child;
+                foreach (var nested in Descendants(child)) yield return nested;
+            }
+        }
+
+        static void TestFileSearchButtons()
+        {
+            string folder = Directory.CreateDirectory(Path.Combine(root, "button-search")).FullName;
+            File.WriteAllText(Path.Combine(folder, "needle.txt"), "sample");
+            File.WriteAllText(Path.Combine(folder, "needle.csv"), "excluded");
+            using (var form = new Win.Form())
+            using (var panel = new FastFileSearchPanel())
+            {
+                form.Controls.Add(panel);
+                form.Show();
+                var controls = Descendants(panel).ToArray();
+                var buttons = controls.OfType<FluentButton>().ToDictionary(button => button.Text);
+                var boxes = controls.OfType<Win.TextBox>().ToArray();
+                var resultList = controls.OfType<Win.ListView>().Single();
+                buttons["Copy path"].PerformClick();
+                True(controls.Any(c => c.Text == "Select a result first."), "empty selection feedback");
+                boxes[0].Text = Path.Combine(folder, "missing");
+                buttons["Search"].PerformClick();
+                True(controls.Any(c => c.Text == "That folder does not exist."), "missing folder feedback");
+                boxes[0].Text = folder;
+                boxes[1].Text = "needle";
+                boxes[2].Text = "txt";
+                buttons["Search"].PerformClick();
+                var timer = System.Diagnostics.Stopwatch.StartNew();
+                while (!buttons["Search"].Enabled && timer.ElapsedMilliseconds < 10000)
+                {
+                    Win.Application.DoEvents();
+                    Thread.Sleep(5);
+                }
+                True(buttons["Search"].Enabled && !buttons["Cancel"].Enabled, "controls restored");
+                Equal(1, resultList.Items.Count, "extension filter");
+                Equal("needle.txt", resultList.Items[0].Text, "visible file");
+            }
         }
 
         static void TestWorkspaceBackgrounds()

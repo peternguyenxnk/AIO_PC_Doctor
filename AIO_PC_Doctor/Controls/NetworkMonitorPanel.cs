@@ -344,6 +344,20 @@ namespace AIO_PC_Doctor {
             return strip;
         }
 
+        void PingLatency()
+        {
+            try {
+                var ping = new System.Net.NetworkInformation.Ping();
+                ping.PingCompleted += (snd, e) => {
+                    try {
+                        if (_healthLbl != null && e.Reply != null &&
+                            e.Reply.Status == System.Net.NetworkInformation.IPStatus.Success)
+                            _healthLbl.Text += " · 1.1.1.1 " + e.Reply.RoundtripTime + " ms";
+                    } catch { }
+                };
+                ping.SendAsync("1.1.1.1", 1200, null);
+            } catch { }
+        }
         void RefreshWidgets()
         {
             if (_healthLbl == null || _lvAdapters == null) return;
@@ -363,6 +377,7 @@ namespace AIO_PC_Doctor {
             _alertLbl.Text = alert.Length > 0
                 ? I18n.Pick("Alert: ", "Cảnh báo: ") + alert
                 : I18n.Pick("No alerts", "Không cảnh báo");
+            PingLatency();
         }
 
         void ExportSnapshot()

@@ -70,8 +70,17 @@ namespace AIO_PC_Doctor {
             string _diskWarning;
             bool _disposed;
 
-            public LiveMonitor()
+            bool _diskInitialized;
+            public LiveMonitor(bool deferInitialization = false)
             {
+                if (!deferInitialization) ResetBaselines();
+            }
+
+            // Called under _gate. Overview initializes on its existing sampling worker.
+            void EnsureCounters()
+            {
+                if (_diskInitialized || _disposed) return;
+                _diskInitialized = true;
                 try
                 {
                     _diskBusy = new PerformanceCounter("PhysicalDisk", "% Disk Time", "_Total", true);
@@ -83,10 +92,7 @@ namespace AIO_PC_Doctor {
                         "). This happens on localized Windows where counter names differ; CPU/RAM/Network still work.";
                     DisposeCounters();
                 }
-                // Prime every delta baseline up front (disk rate counters return 0
-                // on their first NextValue(); CPU/network need a previous reading),
-                // so the first real Sample() can already report values.
-                ResetBaselines();
+
             }
 
             /// <summary>
@@ -99,6 +105,8 @@ namespace AIO_PC_Doctor {
             {
                 lock (_gate)
                 {
+                    if (_disposed) return;
+                    EnsureCounters();
                     _hasCpuBaseline = false;
                     _hasNetBaseline = false;
                     try
@@ -135,6 +143,7 @@ namespace AIO_PC_Doctor {
             {
                 lock (_gate)
                 {
+                    EnsureCounters();
                     LiveSnapshot snap = new LiveSnapshot
                     {
                         TimestampLocal = DateTime.Now,

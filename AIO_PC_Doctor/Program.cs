@@ -150,6 +150,9 @@ namespace AIO_PC_Doctor {
             Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e)
             {
                 AppLog.Error("Program.ThreadException", e.Exception);
+                var nativeError = e.Exception as System.ComponentModel.Win32Exception;
+                if (nativeError != null)
+                    AppLog.Info("ui", "Win32 error=" + nativeError.NativeErrorCode + AppLog.UiResources());
                 try { Logger.LogError("Program.ThreadException", e.Exception.Message, e.Exception.StackTrace); } catch { }
                 ErrorPopup.Show(e.Exception, "UI thread", false);
             };

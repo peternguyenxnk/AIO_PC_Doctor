@@ -182,15 +182,16 @@ namespace AIO_PC_Doctor {
 
             // MSFT_Partition: letters, sizes, types, system/boot flags.
             foreach (Dictionary<string, object> row in Query(@"root\Microsoft\Windows\Storage",
-                "SELECT DiskNumber, DriveLetter, Size, Type, GptType, IsSystem, IsBoot FROM MSFT_Partition"))
+                "SELECT DiskNumber, DriveLetter, Size, MbrType, GptType, IsSystem, IsBoot FROM MSFT_Partition"))
             {
                 int index = ToInt(row["DiskNumber"], -1);
                 if (index < 0) continue;
                 PurgeDiskInfo disk = GetOrAdd(disks, index);
                 string letter = LetterText(row["DriveLetter"]);
-                string type = Clean(Str(row["Type"]));
+                int mbrType = ToInt(row["MbrType"], -1);
                 string gptType = Clean(Str(row["GptType"]));
-                if (type.IndexOf("LDM", StringComparison.OrdinalIgnoreCase) >= 0)
+                string type = gptType.Length == 0 && mbrType > 0 ? "MBR " + mbrType : gptType;
+                if (IsLdmPartition(mbrType, gptType))
                     dynamicIndexes.Add(index);
                 PurgeVolumeInfo volume = new PurgeVolumeInfo {
                     Letter = letter,
@@ -575,6 +576,15 @@ namespace AIO_PC_Doctor {
                 disks[index] = disk;
             }
             return disk;
+        }
+
+        // MSFT_Partition exposes MbrType and GptType, unlike Win32_DiskPartition.Type.
+        internal static bool IsLdmPartition(int mbrType, string gptType)
+        {
+            string id = (gptType ?? string.Empty).Trim().Trim('{', '}');
+            return mbrType == 0x42 ||
+                id.Equals("5808c8aa-7e8f-42e0-85d2-e1e90434cfb3", StringComparison.OrdinalIgnoreCase) ||
+                id.Equals("af9b60a0-1431-4f62-bc68-3311714a69ad", StringComparison.OrdinalIgnoreCase);
         }
 
         static List<Dictionary<string, object>> Query(string scope, string query)

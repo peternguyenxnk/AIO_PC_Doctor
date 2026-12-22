@@ -366,7 +366,7 @@ namespace AIO_PC_Doctor
             Dock = DockStyle.Fill;
             Margin = new Padding(0, 0, 0, 8);
             Padding = new Padding(20, 10, 16, 10);
-            MinimumSize = new Size(280, 52);
+            // Apply minimum dimensions only after the child controls exist.
             ColumnCount = 3;
             RowCount = 1;
             GrowStyle = TableLayoutPanelGrowStyle.FixedSize;
@@ -417,6 +417,7 @@ namespace AIO_PC_Doctor
             };
             _guidance.Click += Guidance_Click;
 
+            MinimumSize = new Size(280, 52);
             Controls.Add(_name, 0, 0);
             Controls.Add(_state, 1, 0);
             Controls.Add(_toggle, 2, 0);
@@ -434,6 +435,7 @@ namespace AIO_PC_Doctor
                     ApplyTheme(ThemeManager.Current);
                 };
             }
+            Disposed += (s, e) => _tipTimer.Dispose();
             _tipTimer.Tick += (s, e) =>
             {
                 _tipTimer.Stop();
@@ -492,6 +494,7 @@ namespace AIO_PC_Doctor
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
+            if (_toggle == null || _name == null || _state == null || _guidance == null || Disposing || IsDisposed) return;
             // Constrain the wrapping name label to the space left of
             // the actual switch/button so the auto-size row grows
             // instead of clipping or overlapping.

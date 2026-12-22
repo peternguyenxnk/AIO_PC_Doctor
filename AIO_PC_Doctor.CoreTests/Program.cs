@@ -27,6 +27,7 @@ namespace AIO_PC_Doctor.CoreTests {
         static int failed;
         static string root;
 
+        [STAThread]
         static int Main()
         {
             root = Path.Combine(Path.GetTempPath(),
@@ -34,6 +35,9 @@ namespace AIO_PC_Doctor.CoreTests {
             Directory.CreateDirectory(root);
             try
             {
+                Run("Catalog card initialization, resize and localization", TestCatalogCards);
+                Run("Partition type guards", TestPartitionTypes);
+                Run("WinForms tab selection, theme and retained input", TestWorkspaceSwitch);
                 Run("FileCompressorHelper folder ZIP, empty dir & self-recursion guard", TestCompressorFolderAndSelfRecursion);
                 Run("FileCompressorHelper image compression & already-compressed skip", TestCompressorImageAndSkip);
                 Run("FileCompressorHelper signed Office refusal & cancellation", TestCompressorOfficeSignedAndCancel);
@@ -86,6 +90,65 @@ namespace AIO_PC_Doctor.CoreTests {
             Console.WriteLine("Core tests: " + passed + " passed, " +
                               failed + " failed.");
             return failed == 0 ? 0 : 1;
+        }
+
+        static void TestCatalogCards()
+        {
+            foreach (string group in new[] { "General", "WindowsFeatures" })
+            {
+                var definitions = ToggleCatalog.ForTab(group);
+                True(definitions.Count > 0, group);
+                foreach (var definition in definitions)
+                using (var card = new CatalogCard(definition))
+                {
+                    card.Width = 960;
+                    card.RefreshLanguage();
+                    card.Width = 320;
+                    True(card.Controls.Count >= 4, definition.Id);
+                }
+            }
+        }
+
+        static void TestWorkspaceSwitch()
+        {
+            Palette original = ThemeManager.Current;
+            using (var form = new System.Windows.Forms.Form { ShowInTaskbar = false, Opacity = 0 })
+            using (var tabs = new MoonTabs { Dock = System.Windows.Forms.DockStyle.Fill })
+            {
+                var first = new System.Windows.Forms.TabPage("A");
+                var second = new System.Windows.Forms.TabPage("B");
+                var input = new System.Windows.Forms.TextBox { Text = "preserve me" };
+                second.Controls.Add(input);
+                tabs.TabPages.Add(first);
+                tabs.TabPages.Add(second);
+                form.Controls.Add(tabs);
+                try
+                {
+                    form.Show();
+                    for (int i = 0; i < 60; ++i)
+                    {
+                        tabs.SelectedTab = i % 2 == 0 ? second : first;
+                        if (i % 5 == 0)
+                        {
+                            ThemeManager.SetTheme(i % 10 == 0 ? ThemeMode.Dark : ThemeMode.Light, original.Accent);
+                            ThemeManager.Apply(form, tabs);
+                        }
+                        I18n.Apply(tabs.SelectedTab);
+                        Equal(i % 2 == 0 ? 1 : 0, tabs.SelectedIndex, "active tab");
+                        Equal("preserve me", input.Text, "retained input");
+                    }
+                    True(input.IsHandleCreated, "second page created");
+                }
+                finally { ThemeManager.SetTheme(original.Mode, original.Accent); }
+            }
+        }
+
+        static void TestPartitionTypes()
+        {
+            True(PurgeHelper.IsLdmPartition(0x42, null), "MBR dynamic");
+            True(PurgeHelper.IsLdmPartition(0, "{5808C8AA-7E8F-42E0-85D2-E1E90434CFB3}"), "LDM metadata");
+            True(PurgeHelper.IsLdmPartition(0, "af9b60a0-1431-4f62-bc68-3311714a69ad"), "LDM data");
+            True(!PurgeHelper.IsLdmPartition(7, ""), "ordinary partition");
         }
 
         static void Run(string name, Action test)

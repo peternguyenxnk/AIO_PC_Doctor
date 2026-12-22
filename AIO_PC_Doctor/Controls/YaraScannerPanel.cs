@@ -520,6 +520,14 @@ namespace AIO_PC_Doctor {
             processSection.Controls.Add(_lvProcesses, 0, 2);
             root.Controls.Add(processSection, 0, 3);
 
+            root.VisibleChanged += (s, e) =>
+            {
+                if (!root.Visible || root.IsDisposed) return;
+                WrapScanLabels();
+                MeasureScanLayout();
+                root.PerformLayout();
+                AuditScanGeometry();
+            };
             root.Resize += (s, e) =>
             {
                 WrapScanLabels();
@@ -761,7 +769,7 @@ namespace AIO_PC_Doctor {
                     int cardHeight = section.Padding.Vertical;
                     foreach (Control row in section.Controls)
                     {
-                        if (!row.Visible) continue;
+                        if (!LayoutUtil.IsShown(row)) continue;
                         int rowHeight;
                         if (row == _lvProcesses)
                         {
@@ -792,7 +800,8 @@ namespace AIO_PC_Doctor {
                         }
                         cardHeight += rowHeight + row.Margin.Vertical;
                     }
-                    if (section.Dock != DockStyle.Fill)
+                    // The last (Fill) section also needs a lower bound for
+                    // the process list plus the localized heading and margins.
                     {
                         Size min = new Size(0, cardHeight);
                         if (section.MinimumSize != min)

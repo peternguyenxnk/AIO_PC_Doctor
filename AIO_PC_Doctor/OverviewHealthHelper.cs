@@ -194,7 +194,7 @@ namespace AIO_PC_Doctor {
         /// </summary>
         internal sealed class LiveSampler : IDisposable {
             readonly SystemDashboardHelper.LiveMonitor _monitor =
-                new SystemDashboardHelper.LiveMonitor();
+                new SystemDashboardHelper.LiveMonitor(deferInitialization: true);
             LiveExtras _cachedTemp;
             DateTime _tempReadUtc = DateTime.MinValue;
             bool _disposed;

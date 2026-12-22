@@ -471,32 +471,16 @@ namespace AIO_PC_Doctor {
         {
             if (overviewTab != null)
                 SafeSetTabText(overviewTab, Translate("overviewTab"));
-            if (_overviewPanel != null)
-                _overviewPanel.RefreshLanguage();
             if (executionControlTab != null)
                 SafeSetTabText(executionControlTab, Translate("executionControlTab"));
             if (cisBenchmarkTab != null)
                 SafeSetTabText(cisBenchmarkTab, Translate("cisBenchmarkTab"));
             if (deviceDriverTab != null)
                 SafeSetTabText(deviceDriverTab, Translate("deviceDriverTab"));
-            // Monitor is a subtab of the Network host now;
-            // RefreshNetworkLanguage owns host + subtab titles
-            // (guarded until the host is built).
-            RefreshNetworkLanguage();
-            // History is a subtab of the History & Recovery host
-            // now; RefreshHistoryRecoveryLanguage owns host +
-            // subtab titles (guarded until the host is built).
-            RefreshHistoryRecoveryLanguage();
+            // Translate refreshes the overview, network and history hosts once.
             if (yaraScannerTab != null)
                 SafeSetTabText(yaraScannerTab, Translate("yaraScannerTab"));
-            // Diagnostics is a subtab of the Hardware host now;
-            // RefreshHardwareLanguage owns host + subtab titles
-            // (guarded until the host is built).
-            RefreshHardwareLanguage();
-            // Alerts is a subtab of the Reports, Alerts & Audit
-            // host now; RefreshReportsAlertsLanguage owns host +
-            // subtab titles (guarded until the host is built).
-            RefreshReportsAlertsLanguage();
+            // Translate refreshes the hardware and reports hosts.
             if (_cleanupFilesHostTab != null)
                 SafeSetTabText(_cleanupFilesHostTab, NavL3("Cleanup & Files", "Dọn dẹp & Tệp", "清理与文件"));
             if (_appsHostTab != null)

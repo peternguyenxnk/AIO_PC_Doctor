@@ -64,6 +64,11 @@ namespace AIO_PC_Doctor {
 
         internal static void Apply(Control root)
         {
+            Apply(root, null);
+        }
+
+        internal static void Apply(Control root, TabControl workspace)
+        {
             if (root == null) return;
 
             Palette p = _current;
@@ -89,7 +94,7 @@ namespace AIO_PC_Doctor {
             {
                 if (form != null)
                 {
-                    foreach (Control child in root.Controls) ApplyRecursive(child, p, surface);
+                    foreach (Control child in root.Controls) ApplyRecursive(child, p, surface, workspace);
                 }
                 else
                 {
@@ -154,7 +159,7 @@ namespace AIO_PC_Doctor {
             foreach (Control child in c.Controls) EnableBufferingTree(child);
         }
 
-        static void ApplyRecursive(Control c, Palette p, Color surface)
+        static void ApplyRecursive(Control c, Palette p, Color surface, TabControl workspace = null)
         {
             EnableBuffering(c);
             Typography.Modernize(c);
@@ -168,7 +173,9 @@ namespace AIO_PC_Doctor {
 
             foreach (Control child in c.Controls)
             {
-                ApplyRecursive(child, p, childSurface);
+                if (workspace != null && c == workspace && child is TabPage && child != workspace.SelectedTab)
+                    continue;
+                ApplyRecursive(child, p, childSurface, workspace);
             }
         }
 

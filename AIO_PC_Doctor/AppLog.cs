@@ -24,6 +24,22 @@ namespace AIO_PC_Doctor {
     /// keeping 3 archives (.1/.2/.3).
     /// </summary>
     internal static class AppLog {
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern uint GetGuiResources(IntPtr process, uint flags);
+
+        internal static string UiResources()
+        {
+            try
+            {
+                using (var process = System.Diagnostics.Process.GetCurrentProcess())
+                    return " handles=" + process.HandleCount +
+                        " user=" + GetGuiResources(process.Handle, 1) +
+                        " gdi=" + GetGuiResources(process.Handle, 0) +
+                        " privateMiB=" + (process.PrivateMemorySize64 / 1048576);
+            }
+            catch (Exception ex) { return " resources=" + ex.GetType().Name; }
+        }
+
         const long MaxLogBytes = 5L * 1024L * 1024L;
         const int KeepArchives = 3;
         const int MaxMessageChars = 4000;

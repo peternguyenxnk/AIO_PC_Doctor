@@ -3373,6 +3373,40 @@ namespace AIO_PC_Doctor {
         //    });
         //}
 
+        readonly HashSet<TabPage> pendingTheme = new HashSet<TabPage>();
+        readonly HashSet<TabPage> pendingLanguage = new HashSet<TabPage>();
+
+        // Match ControlCollection.Find ordering: siblings before descendants.
+        static void IndexNames(Control parent, Dictionary<string, Control> names)
+        {
+            foreach (Control child in parent.Controls)
+                if (!string.IsNullOrEmpty(child.Name) && !names.ContainsKey(child.Name))
+                    names.Add(child.Name, child);
+            foreach (Control child in parent.Controls)
+                if (child.HasChildren) IndexNames(child, names);
+        }
+
+        void ApplyPendingAppearance(TabPage page)
+        {
+            if (page == null || page.IsDisposed) return;
+            try
+            {
+                if (pendingTheme.Contains(page))
+                {
+                    ThemeManager.Apply(page);
+                    pendingTheme.Remove(page);
+                }
+                if (pendingLanguage.Contains(page))
+                {
+                    I18n.Apply(page);
+                    FeatureDescriptions.Apply(page);
+                    RefreshAboutLanguages(page);
+                    pendingLanguage.Remove(page);
+                }
+            }
+            catch (Exception ex) { AppLog.Error("Appearance." + page.Name, ex); }
+        }
+
         private void Translate(bool skipFull = false)
         {
             translationList = OptionsHelper.TranslationList.ToObject<Dictionary<string, string>>();
@@ -3447,6 +3481,8 @@ namespace AIO_PC_Doctor {
                 label20.Text = translationList["subExtras"];
 
                 Control element;
+                var named = new Dictionary<string, Control>(StringComparer.OrdinalIgnoreCase);
+                IndexNames(this, named);
                 foreach (var x in translationList)
                 {
                     if (x.Key == null || x.Key == string.Empty) continue;
@@ -3474,7 +3510,7 @@ namespace AIO_PC_Doctor {
                         x.Key == "networkToolboxSubTab" ||
                         x.Key == "networkMonitorSubTab" ||
                         x.Key == "hostsEditorSubTab") continue;
-                    element = this.Controls.Find(x.Key, true).FirstOrDefault();
+                    named.TryGetValue(x.Key, out element);
 
                     if (element == null) continue;
 
@@ -3521,13 +3557,12 @@ namespace AIO_PC_Doctor {
             // ON/OFF pill + obsolete suffix follow the UI language;
             // translation above overwrote every card name.
             RefreshGeneralToggleLanguage(universalTabLayout);
-            // Code-built panels snapshot their language at construction;
-            // re-localize built controls (Overview subtree excluded) so a
-            // language switch never leaves the previous language behind.
-            // Perf: localize visible tab now; hidden tabs on selection (generation check in SyncDoctor)
-            try { if (tabCollection != null && tabCollection.SelectedTab != null) I18n.Apply(tabCollection.SelectedTab); } catch { }
-            try { FeatureDescriptions.Apply(tabCollection != null && tabCollection.SelectedTab != null ? (Control)tabCollection.SelectedTab : this); } catch { }
-            RefreshAboutLanguages(this); // CIS/About/Monitor rows re-render
+            if (tabCollection != null)
+            {
+                pendingLanguage.Clear();
+                foreach (TabPage page in tabCollection.TabPages) pendingLanguage.Add(page);
+                ApplyPendingAppearance(tabCollection.SelectedTab);
+            }
         }
 
         private void GetFootprint()
@@ -4206,9 +4241,9 @@ namespace AIO_PC_Doctor {
                     page.Text = text;
                     return;
                 }
-                int index = tabCollection.TabPages.IndexOf(page);
-                if (page.Parent != tabCollection || index < 0 ||
-                    !tabCollection.Controls.Contains(page))
+                var owner = page.Parent as TabControl;
+                int index = owner == null ? -1 : owner.TabPages.IndexOf(page);
+                if (owner == null || index < 0 || !owner.Controls.Contains(page))
                 {
                     AppLog.Warn("tabs", "SafeSetTabText skipped detached page " +
                         page.Name + " parent=" +
@@ -4712,7 +4747,20 @@ namespace AIO_PC_Doctor {
             {
                 page.TextChanged += (s, e) => UpdatePageTitle();
             }
-            tabCollection.SelectedIndexChanged += (s, e) => { UpdatePageTitle(); TabPage opened = tabCollection.SelectedTab; if (opened != null) AppLog.Info("panel", "open " + opened.Name + " handles=" + System.Diagnostics.Process.GetCurrentProcess().HandleCount); if (opened == overviewTab && _overviewPanel != null) _overviewPanel.EnsureReady(); if (opened == optionsTab) EnsureOptionsReady(); };
+            var selectionTime = new System.Diagnostics.Stopwatch();
+            tabCollection.Selecting += (sender, args) => selectionTime.Restart();
+            tabCollection.SelectedIndexChanged += (sender, args) =>
+            {
+                TabPage opened = tabCollection.SelectedTab;
+                UpdatePageTitle();
+                if (opened == null) return;
+                ApplyPendingAppearance(opened);
+                if (opened == overviewTab && _overviewPanel != null) _overviewPanel.EnsureReady();
+                if (opened == optionsTab) EnsureOptionsReady();
+                selectionTime.Stop();
+                AppLog.Info("panel", "open " + opened.Name + " selectionMs=" +
+                    selectionTime.ElapsedMilliseconds + AppLog.UiResources());
+            };
 
             ThemeManager.SetRole(lblPageTitle, TextRole.Title);
             Typography.Pin(lblPageTitle, Typography.TitlePt, Typography.Weight.Display);
@@ -4925,7 +4973,7 @@ namespace AIO_PC_Doctor {
                 bool wantDark = _topThemeBtn.SelectedIndex == 1;
                 OptionsHelper.CurrentOptions.ThemeMode = wantDark ? ThemeMode.Dark : ThemeMode.Light;
                 if (themeModeToggle != null) themeModeToggle.ToggleChecked = wantDark;
-                WithRedrawSuspended(() => RefreshTheme());
+                MeasureAppearance("theme", RefreshTheme);
                 OptionsHelper.SaveSettings();
                 UpdateTopCornerControls();
             };
@@ -4952,7 +5000,7 @@ namespace AIO_PC_Doctor {
                 {
                     OptionsHelper.CurrentOptions.LanguageCode = next;
                     OptionsHelper.SaveSettings();
-                    Translate();
+                    MeasureAppearance("language", () => Translate());
                 }
                 UpdateTopCornerControls();
             };
@@ -5313,11 +5361,9 @@ namespace AIO_PC_Doctor {
         [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessage")]
         static extern IntPtr SendMessageRedraw(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
-        void WithRedrawSuspended(Action action)
+        void MeasureAppearance(string kind, Action action)
         {
-            // WM_SETREDRAW (0x000B) + SuspendLayout: bulk theme/
-            // language mutation paints once at the end instead of
-            // cascading through thousands of controls.
+            // Measure the synchronous work including final layout.
             var sw = System.Diagnostics.Stopwatch.StartNew();
             SuspendLayout();
             try { action(); } // no WM_SETREDRAW: blanking icons feels frozen
@@ -5325,13 +5371,26 @@ namespace AIO_PC_Doctor {
             finally
             {
                 ResumeLayout(true);
-                AppLog.Info("Switch", "redraw-suspended switch took " + sw.ElapsedMilliseconds + " ms");
+                AppLog.Info("Switch", kind + " uiMs=" + sw.ElapsedMilliseconds + AppLog.UiResources());
             }
+        }
+
+        static void RefreshVisibleHelp(Control root)
+        {
+            if (!root.Visible) return;
+            var about = root as AboutPanel;
+            if (about != null) { about.RefreshLanguage(); return; }
+            foreach (Control c in root.Controls) RefreshVisibleHelp(c);
         }
 
         private void RefreshTheme()
         {
-            OptionsHelper.ApplyTheme(this);
+            OptionsHelper.SyncPalette();
+            pendingTheme.Clear();
+            foreach (TabPage page in tabCollection.TabPages)
+                if (page != tabCollection.SelectedTab) pendingTheme.Add(page);
+            ThemeManager.Apply(this, tabCollection);
+            if (tabCollection.SelectedTab != null) RefreshVisibleHelp(tabCollection.SelectedTab);
             LogoArt.Apply(pictureBox1);
             ThemeManager.ApplyMenu(launcherMenu);
             ThemeManager.ApplyMenu(indiciumMenu);
@@ -8085,7 +8144,7 @@ namespace AIO_PC_Doctor {
             try {
                 OptionsHelper.SaveSettings();
                 OptionsHelper.LoadTranslation();
-                WithRedrawSuspended(() => Translate());
+                MeasureAppearance("language", () => Translate());
             } catch (Exception ex) { AppLog.Error("LanguageSwitch", ex); }
             // FixTabHeaderWidth forces handle creation on hidden tabs
             // (Win32Exception window handle) - skipped on switch.

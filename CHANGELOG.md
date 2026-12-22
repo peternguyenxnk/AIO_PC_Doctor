@@ -1,5 +1,15 @@
 # Change log
 
+## 2026-12-22 · P01–P05 responsiveness review
+
+- P01 guards catalog construction, releases the hover timer and records selection time, USER/GDI objects, handles and private memory. Native failures include their error code.
+- P02 indexes controls once per translation and defers hidden workspace appearance updates until selection. Theme and language have separate timing labels.
+- P03 retains all tab objects and delays help text formatting and Overview performance counters until needed.
+- P04 uses the owning tab strip for nested captions. Settings columns use their layout manager and the YARA process card reserves its measured minimum.
+- P05 reads existing shortcut targets via Windows Script Host and queries the documented partition properties. Destructive actions are outside the test scope.
+- Windows validation pending on the affected machine at 200% scaling. Exercise Settings, Integrator, YARA, General and nested tabs. Compare resource trends and timings across repeated switches, and check input, language and scan state. The CI fixture exercises a small WinForms surface, not the full application.
+- References [GUI resources](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getguiresources), [MSFT_Partition](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/msft-partition), [shortcut automation](https://learn.microsoft.com/en-us/troubleshoot/windows-client/admin-development/create-desktop-shortcut-with-wsh).
+
 ## Display fixes + design rules (2026-12-22, Windows verification pending)
 
 - Fixed vertically overlapping list items in Shell & Fonts (desktop entries, Run keywords, system variables, fonts): designer `ItemHeight=21` no longer overrides the themed font; `MainForm.NormalizeListBoxItemHeights` derives row height from `Font.Height + 8` after theming and on DPI change.

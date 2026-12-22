@@ -211,7 +211,8 @@ namespace AIO_PC_Doctor {
                 Name = name,
                 Margin = new Padding(0),
                 Padding = new Padding(0),
-                Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top
+                // ColumnsPanel owns both width and horizontal placement.
+                Anchor = AnchorStyles.Left | AnchorStyles.Top
             };
         }
 

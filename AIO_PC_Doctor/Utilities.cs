@@ -394,20 +394,33 @@ namespace AIO_PC_Doctor {
 
         internal static string GetShortcutTargetFile(string shortcutFilename)
         {
-            string pathOnly = Path.GetDirectoryName(shortcutFilename);
-            string filenameOnly = Path.GetFileName(shortcutFilename);
-
-            Shell32.Shell shell = new Shell32.Shell();
-            Shell32.Folder folder = shell.NameSpace(pathOnly);
-            Shell32.FolderItem folderItem = folder.ParseName(filenameOnly);
-
-            if (folderItem != null)
+            if (!File.Exists(shortcutFilename) ||
+                !string.Equals(Path.GetExtension(shortcutFilename), ".lnk", StringComparison.OrdinalIgnoreCase))
+                return string.Empty;
+            object shell = null, link = null;
+            try
             {
-                Shell32.ShellLinkObject link = (Shell32.ShellLinkObject)folderItem.GetLink;
-                return link.Path;
+                // Read an existing shortcut through automation. Never call Save or launch it.
+                Type shellType = Type.GetTypeFromProgID("WScript.Shell");
+                if (shellType == null) return string.Empty;
+                shell = Activator.CreateInstance(shellType);
+                link = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod,
+                    null, shell, new object[] { Path.GetFullPath(shortcutFilename) });
+                return link == null ? string.Empty : Convert.ToString(link.GetType().InvokeMember(
+                    "TargetPath", BindingFlags.GetProperty, null, link, null));
             }
-
-            return string.Empty;
+            catch (Exception ex)
+            {
+                AppLog.Warn("startup", "Shortcut target unavailable: " + ex.GetBaseException().GetType().Name);
+                return string.Empty;
+            }
+            finally
+            {
+                if (link != null && System.Runtime.InteropServices.Marshal.IsComObject(link))
+                    System.Runtime.InteropServices.Marshal.ReleaseComObject(link);
+                if (shell != null && System.Runtime.InteropServices.Marshal.IsComObject(shell))
+                    System.Runtime.InteropServices.Marshal.ReleaseComObject(shell);
+            }
         }
 
         internal static void RestartExplorer()

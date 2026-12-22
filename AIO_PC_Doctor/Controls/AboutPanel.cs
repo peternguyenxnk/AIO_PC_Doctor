@@ -157,16 +157,22 @@ namespace AIO_PC_Doctor {
             Controls.Add(_body);
             Controls.Add(top);
             VisibleChanged += (s, e) => { if (Visible) Render(); };
-            Render();
+            Load += (s, e) => { if (Visible) Render(); };
         }
 
         // Language switch must re-render content (owner 2026-12-22:
         // VI selected but About stayed English). Render() already
         // keys on current language, it just was never called.
-        internal void RefreshLanguage() { Render(); }
+        internal void RefreshLanguage()
+        {
+            var page = Parent as TabPage;
+            if (page != null) page.Text = AboutContent.Pick("About", "Giới thiệu", "关于");
+            if (Visible && IsHandleCreated) Render();
+        }
 
         void Render()
         {
+            if (IsDisposed || Disposing || !IsHandleCreated || !Visible) return;
             string lang = AboutContent.CurrentLanguage.ToString() + "|" +
                 ThemeManager.Current.WindowBg.ToArgb() + "|" +
                 ThemeManager.Current.TextPrimary.ToArgb();
@@ -193,7 +199,7 @@ namespace AIO_PC_Doctor {
                 UpdateCount();
                 return;
             }
-            _renderedLanguage = lang;
+            // Cache the render only after all sections have been populated.
             _searchFrom = 0;
             _currentMatch = 0;
             _links.Clear();
@@ -219,7 +225,8 @@ namespace AIO_PC_Doctor {
                 _body.SelectionLength = 0;
                 _body.ScrollToCaret();
             }
-            finally { _body.ResumeLayout(); }
+            finally { linkFont.Dispose(); _body.ResumeLayout(); }
+            _renderedLanguage = lang;
             ApplyBodyInset();
             UpdateCount();
         }

@@ -8629,8 +8629,7 @@ namespace AIO_PC_Doctor {
         {
             if (integratorTab == null) return;
             FlowLayoutPanel bar = new FlowLayoutPanel {
-                Dock = DockStyle.Bottom, AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Dock = DockStyle.None, AutoSize = false,
                 WrapContents = true, Padding = new Padding(Draw.SI(14), Draw.SI(8), Draw.SI(14), Draw.SI(8))
             };
             Label title = new Label {

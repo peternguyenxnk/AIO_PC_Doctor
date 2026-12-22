@@ -320,8 +320,16 @@ namespace AIO_PC_Doctor {
                 int ph = _intPivot.Measure(area.Width - margin * 2);
                 Place(_intPivot, margin, Draw.SI(4), area.Width - margin * 2, ph);
                 int y = Draw.SI(4) + ph + Draw.SI(4);
-                int footer = _shellActions == null ? 0 : _shellActions.Height;
-                Place(synapse, 0, y, area.Width, Math.Max(0, area.Height - y - footer));
+                // Measure wrapping at the actual width. A docked AutoSize bar gets
+                // its final bounds after this Layout handler, leaving stale height.
+                int bottom = area.Height - integratorTab.Padding.Bottom;
+                if (_shellActions != null)
+                {
+                    int footer = _shellActions.GetPreferredSize(new Size(area.Width, 0)).Height;
+                    bottom = Math.Max(y, bottom - footer);
+                    Place(_shellActions, 0, bottom, area.Width, footer);
+                }
+                Place(synapse, 0, y, area.Width, Math.Max(0, bottom - y));
             }
             finally
             {

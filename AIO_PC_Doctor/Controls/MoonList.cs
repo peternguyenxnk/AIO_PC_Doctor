@@ -15,6 +15,38 @@ namespace AIO_PC_Doctor {
             this.DrawItem += MoonListBox_DrawItem;
         }
 
+        // Design rule (docs/DESIGN_RULES.md #2): row height derives
+        // from the current font. MeasureItem only fires when items are
+        // added, so a font enlarged later by theming/DPI left stale
+        // short rows and overlapping glyphs (Hosts entries, owner
+        // screenshot 2026-12-22). Re-measure on every font change.
+        protected override void OnFontChanged(EventArgs e)
+        {
+            base.OnFontChanged(e);
+            RefreshItemHeights();
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            RefreshItemHeights();
+        }
+
+        public void RefreshItemHeights()
+        {
+            if (!IsHandleCreated || Items.Count == 0) return;
+            BeginUpdate();
+            try
+            {
+                // Toggling DrawMode forces WinForms to re-run
+                // MeasureItem for every existing item.
+                DrawMode = DrawMode.Normal;
+                DrawMode = DrawMode.OwnerDrawVariable;
+            }
+            finally { EndUpdate(); }
+            Invalidate();
+        }
+
         public void ApplyTheme(Palette palette)
         {
             if (Parent != null) BackColor = Parent.BackColor;

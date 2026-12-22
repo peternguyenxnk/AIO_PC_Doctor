@@ -829,6 +829,38 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        // Design rule (docs/DESIGN_RULES.md): a list row must never be
+        // shorter than its font. Designer ItemHeight=21 was set for the
+        // 8.25pt designer font; theme/DPI font growth left rows at 21px
+        // while glyphs needed ~28px, so items overlapped vertically
+        // (Shell & Fonts lists, owner screenshots 2026-12-22). Derive
+        // ItemHeight from the actual font after theming, and again on
+        // DPI change. OwnerDrawVariable lists (MoonList) re-measure
+        // via RefreshItemHeights (MeasureItem is stale after a
+        // later font change).
+        void NormalizeListBoxItemHeights(Control parent)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                MoonList moon = child as MoonList;
+                if (moon != null) moon.RefreshItemHeights();
+                ListBox list = child as ListBox;
+                if (list != null && list.DrawMode != DrawMode.OwnerDrawVariable)
+                {
+                    int needed = list.Font.Height + 8;
+                    if (list.ItemHeight < needed) list.ItemHeight = needed;
+                    list.IntegralHeight = false;
+                }
+                if (child.HasChildren) NormalizeListBoxItemHeights(child);
+            }
+        }
+
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            base.OnDpiChanged(e);
+            NormalizeListBoxItemHeights(this);
+        }
+
         void RefreshGeneralToggleLanguage(Control parent)
         {
             foreach (Control child in parent.Controls)
@@ -1975,6 +2007,7 @@ namespace AIO_PC_Doctor {
 
             // theming
             SafeInit("ApplyTheme", () => OptionsHelper.ApplyTheme(this));
+            SafeInit("NormalizeListBoxItemHeights", () => NormalizeListBoxItemHeights(this));
             LogoArt.Apply(pictureBox1);
             // the theme was just applied; only re-theme if the picker normalized the stored color
             colorPicker1.ColorChanged -= colorPicker1_ColorChanged;

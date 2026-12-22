@@ -267,7 +267,10 @@ namespace AIO_PC_Doctor {
             // Sub-tab pill bar inside bottom of Hero Banner
             if (_livePages.Count > 1 && _pillRects.Count == _livePages.Count)
             {
-                int divY = (int)card.Y + Draw.SI(62);
+                // Below the description rect (bottom = card.Y+66) and
+                // above the pill row (top = 84): at +62 the line struck
+                // through the description text (owner screenshot).
+                int divY = (int)card.Y + Draw.SI(70);
                 using (Pen sep = new Pen(borderColor, 1f))
                     g.DrawLine(sep, card.X + Draw.SI(16), divY, card.Right - Draw.SI(16), divY);
 

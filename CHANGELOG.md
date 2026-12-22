@@ -1,5 +1,13 @@
 # Change log
 
+## Display fixes + design rules (2026-12-22, Windows verification pending)
+
+- Fixed vertically overlapping list items in Shell & Fonts (desktop entries, Run keywords, system variables, fonts): designer `ItemHeight=21` no longer overrides the themed font; `MainForm.NormalizeListBoxItemHeights` derives row height from `Font.Height + 8` after theming and on DPI change.
+- Fixed HeroBannerBar divider striking through the description text (moved below the description rect).
+- Fixed MoonList stale row heights (Hosts entries and all 12 MoonLists): `RefreshItemHeights` re-runs MeasureItem on font change, handle creation, theming and DPI change; designer `ItemHeight=21` on 6 lists is superseded at runtime.
+- Added `docs/DESIGN_RULES.md`: Dashboard Overview locked as the reference standard; no-cramming, measured-height, toolbar-wrap and 100/125/150% verification rules.
+- Still open: Playbooks toolbar mixed button styles/clipped borders, Fonts duplicate count label, full feature verification on Windows.
+
 ## Wi-Fi Optimizer (read-only) in Wi-Fi Analyzer
 
 - Added `WifiOptimizerHelper` and upgraded `WifiAnalyzerPanel` (`Controls/WifiOptimizerPanel.cs`) with 4 KPI summary cards and 6 tabs (`About` first on the left, `Overview` default, `Metrics`, `Environment`, `Channels`, `Coverage`).

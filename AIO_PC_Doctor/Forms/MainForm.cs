@@ -8698,7 +8698,7 @@ namespace AIO_PC_Doctor {
 
         // Explorer right-click extensions (owner 2026-12-22): toggles
         // docked under Shell & Fonts; per-user verbs, default off.
-        void InitAppIcons() { WalkAppIcons(this); }
+        void InitAppIcons() { WalkAppIcons(this); Shown += (a,b)=>WalkAppIcons(this); }
         void WalkAppIcons(System.Windows.Forms.Control root) {
             foreach (System.Windows.Forms.Control c in root.Controls) {
                 var cb = c as System.Windows.Forms.CheckBox;

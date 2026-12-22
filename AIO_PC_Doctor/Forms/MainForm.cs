@@ -8689,19 +8689,19 @@ namespace AIO_PC_Doctor {
             foreach (Control c in root.Controls)
             {
                 AboutPanel ap = c as AboutPanel;
-                if (ap != null) ap.RefreshLanguage();
+                if (ap != null) try { ap.RefreshLanguage(); } catch { /* one panel must not crash switch */ }
                 CisBenchmarkPanel cis = c as CisBenchmarkPanel;
-                if (cis != null) cis.RefreshLanguage();
+                if (cis != null) try { cis.RefreshLanguage(); } catch { }
                 NetworkMonitorPanel mon = c as NetworkMonitorPanel;
-                if (mon != null) mon.RefreshLanguage();
+                if (mon != null) try { mon.RefreshLanguage(); } catch { }
                 UrlFilterPanel url = c as UrlFilterPanel;
-                if (url != null) url.RefreshLanguage();
+                if (url != null) try { url.RefreshLanguage(); } catch { }
                 IpBlockPanel ipb = c as IpBlockPanel;
-                if (ipb != null) ipb.RefreshLanguage();
+                if (ipb != null) try { ipb.RefreshLanguage(); } catch { }
                 ExecutionControlPanel exe = c as ExecutionControlPanel;
-                if (exe != null) exe.RefreshLanguage();
+                if (exe != null) try { exe.RefreshLanguage(); } catch { }
                 PlaybooksPanel pb = c as PlaybooksPanel;
-                if (pb != null) pb.RefreshLanguage();
+                if (pb != null) try { pb.RefreshLanguage(); } catch { }
                 if (c.HasChildren) RefreshAboutLanguages(c);
             }
         }

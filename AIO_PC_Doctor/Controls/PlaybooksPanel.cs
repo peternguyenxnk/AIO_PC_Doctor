@@ -30,6 +30,8 @@ namespace AIO_PC_Doctor {
         readonly ToolTip _toolTip = new ToolTip();
         Label _status;
         bool _busy;
+        bool _inResize;
+        Size _lastResizeSize;
 
         PanelUi.BufferedListView _playbookList;
         PanelUi.BufferedListView _stepList;
@@ -66,7 +68,12 @@ namespace AIO_PC_Doctor {
         {
             DoubleBuffered = true;
             Dock = DockStyle.Fill;
-            _toolTip.Popup += OnToolTipPopup;
+            // No ToolTip.Popup handler: calling SetToolTip from
+            // inside Popup recreates the tooltip window and
+            // re-enters Popup (hover crash, build b20261223.0552:
+            // log ends at panel open, no managed stack). Language
+            // re-text is already done by RefreshTooltips() on
+            // RefreshLanguage, so the Popup hook was redundant.
             _toolTip.InitialDelay = 450;
             _toolTip.AutoPopDelay = 12000;
             BuildUi();
@@ -327,6 +334,11 @@ namespace AIO_PC_Doctor {
         // logged and shown in status + detail with the next action.
         void Guard(string action, Action body)
         {
+            // Breadcrumb BEFORE the action: build b20261223.0552
+            // vanished after panel open with no stack, so the last
+            // action must be in app.log even if the process dies
+            // natively inside it.
+            try { AppLog.Info("playbooks", "action " + action); } catch { }
             try { body(); }
             catch (Exception ex)
             {
@@ -506,20 +518,12 @@ namespace AIO_PC_Doctor {
 
         void Hover(Control control, string english, string vietnamese, string chinese)
         {
-            // Resolve language at display time, never frozen at
-            // construction: switching EN/VI/zh after the panel is
-            // built must retranslate tooltips too (2026-12-22).
+            // Keep all three languages in Tag and set the current
+            // one now; RefreshTooltips() re-runs this on every
+            // language switch. Never re-text from ToolTip.Popup
+            // (SetToolTip there re-enters Popup - hover crash).
             control.Tag = new[] { english, vietnamese, chinese };
             _toolTip.SetToolTip(control, L3(english, vietnamese, chinese));
-        }
-
-        void OnToolTipPopup(object sender, PopupEventArgs e)
-        {
-            string[] pair = e.AssociatedControl != null
-                ? e.AssociatedControl.Tag as string[] : null;
-            if (pair != null && pair.Length >= 2)
-                _toolTip.SetToolTip(e.AssociatedControl,
-                    L3(pair[0], pair[1], pair.Length > 2 ? pair[2] : pair[0]));
         }
 
         void SetStatus(string text)
@@ -1539,6 +1543,16 @@ namespace AIO_PC_Doctor {
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
+            // Reentrancy + same-size guard: setting MaximumSize
+            // below relayouts the AutoSize guide/status rows inside
+            // the AutoScroll Main page, which can raise Resize
+            // again at 200% DPI; unguarded, that is a layout loop
+            // (stack overflow = app vanishes, no managed stack,
+            // build b20261223.0552). Audit only on a real size
+            // change while visible, never per resize tick.
+            if (_inResize || ClientSize == _lastResizeSize) return;
+            _lastResizeSize = ClientSize;
+            _inResize = true;
             try
             {
                 int cap = Math.Max(Draw.SI(200),
@@ -1549,7 +1563,8 @@ namespace AIO_PC_Doctor {
                     _status.MaximumSize = new Size(cap, 0);
             }
             catch { }
-            PanelUi.AuditGeometry(this, "Playbooks");
+            finally { _inResize = false; }
+            if (Visible) PanelUi.AuditGeometry(this, "Playbooks");
         }
 
         public void ApplyTheme(Palette palette)

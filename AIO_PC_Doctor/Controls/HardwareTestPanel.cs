@@ -37,6 +37,8 @@ namespace AIO_PC_Doctor {
         readonly Dictionary<string, string> _verdicts = new Dictionary<string, string>();
         readonly Dictionary<string, Label> _verdictLabels = new Dictionary<string, Label>();
         Label _status;
+        SoundPlayer _speakerPlayer;
+        MemoryStream _speakerStream;
 
         // Keyboard state
         readonly Dictionary<string, Label> _keyLabels = new Dictionary<string, Label>();
@@ -81,7 +83,7 @@ namespace AIO_PC_Doctor {
             BuildUi();
             ApplyTheme(ThemeManager.Current);
             HandleCreated += delegate { LoadAllCards(); HookKeyboard(); };
-            HandleDestroyed += delegate { UnhookKeyboard(); StopMic(); StopCam(); };
+            HandleDestroyed += delegate { UnhookKeyboard(); StopSpeaker(); StopMic(); StopCam(); };
         }
 
         static readonly string[] Components =
@@ -637,15 +639,63 @@ namespace AIO_PC_Doctor {
 
         Control BuildSpeakerTab()
         {
-            TableLayoutPanel root = PanelUi.Rows(64, 0, 40);
+            TableLayoutPanel root = PanelUi.Rows(72, 52, 0, 40);
             root.Controls.Add(PanelUi.Label(
-                I18n.T("Left / Right / Both speaker test tones are provided by the dedicated speaker test in Peripherals. Use headphones or stereo speakers; a mono VM audio device cannot prove channel separation."),
+                I18n.T("3-second pleasant melody at high (but clipping-safe) volume. Left rises C-E-G-C, Right falls C-G-E-C, Both plays harmony. Lower system volume first if using headphones; mono devices cannot prove separation."),
                 9.5f, Typography.Weight.Regular, true), 0, 0);
-            root.Controls.Add(PanelUi.Label(
-                I18n.T("Record the result here after listening: left only, right only, then both channels at a safe volume."),
-                9.5f, Typography.Weight.Regular, true), 0, 1);
-            root.Controls.Add(VerdictBar("Speaker"), 0, 2);
+            FlowLayoutPanel bar = PanelUi.Toolbar();
+            bar.Controls.AddRange(new Control[] {
+                PanelUi.Button(I18n.T("Left"), 120, ButtonKind.Primary, () => PlaySpeaker(1)),
+                PanelUi.Button(I18n.T("Right"), 120, ButtonKind.Primary, () => PlaySpeaker(2)),
+                PanelUi.Button(I18n.T("Both"), 120, ButtonKind.Primary, () => PlaySpeaker(3)),
+                PanelUi.Button(I18n.T("Stop"), 110, ButtonKind.Standard, StopSpeaker)
+            });
+            root.Controls.Add(bar, 0, 1);
+            root.Controls.Add(PanelUi.Label(I18n.T("Record the result after listening to Left, Right, then Both."), 9.5f, Typography.Weight.Regular, true), 0, 2);
+            root.Controls.Add(VerdictBar("Speaker"), 0, 3);
             return root;
+        }
+        void StopSpeaker() { if (_speakerPlayer != null) _speakerPlayer.Stop(); }
+        void PlaySpeaker(int channel)
+        {
+            StopSpeaker();
+            if (_speakerPlayer != null) _speakerPlayer.Dispose();
+            if (_speakerStream != null) _speakerStream.Dispose();
+            _speakerStream = new MemoryStream(SpeakerWav(channel));
+            _speakerPlayer = new SoundPlayer(_speakerStream);
+            _speakerPlayer.Play();
+        }
+        static byte[] SpeakerWav(int channel)
+        {
+            const int rate = 44100, seconds = 3;
+            double[] left = { 261.63, 329.63, 392.00, 523.25 };
+            double[] right = { 523.25, 392.00, 329.63, 261.63 };
+            using (MemoryStream ms = new MemoryStream())
+            using (BinaryWriter w = new BinaryWriter(ms))
+            {
+                int frames = rate * seconds, data = frames * 4;
+                w.Write(Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + data);
+                w.Write(Encoding.ASCII.GetBytes("WAVEfmt ")); w.Write(16);
+                w.Write((short)1); w.Write((short)2); w.Write(rate);
+                w.Write(rate * 4); w.Write((short)4); w.Write((short)16);
+                w.Write(Encoding.ASCII.GetBytes("data")); w.Write(data);
+                for (int i = 0; i < frames; i++)
+                {
+                    double t = (double)i / rate;
+                    int note = Math.Min(3, (int)(t / 0.75));
+                    double nt = t - note * 0.75;
+                    double env = Math.Min(1, Math.Min(nt / 0.03, (0.75 - nt) / 0.08));
+                    // 0.82 peak + harmonic normalized: loud, no clipping.
+                    double Tone(double f) => env * 0.82 *
+                        (Math.Sin(2 * Math.PI * f * t) + 0.25 * Math.Sin(4 * Math.PI * f * t)) / 1.25;
+                    double l = channel == 2 ? 0 : Tone(left[note]);
+                    double r = channel == 1 ? 0 : Tone(right[note]);
+                    if (channel == 3) { l = Tone(left[note]); r = Tone(right[note]); }
+                    w.Write((short)(Math.Max(-1, Math.Min(1, l)) * 32767));
+                    w.Write((short)(Math.Max(-1, Math.Min(1, r)) * 32767));
+                }
+                w.Flush(); return ms.ToArray();
+            }
         }
 
         // ------------------------------------------------------------ microphone

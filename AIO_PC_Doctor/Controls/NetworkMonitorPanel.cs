@@ -442,11 +442,16 @@ namespace AIO_PC_Doctor {
             try {
                 var ping = new System.Net.NetworkInformation.Ping();
                 ping.PingCompleted += (snd, e) => {
-                    try {
-                        if (_healthLbl != null && e.Reply != null &&
-                            e.Reply.Status == System.Net.NetworkInformation.IPStatus.Success)
-                            _healthLbl.Text += " · 1.1.1.1 " + e.Reply.RoundtripTime + " ms";
-                    } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                    // Do not assume the callback thread: marshal, and
+                    // dispose the Ping (it was leaked every refresh).
+                    PanelUi.Ui(this, () => {
+                        try {
+                            if (!IsDisposed && _healthLbl != null && !_healthLbl.IsDisposed && e.Reply != null &&
+                                e.Reply.Status == System.Net.NetworkInformation.IPStatus.Success)
+                                _healthLbl.Text += " · 1.1.1.1 " + e.Reply.RoundtripTime + " ms";
+                        } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                        finally { ping.Dispose(); }
+                    });
                 };
                 ping.SendAsync("1.1.1.1", 1200, null);
             } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
@@ -1130,9 +1135,11 @@ namespace AIO_PC_Doctor {
                 var ping = new System.Net.NetworkInformation.Ping();
                 ping.PingCompleted += (snd, e) =>
                 {
+                  PanelUi.Ui(this, () =>
+                  {
                     try
                     {
-                        if (IsDisposed) return;
+                        if (IsDisposed || _statusLbl == null || _statusLbl.IsDisposed) return;
                         _statusLbl.Text = e.Reply != null &&
                             e.Reply.Status == System.Net.NetworkInformation.IPStatus.Success
                             ? L3("Gateway ", "Gateway ", "网关 ") + gateway + ": " + e.Reply.RoundtripTime + " ms"
@@ -1141,6 +1148,7 @@ namespace AIO_PC_Doctor {
                     }
                     catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     finally { ping.Dispose(); }
+                  });
                 };
                 ping.SendAsync(gateway, 2000, null);
             }

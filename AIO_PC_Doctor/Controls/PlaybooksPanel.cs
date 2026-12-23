@@ -75,10 +75,11 @@ namespace AIO_PC_Doctor {
             Padding = new Padding(Draw.SI(14), Draw.SI(10), Draw.SI(14), Draw.SI(10));
             TableLayoutPanel root = PanelUi.Rows(74, 42, 0, 0, 118, 30);
             _header = PanelUi.Header(
-                L("GUIDED REMEDIATION", "KHẮC PHỤC CÓ HƯỚNG DẪN"),
-                L("Remediation Playbooks", "Playbook khắc phục"),
-                L("Read-only checks first, confirm before any change, then verify and collect evidence.",
-                  "Kiểm tra chỉ đọc trước, xác nhận trước mọi thay đổi, rồi kiểm chứng và thu thập bằng chứng."));
+                L3("GUIDED REMEDIATION", "KHẮC PHỤC CÓ HƯỚNG DẪN", "指导修复"),
+                L3("Remediation Playbooks", "Playbook khắc phục", "修复操作手册"),
+                L3("Read-only checks first, confirm before any change, then verify and collect evidence.",
+                  "Kiểm tra chỉ đọc trước, xác nhận trước mọi thay đổi, rồi kiểm chứng và thu thập bằng chứng.",
+                  "先只读检查，任何更改前先确认，然后验证并收集证据。"));
             root.Controls.Add(_header, 0, 0);
 
             FlowLayoutPanel bar = PanelUi.Toolbar();
@@ -122,22 +123,28 @@ namespace AIO_PC_Doctor {
                 ButtonKind.Standard, () => OpenTroubleshooters(2));
             Hover(_printerBtn,
                 "What it does: read-only printer checks (spooler, default, offline, stuck queue), then confirmed fixes.",
-                "Kiểm tra máy in chỉ đọc (spooler, mặc định, offline, hàng đợi kẹt), rồi sửa có xác nhận.");
+                "Kiểm tra máy in chỉ đọc (spooler, mặc định, offline, hàng đợi kẹt), rồi sửa có xác nhận.",
+                "只读打印机检查（后台处理程序、默认打印机、脱机、卡住的队列），然后确认修复。");
             Hover(_updateBtn,
                 "What it does: read-only Windows Update checks, then confirmed cache reset / scan.",
-                "Kiểm tra Windows Update chỉ đọc, rồi đặt lại bộ nhớ đệm / quét có xác nhận.");
+                "Kiểm tra Windows Update chỉ đọc, rồi đặt lại bộ nhớ đệm / quét có xác nhận.",
+                "只读 Windows 更新检查，然后确认重置缓存/扫描。");
             Hover(_bsodBtn,
                 "What it does: read-only crash-dump triage with bugcheck explanation. No certain root-cause claims.",
-                "Phân tích crash dump chỉ đọc kèm giải thích mã lỗi. Không khẳng định chắc nguyên nhân.");
+                "Phân tích crash dump chỉ đọc kèm giải thích mã lỗi. Không khẳng định chắc nguyên nhân.",
+                "只读崩溃转储分析及错误代码解释。不肯定断言根本原因。");
             Hover(_startBtn,
                 "What it does: starts the playbook with read-only checks.\nCaution: before the first change step you must confirm, and a verified restore point is created then.",
-                "Bắt đầu playbook với kiểm tra chỉ đọc. Trước bước thay đổi đầu tiên bạn phải xác nhận và điểm khôi phục được tạo khi đó.");
+                "Bắt đầu playbook với kiểm tra chỉ đọc. Trước bước thay đổi đầu tiên bạn phải xác nhận và điểm khôi phục được tạo khi đó.",
+                "以只读检查开始操作手册。第一个更改步骤前必须确认，届时创建已验证的还原点。");
             Hover(_evidenceBtn,
                 "What it does: opens Reports, Alerts & Audit > Reports & Dispatch to export evidence for the ticket.\nCaution: exporting changes nothing on this PC.",
-                "Mở Báo cáo, Cảnh báo & Kiểm toán > Báo cáo & Gửi đi để xuất bằng chứng cho ticket.");
+                "Mở Báo cáo, Cảnh báo & Kiểm toán > Báo cáo & Gửi đi để xuất bằng chứng cho ticket.",
+                "打开报告、警报与审计 > 报告与分发，导出工单证据。");
             Hover(_rollbackBtn,
                 "What it does: shows per-step undo + restore options.\nCaution: read limits before using System Restore.",
-                "Hiển thị cách hoàn tác từng bước và khôi phục.");
+                "Hiển thị cách hoàn tác từng bước và khôi phục.",
+                "显示每步撤销和恢复选项。");
             // One consistent toolbar style (rule 4): measured buttons,
             // primary first, workflow left-to-right, quick
             // troubleshooters last behind a label; wraps as a whole
@@ -177,19 +184,18 @@ namespace AIO_PC_Doctor {
         }
 
 
-        // App-language only (owner rule, 2026-12-19): EN or VN, never both.
-        static bool Vn { get { return OptionsHelper.CurrentOptions != null &&
-            OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.VN; } }
-        static string L(string en, string vn) { return I18n.Pick(en, vn); }
-
-        // EN/VI/zh for strings owned by this panel (rule 1): catalog
-        // titles/steps carry EN/VN data only, so zh falls back to EN
-        // for that data (honest, documented), never to stale VI.
+        // EN/VI/zh for every string owned by this panel and for the
+        // catalog data (rule 1, 2026-12-23): titles, symptoms, step
+        // titles/details, undo text and linked-tool labels all carry
+        // three languages in PlaybookHelper. Empty VI/zh falls back
+        // to EN, never to a stale previous language.
         static string L3(string en, string vn, string zh)
         {
             if (OptionsHelper.CurrentOptions == null) return en;
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.VN) return vn;
-            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN) return zh;
+            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.VN)
+                return string.IsNullOrEmpty(vn) ? en : vn;
+            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN)
+                return string.IsNullOrEmpty(zh) ? en : zh;
             return en;
         }
 
@@ -235,11 +241,6 @@ namespace AIO_PC_Doctor {
             items.Add(L3("All groups", "Tất cả nhóm", "全部组"));
             foreach (string key in GroupKeys) items.Add(GroupName(key));
             return items.ToArray();
-        }
-
-        void Hover(Control control, string english, string vietnamese)
-        {
-            Hover(control, english, vietnamese, english);
         }
 
         void Hover(Control control, string english, string vietnamese, string chinese)
@@ -293,7 +294,9 @@ namespace AIO_PC_Doctor {
                         p.TitleEn.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 &&
                         p.TitleVn.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 &&
                         p.SymptomEn.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 &&
-                        p.SymptomVn.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0)
+                        p.SymptomVn.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 &&
+                        p.TitleZh.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 &&
+                        p.SymptomZh.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0)
                         continue;
                     ListViewGroup grp;
                     if (!groups.TryGetValue(key, out grp))
@@ -305,8 +308,8 @@ namespace AIO_PC_Doctor {
                     counts[key]++;
                     ListViewItem item = new ListViewItem(new[]
                     {
-                        L(p.TitleEn, p.TitleVn),
-                        L(p.SymptomEn, p.SymptomVn),
+                        L3(p.TitleEn, p.TitleVn, p.TitleZh),
+                        L3(p.SymptomEn, p.SymptomVn, p.SymptomZh),
                         p.Steps.Count.ToString()
                     });
                     item.Tag = p;
@@ -385,19 +388,23 @@ namespace AIO_PC_Doctor {
             {
                 // Switching catalog selection does not abandon the active
                 // run silently; steps below still show the active one.
-                SetStatus("Playbook '" + _active.TitleEn + "' is active. Finish it " +
-                    "before starting another.");
+                SetStatus(L3("Playbook '", "Playbook '", "操作手册 '") +
+                    L3(_active.TitleEn, _active.TitleVn, _active.TitleZh) +
+                    L3("' is active. Finish it before starting another.",
+                       "' đang chạy. Hoàn thành trước khi bắt đầu cái khác.",
+                       "' 正在运行。完成后再开始另一个。"));
                 RenderSteps(_active);
                 return;
             }
             RenderSteps(p);
             UpdateToolbarState();
-            _detail.Text = L(p.TitleEn, p.TitleVn) + "\r\n" +
-                L(p.SymptomEn, p.SymptomVn) + "\r\n\r\n" +
-                L("Press Start Playbook: read-only checks come first. Before the first " +
+            _detail.Text = L3(p.TitleEn, p.TitleVn, p.TitleZh) + "\r\n" +
+                L3(p.SymptomEn, p.SymptomVn, p.SymptomZh) + "\r\n\r\n" +
+                L3("Press Start Playbook: read-only checks come first. Before the first " +
                   "change step you confirm explicitly and a verified restore point is created.",
                   "Bấm Bắt đầu Playbook: kiểm tra chỉ đọc trước. Trước bước thay đổi đầu tiên " +
-                  "bạn xác nhận rõ ràng và điểm khôi phục được tạo, kiểm chứng.");
+                  "bạn xác nhận rõ ràng và điểm khôi phục được tạo, kiểm chứng.",
+                  "按开始操作手册：先只读检查。第一个更改步骤前您明确确认，并创建已验证的还原点。");
         }
 
         void RenderSteps(Playbook p)
@@ -417,13 +424,14 @@ namespace AIO_PC_Doctor {
                     ListViewItem item = new ListViewItem(new[]
                     {
                         (i + 1).ToString(),
-                        L(step.TitleEn, step.TitleVn),
+                        L3(step.TitleEn, step.TitleVn, step.TitleZh),
                         step.Kind == PlaybookStepKind.Change
-                            ? L("CHANGE (confirm)", "THAY ĐỔI (xác nhận)")
+                            ? L3("CHANGE (confirm)", "THAY ĐỔI (xác nhận)", "更改（确认）")
                             : step.Kind == PlaybookStepKind.Evidence
-                                ? L("EVIDENCE", "BẰNG CHỨNG")
-                                : L("READ-ONLY", "CHỈ ĐỌC"),
-                        step.NavigateLabel.Length > 0 ? step.NavigateLabel
+                                ? L3("EVIDENCE", "BẰNG CHỨNG", "证据")
+                                : L3("READ-ONLY", "CHỈ ĐỌC", "只读"),
+                        step.NavigateLabel.Length > 0
+                            ? L3(step.NavigateLabel, step.NavigateLabelVn, step.NavigateLabelZh)
                             : L3("(manual)", "(thủ công)", "（手动）"),
                         state
                     });
@@ -447,14 +455,17 @@ namespace AIO_PC_Doctor {
             int index = SelectedStepIndex();
             if (p == null || index < 0 || index >= p.Steps.Count) return;
             PlaybookStep step = p.Steps[index];
-            _detail.Text = "Step " + (index + 1) + "/" + p.Steps.Count + ": " +
-                L(step.TitleEn, step.TitleVn) + "\r\n\r\n" +
-                L(step.DetailEn, step.DetailVn) +
+            _detail.Text = L3("Step ", "Bước ", "步骤 ") +
+                (index + 1) + "/" + p.Steps.Count + ": " +
+                L3(step.TitleEn, step.TitleVn, step.TitleZh) + "\r\n\r\n" +
+                L3(step.DetailEn, step.DetailVn, step.DetailZh) +
                 (step.UndoEn.Length > 0
-                    ? L("\r\n\r\nUndo for this step: ", "\r\n\r\nHoàn tác bước này: ") +
-                      step.UndoEn
-                    : L("\r\n\r\nRead-only step: nothing to undo.",
-                        "\r\n\r\nBước chỉ đọc: không có gì để hoàn tác."));
+                    ? L3("\r\n\r\nUndo for this step: ", "\r\n\r\nHoàn tác bước này: ",
+                         "\r\n\r\n此步骤的撤销：") +
+                      L3(step.UndoEn, step.UndoVn, step.UndoZh)
+                    : L3("\r\n\r\nRead-only step: nothing to undo.",
+                        "\r\n\r\nBước chỉ đọc: không có gì để hoàn tác.",
+                        "\r\n\r\n只读步骤：无需撤销。"));
         }
 
         void StartPlaybook()
@@ -463,12 +474,12 @@ namespace AIO_PC_Doctor {
             Playbook p = SelectedPlaybook();
             if (p == null)
             {
-                SetStatus("Select a playbook first.");
+                SetStatus(L3("Select a playbook first.", "Chọn playbook trước.", "请先选择操作手册。"));
                 return;
             }
             if (_active != null)
             {
-                SetStatus("Finish the active playbook first.");
+                SetStatus(L3("Finish the active playbook first.", "Hoàn thành playbook đang chạy trước.", "请先完成正在运行的操作手册。"));
                 return;
             }
             // Read-only checks first: starting changes nothing and
@@ -488,7 +499,7 @@ namespace AIO_PC_Doctor {
             UpdateStepDetail();
             UpdateToolbarState();
             SetStatus(L3("Playbook started: ", "Đã bắt đầu playbook: ", "已开始操作手册：") +
-                L(p.TitleEn, p.TitleVn) +
+                L3(p.TitleEn, p.TitleVn, p.TitleZh) +
                 L3(" (read-only checks first; confirm before any change).",
                    " (kiểm tra chỉ đọc trước; xác nhận trước mọi thay đổi).",
                    "（先只读检查；任何更改前先确认）。"));
@@ -509,25 +520,32 @@ namespace AIO_PC_Doctor {
             }
             if (_busy) return;
             DialogResult confirm = FluentMessageBox.Show(this,
-                L("Step " + (index + 1) + " CHANGES this PC:\r\n" +
+                L3("Step " + (index + 1) + " CHANGES this PC:\r\n" +
                   p.Steps[index].TitleEn + "\r\n\r\n" +
                   "Confirm to proceed. A System Restore Point will be " +
                   "created and verified first; read-only checks are done.",
                   "Bước " + (index + 1) + " THAY ĐỔI máy này:\r\n" +
                   p.Steps[index].TitleVn + "\r\n\r\n" +
                   "Xác nhận để tiếp tục. System Restore Point sẽ được tạo " +
-                  "và kiểm chứng trước; kiểm tra chỉ đọc đã xong."),
-                L("Confirm change step", "Xác nhận bước thay đổi"),
+                  "và kiểm chứng trước; kiểm tra chỉ đọc đã xong.",
+                  "步骤 " + (index + 1) + " 将更改此电脑：\r\n" +
+                  p.Steps[index].TitleZh + "\r\n\r\n" +
+                  "确认继续。将先创建并验证系统还原点；只读检查已完成。"),
+                L3("Confirm change step", "Xác nhận bước thay đổi", "确认更改步骤"),
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (confirm != DialogResult.Yes)
             {
                 AuditChainHelper.Append("PlaybookChangeDeclined",
                     p.Id + " step " + (index + 1) + ": user declined change confirmation.");
-                SetStatus("Change step not confirmed - nothing was changed.");
+                SetStatus(L3("Change step not confirmed - nothing was changed.",
+                    "Chưa xác nhận bước thay đổi - không có gì bị thay đổi.",
+                    "未确认更改步骤——未更改任何内容。"));
                 return;
             }
             _busy = true;
-            SetStatus("Creating System Restore Point (verified)...");
+            SetStatus(L3("Creating System Restore Point (verified)...",
+                "Đang tạo điểm khôi phục hệ thống (kiểm chứng)...",
+                "正在创建系统还原点（已验证）..."));
             string description = "AIO Playbook: " + p.TitleEn;
             Task.Run(() =>
             {
@@ -540,19 +558,31 @@ namespace AIO_PC_Doctor {
                     if (!created)
                     {
                         DialogResult choice = FluentMessageBox.Show(this,
-                            "Restore point could NOT be created/verified:\r\n" + message +
-                            "\r\n\r\nContinue the change WITHOUT a restore point? " +
+                            L3("Restore point could NOT be created/verified:\r\n",
+                               "Không tạo/kiểm chứng được điểm khôi phục:\r\n",
+                               "无法创建/验证还原点：\r\n") + message +
+                            L3("\r\n\r\nContinue the change WITHOUT a restore point? " +
                             "Rollback will then rely only on per-step undo. (Windows " +
                             "throttles restore points to one per 24 h by default - a " +
                             "recent point may already cover you; check Restore & Undo.)",
-                            "Playbook safety", MessageBoxButtons.YesNo,
+                            "\r\n\r\nTiếp tục thay đổi KHÔNG có điểm khôi phục? " +
+                            "Hoàn tác sẽ chỉ dựa vào cách hoàn tác từng bước. (Windows " +
+                            "mặc định giới hạn một điểm khôi phục mỗi 24 giờ - điểm gần đây " +
+                            "có thể đã bao phủ; kiểm tra Khôi phục & Hoàn tác.)",
+                            "\r\n\r\n在没有还原点的情况下继续更改？回滚将仅依赖每步撤销。" +
+                            "（Windows 默认每 24 小时限制一个还原点——最近的还原点可能已覆盖；" +
+                            "请检查恢复与撤销。）"),
+                            L3("Playbook safety", "An toàn playbook", "操作手册安全"),
+                            MessageBoxButtons.YesNo,
                             MessageBoxIcon.Warning);
                         if (choice != DialogResult.Yes)
                         {
                             AuditChainHelper.Append("PlaybookChangeAborted",
                                 p.Id + " step " + (index + 1) +
                                 ": aborted, restore point failed: " + message);
-                            SetStatus("Change step not started (no restore point).");
+                            SetStatus(L3("Change step not started (no restore point).",
+                                "Chưa bắt đầu bước thay đổi (không có điểm khôi phục).",
+                                "未开始更改步骤（无还原点）。"));
                             return;
                         }
                     }
@@ -581,8 +611,12 @@ namespace AIO_PC_Doctor {
                 (p != null ? p.Id : "(none)") +
                 ": Reports & Dispatch evidence/report link.");
             SetStatus(opened
-                ? "Opened Reports & Dispatch - export the HTML report as ticket evidence."
-                : "Could not open Reports & Dispatch (target not available).");
+                ? L3("Opened Reports & Dispatch - export the HTML report as ticket evidence.",
+                     "Đã mở Báo cáo & Gửi đi - xuất báo cáo HTML làm bằng chứng ticket.",
+                     "已打开报告与分发——导出 HTML 报告作为工单证据。")
+                : L3("Could not open Reports & Dispatch (target not available).",
+                     "Không mở được Báo cáo & Gửi đi (đích không khả dụng).",
+                     "无法打开报告与分发（目标不可用）。"));
         }
 
         void OpenLinkedTool()
@@ -591,7 +625,7 @@ namespace AIO_PC_Doctor {
             int index = SelectedStepIndex();
             if (p == null || index < 0 || index >= p.Steps.Count)
             {
-                SetStatus("Select a step first.");
+                SetStatus(L3("Select a step first.", "Chọn bước trước.", "请先选择步骤。"));
                 return;
             }
             PlaybookStep step = p.Steps[index];
@@ -603,7 +637,9 @@ namespace AIO_PC_Doctor {
             PlaybookStep step = p.Steps[index];
             if (step.NavigateTo.Length == 0)
             {
-                SetStatus("This is a manual step (Windows Settings / physical check).");
+                SetStatus(L3("This is a manual step (Windows Settings / physical check).",
+                    "Đây là bước thủ công (Cài đặt Windows / kiểm tra vật lý).",
+                    "这是手动步骤（Windows 设置/实物检查）。"));
                 return;
             }
             Func<string, bool> handler = NavigateRequested;
@@ -612,22 +648,32 @@ namespace AIO_PC_Doctor {
                 p.Id + " step " + (index + 1) + " -> " + step.NavigateTo +
                 (opened ? string.Empty : " (target tab not found/disabled)"));
             SetStatus(opened
-                ? "Opened linked tool for step " + (index + 1) + ". Return here to mark it done."
-                : "Could not open the linked tool for step " + (index + 1) +
-                  " (target '" + step.NavigateTo + "' not available). Do this step manually.");
+                ? L3("Opened linked tool for step ", "Đã mở công cụ liên kết cho bước ",
+                     "已打开步骤的链接工具 ") + (index + 1) +
+                  L3(". Return here to mark it done.", ". Quay lại đây để đánh dấu xong.",
+                     "。返回此处标记完成。")
+                : L3("Could not open the linked tool for step ",
+                     "Không mở được công cụ liên kết cho bước ",
+                     "无法打开步骤的链接工具 ") + (index + 1) +
+                  L3(" (target '", " (đích '", "（目标 '") + step.NavigateTo +
+                  L3("' not available). Do this step manually.",
+                     "' không khả dụng). Làm bước này thủ công.",
+                     "' 不可用）。请手动完成此步骤。"));
         }
 
         void MarkStep(bool done)
         {
             if (_active == null)
             {
-                SetStatus("Start the playbook first (read-only checks).");
+                SetStatus(L3("Start the playbook first (read-only checks).",
+                    "Bắt đầu playbook trước (kiểm tra chỉ đọc).",
+                    "请先开始操作手册（只读检查）。"));
                 return;
             }
             int index = SelectedStepIndex();
             if (index < 0)
             {
-                SetStatus("Select a step first.");
+                SetStatus(L3("Select a step first.", "Chọn bước trước.", "请先选择步骤。"));
                 return;
             }
             if (done)
@@ -656,32 +702,49 @@ namespace AIO_PC_Doctor {
             RenderSteps(_active);
             if (index + 1 < _stepList.Items.Count)
                 _stepList.Items[index + 1].Selected = true;
-            SetStatus("Step " + (index + 1) + (done ? " done." : " skipped.") +
-                " Progress: " + _doneSteps.Count + " done, " +
-                _skippedSteps.Count + " skipped, of " + _active.Steps.Count + ".");
+            SetStatus(L3("Step ", "Bước ", "步骤 ") + (index + 1) +
+                (done ? L3(" done.", " xong.", " 完成。")
+                      : L3(" skipped.", " đã bỏ qua.", " 已跳过。")) +
+                L3(" Progress: ", " Tiến độ: ", " 进度：") + _doneSteps.Count +
+                L3(" done, ", " xong, ", " 完成，") + _skippedSteps.Count +
+                L3(" skipped, of ", " bỏ qua, trên ", " 跳过，共 ") +
+                _active.Steps.Count + ".");
         }
 
         void VerifyResult()
         {
             if (_active == null)
             {
-                SetStatus("Start the playbook first.");
+                SetStatus(L3("Start the playbook first.", "Bắt đầu playbook trước.", "请先开始操作手册。"));
                 return;
             }
             int remaining = _active.Steps.Count - _doneSteps.Count - _skippedSteps.Count;
-            _detail.Text = "Verification checklist for '" + _active.TitleEn + "':\r\n" +
-                "- Reproduce the original symptom: is it gone?\r\n" +
-                "- Steps done: " + _doneSteps.Count + ", skipped: " +
-                _skippedSteps.Count + ", remaining: " + remaining + ".\r\n" +
-                "- If NOT fixed: use Rollback Guidance, then escalate with a Reports & " +
-                "Dispatch HTML report attached (Evidence / Report button).\r\n" +
-                "- If fixed: Finish Playbook (audit-logged).";
+            _detail.Text = L3("Verification checklist for '", "Danh sách kiểm chứng cho '",
+                    "验证清单 '") +
+                L3(_active.TitleEn, _active.TitleVn, _active.TitleZh) + "':\r\n" +
+                L3("- Reproduce the original symptom: is it gone?\r\n",
+                   "- Tái hiện triệu chứng ban đầu: đã hết chưa?\r\n",
+                   "- 重现原始症状：是否已消失？\r\n") +
+                L3("- Steps done: ", "- Bước đã xong: ", "- 已完成步骤：") +
+                _doneSteps.Count + L3(", skipped: ", ", bỏ qua: ", "，跳过：") +
+                _skippedSteps.Count + L3(", remaining: ", ", còn lại: ", "，剩余：") +
+                remaining + ".\r\n" +
+                L3("- If NOT fixed: use Rollback Guidance, then escalate with a Reports & " +
+                "Dispatch HTML report attached (Evidence / Report button).\r\n",
+                   "- Nếu CHƯA sửa được: dùng Hướng dẫn hoàn tác, rồi chuyển cấp kèm báo cáo " +
+                "HTML Báo cáo & Gửi đi (nút Bằng chứng / Báo cáo).\r\n",
+                   "- 如未修复：使用回滚指南，然后附上报告与分发 HTML 报告升级（证据/报告按钮）。\r\n") +
+                L3("- If fixed: Finish Playbook (audit-logged).",
+                   "- Nếu đã sửa: Hoàn thành Playbook (ghi kiểm toán).",
+                   "- 如已修复：完成操作手册（审计记录）。");
             AuditChainHelper.Append("PlaybookVerify",
                 _active.Id + ": verification checklist shown, " + remaining +
                 " step(s) remaining.");
             SetStatus(remaining == 0
-                ? "All steps handled - verify the symptom, then Finish."
-                : remaining + " step(s) still pending.");
+                ? L3("All steps handled - verify the symptom, then Finish.",
+                     "Đã xử lý mọi bước - kiểm chứng triệu chứng, rồi Hoàn thành.",
+                     "所有步骤已处理——验证症状，然后完成。")
+                : remaining + L3(" step(s) still pending.", " bước còn chờ.", " 个步骤仍待处理。"));
         }
 
         void RollbackGuidance()
@@ -689,44 +752,64 @@ namespace AIO_PC_Doctor {
             Playbook p = _active ?? SelectedPlaybook();
             if (p == null)
             {
-                SetStatus("Select a playbook first.");
+                SetStatus(L3("Select a playbook first.", "Chọn playbook trước.", "请先选择操作手册。"));
                 return;
             }
             System.Text.StringBuilder sb = new System.Text.StringBuilder();
-            sb.AppendLine("Rollback guidance - " + p.TitleEn);
+            sb.AppendLine(L3("Rollback guidance - ", "Hướng dẫn hoàn tác - ", "回滚指南 - ") +
+                L3(p.TitleEn, p.TitleVn, p.TitleZh));
             sb.AppendLine();
             for (int i = 0; i < p.Steps.Count; i++)
             {
                 if (p.Steps[i].UndoEn.Length == 0) continue;
-                sb.AppendLine("Step " + (i + 1) + " (" + p.Steps[i].TitleEn +
-                    "): " + p.Steps[i].UndoEn);
+                sb.AppendLine(L3("Step ", "Bước ", "步骤 ") + (i + 1) + " (" +
+                    L3(p.Steps[i].TitleEn, p.Steps[i].TitleVn, p.Steps[i].TitleZh) +
+                    "): " + L3(p.Steps[i].UndoEn, p.Steps[i].UndoVn, p.Steps[i].UndoZh));
             }
             sb.AppendLine();
-            sb.AppendLine("App-level undo: History & Recovery > Restore & Undo subtab (tweak history, Global " +
-                "Restore Defaults, restore-point list).");
+            sb.AppendLine(L3("App-level undo: History & Recovery > Restore & Undo subtab (tweak history, Global " +
+                "Restore Defaults, restore-point list).",
+                "Hoàn tác cấp ứng dụng: Lịch sử & Khôi phục > tab Khôi phục & Hoàn tác (lịch sử tinh chỉnh, " +
+                "Khôi phục mặc định toàn cục, danh sách điểm khôi phục).",
+                "应用级撤销：历史与恢复 > 恢复与撤销子选项卡（调整历史、全局恢复默认、还原点列表）。"));
             sb.AppendLine(_restorePointCreated
-                ? "System Restore: the point created at playbook start is available in " +
+                ? L3("System Restore: the point created at playbook start is available in " +
                   "Restore & Undo / Windows System Restore. It rolls back system " +
-                  "files, registry and drivers - NOT personal files."
-                : "System Restore: NO restore point was created for this run; use " +
-                  "per-step undo above or an earlier point from Restore & Undo.");
+                  "files, registry and drivers - NOT personal files.",
+                  "Khôi phục hệ thống: điểm tạo khi bắt đầu playbook có trong " +
+                  "Khôi phục & Hoàn tác / Windows System Restore. Nó quay lại tệp hệ thống, " +
+                  "registry và driver - KHÔNG phải tệp cá nhân.",
+                  "系统还原：操作手册开始时创建的还原点可在恢复与撤销/Windows 系统还原中使用。" +
+                  "它回滚系统文件、注册表和驱动程序——不回滚个人文件。")
+                : L3("System Restore: NO restore point was created for this run; use " +
+                  "per-step undo above or an earlier point from Restore & Undo.",
+                  "Khôi phục hệ thống: KHÔNG có điểm khôi phục nào được tạo cho lần chạy này; dùng " +
+                  "cách hoàn tác từng bước ở trên hoặc điểm sớm hơn từ Khôi phục & Hoàn tác.",
+                  "系统还原：本次运行未创建还原点；请使用上述每步撤销或恢复与撤销中的较早还原点。"));
             _detail.Text = sb.ToString();
             AuditChainHelper.Append("PlaybookRollbackGuidance", p.Id +
                 ": rollback guidance shown.");
-            SetStatus("Rollback guidance shown. Nothing was changed by viewing it.");
+            SetStatus(L3("Rollback guidance shown. Nothing was changed by viewing it.",
+                "Đã hiện hướng dẫn hoàn tác. Xem không thay đổi gì.",
+                "已显示回滚指南。查看不会更改任何内容。"));
         }
 
         void FinishPlaybook()
         {
             if (_active == null)
             {
-                SetStatus("No active playbook.");
+                SetStatus(L3("No active playbook.", "Không có playbook đang chạy.", "没有正在运行的操作手册。"));
                 return;
             }
             DialogResult fixedChoice = FluentMessageBox.Show(this,
-                "Is the original problem fixed?\r\n\r\nYes = finish as resolved. " +
+                L3("Is the original problem fixed?\r\n\r\nYes = finish as resolved. " +
                 "No = finish as NOT resolved (rollback/escalation still available).",
-                "Finish playbook", MessageBoxButtons.YesNoCancel,
+                "Vấn đề ban đầu đã sửa chưa?\r\n\r\nCó = hoàn thành đã giải quyết. " +
+                "Không = hoàn thành CHƯA giải quyết (vẫn hoàn tác/chuyển cấp được).",
+                "原始问题已修复吗？\r\n\r\n是 = 以已解决完成。" +
+                "否 = 以未解决完成（仍可回滚/升级）。"),
+                L3("Finish playbook", "Hoàn thành playbook", "完成操作手册"),
+                MessageBoxButtons.YesNoCancel,
                 MessageBoxIcon.Question);
             if (fixedChoice == DialogResult.Cancel) return;
             bool resolved = fixedChoice == DialogResult.Yes;
@@ -735,12 +818,23 @@ namespace AIO_PC_Doctor {
                 ", " + _doneSteps.Count + " done, " + _skippedSteps.Count +
                 " skipped, restore point " +
                 (_restorePointCreated ? "created" : "not created") + ".");
-            _detail.Text = "Playbook '" + _active.TitleEn + "' finished: " +
-                (resolved ? "RESOLVED." : "NOT resolved - see Rollback Guidance " +
-                    "and consider a Reports & Dispatch report for escalation.") +
-                "\r\nAudit-logged. The restore point (if created) remains available " +
-                "in Restore & Undo until Windows ages it out.";
-            SetStatus("Playbook finished (" + (resolved ? "resolved" : "not resolved") + ").");
+            _detail.Text = L3("Playbook '", "Playbook '", "操作手册 '") +
+                L3(_active.TitleEn, _active.TitleVn, _active.TitleZh) +
+                L3("' finished: ", "' đã hoàn thành: ", "' 已完成：") +
+                (resolved ? L3("RESOLVED.", "ĐÃ GIẢI QUYẾT.", "已解决。")
+                          : L3("NOT resolved - see Rollback Guidance " +
+                    "and consider a Reports & Dispatch report for escalation.",
+                    "CHƯA giải quyết - xem Hướng dẫn hoàn tác " +
+                    "và cân nhắc báo cáo Báo cáo & Gửi đi để chuyển cấp.",
+                    "未解决——请查看回滚指南，并考虑用报告与分发报告升级。")) +
+                L3("\r\nAudit-logged. The restore point (if created) remains available " +
+                "in Restore & Undo until Windows ages it out.",
+                "\r\nĐã ghi kiểm toán. Điểm khôi phục (nếu đã tạo) vẫn có trong " +
+                "Khôi phục & Hoàn tác cho tới khi Windows tự loại bỏ.",
+                "\r\n已审计记录。还原点（如已创建）保留在恢复与撤销中，直到 Windows 将其淘汰。");
+            SetStatus(L3("Playbook finished (", "Playbook đã hoàn thành (", "操作手册已完成（") +
+                (resolved ? L3("resolved", "đã giải quyết", "已解决")
+                          : L3("not resolved", "chưa giải quyết", "未解决")) + ").");
             _active = null;
             _restorePointCreated = false;
             _changeGatePassed = false;
@@ -818,8 +912,10 @@ namespace AIO_PC_Doctor {
                 LoadCatalog();
                 Playbook shown = _active ?? SelectedPlaybook();
                 if (shown != null) { RenderSteps(shown); UpdateStepDetail(); }
-                if (_active == null)
-                    _status.Text = L3("Ready.", "Sẵn sàng.", "就绪。");
+                _status.Text = _active == null
+                    ? L3("Ready.", "Sẵn sàng.", "就绪。")
+                    : L3("Playbook started: ", "Đã bắt đầu playbook: ", "已开始操作手册：") +
+                      L3(_active.TitleEn, _active.TitleVn, _active.TitleZh);
                 UpdateToolbarState();
             }
             catch (Exception ex)

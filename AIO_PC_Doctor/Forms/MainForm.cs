@@ -554,7 +554,11 @@ namespace AIO_PC_Doctor {
             }
 
             if (string.IsNullOrWhiteSpace(latestVersion)) return;
+            if (IsDisposed || Disposing) return;
 
+            // async void: nothing after the await may throw unlogged.
+            try
+            {
             Version latestVersionValue;
             if (!TryParseReleaseVersion(latestVersion, out latestVersionValue))
             {
@@ -610,6 +614,11 @@ namespace AIO_PC_Doctor {
                     _updateForm = new UpdateForm(_betaVersionMessage, false, string.Empty, latestVersion);
                     _updateForm.ShowDialog();
                 }
+            }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("MainForm.CheckForUpdate", ex.Message, ex.StackTrace);
             }
         }
 
@@ -1978,7 +1987,10 @@ namespace AIO_PC_Doctor {
             CultureInfo.DefaultThreadCurrentCulture = new CultureInfo("en-US");
             CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("en-US");
 
-            CheckForIllegalCrossThreadCalls = false;
+            // Cross-thread checks stay ON (default true): background
+            // work must marshal UI updates via PanelUi.Ui / UI() /
+            // OnUi() / await-resume, never touch controls directly.
+            // The old '= false' hid real races instead of fixing them.
 
             // 20 languages total (owner 2026-12-22), priority
             // English / Vietnamese / Simplified Chinese first.
@@ -2323,12 +2335,19 @@ namespace AIO_PC_Doctor {
 
             if (load != _availableFontsLoad || IsDisposed || Disposing) return;
 
-            _availableFonts = fonts;
-
-            string currentFont = FontHelper.GetCurrentGlobalFont();
-            lblCurrentFont.Text = !string.IsNullOrEmpty(currentFont) ? currentFont : "-";
-            lblFontsNumber.Text = _availableFonts.Length.ToString();
-            PopulateAvailableFonts();
+            // async void: post-await UI work is guarded + logged too.
+            try
+            {
+                _availableFonts = fonts;
+                string currentFont = FontHelper.GetCurrentGlobalFont();
+                lblCurrentFont.Text = !string.IsNullOrEmpty(currentFont) ? currentFont : "-";
+                lblFontsNumber.Text = _availableFonts.Length.ToString();
+                PopulateAvailableFonts();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("MainForm.LoadAvailableFontsAsync", ex.Message, ex.StackTrace);
+            }
         }
 
         private void PopulateAvailableFonts()
@@ -3638,18 +3657,25 @@ namespace AIO_PC_Doctor {
                         string appName = x.Title;
                         System.Threading.Tasks.Task.Run(() =>
                         {
+                            _appIconGate.Wait();
                             try
                             {
                                 var img = AppIconCache.GetFor(appName);
-                                if (!cardRef.IsDisposed)
-                                    cardRef.BeginInvoke(new Action(() =>
-                                    {
-                                        GlyphTint.Release(cardRef.appImage, cardRef.OwnsImage);
-                                        cardRef.appImage.Image = img;
-                                        cardRef.OwnsImage = true;
-                                    }));
+                                // PanelUi.Ui queues on HandleCreated when the
+                                // card has no handle yet (raw BeginInvoke threw
+                                // and the icon was silently lost) and no-ops
+                                // when disposed; dispose the bitmap then.
+                                if (cardRef.IsDisposed) { if (img != null) img.Dispose(); return; }
+                                PanelUi.Ui(cardRef, () =>
+                                {
+                                    if (cardRef.IsDisposed) { if (img != null) img.Dispose(); return; }
+                                    GlyphTint.Release(cardRef.appImage, cardRef.OwnsImage);
+                                    cardRef.appImage.Image = img;
+                                    cardRef.OwnsImage = true;
+                                });
                             }
                             catch (Exception exCaught) { Logger.LogError("AppIcon", exCaught.Message, exCaught.StackTrace); }
+                            finally { _appIconGate.Release(); }
                         });
                     }
                     else
@@ -5426,23 +5452,26 @@ namespace AIO_PC_Doctor {
             string hostsPath = System.IO.Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.System),
                 "drivers\\etc\\hosts");
-            var backup = new Button { AutoSize = true,
-                Text = I18n.Pick("Backup hosts now", "Sao lưu hosts ngay") };
-            backup.Click += (s2, e2) =>
+            // Fields (MainForm.Hosts.cs) so RefreshHostsStrings
+            // re-texts EN/VI/zh on switch; I18n.Pick had no zh entry
+            // for these labels and locals could never be refreshed.
+            _hostsBackupB = new Button { AutoSize = true,
+                Text = HostsL3("Backup hosts now", "Sao lưu hosts ngay", "立即备份 hosts") };
+            _hostsBackupB.Click += (s2, e2) =>
             {
                 try
                 {
                     string dest = hostsPath + ".aio-backup-" +
                         DateTime.Now.ToString("yyyyMMdd-HHmmss");
                     System.IO.File.Copy(hostsPath, dest, true);
-                    MessageBox.Show(I18n.Pick("Hosts backed up to:\n", "Đã sao lưu hosts tới:\n") + dest,
+                    MessageBox.Show(HostsL3("Hosts backed up to:\n", "Đã sao lưu hosts tới:\n", "hosts 已备份到：\n") + dest,
                         Constants.APP_NAME, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex) { MessageBox.Show(ex.Message, Constants.APP_NAME); }
             };
-            var restore = new Button { AutoSize = true,
-                Text = I18n.Pick("Restore latest backup", "Khôi phục bản sao lưu mới nhất") };
-            restore.Click += (s2, e2) =>
+            _hostsRestoreB = new Button { AutoSize = true,
+                Text = HostsL3("Restore latest backup", "Khôi phục bản sao lưu mới nhất", "恢复最新备份") };
+            _hostsRestoreB.Click += (s2, e2) =>
             {
                 try
                 {
@@ -5450,29 +5479,36 @@ namespace AIO_PC_Doctor {
                     string[] files = System.IO.Directory.GetFiles(dir, "hosts.aio-backup-*");
                     if (files.Length == 0)
                     {
-                        MessageBox.Show(I18n.Pick("No hosts backup found.", "Không thấy bản sao lưu hosts."),
+                        MessageBox.Show(HostsL3("No hosts backup found.", "Không thấy bản sao lưu hosts.", "未找到 hosts 备份。"),
                             Constants.APP_NAME);
                         return;
                     }
                     Array.Sort(files);
                     string latest = files[files.Length - 1];
-                    if (MessageBox.Show(I18n.Pick("Restore hosts from:\n", "Khôi phục hosts từ:\n") + latest + "?",
+                    if (MessageBox.Show(HostsL3("Restore hosts from:\n", "Khôi phục hosts từ:\n", "从以下备份恢复 hosts：\n") + latest + "?",
                         Constants.APP_NAME, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
                     System.IO.File.Copy(latest, hostsPath, true);
                     GetHostsEntries();
-                    MessageBox.Show(I18n.Pick("Hosts restored.", "Đã khôi phục hosts."), Constants.APP_NAME);
+                    MessageBox.Show(HostsL3("Hosts restored.", "Đã khôi phục hosts.", "hosts 已恢复。"), Constants.APP_NAME);
                 }
                 catch (Exception ex) { MessageBox.Show(ex.Message, Constants.APP_NAME); }
             };
-            var openFolder = new Button { AutoSize = true,
-                Text = I18n.Pick("Open hosts folder", "Mở thư mục hosts") };
-            openFolder.Click += (s2, e2) =>
+            _hostsOpenFolderB = new Button { AutoSize = true,
+                Text = HostsL3("Open hosts folder", "Mở thư mục hosts", "打开 hosts 文件夹") };
+            _hostsOpenFolderB.Click += (s2, e2) =>
                 System.Diagnostics.Process.Start("explorer.exe",
                     "/select,\"" + hostsPath + "\"");
-            bar.Controls.AddRange(new Control[] { backup, restore, openFolder });
+            bar.Controls.AddRange(new Control[] { _hostsBackupB, _hostsRestoreB, _hostsOpenFolderB });
             host.Controls.Add(bar);
             bar.BringToFront();
-            if (inCard) { _hostsBackupBar = bar; LayoutHostsTab(); }
+            if (inCard)
+            {
+                _hostsBackupBar = bar;
+                // Backup bar is built after RefreshModernTabStrings,
+                // so run the Hosts refresh once now for its tooltips;
+                // language switches re-run it via RefreshHostsStrings.
+                RefreshHostsStrings();
+            }
         }
 
         private void GetHostsEntries()
@@ -7209,6 +7245,10 @@ namespace AIO_PC_Doctor {
 
         bool _appsDownloading;
         string downloadLog = string.Empty;
+        // Bound concurrent favicon fetches: one unbounded Task.Run per
+        // catalog card (~150) stampeded the thread pool + network and
+        // queued a BeginInvoke per card. 4 at a time is plenty.
+        static readonly SemaphoreSlim _appIconGate = new SemaphoreSlim(4); 
 
         private void RenderAppDownloaderBusy()
         {
@@ -7495,14 +7535,10 @@ namespace AIO_PC_Doctor {
                 txtDownloadStatus.Text = string.Format("({0}/{1}) - {2} - {3} / {4}", appNumber, appCount, appName, ByteSize.FromBytes(e.BytesReceived).ToString("MB"), ByteSize.FromBytes(e.TotalBytesToReceive).ToString("MB"));
             };
 
-            if (InvokeRequired)
-            {
-                try { BeginInvoke(update); }
-                catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
-                return;
-            }
-
-            update();
+            // InvokeRequired is false when no handle exists yet, which
+            // used to run update() on the download thread. PanelUi.Ui
+            // queues on HandleCreated / marshals / runs inline safely.
+            PanelUi.Ui(this, () => update());
         }
 
         private void button5_Click(object sender, EventArgs e)

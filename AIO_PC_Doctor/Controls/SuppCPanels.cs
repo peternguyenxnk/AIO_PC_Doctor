@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -133,8 +133,9 @@ namespace AIO_PC_Doctor {
         protected void SetStatus(string text)
         {
             if (StatusLabel == null) return;
-            if (InvokeRequired) { BeginInvoke(new Action(() => SetStatus(text))); return; }
-            StatusLabel.Text = text;
+            // PanelUi.Ui covers no-handle-yet (InvokeRequired false)
+            // as well as the background-thread case.
+            PanelUi.Ui(this, () => { if (StatusLabel != null && !StatusLabel.IsDisposed) StatusLabel.Text = text; });
         }
 
         protected FluentButton Btn(FlowLayoutPanel bar, string en, string vi, string zh,

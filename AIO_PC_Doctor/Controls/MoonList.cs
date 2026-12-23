@@ -14,7 +14,10 @@ namespace AIO_PC_Doctor {
             this.ItemHeight = Font.Height + 10;
             this.BorderStyle = BorderStyle.None;
             this.DoubleBuffered = true;
-            this.MeasureItem += MoonListBox_MeasureItem;
+            // No MeasureItem subscription: OwnerDrawFixed never raises
+            // it (only OwnerDrawVariable does); row height is ItemHeight
+            // from RefreshItemHeights. One list = one handle, rows are
+            // painted, never child controls (handle budget rule).
             this.DrawItem += MoonListBox_DrawItem;
         }
 
@@ -45,9 +48,30 @@ namespace AIO_PC_Doctor {
             if (IsHandleCreated) Invalidate();
         }
 
+        /// <summary>Replace all rows in one BeginUpdate/AddRange batch:
+        /// no per-row repaint, no control-per-row. Call on UI thread.</summary>
+        public void SetItems(System.Collections.IEnumerable items)
+        {
+            BeginUpdate();
+            try
+            {
+                Items.Clear();
+                if (items != null)
+                {
+                    System.Collections.ArrayList batch = new System.Collections.ArrayList();
+                    foreach (object item in items) if (item != null) batch.Add(item);
+                    Items.AddRange(batch.ToArray());
+                }
+            }
+            finally { EndUpdate(); }
+        }
+
         public void ApplyTheme(Palette palette)
         {
-            if (Parent != null) BackColor = Parent.BackColor;
+            // SurfaceOrWindow, not raw Parent.BackColor: a stale
+            // unthemed parent surface must not leak into the list
+            // (mixed light page + dark cards defect, ISSUE_LOG).
+            BackColor = Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, palette) : palette.WindowBg;
             ForeColor = palette.TextPrimary;
             ThemeManager.ThemeScrollbars(this);
             Invalidate();
@@ -55,8 +79,7 @@ namespace AIO_PC_Doctor {
 
         private void MoonListBox_DrawItem(object sender, DrawItemEventArgs e)
         {
-            if (e.Index < 0) return;
-            if (this.Items.Count <= 0) return;
+            if (e.Index < 0 || e.Index >= this.Items.Count) return;
 
             Palette p = ThemeManager.Current;
             Graphics g = e.Graphics;
@@ -174,9 +197,5 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        private void MoonListBox_MeasureItem(object sender, MeasureItemEventArgs e)
-        {
-            e.ItemHeight = this.Font.Height + Draw.SI(10);
-        }
     }
 }

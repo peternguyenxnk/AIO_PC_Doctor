@@ -90,3 +90,24 @@ EN/VI/zh full. Other 17: legacy designer strings translated, code-built panels f
   EN -> VI -> zh -> EN screenshots still required. Remaining:
   other panels' tooltips, list/table columns, status/toast/
   MessageBox audit, Overview language check (locked, verify only).
+
+## 2026-12-23 fix pass B (Playbooks catalog + Hosts backup bar, code-confirmed, screenshot pending)
+
+- [x] Playbook catalog EN/VI/zh full: 15 playbooks, 80 steps
+      (65 Step + 15 evidence); title/symptom/step title/detail/
+      undo/linked-tool label in all three languages
+      (PlaybookHelper TitleZh/SymptomZh/DetailZh/UndoVn/UndoZh/
+      NavigateLabelVn/NavigateLabelZh). Panel search matches zh
+      title/symptom; kind labels, change-gate/restore/finish
+      dialogs, status, verify/rollback text via L3. Toolbar
+      buttons + columns already EN/VI/zh via I18n table (keys
+      verified in source); RefreshLanguage re-texts and reloads.
+- [x] Hosts backup-bar buttons EN/VI/zh: fields
+      _hostsBackupB/_hostsRestoreB/_hostsOpenFolderB re-texted +
+      tooltips in RefreshHostsStrings on switch (was: locals set
+      once via I18n.Pick, no zh entry, frozen). Backup/restore
+      dialogs HostsL3 at click time.
+- [ ] Windows evidence: EN -> VI -> zh -> EN screenshots of
+      Playbooks (list, steps, detail, dialogs) and Hosts backup
+      bar (narrow width + 200% DPI, wrapped height reserved).
+      Structural checks only so far; no compiler on paired Mac.

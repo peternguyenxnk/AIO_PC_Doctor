@@ -11,6 +11,10 @@ namespace AIO_PC_Doctor {
         FluentLabel _hostsListCap, _hostsCount, _hostsAddCap, _hostsError, _hostsLockCap, _hostsLockState;
         TextBox _hostsSearch;
         FluentButton _hostsToggleB, _hostsDiffB;
+        // Backup-bar buttons are fields, not InitHostsBackupBar
+        // locals, so RefreshHostsStrings can re-text them EN/VI/zh
+        // on language switch (they froze at construction language).
+        Button _hostsBackupB, _hostsRestoreB, _hostsOpenFolderB;
         FlowLayoutPanel _hostsBackupBar;
         bool _hostsLayingOut;
 
@@ -142,6 +146,31 @@ namespace AIO_PC_Doctor {
                 _hostsToggleB.Text = HostsL3("Enable / Disable", "Bật / Tắt", "启用 / 禁用");
             if (_hostsDiffB != null)
                 _hostsDiffB.Text = HostsL3("Diff vs backup", "So với bản sao lưu", "与备份对比");
+            // Backup bar (InitHostsBackupBar): re-text EN/VI/zh here;
+            // LayoutHostsTab below re-reserves the wrapped bar height
+            // from the new PreferredSize, so longer VI/zh labels wrap
+            // instead of clipping or covering the footer.
+            if (_hostsBackupB != null)
+                _hostsBackupB.Text = HostsL3("Backup hosts now", "Sao lưu hosts ngay", "立即备份 hosts");
+            if (_hostsRestoreB != null)
+                _hostsRestoreB.Text = HostsL3("Restore latest backup", "Khôi phục bản sao lưu mới nhất", "恢复最新备份");
+            if (_hostsOpenFolderB != null)
+                _hostsOpenFolderB.Text = HostsL3("Open hosts folder", "Mở thư mục hosts", "打开 hosts 文件夹");
+            if (_modernTips != null && _hostsBackupB != null)
+            {
+                _modernTips.SetToolTip(_hostsBackupB, HostsL3(
+                    "Copy hosts to a timestamped .aio-backup file beside it.",
+                    "Sao chép hosts thành tệp .aio-backup có dấu thời gian bên cạnh.",
+                    "将 hosts 复制为旁边带时间戳的 .aio-backup 文件。"));
+                _modernTips.SetToolTip(_hostsRestoreB, HostsL3(
+                    "Restore hosts from the latest .aio-backup file (asks first).",
+                    "Khôi phục hosts từ tệp .aio-backup mới nhất (hỏi trước).",
+                    "从最新 .aio-backup 文件恢复 hosts（先询问）。"));
+                _modernTips.SetToolTip(_hostsOpenFolderB, HostsL3(
+                    "Open the hosts folder in Explorer with hosts selected.",
+                    "Mở thư mục hosts trong Explorer với hosts được chọn.",
+                    "在资源管理器中打开 hosts 文件夹并选中 hosts。"));
+            }
             if (_modernTips != null && _hostsToggleB != null)
             {
                 _modernTips.SetToolTip(_hostsToggleB, HostsL3(

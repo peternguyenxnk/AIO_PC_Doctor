@@ -1064,20 +1064,13 @@ namespace AIO_PC_Doctor {
         {
             return delegate(string message)
             {
-                if (IsDisposed) return;
-                try
+                // PanelUi.Ui also covers the no-handle-yet case, where
+                // InvokeRequired is false and AppendLog would have run
+                // on the worker thread.
+                PanelUi.Ui(this, delegate
                 {
-                    if (InvokeRequired)
-                    {
-                        BeginInvoke(new Action(delegate
-                        {
-                            if (!IsDisposed) AppendLog("[REPORT] " + message);
-                        }));
-                    }
-                    else AppendLog("[REPORT] " + message);
-                }
-                catch (ObjectDisposedException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
-                catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    if (!IsDisposed) AppendLog("[REPORT] " + message);
+                });
             };
         }
 

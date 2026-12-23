@@ -28,14 +28,23 @@ namespace AIO_PC_Doctor {
     internal enum CisProbeKind {
         RegistryOrService = 0,
         GuestAccountStatus = 1,
-        CredentialGuardStatus = 2
+        CredentialGuardStatus = 2,
+        // Defender extra batch (2026-12-23): composite policy checks
+        // (more than one registry value must agree) and the read-only
+        // tamper-protection status. Composite apply captures every
+        // before-value first and rolls back on a failed verify, so a
+        // half-applied batch is never left behind silently.
+        DefenderCloudProtection = 3,
+        TamperProtectionStatus = 4,
+        AsrOfficeChildProcess = 5,
+        SmartScreenShell = 6
     }
 
     /// <summary>
     /// CIS Benchmark Engine &amp; Safety Restore Point / Default Rollback Helper.
     /// Every control probes live Windows Registry, Service or WMI state and documents operational impact.
-    /// The catalog is a 31-control subset originally recorded against
-    /// Windows 11; the Windows 10 profile counts the 30 controls whose
+    /// The catalog is a 36-control subset originally recorded against
+    /// Windows 11; the Windows 10 profile counts the 35 controls whose
     /// probed setting also exists on Windows 10 and does not count the
     /// Windows Copilot control (see AppliesToWindows10). CIS IDs are
     /// shown exactly as recorded in the app data; numbering in the
@@ -82,6 +91,7 @@ namespace AIO_PC_Doctor {
             public bool IsReadOnly { get; set; }
             public string ExpectedTextEn { get; set; }
             public string ExpectedTextVn { get; set; }
+            public string ExpectedTextZh { get; set; }
 
             // Scoring-profile applicability of this probed setting.
             // Both default to true; a control is only marked false
@@ -116,7 +126,7 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        // Full probed catalog (31 controls), regardless of scoring
+        // Full probed catalog (36 controls), regardless of scoring
         // profile. The CIS tab shows every row and marks controls the
         // selected profile does not count, instead of hiding them.
         internal static List<CisControl> GetCatalogControls()
@@ -647,6 +657,98 @@ namespace AIO_PC_Doctor {
                         { 0, "NLA not required" },
                         { 1, "NLA required" }
                     }
+                },
+                // ===== Defender extra batch (2026-12-23, owner-approved) =====
+                // Cloud protection, tamper protection, ASR Office child
+                // processes, SmartScreen, removable-drive BitLocker deny
+                // write. Settings verified against Microsoft Learn (Defender
+                // Policy CSP / ASR rules reference / ADMX_WindowsExplorer
+                // CSP / BitLocker CSP; see docs/CIS_AUDIT.md). No CIS
+                // numbering is recorded for these five in the app data, so
+                // they carry descriptive app IDs (DEF-*/BL-*) and no Level:
+                // inventing a CIS number or L1/L2 class would be a false
+                // compliance claim. Medium risk + no Level also keeps every
+                // one of them out of bulk apply (IsSafeForBulk needs L1+Low);
+                // each is applied individually after its confirmation and
+                // the restore-point prompt, and undone per item with
+                // Restore Item (policy values removed = not configured).
+                new CisControl
+                {
+                    CisId = "DEF-CLOUD",
+                    Level = "",
+                    Category = "Microsoft Defender",
+                    Title = "Defender Cloud-Delivered Protection On (MAPS Advanced + Safe Samples + Block at First Sight)",
+                    RiskLevel = "Medium",
+                    ImpactComment = "Policy: SpynetReporting=2 (Advanced MAPS; 1=Basic also passes), SubmitSamplesConsent=1 (send safe samples; 2=never send fails), DisableBlockAtFirstSeen=0. Absent policy shows FAIL: cloud state is then not proven by policy, even if the local Windows Security toggle is on. Apply writes all three policy values; Restore removes them (not configured).",
+                    RegistryDisplayPath = @"HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Spynet (SpynetReporting / SubmitSamplesConsent / DisableBlockAtFirstSeen)",
+                    ProbeKind = CisProbeKind.DefenderCloudProtection,
+                    ExpectedTextEn = "MAPS 1-2, samples not 2, block-at-first-sight on",
+                    ExpectedTextVn = "MAPS 1-2, mẫu khác 2, chặn ngay lần đầu bật",
+                    ExpectedTextZh = "MAPS 1-2，样本提交不为 2，首次发现即阻止已开启"
+                },
+                new CisControl
+                {
+                    CisId = "DEF-TAMPER",
+                    Level = "",
+                    Category = "Microsoft Defender",
+                    Title = "Defender Tamper Protection Is On (read-only status)",
+                    RiskLevel = "Medium",
+                    ImpactComment = "Read-only status from MSFT_MpComputerStatus.IsTamperProtected (the value Get-MpComputerStatus reports). Microsoft provides no local registry/Group Policy switch for tamper protection, so this app never writes one. Remediation: Windows Security > Virus & threat protection > Manage settings > Tamper protection = On (managed PCs: Intune / Defender portal).",
+                    RegistryDisplayPath = @"WMI: root\Microsoft\Windows\Defender\MSFT_MpComputerStatus IsTamperProtected",
+                    ProbeKind = CisProbeKind.TamperProtectionStatus,
+                    IsReadOnly = true,
+                    ExpectedTextEn = "On (IsTamperProtected = True)",
+                    ExpectedTextVn = "Bật (IsTamperProtected = True)",
+                    ExpectedTextZh = "开启（IsTamperProtected = True）"
+                },
+                new CisControl
+                {
+                    CisId = "DEF-ASR-OFFICE",
+                    Level = "",
+                    Category = "Microsoft Defender",
+                    Title = "ASR: Block All Office Applications from Creating Child Processes (Block mode)",
+                    RiskLevel = "Medium",
+                    ImpactComment = "Attack surface reduction rule d4f940ab-401b-4efc-aadc-ad5f3c50688a must be 1 (Block); 2=Audit and 6=Warn show FAIL here because they do not block. Only enforced when Office is installed under Program Files. Apply writes only this rule value (REG_SZ \"1\"); Restore removes only this rule, other ASR rules are untouched.",
+                    RegistryDisplayPath = @"HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Windows Defender Exploit Guard\ASR\Rules\d4f940ab-401b-4efc-aadc-ad5f3c50688a",
+                    ProbeKind = CisProbeKind.AsrOfficeChildProcess,
+                    ExpectedTextEn = "1 (Block)",
+                    ExpectedTextVn = "1 (Chặn)",
+                    ExpectedTextZh = "1（阻止）"
+                },
+                new CisControl
+                {
+                    CisId = "DEF-SMARTSCREEN",
+                    Level = "",
+                    Category = "Microsoft Defender",
+                    Title = "SmartScreen for Apps/Files On, Warn and Prevent Bypass (Block)",
+                    RiskLevel = "Medium",
+                    ImpactComment = "Shell SmartScreen policy: EnableSmartScreen=1 and ShellSmartScreenLevel=\"Block\" (warn and prevent bypass). \"Warn\" shows FAIL here because the user can still run the app. This is the Windows shell check for downloaded apps/files, not Edge site SmartScreen. Apply writes both values; Restore removes both (not configured).",
+                    RegistryDisplayPath = @"HKLM\SOFTWARE\Policies\Microsoft\Windows\System (EnableSmartScreen / ShellSmartScreenLevel)",
+                    ProbeKind = CisProbeKind.SmartScreenShell,
+                    ExpectedTextEn = "On + Block (no bypass)",
+                    ExpectedTextVn = "Bật + Chặn (không bỏ qua được)",
+                    ExpectedTextZh = "开启 + 阻止（不可绕过）"
+                },
+                new CisControl
+                {
+                    CisId = "BL-RDV-DENY",
+                    Level = "",
+                    Category = "BitLocker",
+                    Title = "Deny Write Access to Removable Drives Not Protected by BitLocker",
+                    RiskLevel = "Medium",
+                    ImpactComment = "RDVDenyWriteAccess=1: removable data drives that are not BitLocker-protected mount read-only; BitLocker-protected drives stay writable. Does not encrypt anything by itself and does not block reading. Ignored if the broader Removable Storage Access deny-write policy is on. Restore removes the value (not configured).",
+                    RegistryDisplayPath = @"HKLM\SYSTEM\CurrentControlSet\Policies\Microsoft\FVE\RDVDenyWriteAccess",
+                    Hive = RegistryHive.LocalMachine,
+                    SubKey = @"SYSTEM\CurrentControlSet\Policies\Microsoft\FVE",
+                    ValueName = "RDVDenyWriteAccess",
+                    CompliantValue = 1,
+                    DefaultValue = 0,
+                    DeleteOnDefault = true,
+                    ValueLabels = new Dictionary<int, string>
+                    {
+                        { 0, "unprotected removable drives writable" },
+                        { 1, "unprotected removable drives read-only" }
+                    }
                 }
             };
         }
@@ -740,6 +842,18 @@ namespace AIO_PC_Doctor {
             if (c.ProbeKind == CisProbeKind.CredentialGuardStatus)
             {
                 ProbeCredentialGuard(c);
+                return;
+            }
+            if (c.ProbeKind == CisProbeKind.DefenderCloudProtection
+                || c.ProbeKind == CisProbeKind.AsrOfficeChildProcess
+                || c.ProbeKind == CisProbeKind.SmartScreenShell)
+            {
+                ProbeComposite(c);
+                return;
+            }
+            if (c.ProbeKind == CisProbeKind.TamperProtectionStatus)
+            {
+                ProbeTamperProtection(c);
                 return;
             }
             if (c.IsService)
@@ -961,6 +1075,278 @@ namespace AIO_PC_Doctor {
             return string.Join(", ", parts);
         }
 
+
+        // ===== Defender extra batch: composite policy engine =====
+        // One control = a small set of policy values that must agree.
+        // Probe is read-only. Apply/Restore capture every before-value
+        // (including "absent" and the exact registry kind) before the
+        // first write and roll back to that captured state if any
+        // write or the read-back verify fails, so the machine is never
+        // left half-configured without an error saying so. The panel
+        // still gates every apply behind its confirmation dialog and
+        // the verified restore-point prompt, and Restore Item is the
+        // per-item undo (policy values removed = not configured).
+        sealed class PolicyValueSpec {
+            public string SubKey;
+            public string ValueName;
+            public object Compliant;          // value Apply writes
+            public RegistryValueKind Kind;
+            public Func<object, bool> Passes; // null raw = absent
+            public string Label;              // evidence label
+        }
+
+        static List<PolicyValueSpec> CompositeSpecs(CisControl c)
+        {
+            var specs = new List<PolicyValueSpec>();
+            if (c.ProbeKind == CisProbeKind.DefenderCloudProtection)
+            {
+                const string spynet = @"SOFTWARE\Policies\Microsoft\Windows Defender\Spynet";
+                specs.Add(new PolicyValueSpec {
+                    SubKey = spynet, ValueName = "SpynetReporting", Label = "SpynetReporting (MAPS)",
+                    Compliant = 2, Kind = RegistryValueKind.DWord,
+                    // Microsoft Defender Policy CSP: 0=Disabled,
+                    // 1=Basic membership, 2=Advanced membership.
+                    Passes = raw => raw != null && (ToIntOr(raw, -1) == 1 || ToIntOr(raw, -1) == 2) });
+                specs.Add(new PolicyValueSpec {
+                    SubKey = spynet, ValueName = "SubmitSamplesConsent", Label = "SubmitSamplesConsent",
+                    Compliant = 1, Kind = RegistryValueKind.DWord,
+                    // 0=always prompt, 1=send safe samples,
+                    // 2=never send (breaks block at first sight),
+                    // 3=send all samples. Absent = not configured:
+                    // the Windows default submits safe samples, but
+                    // policy does not prove it, so absent fails here
+                    // exactly like the absent-MAPS case above.
+                    Passes = raw => raw != null && ToIntOr(raw, -1) != 2
+                        && ToIntOr(raw, -1) >= 0 && ToIntOr(raw, -1) <= 3 });
+                specs.Add(new PolicyValueSpec {
+                    SubKey = spynet, ValueName = "DisableBlockAtFirstSeen", Label = "DisableBlockAtFirstSeen",
+                    Compliant = 0, Kind = RegistryValueKind.DWord,
+                    // Absent is the enabled default for this one
+                    // value (the policy only exists to turn the
+                    // feature off); evidence still shows "not set".
+                    Passes = raw => raw == null || ToIntOr(raw, -1) == 0 });
+            }
+            else if (c.ProbeKind == CisProbeKind.AsrOfficeChildProcess)
+            {
+                specs.Add(new PolicyValueSpec {
+                    SubKey = @"SOFTWARE\Policies\Microsoft\Windows Defender\Windows Defender Exploit Guard\ASR\Rules",
+                    // ASR rule GUID from the Microsoft ASR rules
+                    // reference: block all Office applications from
+                    // creating child processes. Group Policy stores
+                    // the mode as REG_SZ ("1"=Block, "2"=Audit,
+                    // "6"=Warn, "0"=Off); a DWORD 1 written by other
+                    // tooling is accepted as evidence of Block too.
+                    ValueName = "d4f940ab-401b-4efc-aadc-ad5f3c50688a",
+                    Label = "ASR d4f940ab mode",
+                    Compliant = "1", Kind = RegistryValueKind.String,
+                    Passes = raw => raw != null
+                        && string.Equals(Convert.ToString(raw).Trim(), "1",
+                            StringComparison.OrdinalIgnoreCase) });
+            }
+            else if (c.ProbeKind == CisProbeKind.SmartScreenShell)
+            {
+                const string system = @"SOFTWARE\Policies\Microsoft\Windows\System";
+                specs.Add(new PolicyValueSpec {
+                    SubKey = system, ValueName = "EnableSmartScreen", Label = "EnableSmartScreen",
+                    Compliant = 1, Kind = RegistryValueKind.DWord,
+                    Passes = raw => raw != null && ToIntOr(raw, -1) == 1 });
+                specs.Add(new PolicyValueSpec {
+                    SubKey = system, ValueName = "ShellSmartScreenLevel", Label = "ShellSmartScreenLevel",
+                    Compliant = "Block", Kind = RegistryValueKind.String,
+                    // "Block" = warn and prevent bypass; "Warn"
+                    // still lets the user run the app, so it fails.
+                    Passes = raw => raw != null && string.Equals(
+                        Convert.ToString(raw).Trim(), "Block",
+                        StringComparison.OrdinalIgnoreCase) });
+            }
+            return specs;
+        }
+
+        static int ToIntOr(object raw, int fallback)
+        {
+            try { return raw == null ? fallback : Convert.ToInt32(raw); }
+            catch { return fallback; }
+        }
+
+        static string RawText(object raw)
+        {
+            return raw == null ? "(not set)" : Convert.ToString(raw);
+        }
+
+        // Read-only composite probe: evidence lists every value, and
+        // PASS needs every spec to pass. A Defender-absent machine is
+        // N/A for the two Defender-policy composites (nothing to
+        // assess), never a PASS; SmartScreen is a shell policy and is
+        // assessed regardless of Defender.
+        static void ProbeComposite(CisControl c)
+        {
+            try
+            {
+                if (c.ProbeKind != CisProbeKind.SmartScreenShell
+                    && !DefenderServicePresent())
+                {
+                    c.IsCompliant = false;
+                    c.IsNotApplicable = true;
+                    c.CurrentValueText = "(Defender service not found - not assessed)";
+                    return;
+                }
+                var parts = new List<string>();
+                bool allPass = true;
+                foreach (var spec in CompositeSpecs(c))
+                {
+                    object raw = null;
+                    using (var key = Registry.LocalMachine.OpenSubKey(spec.SubKey, false))
+                        if (key != null) raw = key.GetValue(spec.ValueName, null);
+                    bool pass = spec.Passes(raw);
+                    if (!pass) allPass = false;
+                    parts.Add(spec.Label + "=" + RawText(raw) + (pass ? "" : " [FAIL]"));
+                }
+                c.IsCompliant = allPass;
+                c.CurrentValueText = string.Join("; ", parts.ToArray());
+            }
+            catch (Exception ex)
+            {
+                c.IsCompliant = false;
+                c.IsNotApplicable = true;
+                c.CurrentValueText = "Error: " + ex.Message;
+            }
+        }
+
+        // Read-only: tamper protection state exactly as Defender
+        // reports it (MSFT_MpComputerStatus.IsTamperProtected, the
+        // property Get-MpComputerStatus surfaces). No instance or a
+        // WMI failure is N/A, never a PASS. There is deliberately no
+        // apply path: Microsoft exposes no supported local registry
+        // or Group Policy switch, so the remediation guidance (the
+        // Windows Security toggle / Intune) is the only route.
+        static void ProbeTamperProtection(CisControl c)
+        {
+            try
+            {
+                using (var searcher = new ManagementObjectSearcher(
+                    @"root\Microsoft\Windows\Defender",
+                    "SELECT IsTamperProtected, AntivirusEnabled FROM MSFT_MpComputerStatus"))
+                using (ManagementObjectCollection results = searcher.Get())
+                {
+                    foreach (ManagementObject status in results)
+                    {
+                        using (status)
+                        {
+                            object raw = status["IsTamperProtected"];
+                            if (raw == null) break;
+                            bool on = Convert.ToBoolean(raw);
+                            c.IsCompliant = on;
+                            c.CurrentValueText = "IsTamperProtected=" + on
+                                + (on ? " (tamper protection on)"
+                                      : " (tamper protection OFF)");
+                            return;
+                        }
+                    }
+                }
+                c.IsCompliant = false;
+                c.IsNotApplicable = true;
+                c.CurrentValueText = "(MSFT_MpComputerStatus returned no tamper state - not assessed)";
+            }
+            catch (Exception ex)
+            {
+                c.IsCompliant = false;
+                c.IsNotApplicable = true;
+                c.CurrentValueText = "Error: " + ex.Message;
+            }
+        }
+
+        // Apply (write compliant values) or restore (delete the
+        // policy values = not configured) one composite control,
+        // with before-state capture + rollback on any failure.
+        static bool ApplyComposite(CisControl c, bool restore, out string error)
+        {
+            error = string.Empty;
+            var specs = CompositeSpecs(c);
+            var before = new List<object>();
+            var beforeKinds = new List<RegistryValueKind>();
+            try
+            {
+                foreach (var spec in specs)
+                {
+                    object raw = null;
+                    var kind = RegistryValueKind.Unknown;
+                    using (var key = Registry.LocalMachine.OpenSubKey(spec.SubKey, false))
+                    {
+                        if (key != null)
+                        {
+                            raw = key.GetValue(spec.ValueName, null);
+                            if (raw != null) kind = key.GetValueKind(spec.ValueName);
+                        }
+                    }
+                    before.Add(raw);
+                    beforeKinds.Add(kind);
+                }
+                for (int i = 0; i < specs.Count; i++)
+                {
+                    var spec = specs[i];
+                    using (var key = Registry.LocalMachine.CreateSubKey(spec.SubKey))
+                    {
+                        if (key == null)
+                            throw new InvalidOperationException(
+                                "Could not open policy key " + spec.SubKey);
+                        if (restore) key.DeleteValue(spec.ValueName, false);
+                        else key.SetValue(spec.ValueName, spec.Compliant, spec.Kind);
+                    }
+                }
+                // Read-back verify every value before claiming success:
+                // tamper protection / Group Policy can silently revert
+                // Defender policy writes.
+                for (int i = 0; i < specs.Count; i++)
+                {
+                    var spec = specs[i];
+                    object raw = null;
+                    using (var key = Registry.LocalMachine.OpenSubKey(spec.SubKey, false))
+                        if (key != null) raw = key.GetValue(spec.ValueName, null);
+                    bool ok = restore
+                        ? raw == null
+                        : spec.Passes(raw) && Equals(raw, spec.Compliant);
+                    if (!ok)
+                        throw new InvalidOperationException(
+                            spec.Label + " did not verify after write (now "
+                            + RawText(raw) + "; tamper protection or Group "
+                            + "Policy may be overriding it).");
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                // Roll back to the captured before-state so a failed
+                // composite apply/restore leaves the machine as found.
+                try
+                {
+                    for (int i = 0; i < specs.Count && i < before.Count; i++)
+                    {
+                        using (var key = Registry.LocalMachine.CreateSubKey(specs[i].SubKey))
+                        {
+                            if (key == null) continue;
+                            if (before[i] == null)
+                                key.DeleteValue(specs[i].ValueName, false);
+                            else
+                                key.SetValue(specs[i].ValueName, before[i],
+                                    beforeKinds[i] == RegistryValueKind.Unknown
+                                        ? specs[i].Kind : beforeKinds[i]);
+                        }
+                    }
+                    error += " Rolled back to the captured before-state.";
+                }
+                catch (Exception rollbackEx)
+                {
+                    error += " ROLLBACK ALSO FAILED (" + rollbackEx.Message
+                        + ") - check the policy values listed for this item manually.";
+                    Logger.LogError("CisBenchmarkHelper.ApplyComposite rollback",
+                        rollbackEx.Message, rollbackEx.StackTrace);
+                }
+                Logger.LogError("CisBenchmarkHelper.ApplyComposite", ex.Message, ex.StackTrace);
+                return false;
+            }
+        }
+
         static bool DefenderServicePresent()
         {
             try
@@ -991,6 +1377,8 @@ namespace AIO_PC_Doctor {
                     "See the remediation guidance for this item.";
                 return false;
             }
+            if (c != null && CompositeSpecs(c).Count > 0)
+                return ApplyComposite(c, false, out error);
             try
             {
                 if (c.IsService)
@@ -1064,6 +1452,8 @@ namespace AIO_PC_Doctor {
                     "See the remediation guidance for this item.";
                 return false;
             }
+            if (c != null && CompositeSpecs(c).Count > 0)
+                return ApplyComposite(c, true, out error);
             try
             {
                 if (c.IsService)
@@ -1105,10 +1495,10 @@ namespace AIO_PC_Doctor {
 
 
         // ===== Batch 2 (v1.0.3) Detailed CIS checklist metadata =====
-        // Honesty rules (see README/CHECKPOINT): the 31 controls below are
+        // Honesty rules (see README/CHECKPOINT): the 36 controls below are
         // the subset this app probes; this is NOT the full CIS
         // Microsoft Windows 11 Benchmark, and the Windows 10 scoring
-        // profile (30 counted controls) is NOT the full CIS Microsoft
+        // profile (35 counted controls) is NOT the full CIS Microsoft
         // Windows 10 Benchmark either. Level (L1/L2) is the profile
         // recorded in the existing app data. Per CIS (cisecurity.org
         // Benchmarks FAQ), Level 1 is the base profile that can be applied
@@ -1197,9 +1587,33 @@ namespace AIO_PC_Doctor {
                 : "Counted in the " + ProfileName(profile) + " profile.";
         }
 
+        // Simplified-Chinese UI? The panel passes only vn/!vn, so zh
+        // is read from the same Options language I18n uses. Only the
+        // Defender extra batch carries zh detail text so far; every
+        // other control falls back to English in zh (documented).
+        internal static bool ZhUi
+        {
+            get
+            {
+                try
+                {
+                    return OptionsHelper.CurrentOptions != null
+                        && OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN;
+                }
+                catch { return false; }
+            }
+        }
+
         internal static string RiskText(CisControl c, bool vn)
         {
             if (c == null || string.IsNullOrEmpty(c.RiskLevel)) return "-";
+            if (ZhUi)
+            {
+                if (c.RiskLevel == "High") return "高";
+                if (c.RiskLevel == "Medium") return "中";
+                if (c.RiskLevel == "Low") return "低";
+                return c.RiskLevel;
+            }
             if (!vn) return c.RiskLevel;
             if (c.RiskLevel == "High") return "Cao";
             if (c.RiskLevel == "Medium") return "Trung bình";
@@ -1210,6 +1624,12 @@ namespace AIO_PC_Doctor {
         internal static string CategoryText(CisControl c, bool vn)
         {
             if (c == null || string.IsNullOrEmpty(c.Category)) return "-";
+            if (ZhUi)
+            {
+                if (c.Category == "Microsoft Defender") return "Microsoft Defender";
+                if (c.Category == "BitLocker") return "BitLocker";
+                return c.Category;
+            }
             if (!vn) return c.Category;
             switch (c.Category)
             {
@@ -1228,6 +1648,7 @@ namespace AIO_PC_Doctor {
                 case "AI & Privacy": return "AI & quyền riêng tư";
                 case "Account Policies": return "Chính sách tài khoản";
                 case "Credential Protection": return "Bảo vệ thông tin đăng nhập";
+                case "BitLocker": return "BitLocker";
                 default: return c.Category;
             }
         }
@@ -1235,16 +1656,18 @@ namespace AIO_PC_Doctor {
         internal static string TitleText(CisControl c, bool vn)
         {
             if (c == null) return string.Empty;
-            if (!vn) return c.Title ?? string.Empty;
             CisCheckDetail detail = GetDetail(c);
+            if (ZhUi && !string.IsNullOrEmpty(detail.TitleZh)) return detail.TitleZh;
+            if (!vn) return c.Title ?? string.Empty;
             return string.IsNullOrEmpty(detail.TitleVn) ? (c.Title ?? string.Empty) : detail.TitleVn;
         }
 
         internal static string ImpactText(CisControl c, bool vn)
         {
             if (c == null) return string.Empty;
-            if (!vn) return c.ImpactComment ?? string.Empty;
             CisCheckDetail detail = GetDetail(c);
+            if (ZhUi && !string.IsNullOrEmpty(detail.ImpactZh)) return detail.ImpactZh;
+            if (!vn) return c.ImpactComment ?? string.Empty;
             return string.IsNullOrEmpty(detail.ImpactVn)
                 ? (c.ImpactComment ?? string.Empty) : detail.ImpactVn;
         }
@@ -1262,10 +1685,31 @@ namespace AIO_PC_Doctor {
             // guidance already covers remediation.
             public string RemediationEn { get; set; }
             public string RemediationVn { get; set; }
+            // Simplified Chinese (Defender extra batch). Older controls
+            // have no zh detail recorded and fall back to English in a
+            // zh UI, exactly like other untranslated panel strings;
+            // that fallback is documented, never disguised.
+            public string MeaningZh { get; set; }
+            public string BreakRiskZh { get; set; }
+            public string RemediationZh { get; set; }
+            public string TitleZh { get; set; }
+            public string ImpactZh { get; set; }
 
-            public string Meaning(bool vn) { return vn ? MeaningVn : MeaningEn; }
-            public string BreakRisk(bool vn) { return vn ? BreakRiskVn : BreakRiskEn; }
-            public string Remediation(bool vn) { return vn ? RemediationVn : RemediationEn; }
+            public string Meaning(bool vn)
+            {
+                if (CisBenchmarkHelper.ZhUi && !string.IsNullOrEmpty(MeaningZh)) return MeaningZh;
+                return vn ? MeaningVn : MeaningEn;
+            }
+            public string BreakRisk(bool vn)
+            {
+                if (CisBenchmarkHelper.ZhUi && !string.IsNullOrEmpty(BreakRiskZh)) return BreakRiskZh;
+                return vn ? BreakRiskVn : BreakRiskEn;
+            }
+            public string Remediation(bool vn)
+            {
+                if (CisBenchmarkHelper.ZhUi && !string.IsNullOrEmpty(RemediationZh)) return RemediationZh;
+                return vn ? RemediationVn : RemediationEn;
+            }
         }
 
         internal sealed class CisScore {
@@ -1326,9 +1770,14 @@ namespace AIO_PC_Doctor {
         internal static string ExpectedValueText(CisControl c, bool vn)
         {
             if (c == null) return "-";
-            if (c.IsReadOnly)
+            if (!string.IsNullOrEmpty(c.ExpectedTextEn))
             {
-                string expected = vn ? c.ExpectedTextVn : c.ExpectedTextEn;
+                // Read-only status checks and Defender-batch composite
+                // controls record their expected state as text because
+                // no single DWORD describes it.
+                string expected = ZhUi && !string.IsNullOrEmpty(c.ExpectedTextZh)
+                    ? c.ExpectedTextZh
+                    : (vn ? c.ExpectedTextVn : c.ExpectedTextEn);
                 return string.IsNullOrEmpty(expected) ? "-" : expected;
             }
             if (c.IsService) return vn ? "Đã tắt (4)" : "Disabled (4)";
@@ -1347,8 +1796,9 @@ namespace AIO_PC_Doctor {
         internal static string ProfileText(CisControl c, bool vn)
         {
             if (c == null || string.IsNullOrEmpty(c.Level))
-                return vn ? "Chưa phân loại trong dữ liệu hiện tại"
-                          : "Unclassified in current data";
+                return ZhUi ? "当前数据中未分类（应用 ID，非 CIS 编号）"
+                    : (vn ? "Chưa phân loại trong dữ liệu hiện tại"
+                          : "Unclassified in current data");
             if (c.Level == "L1") return vn ? "Cấp 1 (L1) - hồ sơ cơ bản"
                                            : "Level 1 (L1) - base profile";
             if (c.Level == "L2") return vn ? "Cấp 2 (L2) - phòng thủ theo chiều sâu"
@@ -1398,6 +1848,22 @@ namespace AIO_PC_Doctor {
                 MeaningEn = meaningEn, MeaningVn = meaningVn,
                 BreakRiskEn = breakEn, BreakRiskVn = breakVn,
                 RemediationEn = remediationEn, RemediationVn = remediationVn
+            };
+        }
+
+        // Defender-batch detail with EN/VI/zh meaning, break risk and
+        // remediation recorded together so no language is an afterthought.
+        static CisCheckDetail Detail3(
+            string meaningEn, string meaningVn, string meaningZh,
+            string breakEn, string breakVn, string breakZh,
+            string remediationEn, string remediationVn, string remediationZh)
+        {
+            return new CisCheckDetail
+            {
+                MeaningEn = meaningEn, MeaningVn = meaningVn, MeaningZh = meaningZh,
+                BreakRiskEn = breakEn, BreakRiskVn = breakVn, BreakRiskZh = breakZh,
+                RemediationEn = remediationEn, RemediationVn = remediationVn,
+                RemediationZh = remediationZh
             };
         }
 
@@ -1584,6 +2050,56 @@ namespace AIO_PC_Doctor {
                 "TRUNG BÌNH: máy khách RDP rất cũ không có NLA sẽ không kết nối được. Cũng lưu ý giới hạn trung thực: máy chỉ bật NLA qua mặc định System Properties mà chưa đặt giá trị chính sách sẽ hiển thị KHÔNG ĐẠT tại đây cho tới khi chính sách được đặt - đó là kiểm tra chính sách CIS, không phải bằng chứng NLA đang tắt.",
                 "Apply Item (individual confirmation) writes the Terminal Services policy UserAuthentication=1, or set Group Policy Administrative Templates > Windows Components > Remote Desktop Services > Remote Desktop Session Host > Security > Require user authentication for remote connections by using Network Level Authentication = Enabled. Test RDP from your oldest client afterwards.",
                 "Áp dụng mục (xác nhận riêng) sẽ ghi chính sách Terminal Services UserAuthentication=1, hoặc đặt Group Policy Administrative Templates > Windows Components > Remote Desktop Services > Remote Desktop Session Host > Security > Require user authentication for remote connections by using Network Level Authentication = Enabled. Sau đó hãy thử RDP từ máy khách cũ nhất.") },
+            { "DEF-CLOUD", Detail3(
+                "Defender cloud-delivered protection is enforced by policy: MAPS membership (Basic or Advanced) lets Defender check new/suspicious files against Microsoft's cloud in seconds, safe-sample submission feeds that cloud, and Block at First Sight holds unknown content until the cloud verdict arrives.",
+                "Bảo vệ đám mây của Defender được ép bằng chính sách: thành viên MAPS (Basic hoặc Advanced) cho Defender kiểm tra file mới/đáng ngờ với đám mây Microsoft trong vài giây, gửi mẫu an toàn nuôi đám mây đó, và Block at First Sight giữ nội dung chưa rõ cho tới khi có phán quyết từ đám mây.",
+                "Defender 云端保护由策略强制执行：MAPS 成员资格（基本或高级）让 Defender 在数秒内用 Microsoft 云端检查新文件/可疑文件，安全样本提交为云端提供数据，而“首次发现即阻止”会暂缓未知内容，直到云端判定返回。",
+                "MEDIUM (privacy + network): suspicious-file metadata and safe samples are sent to Microsoft; on metered/offline/closed networks the cloud check cannot run and first-seen files may be delayed. Absent policy shows FAIL even if the local toggle is on, because policy does not prove the state. Never bulk-applied; confirm individually.",
+                "TRUNG BÌNH (quyền riêng tư + mạng): siêu dữ liệu file đáng ngờ và mẫu an toàn được gửi tới Microsoft; trên mạng tính phí/ngoại tuyến/đóng, kiểm tra đám mây không chạy được và file gặp lần đầu có thể bị chậm. Không có chính sách sẽ hiển thị KHÔNG ĐẠT dù công tắc cục bộ đang bật, vì chính sách không chứng minh được trạng thái. Không bao giờ áp dụng hàng loạt; xác nhận riêng từng mục.",
+                "中（隐私+网络）：可疑文件元数据和安全样本会发送到 Microsoft；在计费/离线/封闭网络上云端检查无法运行，首次见到的文件可能延迟。即使本地开关已打开，没有策略也会显示不通过，因为策略无法证明状态。绝不批量应用；逐项确认。",
+                "Apply Item (individual confirmation + restore-point prompt) writes SpynetReporting=2, SubmitSamplesConsent=1, DisableBlockAtFirstSeen=0 under the Defender Spynet policy key, verifies read-back, and rolls back to the captured before-values on failure. Restore Item removes the three policy values (not configured). Equivalent Group Policy: Microsoft Defender Antivirus > MAPS.",
+                "Áp dụng mục (xác nhận riêng + nhắc điểm khôi phục) ghi SpynetReporting=2, SubmitSamplesConsent=1, DisableBlockAtFirstSeen=0 dưới khóa chính sách Spynet của Defender, xác minh đọc lại, và hoàn lại giá trị trước đã ghi nếu thất bại. Khôi phục mục xóa ba giá trị chính sách (chưa cấu hình). Group Policy tương đương: Microsoft Defender Antivirus > MAPS.",
+                "“应用此项”（逐项确认+还原点提示）会在 Defender Spynet 策略键下写入 SpynetReporting=2、SubmitSamplesConsent=1、DisableBlockAtFirstSeen=0，验证回读，失败时回滚到捕获的原值。“还原此项”会删除这三个策略值（未配置）。等效组策略：Microsoft Defender 防病毒 > MAPS。") },
+            { "DEF-TAMPER", Detail3(
+                "Tamper protection stops malware, scripts and other tools from switching off Defender protections or editing its settings. This row only reports the live state Defender itself reports (IsTamperProtected); the app never tries to change it.",
+                "Chống giả mạo ngăn mã độc, script và công cụ khác tắt bảo vệ Defender hoặc sửa cài đặt của nó. Hàng này chỉ báo cáo trạng thái trực tiếp do chính Defender báo (IsTamperProtected); ứng dụng không bao giờ cố thay đổi nó.",
+                "篡改保护可阻止恶意软件、脚本和其他工具关闭 Defender 保护或修改其设置。此行仅报告 Defender 本身报告的实时状态（IsTamperProtected）；本应用绝不尝试更改它。",
+                "Read-only, so applying breaks nothing. Turning tamper protection ON manually can block later legitimate Defender setting changes from scripts/tools until it is turned off in Windows Security; on managed PCs only Intune/the Defender portal controls it. Microsoft provides no supported local registry or Group Policy switch, so no such write is attempted here.",
+                "Chỉ đọc, nên áp dụng không làm hỏng gì. Bật chống giả mạo thủ công có thể chặn thay đổi cài đặt Defender hợp lệ sau này từ script/công cụ cho tới khi tắt trong Windows Security; trên máy được quản lý chỉ Intune/cổng Defender kiểm soát nó. Microsoft không cung cấp công tắc registry hay Group Policy cục bộ được hỗ trợ, nên tại đây không thử ghi như vậy.",
+                "只读，因此应用不会破坏任何东西。手动开启篡改保护后，脚本/工具之后对 Defender 设置的合法更改可能被阻止，直到在 Windows 安全中心关闭；在受管理电脑上仅 Intune/Defender 门户可控制它。Microsoft 未提供受支持的本地注册表或组策略开关，因此此处不会尝试此类写入。",
+                "Manual remediation (not automated here): Windows Security > Virus & threat protection > Manage settings > Tamper protection = On, then Re-Scan. Managed devices: Intune endpoint security / Microsoft Defender portal. Verify with Get-MpComputerStatus (IsTamperProtected = True).",
+                "Khắc phục thủ công (không tự động tại đây): Windows Security > Virus & threat protection > Manage settings > Tamper protection = On, rồi Kiểm tra lại. Thiết bị được quản lý: Intune endpoint security / cổng Microsoft Defender. Xác minh bằng Get-MpComputerStatus (IsTamperProtected = True).",
+                "手动修复（此处不自动执行）：Windows 安全中心 > 病毒和威胁防护 > 管理设置 > 篡改保护 = 开，然后重新扫描。受管理设备：Intune 终端安全 / Microsoft Defender 门户。用 Get-MpComputerStatus 验证（IsTamperProtected = True）。") },
+            { "DEF-ASR-OFFICE", Detail3(
+                "Attack surface reduction rule d4f940ab blocks Word/Excel/PowerPoint and other Office apps from launching child processes (cmd, PowerShell, rundll32...), the classic macro-malware dropper move. Only Block mode (1) passes; Audit (2) only logs and Warn (6) lets the user proceed.",
+                "Quy tắc giảm bề mặt tấn công d4f940ab chặn Word/Excel/PowerPoint và ứng dụng Office khác khởi chạy tiến trình con (cmd, PowerShell, rundll32...), chiêu thả mã độc macro kinh điển. Chỉ chế độ Chặn (1) mới đạt; Kiểm toán (2) chỉ ghi nhật ký và Cảnh báo (6) cho người dùng tiếp tục.",
+                "攻击面减少规则 d4f940ab 阻止 Word/Excel/PowerPoint 等 Office 应用启动子进程（cmd、PowerShell、rundll32…），这是典型的宏恶意软件投放手法。只有阻止模式（1）才算通过；审核（2）仅记录，警告（6）允许用户继续。",
+                "MEDIUM: legitimate Office add-ins, macros or document workflows that shell out to other programs will be blocked (check Defender Operational event 1121). Microsoft recommends Audit first on a pilot machine. Rule is only enforced when Office is under Program Files. Never bulk-applied.",
+                "TRUNG BÌNH: add-in Office, macro hoặc quy trình tài liệu hợp lệ gọi chương trình khác sẽ bị chặn (kiểm tra sự kiện Defender Operational 1121). Microsoft khuyên Kiểm toán trước trên máy thử. Quy tắc chỉ có hiệu lực khi Office nằm dưới Program Files. Không bao giờ áp dụng hàng loạt.",
+                "中：会调用其他程序的合法 Office 加载项、宏或文档工作流将被阻止（查看 Defender Operational 事件 1121）。Microsoft 建议先在试点机器上使用审核模式。仅当 Office 位于 Program Files 下时规则才强制执行。绝不批量应用。",
+                "Apply Item (individual confirmation + restore-point prompt) writes only this rule as REG_SZ \"1\" under the Exploit Guard ASR Rules policy key, verifies read-back and rolls back on failure; other ASR rules are untouched. Restore Item removes only this rule value. Equivalent Group Policy: Microsoft Defender Antivirus > Microsoft Defender Exploit Guard > Attack Surface Reduction > Configure Attack Surface Reduction rules.",
+                "Áp dụng mục (xác nhận riêng + nhắc điểm khôi phục) chỉ ghi quy tắc này dạng REG_SZ \"1\" dưới khóa chính sách Exploit Guard ASR Rules, xác minh đọc lại và hoàn lại nếu thất bại; các quy tắc ASR khác không bị đụng tới. Khôi phục mục chỉ xóa giá trị quy tắc này. Group Policy tương đương: Microsoft Defender Antivirus > Microsoft Defender Exploit Guard > Attack Surface Reduction > Configure Attack Surface Reduction rules.",
+                "“应用此项”（逐项确认+还原点提示）仅在 Exploit Guard ASR Rules 策略键下将此规则写为 REG_SZ \"1\"，验证回读，失败时回滚；其他 ASR 规则不受影响。“还原此项”仅删除此规则值。等效组策略：Microsoft Defender 防病毒 > Microsoft Defender Exploit Guard > 攻击面减少 > 配置攻击面减少规则。") },
+            { "DEF-SMARTSCREEN", Detail3(
+                "Windows shell SmartScreen checks downloaded apps/files against Microsoft reputation data before they run. This control requires it ON with \"Warn and prevent bypass\" (Block), so a suspicious download cannot be waved through from the warning dialog.",
+                "SmartScreen của Windows shell kiểm tra ứng dụng/file đã tải với dữ liệu uy tín của Microsoft trước khi chạy. Mục này yêu cầu BẬT với \"Cảnh báo và ngăn bỏ qua\" (Chặn), để bản tải đáng ngờ không thể bị cho qua từ hộp thoại cảnh báo.",
+                "Windows 外壳 SmartScreen 在下载的应用/文件运行前，用 Microsoft 信誉数据对其进行检查。此控制要求开启并设为“警告并防止绕过”（阻止），使可疑下载无法从警告对话框中被放行。",
+                "MEDIUM: new, uncommon or unsigned legitimate installers may be blocked with no run-anyway option; users need an IT-approved source or a policy exception. This is the shell app/file check, not Edge website SmartScreen. \"Warn\" shows FAIL because bypass is still possible. Never bulk-applied.",
+                "TRUNG BÌNH: trình cài đặt hợp lệ mới, ít gặp hoặc chưa ký có thể bị chặn mà không có tùy chọn chạy tiếp; người dùng cần nguồn được IT phê duyệt hoặc ngoại lệ chính sách. Đây là kiểm tra ứng dụng/file của shell, không phải SmartScreen trang web của Edge. \"Cảnh báo\" hiển thị KHÔNG ĐẠT vì vẫn bỏ qua được. Không bao giờ áp dụng hàng loạt.",
+                "中：新的、不常见或未签名的合法安装程序可能被阻止且没有继续运行选项；用户需要 IT 批准的来源或策略例外。这是外壳的应用/文件检查，不是 Edge 网站 SmartScreen。“警告”显示不通过，因为仍可绕过。绝不批量应用。",
+                "Apply Item (individual confirmation + restore-point prompt) writes EnableSmartScreen=1 and ShellSmartScreenLevel=\"Block\", verifies read-back and rolls back on failure. Restore Item removes both values (not configured). Equivalent Group Policy: Windows Components > File Explorer > Configure Windows Defender SmartScreen = Enabled, Warn and prevent bypass.",
+                "Áp dụng mục (xác nhận riêng + nhắc điểm khôi phục) ghi EnableSmartScreen=1 và ShellSmartScreenLevel=\"Block\", xác minh đọc lại và hoàn lại nếu thất bại. Khôi phục mục xóa cả hai giá trị (chưa cấu hình). Group Policy tương đương: Windows Components > File Explorer > Configure Windows Defender SmartScreen = Enabled, Warn and prevent bypass.",
+                "“应用此项”（逐项确认+还原点提示）写入 EnableSmartScreen=1 和 ShellSmartScreenLevel=\"Block\"，验证回读，失败时回滚。“还原此项”删除这两个值（未配置）。等效组策略：Windows 组件 > 文件资源管理器 > 配置 Windows Defender SmartScreen = 已启用，警告并防止绕过。") },
+            { "BL-RDV-DENY", Detail3(
+                "Removable data drives that are not BitLocker-protected mount read-only, so data cannot be copied onto an unencrypted USB drive; BitLocker-protected drives remain writable. Reading unprotected drives is still allowed.",
+                "Ổ dữ liệu di động không được BitLocker bảo vệ được gắn chỉ đọc, nên không thể sao chép dữ liệu lên USB chưa mã hóa; ổ được BitLocker bảo vệ vẫn ghi được. Đọc ổ không bảo vệ vẫn được phép.",
+                "未受 BitLocker 保护的可移动数据驱动器以只读方式挂载，因此无法将数据复制到未加密的 USB 驱动器；受 BitLocker 保护的驱动器仍可写。仍允许读取未受保护的驱动器。",
+                "MEDIUM: users cannot save to ordinary USB sticks/external disks until the drive is BitLocker-encrypted (BitLocker To Go) - warn users and pilot first, especially where USB transfer is a workflow. This policy encrypts nothing by itself. Never bulk-applied.",
+                "TRUNG BÌNH: người dùng không thể lưu lên USB/ổ cứng ngoài thông thường cho tới khi ổ được mã hóa BitLocker (BitLocker To Go) - hãy báo trước và thử nghiệm, nhất là nơi chuyển file qua USB là quy trình làm việc. Chính sách này tự nó không mã hóa gì. Không bao giờ áp dụng hàng loạt.",
+                "中：用户无法保存到普通 U 盘/移动硬盘，直到驱动器用 BitLocker 加密（BitLocker To Go）——请提前通知并试点，尤其是依赖 USB 传输的工作流程。此策略本身不加密任何内容。绝不批量应用。",
+                "Apply Item (individual confirmation + restore-point prompt) writes RDVDenyWriteAccess=1 under the FVE policy key and verifies read-back. Restore Item removes the value (not configured). Equivalent Group Policy: Windows Components > BitLocker Drive Encryption > Removable Data Drives > Deny write access to removable drives not protected by BitLocker = Enabled. Reconnect removable drives to see the effect.",
+                "Áp dụng mục (xác nhận riêng + nhắc điểm khôi phục) ghi RDVDenyWriteAccess=1 dưới khóa chính sách FVE và xác minh đọc lại. Khôi phục mục xóa giá trị (chưa cấu hình). Group Policy tương đương: Windows Components > BitLocker Drive Encryption > Removable Data Drives > Deny write access to removable drives not protected by BitLocker = Enabled. Cắm lại ổ di động để thấy hiệu quả.",
+                "“应用此项”（逐项确认+还原点提示）在 FVE 策略键下写入 RDVDenyWriteAccess=1 并验证回读。“还原此项”删除该值（未配置）。等效组策略：Windows 组件 > BitLocker 驱动器加密 > 可移动数据驱动器 > 拒绝写入不受 BitLocker 保护的可移动驱动器 = 已启用。重新连接可移动驱动器即可看到效果。") },
         };
 
         // VN display title + impact note per control (single-language
@@ -1651,6 +2167,26 @@ namespace AIO_PC_Doctor {
                 "WDigest không giữ mật khẩu đăng nhập dạng rõ trong bộ nhớ LSASS (UseLogonCredential=0 hoặc chưa đặt, mặc định hiện đại). LƯU Ý: ứng dụng SSO/xác thực digest cũ hiếm hoi cần WDigest sẽ lỗi.");
             SetVn("18.9.5.5", "Credential Guard đang chạy (trạng thái chỉ đọc)",
                 "Trạng thái chỉ đọc từ Win32_DeviceGuard; ứng dụng không bao giờ bật bảo mật dựa trên ảo hóa. Khắc phục: bật qua Group Policy/Intune (System > Device Guard > Turn On Virtualization Based Security > Credential Guard) trên phiên bản/phần cứng hỗ trợ, rồi khởi động lại.");
+            SetVn("DEF-CLOUD", "Bảo vệ đám mây Defender bật (MAPS Advanced + mẫu an toàn + chặn ngay lần đầu)",
+                "Chính sách: SpynetReporting=2 (MAPS Advanced; 1=Basic cũng đạt), SubmitSamplesConsent=1 (gửi mẫu an toàn; 2=không bao giờ gửi là không đạt), DisableBlockAtFirstSeen=0. Không có chính sách hiển thị KHÔNG ĐẠT: trạng thái đám mây chưa được chính sách chứng minh, dù công tắc Windows Security cục bộ đang bật. Áp dụng ghi cả ba giá trị chính sách; Khôi phục xóa chúng (chưa cấu hình).");
+            SetVn("DEF-TAMPER", "Chống giả mạo Defender đang bật (trạng thái chỉ đọc)",
+                "Trạng thái chỉ đọc từ MSFT_MpComputerStatus.IsTamperProtected (giá trị Get-MpComputerStatus báo). Microsoft không cung cấp công tắc registry/Group Policy cục bộ cho chống giả mạo, nên ứng dụng không bao giờ ghi. Khắc phục: Windows Security > Virus & threat protection > Manage settings > Tamper protection = On (máy được quản lý: Intune / cổng Defender).");
+            SetVn("DEF-ASR-OFFICE", "ASR: chặn mọi ứng dụng Office tạo tiến trình con (chế độ Chặn)",
+                "Quy tắc giảm bề mặt tấn công d4f940ab-401b-4efc-aadc-ad5f3c50688a phải là 1 (Chặn); 2=Kiểm toán và 6=Cảnh báo hiển thị KHÔNG ĐẠT tại đây vì không chặn. Chỉ có hiệu lực khi Office cài dưới Program Files. Áp dụng chỉ ghi giá trị quy tắc này (REG_SZ \"1\"); Khôi phục chỉ xóa quy tắc này, quy tắc ASR khác không bị đụng tới.");
+            SetVn("DEF-SMARTSCREEN", "SmartScreen cho ứng dụng/file bật, cảnh báo và ngăn bỏ qua (Chặn)",
+                "Chính sách SmartScreen của shell: EnableSmartScreen=1 và ShellSmartScreenLevel=\"Block\" (cảnh báo và ngăn bỏ qua). \"Warn\" hiển thị KHÔNG ĐẠT tại đây vì người dùng vẫn chạy được ứng dụng. Đây là kiểm tra của Windows shell cho ứng dụng/file đã tải, không phải SmartScreen trang web của Edge. Áp dụng ghi cả hai giá trị; Khôi phục xóa cả hai (chưa cấu hình).");
+            SetVn("BL-RDV-DENY", "Từ chối ghi lên ổ di động không được BitLocker bảo vệ",
+                "RDVDenyWriteAccess=1: ổ dữ liệu di động không được BitLocker bảo vệ gắn chỉ đọc; ổ được BitLocker bảo vệ vẫn ghi được. Tự nó không mã hóa gì và không chặn đọc. Bị bỏ qua nếu chính sách từ chối ghi Removable Storage Access rộng hơn đang bật. Khôi phục xóa giá trị (chưa cấu hình).");
+            SetZh("DEF-CLOUD", "Defender 云端保护已开启（MAPS 高级 + 安全样本 + 首次发现即阻止）",
+                "策略：SpynetReporting=2（MAPS 高级；1=基本也通过）、SubmitSamplesConsent=1（发送安全样本；2=从不发送不通过）、DisableBlockAtFirstSeen=0。没有策略时显示不通过：即使本地 Windows 安全中心开关已打开，策略也未证明云端状态。应用会写入全部三个策略值；还原会删除它们（未配置）。");
+            SetZh("DEF-TAMPER", "Defender 篡改保护已开启（只读状态）",
+                "只读状态来自 MSFT_MpComputerStatus.IsTamperProtected（Get-MpComputerStatus 报告的值）。Microsoft 未提供篡改保护的本地注册表/组策略开关，因此本应用绝不写入。修复：Windows 安全中心 > 病毒和威胁防护 > 管理设置 > 篡改保护 = 开（受管理电脑：Intune / Defender 门户）。");
+            SetZh("DEF-ASR-OFFICE", "ASR：阻止所有 Office 应用创建子进程（阻止模式）",
+                "攻击面减少规则 d4f940ab-401b-4efc-aadc-ad5f3c50688a 必须为 1（阻止）；2=审核和 6=警告在此显示不通过，因为它们不阻止。仅当 Office 安装在 Program Files 下时才强制执行。应用仅写入此规则值（REG_SZ \"1\"）；还原仅删除此规则，其他 ASR 规则不受影响。");
+            SetZh("DEF-SMARTSCREEN", "应用/文件 SmartScreen 已开启，警告并防止绕过（阻止）",
+                "外壳 SmartScreen 策略：EnableSmartScreen=1 且 ShellSmartScreenLevel=\"Block\"（警告并防止绕过）。\"Warn\" 在此显示不通过，因为用户仍可运行应用。这是 Windows 外壳对下载应用/文件的检查，不是 Edge 网站 SmartScreen。应用写入这两个值；还原删除这两个值（未配置）。");
+            SetZh("BL-RDV-DENY", "拒绝写入不受 BitLocker 保护的可移动驱动器",
+                "RDVDenyWriteAccess=1：未受 BitLocker 保护的可移动数据驱动器以只读挂载；受 BitLocker 保护的驱动器仍可写。它本身不加密任何内容，也不阻止读取。若更宽泛的可移动存储访问拒绝写入策略已开启，则此项被忽略。还原会删除该值（未配置）。");
             SetVn("18.10.57.3.9.4", "Remote Desktop: yêu cầu Network Level Authentication (NLA)",
                 "Kết nối RDP phải xác thực trước khi tạo phiên (chính sách UserAuthentication=1), chặn phơi bày RDP chưa xác thực. LƯU Ý: máy khách RDP rất cũ không có NLA sẽ không kết nối được. Mục này kiểm tra giá trị chính sách; NLA chỉ bật qua mặc định System Properties mà chưa có chính sách sẽ hiển thị KHÔNG ĐẠT cho tới khi chính sách được đặt.");
         }
@@ -1662,6 +2198,16 @@ namespace AIO_PC_Doctor {
             {
                 detail.TitleVn = titleVn;
                 detail.ImpactVn = impactVn;
+            }
+        }
+
+        static void SetZh(string cisId, string titleZh, string impactZh)
+        {
+            CisCheckDetail detail;
+            if (DetailCatalog.TryGetValue(cisId, out detail))
+            {
+                detail.TitleZh = titleZh;
+                detail.ImpactZh = impactZh;
             }
         }
 

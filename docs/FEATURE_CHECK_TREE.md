@@ -53,6 +53,12 @@ Screenshot: attached
 
 - [ ] 3.1 Compliance & Policy
   - [ ] 3.1.1 CIS Benchmark (scan, list, restore defaults)
+    - [ ] 3.1.1.1 Defender batch DEF-CLOUD: probe vs Get-MpPreference, apply (confirm+restore point), verify, Restore Item undo; absent-policy FAIL honesty
+    - [ ] 3.1.1.2 Defender batch DEF-TAMPER: read-only IsTamperProtected vs Get-MpComputerStatus, Apply/Restore show guidance and change nothing
+    - [ ] 3.1.1.3 Defender batch DEF-ASR-OFFICE: Audit/Warn = FAIL, apply Block only this GUID, other ASR rules untouched, undo removes only this rule
+    - [ ] 3.1.1.4 Defender batch DEF-SMARTSCREEN: Warn = FAIL, apply Block, unknown-download dialog has no bypass, undo
+    - [ ] 3.1.1.5 Defender batch BL-RDV-DENY: unprotected USB mounts read-only, BitLocker drive writable, undo; warn users first
+    - [ ] 3.1.1.6 Defender batch safeguards: none bulk-applied (Select Safe L1 excludes all five), tamper/GPO override failure rolls back with honest error, Restore All counts (36 Win11 / 35 Win10, 3 read-only untouched), both themes + EN/VI/zh screenshots
   - [ ] 3.1.2 Execution Control
   - [ ] 3.1.3 Browser / Account security posture
 - [ ] 3.2 Threat & Privacy
@@ -94,6 +100,8 @@ Screenshot: attached
   - [ ] 6.3.3 Tooltips: menu bar, app hover, startup sort, Playbooks, IpBlock
   - [ ] 6.3.4 About tab EN/VI/zh incl. new ipBlockTab About; no empty bodies
   - [ ] 6.3.5 Network > IP Blacklist labels/status/tooltips in EN/VI/zh after switch
+  - [ ] 6.3.6 Playbooks catalog EN/VI/zh: all 15 titles/symptoms, step titles/details/undo/linked-tool labels, toolbar buttons, dialogs/status after switch, zh search (code pass 2026-12-23, Windows evidence pending)
+  - [ ] 6.3.7 Network > Hosts backup bar (Backup/Restore/Open folder + tooltips/dialogs) EN/VI/zh after switch, narrow width + 200% DPI wrapped height (code pass 2026-12-23, Windows evidence pending)
 
 ## Owner comment protocol
 

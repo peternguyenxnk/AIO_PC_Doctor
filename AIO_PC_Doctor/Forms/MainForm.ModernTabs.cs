@@ -47,8 +47,11 @@ namespace AIO_PC_Doctor {
 
         void UI(Action a)
         {
-            if (IsDisposed || !IsHandleCreated) return;
-            try { BeginInvoke(a); } catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            // PanelUi.Ui queues on HandleCreated instead of dropping the
+            // update when the handle does not exist yet, marshals from
+            // background threads, and no-ops once disposed. Callers are
+            // background completions (Cleaner/Pinger/alerts).
+            PanelUi.Ui(this, a);
         }
 
         static CardPanel NewCard(Control parent)

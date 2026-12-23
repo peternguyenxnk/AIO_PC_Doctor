@@ -399,6 +399,9 @@ namespace AIO_PC_Doctor {
             Palette p = ThemeManager.Current;
             Color bg = e.Item.Selected ? p.Selection : (e.ItemIndex % 2 == 0 ? p.Layer1 : p.WindowBg);
             using (SolidBrush b = new SolidBrush(bg)) e.Graphics.FillRectangle(b, e.Bounds);
+            if (e.Item.Selected && e.ColumnIndex == 0)
+                using (SolidBrush bar = new SolidBrush(p.Accent))
+                    e.Graphics.FillRectangle(bar, e.Bounds.X, e.Bounds.Y, Draw.SI(4), e.Bounds.Height);
 
             Color fg = StatusColor(e.SubItem.Text, p);
             string badge = e.SubItem.Text == null ? string.Empty : e.SubItem.Text.Trim().ToUpperInvariant();
@@ -424,7 +427,7 @@ namespace AIO_PC_Doctor {
             Rectangle r = new Rectangle(e.Bounds.X + Draw.SI(8), e.Bounds.Y,
                 Math.Max(0, e.Bounds.Width - Draw.SI(10)), e.Bounds.Height);
             TextRenderer.DrawText(e.Graphics, e.SubItem.Text,
-                Typography.Get(10f, Typography.Weight.Regular), r, fg,
+                Typography.Get(10f, e.Item.Selected ? Typography.Weight.Semibold : Typography.Weight.Regular), r, fg,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
                 TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }

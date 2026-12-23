@@ -8,8 +8,11 @@
 > exists yet, and nothing in this document is `Done`.
 >
 > **Honest status (2026-12-23, local only):** Task Manager panels are in source,
-> **CI/Windows-unverified**. AiSOC is **proposed, not built, not approved in
-> scope**. The 12-group / 154-entry inventory in `README.md` predates the two
+> **CI/Windows-unverified**. AiSOC Phase 0 (signal contract, CIS/YARA adapters,
+> ledger, redacted export) and Phase 1 (14th workspace hub, triage queue,
+> explainable score, indicative MITRE, deep links, human-approved
+> acknowledge/suppress) are **in source, CI/Windows-unverified, not Done**;
+> Phases 2-5 remain proposed. No auto-fix, cloud or duplicate scanner. The 12-group / 154-entry inventory in `README.md` predates the two
 > Task Manager panels, so entry counts must be recounted before they are quoted
 > again. Green CI, when it comes, proves build/tests/packaging only — never
 > runtime behaviour.
@@ -281,8 +284,8 @@ History, service start-type editing in TaskManagerPanel, sign-out/disconnect.
 | INT-1 | This plan reviewed; name/placement/AI-scope decisions recorded | Peter | blocked | Owner reply; ISSUE_LOG entry |
 | INT-2 | Recount groups/entries after Task Manager panels; fix README + inventory + check tree in one commit | Agent | todo | Recount numbers traced to source |
 | INT-3 | HTML sample for AiSOC hub (full, real labels/data shape, EN/VI/zh, both themes) | Agent | todo | Sample file; Peter approval before build |
-| SOC-0 | Phase 0 signal contract + CoreTests | Agent | todo | Tests green in CI |
-| SOC-1 | Phase 1 correlation + triage queue | Agent | todo | CI + Windows screenshots |
+| SOC-0 | Phase 0 signal contract + CoreTests | Agent | source | `AiSocCore.cs` + 5 CoreTests; tests green in CI still owed |
+| SOC-1 | Phase 1 correlation + triage queue | Agent | source | `Controls/AiSocPanel.cs` 14th workspace; CI + Windows screenshots (check-tree 3.3.x) still owed |
 | SOC-2 | Phase 2 guided response + suppression audit | Agent | todo | VM/restore-point evidence or BLOCKED |
 | SOC-3 | Phase 3 baseline/drift + opt-in re-check | Agent | todo | Drift vs manual check |
 | SOC-4 | Phase 4 local AI summary (conditional) | Agent + Peter | blocked | Redaction tests + owner approval |
@@ -340,3 +343,21 @@ Per Peter's 2026-12-23 workflow:
 ---
 
 > Documentation standard: clear positioning · honest status · highlights · Mermaid architecture — see [docs/DOCUMENTATION_STANDARD.md](DOCUMENTATION_STANDARD.md). Feature changes update README in the same commit.
+
+---
+
+## 9 · Inventory completeness checklist (2026-12-23 audit, offline)
+
+Menu HTML 84 rows was a summary, not inventory. Corrected counts:
+13 real sidebar hubs (incl. **General** own hub, universalTab+advancedTab),
+12 README groups / 154 entries + 3 Ctrl+K, +2 Task Manager panels = 159,
+AiSOC proposed = 14th group. Full list: FEATURE_TOPOLOGY_MERMAID.md §9,
+ui-demo/inventory.md 001-154.
+
+| ID | Task | Owner | Status | Evidence |
+|---|---|---|---|---|
+| INV-1 | General hub listed everywhere (menu/topology/plan/check-tree), Advanced UNSAFE_MODE noted | Agent | todo | Search "General" in each doc/menu |
+| INV-2 | Recount 154+3+2, About-per-workspace, URL/IP tabs newer than inventory | Agent | todo | Recount traced to source |
+| INV-3 | TaskManagerPanel in Apps, ProcessPerformancePanel in Hardware, no duplicate | Agent | todo | Menu + About placement check |
+| INV-4 | AiSOC rows aligned Phase 0-5 local-first, no OCSF/SOAR/cloud scope creep | Peter+Agent | blocked | Owner scope confirm |
+| INV-5 | No old feature dropped in any regrouping; locked areas unchanged | Agent | todo | Diff vs inventory 001-154 |

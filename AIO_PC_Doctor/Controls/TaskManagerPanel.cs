@@ -44,6 +44,7 @@ namespace AIO_PC_Doctor {
         sealed class SvcRow {
             internal string Name, Display, StatusKey, StartMode, LogOnAs, Path;
             internal int Pid;
+            internal bool CanStop;
         }
 
         readonly List<ProcRow> _procs = new List<ProcRow>();
@@ -321,6 +322,7 @@ namespace AIO_PC_Doctor {
                         Display = Safe(() => svc.DisplayName, string.Empty),
                         StatusKey = Safe(() => svc.Status.ToString(),
                             "Unknown"),
+                        CanStop = Safe(() => svc.CanStop, false),
                         StartMode = string.Empty, LogOnAs = string.Empty,
                         Path = string.Empty, Pid = 0
                     };
@@ -361,6 +363,9 @@ namespace AIO_PC_Doctor {
             return string.Empty;
         }
 
+        // Named WmiText, not Text: a Text(...) method hides
+        // Control.Text (CS0108), an error under
+        // TreatWarningsAsErrors in Release CI.
         static string WmiText(Dictionary<string, object> row, string key)
         {
             object value;
@@ -841,6 +846,10 @@ namespace AIO_PC_Doctor {
                     "这是关键 Windows 服务，不会在此停止或重启。未做任何更改。如确有把握再使用 services.msc。"),
                     L3("Services", "Dịch vụ", "服务"),
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (stopping && target.StatusKey == "Running" && !target.CanStop) {
+                SetStatus(L3("This service does not accept stop requests. Nothing was changed.", "Dịch vụ này không nhận yêu cầu dừng. Chưa thay đổi gì.", "此服务不接受停止请求。未做任何更改。"));
                 return;
             }
             string verb = action == "start"

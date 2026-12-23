@@ -1,0 +1,45 @@
+using System.Collections.Generic;
+
+namespace AIO_PC_Doctor {
+    /// <summary>About content for the Security Operations (AiSOC)
+    /// workspace (aisocTab), the 14th sidebar workspace. Content
+    /// only: the locked About presentation (AboutPanel) is reused
+    /// unchanged. EN/VI/zh together, per standing rule.</summary>
+    internal static partial class AboutContent {
+        static void AddAiSoc(Dictionary<string, AboutSection[]> map)
+        {
+            map["aisocTab"] = new[] {
+                S("What Security Operations (AiSOC) is",
+                  "Vận hành bảo mật (AiSOC) là gì",
+                  "安全运营 (AiSOC) 是什么",
+                  "AiSOC is the local security-operations view of AIO PC Doctor: it correlates findings the app already produces - CIS hardening gaps from Compliance & Policy and the last YARA verdict from Threat & Privacy - into one triage queue with an explainable score, signal health and deep links to the owning panel. It is rules-only and local-first: no cloud console, no remote agent, no AI summary and no second scanner. The plan and its no-duplicate map live in docs/FEATURE_PLAN_AISOC_TASKMANAGER.md.",
+                  "AiSOC là góc nhìn vận hành bảo mật cục bộ của AIO PC Doctor: nó liên hệ các phát hiện ứng dụng đã tạo ra - lỗ hổng tăng cường CIS từ Chuẩn CIS & Chính sách và kết quả YARA gần nhất từ Quét YARA & Xóa an toàn - thành một hàng đợi phân loại với điểm số giải thích được, tình trạng tín hiệu và liên kết sâu tới panel sở hữu. Nó chỉ dùng luật và ưu tiên cục bộ: không bảng điều khiển đám mây, không tác nhân từ xa, không tóm tắt AI và không máy quét thứ hai. Kế hoạch và bản đồ chống trùng lặp nằm ở docs/FEATURE_PLAN_AISOC_TASKMANAGER.md.",
+                  "AiSOC 是 AIO PC Doctor 的本地安全运营视图：它将应用已产生的发现——来自合规与策略的 CIS 加固缺口和来自威胁与隐私的上次 YARA 结果——关联成一个分诊队列，给出可解释的评分、信号健康和指向所属页面的深链接。它仅使用规则且本地优先：没有云控制台、没有远程代理、没有 AI 摘要，也没有第二个扫描器。计划及其防重复映射见 docs/FEATURE_PLAN_AISOC_TASKMANAGER.md。"),
+                S("Triage queue and explainable score",
+                  "Hàng đợi phân loại và điểm số giải thích được",
+                  "分诊队列与可解释评分",
+                  "Deterministic correlation rules group findings into incidents: a YARA match together with serious CIS gaps ranks first, then YARA matches alone, then an incomplete YARA scan, then CIS gaps by category. The score is the sum of severity points (Critical 40, High 25, Medium 12, Low 5, Info 1) plus 10 when two or more independent sources contribute and 5 when a YARA match is present, capped at 100. Every contributor is listed under the selected incident, so the number can always be audited. A YARA match is a rule hit, not a confirmed-malware verdict, and no findings never means this PC is safe.",
+                  "Các luật liên hệ xác định nhóm phát hiện thành sự cố: khớp YARA kèm lỗ hổng CIS nghiêm trọng xếp đầu, rồi khớp YARA đơn lẻ, rồi lần quét YARA chưa đầy đủ, rồi lỗ hổng CIS theo nhóm. Điểm là tổng điểm mức độ (Nghiêm trọng 40, Cao 25, Trung bình 12, Thấp 5, Thông tin 1) cộng 10 khi có từ hai nguồn độc lập trở lên và cộng 5 khi có khớp YARA, tối đa 100. Mọi yếu tố đóng góp đều được liệt kê dưới sự cố đã chọn nên con số luôn kiểm toán được. Khớp YARA là khớp luật, không phải kết luận chắc chắn có mã độc, và không có phát hiện không bao giờ nghĩa là máy này an toàn.",
+                  "确定性关联规则将发现分组为事件：YARA 命中加严重 CIS 缺口排在最前，其次是单独的 YARA 命中，再次是不完整的 YARA 扫描，最后是按类别分组的 CIS 缺口。评分是严重程度分之和（严重 40、高 25、中 12、低 5、信息 1），当两个或更多独立来源参与时加 10，存在 YARA 命中时加 5，上限 100。每个贡献项都列在所选事件下方，因此数字始终可审计。YARA 命中是规则命中，不是确认恶意软件的结论；没有发现绝不意味着这台电脑安全。"),
+                S("Findings, signal health and MITRE ATT&CK (indicative)",
+                  "Phát hiện, tình trạng tín hiệu và MITRE ATT&CK (tham khảo)",
+                  "发现、信号健康与 MITRE ATT&CK（指示性）",
+                  "Findings lists every CIS FAIL and YARA match with its evidence (control id, current and expected value, rule name, target, SHA-256). Signal health states honestly whether each source ran, is stale (a YARA result older than 24 hours), has not run, or errored; a source that did not run is never shown as a pass. MITRE ATT&CK techniques are indicative context mapped from the recorded control title or rule type - for example Defender impairment maps to T1562.001 and a YARA match to T1204.002 - never proof that a technique was used and never attribution. Where no honest mapping exists the column shows N/A.",
+                  "Phát hiện liệt kê mọi mục CIS không đạt và khớp YARA kèm bằng chứng (mã mục, giá trị hiện tại và kỳ vọng, tên luật, đích, SHA-256). Tình trạng tín hiệu nói thật mỗi nguồn đã chạy, đã cũ (kết quả YARA quá 24 giờ), chưa chạy hay bị lỗi; nguồn chưa chạy không bao giờ hiển thị là đạt. Kỹ thuật MITRE ATT&CK là ngữ cảnh tham khảo ánh xạ từ tiêu đề mục hoặc loại luật đã ghi - ví dụ làm suy yếu Defender ánh xạ tới T1562.001 và khớp YARA tới T1204.002 - không bao giờ là bằng chứng kỹ thuật đã được dùng và không phải quy kết. Khi không có ánh xạ trung thực, cột hiển thị N/A.",
+                  "发现列表列出每个 CIS 未通过项和 YARA 命中及其证据（控制编号、当前值与期望值、规则名、目标、SHA-256）。信号健康如实说明每个来源是已运行、已过期（YARA 结果超过 24 小时）、未运行还是出错；未运行的来源绝不显示为通过。MITRE ATT&CK 技术是根据已记录的控制标题或规则类型映射的指示性背景——例如削弱 Defender 映射到 T1562.001，YARA 命中映射到 T1204.002——绝不是该技术被使用过的证明，也不是归因。没有诚实映射时该列显示 N/A。"),
+                S("Human approval, decision ledger and redacted export",
+                  "Phê duyệt của con người, sổ quyết định và xuất bản đã che",
+                  "人工批准、决策台账与脱敏导出",
+                  "AiSOC performs no fix itself: no kill, quarantine, registry, service or firewall action runs from here. Open owning panel deep-links to CIS, YARA or Playbooks, where the existing confirmation and undo stay in charge. Acknowledge and Suppress 7 days require a typed reason plus a confirmation, are written to the local append-only decision ledger (%APPDATA%\\AIO_PC_Doctor\\aisoc-ledger.json), and stay visible in Findings and the ledger; suppressed findings return automatically after expiry and nothing is deleted silently. Export redacted writes a local text file through the same Reports redaction settings (usernames, IPs, Wi-Fi values and serials masked by default) with a SHA-256 of the redacted body. Nothing is sent to the cloud.",
+                  "AiSOC không tự sửa gì: không hành động kết thúc tiến trình, cách ly, registry, dịch vụ hay tường lửa nào chạy từ đây. Mở panel sở hữu liên kết sâu tới CIS, YARA hoặc Kịch bản IT, nơi xác nhận và hoàn tác hiện có vẫn quyết định. Ghi nhận và Ẩn 7 ngày yêu cầu nhập lý do kèm xác nhận, được ghi vào sổ quyết định cục bộ chỉ ghi thêm (%APPDATA%\\AIO_PC_Doctor\\aisoc-ledger.json), và vẫn hiển thị trong Phát hiện và sổ; phát hiện đã ẩn tự quay lại sau khi hết hạn và không có gì bị xóa lặng lẽ. Xuất bản đã che ghi tệp văn bản cục bộ qua cùng thiết lập che của Báo cáo (tên người dùng, IP, giá trị Wi-Fi và số sê-ri được che mặc định) kèm SHA-256 của nội dung đã che. Không gửi gì lên đám mây.",
+                  "AiSOC 本身不执行任何修复：不会在此结束进程、隔离、修改注册表、服务或防火墙。打开所属页面会深链接到 CIS、YARA 或剧本，那里现有的确认与撤销机制仍然有效。确认知悉和抑制 7 天需要输入原因并确认，写入本地仅追加的决策台账（%APPDATA%\\AIO_PC_Doctor\\aisoc-ledger.json），并仍显示在发现列表和台账中；被抑制的发现到期后自动恢复，不会静默删除任何内容。导出脱敏报告通过与报告相同的脱敏设置（默认遮蔽用户名、IP、Wi-Fi 值和序列号）写入本地文本文件，并附脱敏正文的 SHA-256。不会向云端发送任何内容。"),
+                S("Limits and standards",
+                  "Giới hạn và tiêu chuẩn",
+                  "限制与标准",
+                  "Coverage is exactly the signals that ran: the probed CIS subset (not the full CIS Benchmark), the last operator YARA scan in this session, and recorded scan/report history. AiSOC adds no probe of its own, so a clean queue only means those signals produced no findings. References: CIS Microsoft Windows Benchmarks (subset as recorded in the CIS tab), YARA rule matching (VirusTotal), MITRE ATT&CK technique catalogue (indicative mapping only), and NIST Cybersecurity Framework detect/respond functions as the triage model. Future phases (guided response, baseline drift, optional local AI summary) stay gated on owner approval in the plan document.",
+                  "Phạm vi đúng bằng các tín hiệu đã chạy: tập con CIS đã kiểm tra (không phải toàn bộ CIS Benchmark), lần quét YARA gần nhất của người vận hành trong phiên này, và lịch sử quét/báo cáo đã ghi. AiSOC không thêm đầu dò riêng, nên hàng đợi sạch chỉ nghĩa là các tín hiệu đó không tạo phát hiện. Tham chiếu: CIS Microsoft Windows Benchmarks (tập con như ghi ở tab CIS), khớp luật YARA (VirusTotal), danh mục kỹ thuật MITRE ATT&CK (chỉ ánh xạ tham khảo), và chức năng phát hiện/ứng phó của NIST Cybersecurity Framework làm mô hình phân loại. Các giai đoạn sau (ứng phó có hướng dẫn, lệch chuẩn, tóm tắt AI cục bộ tùy chọn) vẫn chờ phê duyệt của chủ sở hữu trong tài liệu kế hoạch.",
+                  "覆盖范围恰好是已运行的信号：已检查的 CIS 子集（不是完整的 CIS 基准）、本次会话中操作员上次的 YARA 扫描，以及已记录的扫描/报告历史。AiSOC 不添加自己的探针，因此队列干净只意味着这些信号没有产生发现。参考：CIS Microsoft Windows 基准（CIS 页中记录的子集）、YARA 规则匹配（VirusTotal）、MITRE ATT&CK 技术目录（仅指示性映射），以及作为分诊模型的 NIST 网络安全框架检测/响应功能。后续阶段（引导响应、基线漂移、可选的本地 AI 摘要）仍以计划文档中的所有者批准为前提。")
+            };
+        }
+    }
+}

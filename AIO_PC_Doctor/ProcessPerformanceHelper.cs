@@ -101,6 +101,9 @@ namespace AIO_PC_Doctor {
             return Math.Max(0, Math.Min(100, pct));
         }
 
+        // Filled by GetProcessIoCounters (P/Invoke out), never
+        // assigned in managed code: CS0649 does not apply.
+#pragma warning disable CS0649
         [StructLayout(LayoutKind.Sequential)]
         struct IoCounters {
             public ulong ReadOperationCount;
@@ -110,6 +113,7 @@ namespace AIO_PC_Doctor {
             public ulong WriteTransferCount;
             public ulong OtherTransferCount;
         }
+#pragma warning restore CS0649
 
         [DllImport("kernel32.dll", SetLastError = true)]
         static extern bool GetProcessIoCounters(IntPtr processHandle, out IoCounters counters);
@@ -191,7 +195,8 @@ namespace AIO_PC_Doctor {
                             IoCounters io;
                             if (GetProcessIoCounters(p.Handle, out io))
                             {
-                                ioBytes = io.ReadTransferCount + io.WriteTransferCount;
+                                ioBytes = io.ReadTransferCount + io.WriteTransferCount +
+                                    io.OtherTransferCount;
                                 hasIo = true;
                             }
                         }

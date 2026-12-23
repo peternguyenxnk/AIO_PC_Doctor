@@ -89,9 +89,10 @@ flowchart LR
 | 7 | 🔎 YARA & Secure Erase | 5 | Malware triage, quarantine, rule packs, secure-erase records |
 | 8 | 🌐 Network & Connectivity | 21 | DNS, ping, traceroute, ports, Wake-on-LAN, LAN scan, read-only Wi-Fi Optimizer, hosts, traffic monitor |
 | 9 | 💻 Hardware & Drives | 31 | Inventory, diagnostics, device tests, SMART, disk health, drivers |
-| 10 | 🧹 Cleanup & Utilities | 21 | Cleanup, locked files, recovery, screenshot, file compression, hash, USB history, copy queue, ISO, hex |
+| 10 | 🧹 Cleanup & Utilities | 21 | Cleanup, locked files, recovery, PDF tools, screenshot, file compression, hash, USB history, copy queue, ISO, hex |
 | 11 | 📋 Reports & Audit | 17 | HTML report, asset inventory, alerts, diagnostic bundle, snapshots, local cloud readiness |
 | 12 | ⚙️ Settings | 7 | Behavior, appearance, language, updates, settings backup, About |
+| 13 | 🛰️ Security Operations (AiSOC) | 4 | Local triage queue correlating CIS gaps + last YARA verdict: explainable score, signal health, indicative MITRE ATT&CK, decision ledger, redacted export (14th sidebar workspace; entry recount owed with Task Manager panels) |
 
 Plus three shared **Ctrl+K** pages: quick IT tools, machine profile export/import
 with dry-run preview, and baseline drift comparison. Full traceability:
@@ -109,11 +110,13 @@ with dry-run preview, and baseline drift comparison. Full traceability:
 | Recovery | Undo & restore points | Change history, tweak undo, restore-point creation with verification | Available; success only when verified |
 | CIS & Policy | CIS subset & execution control | Expected-vs-actual scoring, script/LOLBin blocking, browser/account posture, BitLocker, certificates | Partial by design; not the complete CIS Benchmark |
 | YARA | Malware triage | File/folder/Downloads/Temp/Startup/process scans, rule packs, manual quarantine | Available; “No match” is never a safety guarantee |
+| Security Operations (AiSOC) | Triage queue, findings, signal health, decision ledger | Rules-only local correlation of CIS FAILs + last operator YARA verdict (AiSOC never starts a scan): deterministic incidents, explainable capped score with breakdown, indicative MITRE ATT&CK mapping (N/A when unmapped), stale/not-run/error signal health, deep links to CIS/YARA/Playbooks, reason-required acknowledge/suppress-7-days in an append-only local ledger, redacted export with SHA-256; EN/VI/zh, About, Ctrl+K, both themes | Available in source; no auto-fix, no cloud, no AI summary, no duplicate scanner; human approval for every decision; CI/Windows verification pending, not Done |
 | Secure Erase | NIST SP 800-88 records | Overwrite with verification options and hash-chained records; guided purge/destroy flows | Destructive paths are gated and confirmed |
 | Network | Toolbox, monitor, hosts, URL filtering | Adapters (+ settings/copy/ping-gateway/confirmed DHCP renew), Top Talkers by socket count, Connection Map, DNS, Wi-Fi, LAN scan, traceroute, ports, Wake-on-LAN, HOSTS search + enable/disable toggle + diff vs latest backup | Available in source; resets and edits confirm first; per-process bandwidth is not exposed, so talkers/map rank by connection count only |
 | Hardware | Inventory, diagnostics, tests | Spec cards, SMART/disk health with free-% donut in each drive card (detail left, pie right, honest `N/A`), keyboard/display/speaker/mic/webcam/mouse tests | Available in source; unavailable sensors stay `N/A`; Windows verification pending |
 | Hardware | Processes & Performance | Task-Manager-style grouped Apps/Background/Windows process list (CPU %, memory, total I/O rate, threads, handles; search/sort/group/pause/copy/open location) + live CPU/RAM/Disk/Network/GPU/Power totals reusing the Overview sampler; About EN/VI/zh | Available in source; End task confirms first (default No), critical/own processes refused, PID identity re-verified; per-process GPU/power/network bandwidth honest `N/A` (ETW), network sockets stay in Network Monitor; Windows verification pending |
 | Utilities | Files & documents | Cleanup, file compression, hash/duplicates, copy queue, ISO, hex, USB history | Available; originals are never overwritten silently |
+| Utilities | PDF Tools (native, no PDF library) | Info/metadata, basic text extraction (not OCR), merge, split, extract/delete/rotate/reorder pages, metadata rewrite, embedded-JPEG extraction, images to PDF; outputs re-opened and page-count verified | Available in source; encrypted and object-stream PDFs refused for page-copy operations; no visual editor/watermark/protect/unlock; Windows verification pending |
 | Reports | Audit evidence | Offline HTML report, asset inventory, diagnostic bundle, snapshot diff, redaction, SHA-256 | Available; mapping aid, not ISO certification |
 | Cloud | Local readiness only | Readiness checks and payload schemas | ⚪ Not deployed — no server, fleet control or remote push |
 | Settings | App configuration | Language, theme, behavior, settings export/import without secrets | Available |
@@ -208,7 +211,7 @@ cover the WebView2 contract and UI layout rules.
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | UI tokens, typography, cards and layout rules |
 | [docs/DESIGN_RULES.md](docs/DESIGN_RULES.md) | Locked Overview reference, no-cramming and verification rules |
 | [docs/FEATURE_CHECK_TREE.md](docs/FEATURE_CHECK_TREE.md) | Feature check tree by UI hub, with report IDs |
-| [docs/FEATURE_PLAN_AISOC_TASKMANAGER.md](docs/FEATURE_PLAN_AISOC_TASKMANAGER.md) | AiSOC Phase0 core in source, UI proposed + Task Manager integration plan: grouping after integration, no-duplicate map, phases, task checklist with owner/status/evidence, locked areas, branch workflow (no merge without owner confirm) |
+| [docs/FEATURE_PLAN_AISOC_TASKMANAGER.md](docs/FEATURE_PLAN_AISOC_TASKMANAGER.md) | AiSOC Phase 0/1 in source (CI/Windows-unverified) + Task Manager integration plan: grouping after integration, no-duplicate map, phases, task checklist with owner/status/evidence, locked areas, branch workflow (no merge without owner confirm) |
 | [ui-demo/about-overview.html](ui-demo/about-overview.html) | Locked About Overview sample: Warm Paper / Forest Slate Dark, EN/VI/简体中文 |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 | [FAQ.md](FAQ.md) | Frequently asked questions |

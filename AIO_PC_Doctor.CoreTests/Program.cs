@@ -69,6 +69,8 @@ namespace AIO_PC_Doctor.CoreTests {
                 Run("TinyToolsHelper hex page formatting", TestHexFormatting);
                 Run("TinyToolsHelper offset and pattern parsing", TestHexParsing);
                 Run("TinyToolsHelper streaming search", TestHexSearch);
+                Run("PdfToolsHelper images merge split extract rotate reorder", TestPdfToolsImagesMergeSplit);
+                Run("PdfToolsHelper metadata text encrypted refusal ranges", TestPdfToolsMetadataAndText);
                 Run("SoftwareCatalogHelper diacritic search and filters", TestSoftwareSearch);
                 Run("SoftwareCatalogHelper export formats and redaction", TestSoftwareExport);
                 Run("SoftwareCatalogHelper notes round-trip", TestSoftwareNotes);
@@ -87,7 +89,11 @@ namespace AIO_PC_Doctor.CoreTests {
                 Run("UI Variant A short tab names, no ellipsis", TestUiShortTabs);
                 Run("UI compact banner description not red", TestUiBanner);
                 Run("Startup MoonTabs resize no feedback loop", TestMoonTabsResizeStable);
-                Run("AiSOC Phase0 correlation scoring", TestAiSocCore);
+                Run("AiSOC CIS adapter FAIL-only + severity + MITRE indicative", TestAiSocCisAdapter);
+                Run("AiSOC YARA adapter match/incomplete/no-match honesty", TestAiSocYaraAdapter);
+                Run("AiSOC correlation rules + explainable capped score", TestAiSocCorrelation);
+                Run("AiSOC ledger approval gate + expiry decision", TestAiSocLedgerGate);
+                Run("AiSOC redacted export + SHA-256 + disclaimer", TestAiSocExport); 
             }
             finally
             {
@@ -98,22 +104,6 @@ namespace AIO_PC_Doctor.CoreTests {
             Console.WriteLine("Core tests: " + passed + " passed, " +
                               failed + " failed.");
             return failed == 0 ? 0 : 1;
-        }
-
-        static void TestAiSocCore()
-        {
-            var cis = AiSocCore.FromCis(new List<CisBenchmarkHelper.CisControl> {
-                new CisBenchmarkHelper.CisControl { CisId="1", Title="Defender", RiskLevel="High", IsCompliant=false },
-                new CisBenchmarkHelper.CisControl { CisId="2", Title="Ok", RiskLevel="Low", IsCompliant=true } });
-            True(cis.Count == 1, "cis fail only");
-            var yara = AiSocCore.FromYara(new YaraScannerHelper.ScanResult {
-                Findings = new List<YaraScannerHelper.Finding> {
-                    new YaraScannerHelper.Finding { RuleName="Encoded_PowerShell", Target="x", Sha256="abc" } } });
-            True(yara.Count == 1 && yara[0].Mitre.Contains("T1059.001"), "yara mitre");
-            var all = new List<AiSocFinding>(); all.AddRange(cis); all.AddRange(yara);
-            var inc = AiSocCore.Correlate(all);
-            True(inc.Count == 1 && inc[0].RuleId == "COR-02" && inc[0].Score == 70, "cor02 score");
-            True(AiSocCore.StableId("a") == AiSocCore.StableId("a"), "stable id");
         }
 
         static void TestMoonListPopulatedCold()
@@ -1226,6 +1216,145 @@ namespace AIO_PC_Doctor.CoreTests {
                 "page past end is empty");
         }
 
+        static void TestPdfToolsImagesMergeSplit()
+        {
+            string dir = Path.Combine(root, "pdf");
+            Directory.CreateDirectory(dir);
+            string png1 = Path.Combine(dir, "a.png");
+            string png2 = Path.Combine(dir, "b.png");
+            using (var bmp = new Bitmap(120, 80))
+            {
+                using (Graphics g = Graphics.FromImage(bmp)) g.Clear(Color.Red);
+                bmp.Save(png1, ImageFormat.Png);
+            }
+            using (var bmp = new Bitmap(80, 120))
+            {
+                using (Graphics g = Graphics.FromImage(bmp)) g.Clear(Color.Blue);
+                bmp.Save(png2, ImageFormat.Png);
+            }
+            string one = Path.Combine(dir, "one.pdf");
+            Equal(1, PdfToolsHelper.ImagesToPdf(new[] { png1 }, one),
+                "images to pdf one page");
+            Equal(1, PdfToolsHelper.Inspect(one).PageCount, "inspect one page");
+            string two = Path.Combine(dir, "two.pdf");
+            Equal(2, PdfToolsHelper.ImagesToPdf(new[] { png1, png2 }, two),
+                "images to pdf two pages");
+            string merged = Path.Combine(dir, "merged.pdf");
+            Equal(3, PdfToolsHelper.Merge(new[] { one, two }, merged),
+                "merge page count");
+            Equal(3, PdfToolsHelper.Inspect(merged).PageCount, "merged inspect");
+            string extracted = Path.Combine(dir, "extracted.pdf");
+            Equal(2, PdfToolsHelper.ExtractPages(merged,
+                PdfToolsHelper.ParsePageRange("3,1", 3, false), extracted),
+                "extract pages");
+            string deleted = Path.Combine(dir, "deleted.pdf");
+            Equal(2, PdfToolsHelper.DeletePages(merged,
+                PdfToolsHelper.ParsePageRange("2", 3, false), deleted),
+                "delete page");
+            string rotated = Path.Combine(dir, "rotated.pdf");
+            Equal(3, PdfToolsHelper.RotatePages(merged,
+                PdfToolsHelper.ParsePageRange("all", 3, false), 90, rotated),
+                "rotate pages");
+            string reordered = Path.Combine(dir, "reordered.pdf");
+            Equal(3, PdfToolsHelper.ReorderPages(merged,
+                PdfToolsHelper.ParsePageRange("3,2,1", 3, true), reordered),
+                "reorder pages");
+            List<string> split = PdfToolsHelper.Split(two, dir);
+            Equal(2, split.Count, "split file count");
+            foreach (string part in split)
+                Equal(1, PdfToolsHelper.Inspect(part).PageCount, "split one page");
+            List<string> jpegs = PdfToolsHelper.ExtractJpegImages(two, dir);
+            Equal(2, jpegs.Count, "embedded jpeg count");
+            byte[] head = File.ReadAllBytes(jpegs[0]);
+            True(head.Length > 2 && head[0] == 0xFF && head[1] == 0xD8,
+                "jpeg magic bytes");
+            bool refused = false;
+            try { PdfToolsHelper.Merge(new[] { one, two }, one); }
+            catch (InvalidDataException) { refused = true; }
+            True(refused, "merge onto source refused");
+        }
+
+        static void TestPdfToolsMetadataAndText()
+        {
+            string dir = Path.Combine(root, "pdf-meta");
+            Directory.CreateDirectory(dir);
+            string source = Path.Combine(dir, "text.pdf");
+            File.WriteAllBytes(source, BuildTextPdf("Hello PDF Tools"));
+            PdfToolsHelper.PdfInfo info = PdfToolsHelper.Inspect(source);
+            Equal(1, info.PageCount, "text pdf pages");
+            Equal("Sample Title", info.Title, "metadata title read");
+            bool truncated;
+            string text = PdfToolsHelper.ExtractText(source, 10000, out truncated);
+            True(text.Contains("Hello PDF Tools"), "text extracted: " + text);
+            True(!truncated, "text not truncated");
+            string copy = Path.Combine(dir, "copy.pdf");
+            PdfToolsHelper.SetMetadata(source, copy,
+                "Tiêu đề mới", "Peter Nguyen", null, null);
+            PdfToolsHelper.PdfInfo updated = PdfToolsHelper.Inspect(copy);
+            Equal("Tiêu đề mới", updated.Title, "metadata title written");
+            Equal("Peter Nguyen", updated.Author, "metadata author written");
+            Equal(1, updated.PageCount, "metadata copy pages");
+            string encrypted = Path.Combine(dir, "encrypted.pdf");
+            byte[] bytes = BuildTextPdf("Secret");
+            string latin = Encoding.GetEncoding(28591).GetString(bytes);
+            latin = latin.Replace("/Root 1 0 R", "/Root 1 0 R /Encrypt 9 0 R");
+            File.WriteAllBytes(encrypted,
+                Encoding.GetEncoding(28591).GetBytes(latin));
+            True(PdfToolsHelper.Inspect(encrypted).Encrypted,
+                "encrypted detected");
+            bool refused = false;
+            try
+            {
+                PdfToolsHelper.ExtractPages(encrypted, new[] { 1 },
+                    Path.Combine(dir, "out.pdf"));
+            }
+            catch (InvalidDataException) { refused = true; }
+            True(refused, "encrypted extract refused");
+            SeqEqual(new[] { 1, 3, 4, 5 },
+                PdfToolsHelper.ParsePageRange("1,3-5", 6, false), "range");
+            SeqEqual(new[] { 3, 2, 1 },
+                PdfToolsHelper.ParsePageRange("3-1", 6, false), "reverse range");
+            bool badRange = false;
+            try { PdfToolsHelper.ParsePageRange("9", 6, false); }
+            catch (InvalidDataException) { badRange = true; }
+            True(badRange, "out of range refused");
+        }
+
+        // Minimal one-page PDF with a text stream and Info dict,
+        // built with correct xref offsets for the parser tests.
+        static byte[] BuildTextPdf(string line)
+        {
+            string content = "BT /F1 24 Tf 72 720 Td (" + line + ") Tj ET";
+            string[] objects = {
+                "<< /Type /Catalog /Pages 2 0 R >>",
+                "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] " +
+                    "/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+                "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+                "<< /Length " + content.Length + " >>\nstream\n" + content +
+                    "\nendstream",
+                "<< /Title (Sample Title) /Author (Tester) >>"
+            };
+            var sb = new StringBuilder();
+            sb.Append("%PDF-1.7\n");
+            var offsets = new List<int>();
+            for (int i = 0; i < objects.Length; i++)
+            {
+                offsets.Add(sb.Length);
+                sb.Append(i + 1).Append(" 0 obj\n").Append(objects[i])
+                  .Append("\nendobj\n");
+            }
+            int xref = sb.Length;
+            sb.Append("xref\n0 ").Append(objects.Length + 1).Append('\n');
+            sb.Append("0000000000 65535 f \n");
+            foreach (int offset in offsets)
+                sb.Append(offset.ToString("D10")).Append(" 00000 n \n");
+            sb.Append("trailer\n<< /Size ").Append(objects.Length + 1)
+              .Append(" /Root 1 0 R /Info 6 0 R >>\nstartxref\n")
+              .Append(xref).Append("\n%%EOF\n");
+            return Encoding.ASCII.GetBytes(sb.ToString());
+        }
+
         static void TestRedactPlainText()
         {
             string original = "Build finished with 3 warnings in 12 seconds.";
@@ -1589,6 +1718,171 @@ namespace AIO_PC_Doctor.CoreTests {
                     throw new Exception("ItemSize not stable: " + first + " -> " + tabs.ItemSize);
                 if (!tabs.Multiline) throw new Exception("tabs must stay multiline");
             }
+        }
+
+        // ---------------- AiSOC (Phase 0/1 core) ----------------
+
+        static CisBenchmarkHelper.CisControl AiSocControl(
+            string id, string title, string category, string level,
+            string risk, bool compliant, bool notApplicable)
+        {
+            return new CisBenchmarkHelper.CisControl {
+                CisId = id, Title = title, Category = category,
+                Level = level, RiskLevel = risk,
+                IsCompliant = compliant, IsNotApplicable = notApplicable,
+                CurrentValueText = "0", CompliantValue = 1
+            };
+        }
+
+        static void TestAiSocCisAdapter()
+        {
+            var controls = new List<CisBenchmarkHelper.CisControl> {
+                AiSocControl("18.10.43.1", "Microsoft Defender Antivirus real-time protection",
+                    "Defender", "L1", "High", false, false),
+                AiSocControl("9.1.1", "Windows Firewall domain profile state",
+                    "Firewall", "L2", "High", false, false),
+                AiSocControl("1.1.1", "Password history",
+                    "Password Policy", "L1", "Low", true, false),
+                AiSocControl("2.3.1", "Guest account status",
+                    "Accounts", "L1", "Medium", false, true)
+            };
+            List<AiSocFinding> findings = AiSocCore.FromCisControls(
+                controls, DateTime.UtcNow);
+            Equal(2, findings.Count, "only FAIL controls become findings");
+            Equal(AiSocSeverity.High, findings[0].Severity, "L1 High risk");
+            Equal("T1562.001", findings[0].MitreTechniqueId,
+                "Defender impairment indicative mapping");
+            Equal(AiSocSeverity.Critical, findings[1].Severity, "L2 High risk");
+            Equal("T1562.004", findings[1].MitreTechniqueId,
+                "firewall impairment indicative mapping");
+            Equal("cis", findings[0].DeepLinkTarget, "deep link to CIS tab");
+            Equal(0, AiSocCore.FromCisControls(null, DateTime.UtcNow).Count,
+                "null controls safe");
+            string id, name;
+            AiSocCore.MitreForCis(AiSocControl("x", "Screen saver timeout",
+                "Interactive Logon", "L1", "Low", false, false), out id, out name);
+            Equal(string.Empty, id, "no invented MITRE mapping");
+        }
+
+        static void TestAiSocYaraAdapter()
+        {
+            Equal(0, AiSocCore.FromYaraResult(null).Count, "not scanned, no findings");
+            var clean = new YaraScannerHelper.ScanResult {
+                StartedUtc = DateTime.UtcNow, FinishedUtc = DateTime.UtcNow,
+                Findings = new List<YaraScannerHelper.Finding>(),
+                Errors = new List<string>()
+            };
+            Equal(0, AiSocCore.FromYaraResult(clean).Count,
+                "completed no-match produces no finding");
+            var hit = new YaraScannerHelper.ScanResult {
+                StartedUtc = DateTime.UtcNow, FinishedUtc = DateTime.UtcNow,
+                Findings = new List<YaraScannerHelper.Finding> {
+                    new YaraScannerHelper.Finding {
+                        RuleName = "Suspicious_Packer",
+                        Target = @"C:\Users\alice\Downloads\a.exe",
+                        Sha256 = "abc123", ProcessId = 0 }
+                },
+                Errors = new List<string> { "one file locked" }
+            };
+            List<AiSocFinding> findings = AiSocCore.FromYaraResult(hit);
+            Equal(2, findings.Count, "match plus incomplete-scan finding");
+            Equal(AiSocSeverity.High, findings[0].Severity,
+                "rule hit is High, not a confirmed-malware Critical");
+            Equal("T1204.002", findings[0].MitreTechniqueId,
+                "indicative user-execution mapping");
+            Equal("yara-incomplete", findings[1].GroupKey,
+                "incomplete scan cannot read as clean");
+        }
+
+        static void TestAiSocCorrelation()
+        {
+            Equal(0, AiSocCore.Correlate(null).Count, "null findings safe");
+            Equal(0, AiSocCore.Correlate(new List<AiSocFinding>()).Count,
+                "no findings, no incidents (never a safe verdict)");
+            var findings = new List<AiSocFinding> {
+                new AiSocFinding { Id = "yara:r:s", Source = AiSocSource.Yara,
+                    Severity = AiSocSeverity.High, TitleEn = "YARA match",
+                    GroupKey = "yara-match", DeepLinkTarget = "yara" },
+                new AiSocFinding { Id = "cis:1", Source = AiSocSource.Cis,
+                    Severity = AiSocSeverity.Critical, TitleEn = "Defender off",
+                    GroupKey = "cis:Defender", DeepLinkTarget = "cis" },
+                new AiSocFinding { Id = "cis:2", Source = AiSocSource.Cis,
+                    Severity = AiSocSeverity.Low, TitleEn = "Lock timeout",
+                    GroupKey = "cis:Interactive Logon", DeepLinkTarget = "cis" }
+            };
+            List<AiSocIncident> incidents = AiSocCore.Correlate(findings);
+            Equal(2, incidents.Count, "CORR-1 plus remaining CIS group");
+            Equal("CORR-1", incidents[0].RuleId, "cross-source incident first");
+            // High 25 + Critical 40 + 10 two sources + 5 YARA match.
+            Equal(80, incidents[0].Score, "explainable score arithmetic");
+            Equal(4, incidents[0].ScoreBreakdown.Count,
+                "one breakdown line per contributor");
+            Equal("CORR-4", incidents[1].RuleId, "CIS category group");
+            Equal(5, incidents[1].Score, "single Low finding score");
+            var many = new List<AiSocFinding>();
+            for (int i = 0; i < 10; i++)
+                many.Add(new AiSocFinding { Id = "cis:m" + i,
+                    Source = AiSocSource.Cis, Severity = AiSocSeverity.Critical,
+                    TitleEn = "Gap " + i, GroupKey = "cis:Same" });
+            List<AiSocIncident> capped = AiSocCore.Correlate(many);
+            Equal(100, capped[0].Score, "score capped at 100");
+            Contains(string.Join("\n", capped[0].ScoreBreakdown.ToArray()),
+                "capped at 100", "cap explained in breakdown");
+        }
+
+        static void TestAiSocLedgerGate()
+        {
+            // Refusal paths only: these must write nothing.
+            True(!AiSocCore.AppendDecision("acknowledge", "cis:1", "",
+                "  ", null), "acknowledge without reason refused");
+            True(!AiSocCore.AppendDecision("suppress", "cis:1", "",
+                "known issue", DateTime.UtcNow.AddDays(-1)),
+                "suppress with past expiry refused");
+            True(!AiSocCore.AppendDecision("delete", "cis:1", "",
+                "reason", null), "unknown action refused");
+            DateTime now = DateTime.UtcNow;
+            var ledger = new List<AiSocLedgerEntry> {
+                new AiSocLedgerEntry { Action = "suppress", FindingId = "cis:1",
+                    CreatedUtc = now.AddDays(-8), ExpiresUtc = now.AddDays(-1),
+                    Reason = "old" },
+                new AiSocLedgerEntry { Action = "acknowledge", FindingId = "cis:2",
+                    CreatedUtc = now, Reason = "seen" }
+            };
+            Equal(null, AiSocCore.DecisionFor("cis:1", ledger, now),
+                "expired suppression stops applying");
+            Equal("acknowledge", AiSocCore.DecisionFor("cis:2", ledger, now),
+                "acknowledgement applies");
+            Equal(null, AiSocCore.DecisionFor("cis:missing", ledger, now),
+                "unknown finding has no decision");
+        }
+
+        static void TestAiSocExport()
+        {
+            var collect = new AiSocCore.CollectResult {
+                CollectedUtc = DateTime.UtcNow
+            };
+            collect.Health.Add(new AiSocSignalHealth {
+                Source = AiSocSource.Yara, State = AiSocSignalState.NotRun,
+                DetailEn = "No YARA scan has run in this session yet."
+            });
+            var finding = new AiSocFinding {
+                Id = "yara:r:s", Source = AiSocSource.Yara,
+                Severity = AiSocSeverity.High, TitleEn = "YARA rule match: R",
+                Evidence = @"target: C:\Users\alice\Downloads\a.exe | host 192.168.10.25",
+                GroupKey = "yara-match", MitreTechniqueId = "T1204.002",
+                MitreTechniqueName = "User Execution: Malicious File"
+            };
+            collect.Findings.Add(finding);
+            collect.Incidents = AiSocCore.Correlate(collect.Findings);
+            string text = AiSocCore.BuildRedactedExport(collect,
+                new List<AiSocLedgerEntry>(), new ReportRedactionOptions());
+            Contains(text, "No findings never means this PC is safe",
+                "honesty disclaimer");
+            Contains(text, "indicative", "MITRE labelled indicative");
+            Contains(text, "SHA-256 (redacted body above):", "digest line");
+            NotContains(text, "alice", "username redacted by default");
+            NotContains(text, "192.168.10.25", "IP redacted by default");
+            Contains(text, "NotRun", "signal health exported honestly");
         }
 
         static void TestUiBanner()

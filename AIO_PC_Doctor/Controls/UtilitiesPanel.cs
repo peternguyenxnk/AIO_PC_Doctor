@@ -15,6 +15,7 @@ namespace AIO_PC_Doctor {
                 OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.VN; } }
             static string L(string en, string vn) { return I18n.Pick(en, vn); }
 
+            readonly PdfToolsPanel _pdfPanel;
             readonly ScreenshotPanel _screenshotPanel;
             readonly FileCompressorPanel _compressionPanel;
             readonly FileHashPanel _hashPanel;
@@ -23,6 +24,7 @@ namespace AIO_PC_Doctor {
             readonly IsoToolsPanel _isoPanel;
             readonly HexViewerPanel _hexPanel;
             MoonTabs _tabs;
+            TabPage _pdfPage;
             TabPage _shotPage;
             TabPage _compressPage;
             TabPage _hashPage;
@@ -37,6 +39,7 @@ namespace AIO_PC_Doctor {
                 Dock = DockStyle.Fill;
                 Padding = new Padding(Draw.SI(14), Draw.SI(10), Draw.SI(14), Draw.SI(10));
 
+                _pdfPanel = new PdfToolsPanel();
                 _screenshotPanel = new ScreenshotPanel();
                 _compressionPanel = new FileCompressorPanel();
                 _hashPanel = new FileHashPanel();
@@ -45,6 +48,8 @@ namespace AIO_PC_Doctor {
                 _isoPanel = new IsoToolsPanel();
                 _hexPanel = new HexViewerPanel();
 
+                _pdfPage = new TabPage(I18n.T("PDF Tools"));
+                _pdfPage.Controls.Add(_pdfPanel);
                 _shotPage = new TabPage(I18n.T("Screenshot / Capture"));
                 _shotPage.Controls.Add(_screenshotPanel);
                 _compressPage = new TabPage(L("Compression (Files & Images)", "Nén Tệp & Ảnh"));
@@ -70,10 +75,10 @@ namespace AIO_PC_Doctor {
             root.Controls.Add(PanelUi.Header(
                 L("UTILITIES", "TIỆN ÍCH"),
                 I18n.T("Utilities"),
-                "Everyday helpdesk tools that work fully offline: screenshot capture " +
-                "with annotation, file compression and file hash. Originals are never overwritten.",
+                "Everyday helpdesk tools that work fully offline: PDF tools, screenshot " +
+                "capture with annotation, file compression and file hash. Originals are never overwritten.",
                 ModuleKind.Utilities), 0, 0);
-            _tabs = PanelUi.Tabs(_shotPage, _compressPage, _hashPage, _usbPage, _copyQueuePage, _isoPage, _hexPage);
+            _tabs = PanelUi.Tabs(_pdfPage, _shotPage, _compressPage, _hashPage, _usbPage, _copyQueuePage, _isoPage, _hexPage);
             root.Controls.Add(_tabs, 0, 1);
             Controls.Add(root);
             ApplyTheme(ThemeManager.Current);
@@ -83,7 +88,8 @@ namespace AIO_PC_Doctor {
         public void SelectUtility(string key)
         {
             if (_tabs == null) return;
-            if (key == "screenshot" || key == "capture") _tabs.SelectedTab = _shotPage;
+            if (key == "pdf" || key == "pdf-tools") _tabs.SelectedTab = _pdfPage;
+            else if (key == "screenshot" || key == "capture") _tabs.SelectedTab = _shotPage;
             else if (key == "compression" || key == "file-compressor") _tabs.SelectedTab = _compressPage;
             else if (key == "hash" || key == "hash-duplicates") _tabs.SelectedTab = _hashPage;
             else if (key == "usb-history") _tabs.SelectedTab = _usbPage;
@@ -103,6 +109,7 @@ namespace AIO_PC_Doctor {
         public void ApplyTheme(Palette palette)
         {
             PanelUi.ApplyTheme(this, palette);
+            _pdfPanel.ApplyTheme(palette);
             _screenshotPanel.ApplyTheme(palette);
             _compressionPanel.ApplyTheme(palette);
             _hashPanel.ApplyTheme(palette);

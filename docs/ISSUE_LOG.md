@@ -245,3 +245,6 @@ Root: letter avatar instead of official icon; fixed wrap caps/non-wrapping actio
 ## 2026-12-23 log tail b20261223.0716 WARN/latch
 - WmiSafe missing-property (Win32_IDEController.RevisionNumber) logged ERROR once per process; expected provider variance is honest N/A, now WARN via Logger.LogWarn (prop-missing/prop-error/SELECT* fallback success). Total query failure stays ERROR.
 - AlertCenter CheckSmart MSStorageDriver_FailurePredictStatus Not supported logged ERROR with stack on every check; now latched once per process, WARN once, SMART prediction N/A note, no repeat query/spam. Rule: unsupported WMI class/property = WARN once + latch, never ERROR loop.
+
+## 2026-12-23 Selected row/tab highlight too faint
+- Screenshot Task Manager light theme: selected row/tab barely visible. Root: shared Palette.Selection #EFF6FF light / #13253A dark, MoonTabs blended accent only 14%/22%. Fix at shared token: #BFDBFE light / #1E40AF dark (all PanelUi/custom ListViews, DataGridView, MoonList/Tree/CheckList, menus, sidebar inherit), MoonTabs selected fill = Selection + accent outline, PanelUi selected row accent left bar + semibold text. Rule: selection must be obvious at a glance both themes, never near-surface tint. Windows proof both themes grids/tabs/sidebar.

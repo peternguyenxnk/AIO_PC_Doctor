@@ -466,11 +466,12 @@ namespace AIO_PC_Doctor {
                 {
                     // Selected tab gets a clear filled highlight (accent blend), hover a subtle one.
                     g.SmoothingMode = SmoothingMode.AntiAlias;
-                    Color fill = selected ? ColorMath.Blend(p.WindowBg, p.Accent, p.IsDark ? 0.22 : 0.14) : p.ControlHover;
+                    Color fill = selected ? p.Selection : p.ControlHover;
                     using (GraphicsPath path = Draw.RoundedRect(RectangleF.Inflate(head, -2, -3), Draw.S(5)))
                     using (SolidBrush b = new SolidBrush(fill))
                     {
                         g.FillPath(b, path);
+                        if (selected) using (Pen edge = new Pen(p.Accent, Draw.S(1.5f))) g.DrawPath(edge, path);
                     }
                     g.SmoothingMode = SmoothingMode.None;
                 }

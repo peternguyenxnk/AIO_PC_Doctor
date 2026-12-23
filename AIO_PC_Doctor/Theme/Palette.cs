@@ -106,7 +106,7 @@ namespace AIO_PC_Doctor {
                 p.TextPrimary = Color.FromArgb(15, 23, 42);        // #0F172A
                 p.TextSecondary = Color.FromArgb(71, 85, 105);     // #475569
                 p.TextDisabled = Color.FromArgb(148, 163, 184);    // #94A3B8
-                p.Selection = Color.FromArgb(239, 246, 255);       // #EFF6FF
+                p.Selection = Color.FromArgb(191, 219, 254);       // #BFDBFE strong selected row/tab (was #EFF6FF, too faint)
                 p.ToggleOff = Color.FromArgb(203, 213, 225);       // #CBD5E1
                 p.ToggleOn = Color.FromArgb(37, 99, 235);          // #2563EB
                 p.ToggleOnHover = Color.FromArgb(29, 78, 216);     // #1D4ED8
@@ -141,7 +141,7 @@ namespace AIO_PC_Doctor {
                 p.TextPrimary = Color.FromArgb(241, 245, 249);     // #F1F5F9
                 p.TextSecondary = Color.FromArgb(148, 163, 184);   // #94A3B8
                 p.TextDisabled = Color.FromArgb(100, 116, 139);    // #64748B
-                p.Selection = Color.FromArgb(19, 37, 58);          // #13253A
+                p.Selection = Color.FromArgb(30, 64, 175);         // #1E40AF strong selected row/tab (was #13253A, too faint)
                 p.ToggleOff = Color.FromArgb(51, 65, 85);          // #334155
                 p.ToggleOn = Color.FromArgb(2, 132, 199);          // #0284C7
                 p.ToggleOnHover = Color.FromArgb(14, 165, 233);    // #0EA5E9

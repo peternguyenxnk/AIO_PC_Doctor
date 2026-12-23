@@ -82,7 +82,7 @@ namespace AIO_PC_Doctor {
     case "sharex": return "getsharex.com";
     case "winamp": return "winamp.com";
     case "k-lite codec pack": return "codecguide.com";
-    case "evkey": case "evkey for mac": return "github.com";
+    case "evkey": case "evkey for mac": return "evkeyvn.com";
     case "microsoft pinyin": case "macos pinyin": return "microsoft.com";
     case "rime weasel": case "rime squirrel": return "rime.im";
     case "ultraviewer": return "ultraviewer.net";

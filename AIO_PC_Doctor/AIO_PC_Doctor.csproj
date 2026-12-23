@@ -122,6 +122,8 @@
     <Compile Include="UpdateChecker.cs" />
     <Compile Include="Controls\UrlFilterPanel.cs" />
     <Compile Include="Controls\IpBlockPanel.cs" />
+    <Compile Include="ProcessPerformanceHelper.cs" />
+    <Compile Include="Controls\ProcessPerformancePanel.cs" />
     <Compile Include="Controls\MoonList.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -210,6 +212,14 @@
     <Compile Include="Controls\SuppCPanels.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Controls\TaskManagerPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="AiSocCore.cs" />
+    <Compile Include="Controls\AiSocPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="AboutContent.AiSoc.cs" />
     <Compile Include="Forms\MainForm.SuppC.cs" />
     <Compile Include="AboutReferences.cs" />
     <Compile Include="AboutContent.Monitoring.cs" />
@@ -248,6 +258,7 @@
     <Compile Include="WifiEncryptedExportHelper.cs" />
     <Compile Include="CloudReadinessHelper.cs" />
     <Compile Include="PdfExportHelper.cs" />
+    <Compile Include="PdfToolsHelper.cs" />
     <Compile Include="WingetHelper.cs" />
     <Compile Include="ScreenshotHelper.cs" />
     <Compile Include="ImageCompressionHelper.cs" />
@@ -297,6 +308,9 @@
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Controls\HexViewerPanel.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\PdfToolsPanel.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Controls\CommandPalette.cs">
@@ -753,10 +767,6 @@
     <None Include="Resources\Flags\brazil.png" />
     <EmbeddedResource Include="Newtonsoft.Json.dll" />
     <Content Include="AIO_PC_Doctor.ico" />
-    <Content Include="..\rules\helpdesk_template.yar">
-      <Link>rules\helpdesk_template.yar</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
     <Content Include="..\rules\README.md">
       <Link>rules\README.md</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

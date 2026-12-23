@@ -2102,6 +2102,23 @@ namespace AIO_PC_Doctor {
             { "Eject", new string[] { "Tháo ổ", "弹出" } },
             { "Find Next", new string[] { "Tìm tiếp", "查找下一个" } },
             { "Hex Viewer (read-only)", new string[] { "Xem Hex (chỉ đọc)", "十六进制查看器（只读）" } },
+            // PDF Tools (inventory 120, native engine).
+            { "Author", new string[] { "Tác giả", "作者" } },
+            { "Choose output folder", new string[] { "Chọn thư mục đầu ra", "选择输出文件夹" } },
+            { "Extract JPEGs...", new string[] { "Trích xuất JPEG...", "提取 JPEG..." } },
+            { "Extract Text", new string[] { "Trích xuất chữ", "提取文本" } },
+            { "Images to PDF...", new string[] { "Ảnh thành PDF...", "图片转 PDF..." } },
+            { "No PDF chosen yet.", new string[] { "Chưa chọn PDF.", "尚未选择 PDF。" } },
+            { "PDF Info", new string[] { "Thông tin PDF", "PDF 信息" } },
+            { "Pages", new string[] { "Trang", "页码" } },
+            { "Pick PDFs to see info or extracted text here.", new string[] { "Chọn PDF để xem thông tin hoặc chữ trích xuất tại đây.", "选择 PDF，在此查看信息或提取的文本。" } },
+            { "Pick PDFs...", new string[] { "Chọn PDF...", "选择 PDF..." } },
+            { "Rotate 90°...", new string[] { "Xoay 90°...", "旋转 90°..." } },
+            { "Save Metadata Copy...", new string[] { "Lưu bản sao metadata...", "保存元数据副本..." } },
+            { "Save PDF As...", new string[] { "Lưu PDF thành...", "另存 PDF..." } },
+            { "Save Text As...", new string[] { "Lưu chữ thành...", "另存文本..." } },
+            { "Split Pages...", new string[] { "Tách trang...", "拆分页面..." } },
+            { "Work with PDFs fully offline: info and metadata, basic text extraction, merge, split, extract / delete / rotate / reorder pages, edit metadata, extract embedded JPEGs, and turn images into a PDF. Originals are never overwritten and every output is re-opened and verified. Encrypted PDFs are refused - this tool does not unlock protected files.", new string[] { "Làm việc với PDF hoàn toàn offline: thông tin và metadata, trích xuất chữ cơ bản, gộp, tách, trích xuất / xóa / xoay / sắp xếp lại trang, sửa metadata, trích xuất JPEG nhúng, và biến ảnh thành PDF. Bản gốc không bao giờ bị ghi đè và mọi đầu ra đều được mở lại kiểm chứng. PDF mã hóa bị từ chối - công cụ này không mở khóa tệp được bảo vệ.", "完全离线处理 PDF：信息和元数据、基本文本提取、合并、拆分、提取/删除/旋转/重排页面、编辑元数据、提取嵌入的 JPEG，并将图片转为 PDF。原件永不被覆盖，每个输出都会重新打开验证。加密 PDF 会被拒绝 - 此工具不会解锁受保护文件。" } },
             { "Hex bytes", new string[] { "Byte hex", "十六进制字节" } },
             { "ISO Mount & Burn", new string[] { "Gắn & Ghi ISO", "ISO 挂载与刻录" } },
             { "Jump", new string[] { "Nhảy tới", "跳转" } },
@@ -2157,6 +2174,17 @@ namespace AIO_PC_Doctor {
             { "Only restore packages from a backup you trust, matching this Windows version and architecture. Old drivers can break newer Windows.", new string[] { "Chỉ khôi phục gói từ bản sao lưu bạn tin cậy, khớp phiên bản Windows và kiến trúc này. Driver cũ có thể làm hỏng Windows mới hơn.", "只还原你信任的备份中的包，并匹配此 Windows 版本和架构。旧驱动可能损坏较新的 Windows。" } },
             { "Confirm Driver Restore", new string[] { "Xác nhận khôi phục driver", "确认驱动还原" } },
             { "Installing .inf drivers from ", new string[] { "Đang cài driver .inf từ ", "正在从以下位置安装 .inf 驱动：" } },
+            // Security Operations (AiSOC), 14th workspace (2026-12-23):
+            // panel body uses inline L3 like TaskManagerPanel; these
+            // rows cover the tab/hero/Ctrl+K surface strings.
+            { "Security Operations (AiSOC)", new string[] { "Vận hành bảo mật (AiSOC)", "安全运营 (AiSOC)" } },
+            { "AiSOC triage queue", new string[] { "Hàng đợi phân loại AiSOC", "AiSOC 分诊队列" } },
+            { "Triage queue", new string[] { "Hàng đợi phân loại", "分诊队列" } },
+            { "Signal health", new string[] { "Tình trạng tín hiệu", "信号健康" } },
+            { "Decision ledger", new string[] { "Sổ quyết định", "决策台账" } },
+            { "Refresh signals", new string[] { "Làm mới tín hiệu", "刷新信号" } },
+            { "Open owning panel", new string[] { "Mở panel sở hữu", "打开所属页面" } },
+            { "Export redacted", new string[] { "Xuất bản đã che", "导出脱敏报告" } },
         };
     }
 }

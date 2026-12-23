@@ -139,8 +139,7 @@ namespace AIO_PC_Doctor {
             SafeInit("InitIntegratorUi", InitIntegratorUi);
             SafeInit("InitRegistryUi", InitRegistryUi);
             SafeInit("InitOptionsUi", InitOptionsUi);
-            SafeInit("CombineNavigationWorkspaces", CombineNavigationWorkspaces);
-            SafeInit("RefreshModernTabStrings", RefreshModernTabStrings);
+            // CombineNavigationWorkspaces runs later in ctor after SecureErase/License/Utilities/Portable tabs exist (File Recovery fix).
         }
 
         // ---- Combined navigation hosts (UI 1.1, issues 8-10) ----

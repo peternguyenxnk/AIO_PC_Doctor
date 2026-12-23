@@ -1994,6 +1994,8 @@ namespace AIO_PC_Doctor {
             SafeInit("InitPlaybooksTab", InitPlaybooksTab);
             SafeInit("InitUrlFilterTab", InitUrlFilterTab);
             SafeInit("InitIpBlockTab", InitIpBlockTab);
+            SafeInit("InitProcessPerformanceTab", InitProcessPerformanceTab);
+            SafeInit("InitAiSocTab", InitAiSocTab);
             SafeInit("InitContextMenuToggles", InitContextMenuToggles);
             // Verb is applied after Shown, not here: navigation,
             // About injection and the Settings landing selection
@@ -3584,6 +3586,10 @@ namespace AIO_PC_Doctor {
                 AboutContent.Pick("IP Blacklist", "Chặn IP", "IP 黑名单"));
             if (_urlFilterTab != null) SafeSetTabText(_urlFilterTab,
                 AboutContent.Pick("URL Filtering", "Lọc URL", "URL 过滤"));
+            if (_processPerformanceTab != null) SafeSetTabText(_processPerformanceTab,
+                AboutContent.Pick("Processes & Performance", "Tiến trình & Hiệu năng", "进程与性能"));
+            if (_aiSocTab != null) SafeSetTabText(_aiSocTab,
+                AboutContent.Pick("Security Operations (AiSOC)", "Vận hành bảo mật (AiSOC)", "安全运营 (AiSOC)"));
             // Hero pill widths + app hover tooltips are measured/set
             // in the previous language; refresh both on switch.
             if (_heroBanner != null && !_heroBanner.IsDisposed)
@@ -4420,7 +4426,7 @@ namespace AIO_PC_Doctor {
                 "overviewTab", "universalTab", "advancedTab",
                 "executionControlTab", "cisBenchmarkTab", "restoreUndoTab",
                 "browserAccountTab", "yaraScannerTab", "secureEraseTab",
-                "pingerTab", "diskActivityTab", "indiciumTab",
+                "pingerTab", "diskActivityTab", "processPerformanceTab", "indiciumTab",
                 "deviceDriverTab", "appsTab", "modernAppsTab",
                 "cleanerTab", "fileHandlesTab", "registryFixerTab",
                 "integratorTab", "softwareLicenseTab", "playbooksTab",
@@ -4467,9 +4473,11 @@ namespace AIO_PC_Doctor {
                     return ModuleKind.Hardening;
                 case "yaraScannerTab":
                 case "secureEraseTab":
+                case "aisocTab":
                     return ModuleKind.Security;
                 case "pingerTab":
                 case "diskActivityTab":
+                case "processPerformanceTab":
                 case "indiciumTab":
                 case "deviceDriverTab":
                     return ModuleKind.Monitoring;
@@ -4507,8 +4515,8 @@ namespace AIO_PC_Doctor {
                 "overviewTab",
                 "universalTab", "advancedTab", "executionControlTab",
                 "cisBenchmarkTab", "restoreUndoTab", "browserAccountTab",
-                "yaraScannerTab", "secureEraseTab",
-                "pingerTab", "diskActivityTab",
+                "yaraScannerTab", "secureEraseTab", "aisocTab",
+                "pingerTab", "diskActivityTab", "processPerformanceTab",
                 "indiciumTab", "deviceDriverTab",
                 "appsTab", "modernAppsTab", "cleanerTab", "fileHandlesTab",
                 "registryFixerTab", "integratorTab",
@@ -4594,8 +4602,10 @@ namespace AIO_PC_Doctor {
                 case "browserAccountTab": return "browser account password mfa trinh duyet tai khoan mat khau";
                 case "yaraScannerTab": return "yara malware virus scan quet virus ma doc";
                 case "secureEraseTab": return "secure erase wipe delete shred xoa an toan xoa vinh vien";
+                case "aisocTab": return "aisoc security operations triage incident correlation score mitre ledger van hanh bao mat phan loai su co diem so so quyet dinh 安全运营 分诊 事件 评分 台账";
                 case "pingerTab": return "network ping dns wifi hosts lan wake on lan mang kiem tra mang";
                 case "diskActivityTab": return "folder disk activity usage thu muc o dia dung luong";
+                case "processPerformanceTab": return "processes performance task manager cpu ram memory end task tien trinh hieu nang quan ly tac vu ket thuc 进程 性能 任务管理器 结束任务";
                 case "indiciumTab": return "hardware diagnostics smart cpu ram gpu disk benchmark partition memtest phan cung chan doan do toc do phan vung";
                 case "diagnosticsTab": return "diagnostics troubleshoot commands error catalog lenh xu ly su co thong bao loi khac phuc cmd powershell";
                 case "deviceDriverTab": return "device driver wifi profile backup restore export pnputil inf thiet bi trinh dieu khien sao luu khoi phuc driver";
@@ -4609,7 +4619,7 @@ namespace AIO_PC_Doctor {
                 case "playbooksTab": return "playbooks guide incident huong dan xu ly su co";
                 case "applicationConfigTab": return "reports alerts audit dispatch bao cao canh bao kiem toan";
                 case "cloudTab": return "cloud readiness dam may";
-                case "utilitiesTab": return "utilities tools screenshot compression hash iso mount burn hex viewer tien ich cong cu gan iso ghi dia xem hex";
+                case "utilitiesTab": return "utilities tools pdf merge split screenshot compression hash iso mount burn hex viewer tien ich cong cu pdf gop tach gan iso ghi dia xem hex 实用工具 合并 拆分";
                 case "portableAppsTab": return "portable apps unikey evkey 7zip pinyin rime ultraviewer rufus sumatrapdf notepad vlc everything cpu-z hwinfo malwarebytes eset macrium bo go tieng viet tieng hoa nen remote usb mac";
                 case "optionsTab": return "options settings language theme tuy chon ngon ngu giao dien";
                 case "cleanupFilesHostTab": return "cleanup files secure erase recovery recycle bin don dep tep xoa an toan khoi phuc thung rac";
@@ -4684,6 +4694,15 @@ namespace AIO_PC_Doctor {
                     Keywords = "windows activation license channel edition kms mak oem retail kich hoat ban quyen",
                     Go = () => SelectWorkspacePage(softwareLicenseTab)
                 });
+            if (_aiSocTab != null && tabCollection.TabPages.Contains(_aiSocTab))
+                entries.Add(new CommandPaletteEntry {
+                    Title = AboutContent.Pick("AiSOC triage queue", "Hàng đợi phân loại AiSOC", "AiSOC 分诊队列"),
+                    Detail = AboutContent.Pick("Security Operations", "Vận hành bảo mật", "安全运营"),
+                    Keywords = "aisoc security operations triage incident correlation score mitre ledger acknowledge suppress export van hanh bao mat phan loai su co diem so so quyet dinh ghi nhan an xuat 安全运营 分诊 事件 评分 台账 导出",
+                    Go = () => SelectWorkspacePage(_aiSocTab)
+                });
+            AddUtilityPaletteEntry(entries, "pdf", "PDF Tools",
+                "pdf merge split extract delete rotate reorder metadata text images gop tach trich xuat xoa xoay sap xep trang anh thanh pdf 合并 拆分 提取 旋转 元数据");
             AddUtilityPaletteEntry(entries, "screenshot", "Screenshot / Capture",
                 "screenshot capture annotate chup man hinh");
             AddUtilityPaletteEntry(entries, "compression", "File Compression",
@@ -4790,6 +4809,8 @@ namespace AIO_PC_Doctor {
             sidebarNav.SetGlyph(cleanerTab, SidebarNav.Glyph.Broom);
             sidebarNav.SetGlyph(fileHandlesTab, SidebarNav.Glyph.Lock);
             sidebarNav.SetGlyph(diskActivityTab, SidebarNav.Glyph.Activity);
+            if (_processPerformanceTab != null)
+                sidebarNav.SetGlyph(_processPerformanceTab, SidebarNav.Glyph.Activity);
             // Network host (pingerTab) also contains the Monitor
             // and Hosts subtabs; no separate sidebar glyphs.
             sidebarNav.SetGlyph(pingerTab, SidebarNav.Glyph.Network);
@@ -4807,6 +4828,8 @@ namespace AIO_PC_Doctor {
             sidebarNav.SetGlyph(secureEraseTab, SidebarNav.Glyph.Eraser);
             sidebarNav.SetGlyph(deviceDriverTab, SidebarNav.Glyph.Devices);
             sidebarNav.SetGlyph(yaraScannerTab, SidebarNav.Glyph.Bug);
+            if (_aiSocTab != null)
+                sidebarNav.SetGlyph(_aiSocTab, SidebarNav.Glyph.Shield);
             // Hardware host (indiciumTab, Chip above) also contains
             // the Diagnostics subtab; no separate sidebar glyph.
             // Reports, Alerts & Audit host (applicationConfigTab)
@@ -4905,6 +4928,7 @@ namespace AIO_PC_Doctor {
                 id == "general" ? "通用" : id == "tweaks" ? "系统优化" :
                 id == "apps" ? "应用与软件" : id == "recovery" ? "恢复与历史" :
                 id == "compliance" ? "合规与策略" : id == "threats" ? "威胁与隐私" :
+                id == "aisoc" ? "安全运营 (AiSOC)" :
                 id == "network" ? "网络" : id == "hardware" ? "硬件与磁盘" :
                 id == "maint" ? "维护与工具" : id == "reports" ? "报告与审计" : "设置";
             Func<string, string> ZhDesc = id =>
@@ -4916,6 +4940,7 @@ namespace AIO_PC_Doctor {
                 id == "recovery" ? "还原点、优化撤销与系统/扫描历史。" :
                 id == "compliance" ? "CIS 基准、执行控制与浏览器/账户安全状态。" :
                 id == "threats" ? "YARA 恶意软件扫描、隔离与安全擦除。" :
+                id == "aisoc" ? "本地分诊队列：关联 CIS 缺口与上次 YARA 结果，可解释评分、信号健康与决策台账。" :
                 id == "network" ? "流量监控、适配器、Wi-Fi 分析、DNS、Hosts 与局域网工具。" :
                 id == "hardware" ? "硬件传感器、诊断、磁盘/USB/电池健康与驱动。" :
                 id == "maint" ? "清理与文件工具及实用工具。" :
@@ -4995,6 +5020,13 @@ namespace AIO_PC_Doctor {
                 "YARA malware rule scanner, quarantine & cryptographic Secure Erase.",
                 "Quét mã độc theo bộ luật YARA, cách ly tệp & xóa dữ liệu an toàn.",
                 SidebarNav.Glyph.Bug, false, new[] { yaraScannerTab, secureEraseTab });
+            // 14th workspace (plan sections 3/9): AiSOC correlates
+            // across Compliance and Threat, so it is its own hub
+            // after them, never a duplicate scanner inside either.
+            addHub("aisoc", "SECURITY & COMPLIANCE", "BẢO MẬT & TUÂN THỦ", "Security Operations (AiSOC)", "Vận hành bảo mật (AiSOC)",
+                "Local triage queue correlating CIS gaps and the last YARA verdict: explainable score, signal health, indicative MITRE context, decision ledger.",
+                "Hàng đợi phân loại cục bộ liên hệ lỗ hổng CIS và kết quả YARA gần nhất: điểm số giải thích được, tình trạng tín hiệu, ngữ cảnh MITRE tham khảo, sổ quyết định.",
+                SidebarNav.Glyph.Shield, false, new[] { _aiSocTab });
 
             // 4. DIAGNOSTICS
             addHub("network", "DIAGNOSTICS", "CHẨN ĐOÁN MẠNG & PHẦN CỨNG", "Network", "Mạng & Kết nối",
@@ -5004,7 +5036,7 @@ namespace AIO_PC_Doctor {
             addHub("hardware", "DIAGNOSTICS", "CHẨN ĐOÁN MẠNG & PHẦN CỨNG", "Hardware & Disk", "Phần cứng & Ổ đĩa",
                 "Hardware sensors, Troubleshoot Commands, Error Catalog, Disk/USB/Battery health, Drivers & Disk I/O.",
                 "Phần cứng, Lệnh xử lý sự cố (Useful Commands), Danh mục lỗi, Ổ đĩa/USB/Pin, Driver & I/O.",
-                SidebarNav.Glyph.Chip, false, new[] { indiciumTab, diagnosticsTab, deviceDriverTab, diskActivityTab });
+                SidebarNav.Glyph.Chip, false, new[] { indiciumTab, diagnosticsTab, deviceDriverTab, diskActivityTab, _processPerformanceTab });
 
             // 5. MAINTENANCE & REPORTS
             SidebarNav.NavHub maintHub = addHub("maint", "MAINTENANCE & REPORTS", "BẢO TRÌ, TIỆN ÍCH & BÁO CÁO", "Maintenance & Tools", "Dọn dẹp & Tiện ích",
@@ -8209,12 +8241,16 @@ namespace AIO_PC_Doctor {
                 if (url != null) try { url.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 IpBlockPanel ipb = c as IpBlockPanel;
                 if (ipb != null) try { ipb.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                ProcessPerformancePanel procPerf = c as ProcessPerformancePanel;
+                if (procPerf != null) try { procPerf.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 ExecutionControlPanel exe = c as ExecutionControlPanel;
                 if (exe != null) try { exe.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 PlaybooksPanel pb = c as PlaybooksPanel;
                 if (pb != null) try { pb.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 DiskHealthPanel dh = c as DiskHealthPanel;
                 if (dh != null) try { dh.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                AiSocPanel aisoc = c as AiSocPanel;
+                if (aisoc != null) try { aisoc.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 if (c.HasChildren) RefreshAboutLanguages(c);
             }
         }
@@ -8697,6 +8733,45 @@ namespace AIO_PC_Doctor {
             _ipBlockTab = AddPanelTab("ipBlockTab", new IpBlockPanel());
         }
 
+        // Task-Manager-style processes/performance, grouped under
+        // DIAGNOSTICS > Hardware & Disk (same hub as Disk Activity);
+        // sampling starts only when the tab is visible.
+        TabPage _processPerformanceTab;
+        void InitProcessPerformanceTab()
+        {
+            _processPerformanceTab = AddPanelTab("processPerformanceTab",
+                new ProcessPerformancePanel());
+        }
+
+        // Security Operations (AiSOC), the 14th workspace: local
+        // correlation/triage over CIS + last YARA verdict. Deep
+        // links only navigate to the owning workspace; every action
+        // keeps that panel's confirmation flow. Collection starts
+        // on first open, never in the ctor.
+        TabPage _aiSocTab;
+        AiSocPanel _aiSocPanel;
+        void InitAiSocTab()
+        {
+            _aiSocPanel = new AiSocPanel();
+            _aiSocPanel.NavigateRequested += target =>
+            {
+                TabPage page = null;
+                if (target == "cis") page = cisBenchmarkTab;
+                else if (target == "yara")
+                {
+                    EnsureYaraPanel();
+                    page = yaraScannerTab;
+                }
+                else if (target == "playbooks") page = playbooksTab;
+                else if (target == "reports") page = applicationConfigTab;
+                if (page == null || !tabCollection.TabPages.Contains(page))
+                    return false;
+                SelectWorkspacePage(page);
+                return tabCollection.SelectedTab == page;
+            };
+            _aiSocTab = AddPanelTab("aisocTab", _aiSocPanel);
+        }
+
         void InitPlaybooksTab()
         {
             _playbooksPanel = new PlaybooksPanel();
@@ -8927,6 +9002,10 @@ namespace AIO_PC_Doctor {
                 return AboutContent.Pick("URL Filtering", "Lọc URL", "URL 过滤");
             if (key == "diskActivityTab")
                 return AboutContent.Pick("Disk Activity", "Hoạt động ổ đĩa", "磁盘活动");
+            if (key == "processPerformanceTab")
+                return AboutContent.Pick("Processes & Performance", "Tiến trình & Hiệu năng", "进程与性能");
+            if (key == "aisocTab")
+                return AboutContent.Pick("Security Operations (AiSOC)", "Vận hành bảo mật (AiSOC)", "安全运营 (AiSOC)");
             if (key == "fileHandlesTab")
                 return AboutContent.Pick("File Unlocker", "Mở khóa tệp", "文件解锁");
             return key;

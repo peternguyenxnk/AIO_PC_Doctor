@@ -12,6 +12,17 @@ What happened:
 Screenshot: attached
 ```
 
+## TEST_ONCE · feat/task-manager (Peter, one Windows pass)
+
+Build stamp first (screenshot header/version). One pass, report by ID:
+
+- [ ] T1 CI: branch build green incl. CoreTests post-build; note run/commit in report
+- [ ] T2 Apps & Startup > Task Manager: Details loads on first open only (PID/session/user/status/CPU/memory/threads/started), filter works, CPU % appears on 2nd Refresh, Users groups by session (0 = System/services), Services lists ALL services (status/start type/PID/log-on/path), App history = since process start + SRUM honest note + boot time in status
+- [ ] T3 Task Manager safety: End task on disposable app (e.g. Notepad) decline = still running, accept = ends + list refreshes; critical process (lsass/svchost/this app) refused with no confirm; service Start/Stop/Restart on a safe non-critical service only (decline first), critical service refused, dependents named; Copy row + Open file location + Open Windows Task Manager
+- [ ] T4 Hardware > Processes & Performance (= 4.2.5): grouped Apps/Background/Windows, totals strip vs Overview, search/sort/group-off/pause, End task decline/critical/disposable, sampling stops when tab hidden (status time frozen on return until next sample)
+- [ ] T5 Language/theme/DPI once: EN -> VI -> zh -> EN on both new pages (tab, columns, buttons, status, About), light + dark, narrow window + 200% DPI, no raw keys/clipping; Ctrl+K: 'task manager', 'tien trinh', '任务管理器', 'processes performance'
+- [ ] T6 Locked regression spot-check only: Overview + About + header theme/language unchanged; sidebar hubs still route (Apps, Hardware)
+
 ## 1 · HOME
 
 - [x] 1.1 Overview — Done, LOCKED (owner 2026-12-22: display OK)
@@ -46,6 +57,7 @@ Screenshot: attached
   - [ ] 2.3.3 UWP / Startup / Autoruns
     - [ ] 2.3.3.1 Startup tab after MainForm partial split (2026-12-23, source-only): CI green on the split commit, then Windows check - cards load, search/filter/status/sort, select-all, enable/disable, backup strip, footer layout, both themes, EN/VI/zh, narrow + 200% DPI. Region moved verbatim to Forms/MainForm.StartupTab.cs; not Done until this passes
   - [ ] 2.3.4 Software License audit
+  - [ ] 2.3.5 Task Manager companion (2026-12-23, source-only): Apps & Startup subtab Details/Users/Services/App-history, see TEST_ONCE T2/T3/T5; not Done until Windows pass
 - [ ] 2.4 Recovery & History
   - [ ] 2.4.1 Restore points / Restore & Undo
   - [ ] 2.4.2 System & Scan History
@@ -65,6 +77,15 @@ Screenshot: attached
 - [ ] 3.2 Threat & Privacy
   - [ ] 3.2.1 YARA scanner (rules, scan, quarantine)
   - [ ] 3.2.2 Secure Erase (VM only)
+- [ ] 3.3 Security Operations (AiSOC) — 14th workspace, Phase 0/1 source-only 2026-12-23, CI/Windows unverified, not Done
+  - [ ] 3.3.1 Sidebar hub after Threat & Privacy + hero pill + Ctrl+K EN/VI/zh (`aisoc`, triage, phân loại, 分诊), About first/never landing, both themes, narrow + 200% DPI
+  - [ ] 3.3.2 First open collects once (CIS probe + last YARA verdict + history); Refresh re-collects; no scan starts from AiSOC, no auto-fix/cloud controls anywhere
+  - [ ] 3.3.3 Triage queue: incident order/score breakdown matches findings (severity points + correlation bonuses, cap 100), MITRE labelled indicative or N/A, empty queue never says PC is safe
+  - [ ] 3.3.4 Findings + signal health honesty: CIS FAIL only, YARA not-run/stale/incomplete/error shown as such (never green pass), evidence values match CIS/YARA tabs
+  - [ ] 3.3.5 Deep links: Open owning panel / double-click lands on CIS or YARA (YARA panel force-built), Open playbooks lands on Playbooks; confirmations stay in owning panel
+  - [ ] 3.3.6 Human approval: acknowledge/suppress without reason refused, decline = nothing recorded, confirm writes ledger entry, suppressed finding stays visible and returns after expiry (test expiry by ledger edit in VM only)
+  - [ ] 3.3.7 Redacted export + Copy summary: username/IP/Wi-Fi/serial masked per Reports settings, SHA-256 line present, ledger export entry recorded, nothing sent anywhere
+  - [ ] 3.3.8 Language matrix EN -> VI -> zh -> EN on the open panel (tabs, columns, buttons, status, detail, dialogs) + theme switch Warm Paper/Forest Dark, no clipping at narrow width
 
 ## 4 · DIAGNOSTICS
 
@@ -78,6 +99,7 @@ Screenshot: attached
   - [ ] 4.2.2 Diagnostics commands / error catalog
   - [ ] 4.2.3 Device drivers
   - [ ] 4.2.4 Disk health SMART / USB / battery / Disk I/O
+  - [ ] 4.2.5 Processes & Performance (2026-12-23, source-only): Hardware hub pill + Ctrl+K EN/VI/zh, grouped Apps/Background/Windows, CPU % on second sample, memory/I/O/threads/handles vs Task Manager spot-check, search/sort/group toggle/pause, totals strip CPU/RAM/Disk/Network/GPU/Power (GPU honest N/A if counters absent), End task decline = nothing dies + critical refused + disposable app ends, About EN/VI/zh, both themes narrow + 200% DPI, sampling stops when tab hidden
 
 ## 5 · MAINTENANCE & REPORTS
 
@@ -85,6 +107,7 @@ Screenshot: attached
   - [ ] 5.1.1 Cleaner (VM/snapshot first)
   - [ ] 5.1.2 File Unlocker / File Recovery
   - [ ] 5.1.3 Utilities (PDF, capture, compress, ISO, hex, hash)
+    - [ ] 5.1.3.1 PDF Tools (2026-12-23, source-only): Utilities first sub-tab + Ctrl+K EN/VI/zh, info/metadata + page sizes, basic text extract (scanned PDF = honest empty, not OCR), merge 2+ in list order, split one-per-page, extract/delete/rotate/reorder with 1,3-5 ranges, metadata copy, embedded-JPEG extract, images to PDF, originals unchanged + outputs verified, encrypted/object-stream refusal message, About EN/VI/zh, both themes narrow + 200% DPI. Visual editor (121), protect/unlock, watermark, annotations NOT built - no buttons for them
 - [ ] 5.2 Reports & Audit
   - [ ] 5.2.1 Reports export (HTML/CSV, redaction)
   - [ ] 5.2.2 Alerts & Audit chain

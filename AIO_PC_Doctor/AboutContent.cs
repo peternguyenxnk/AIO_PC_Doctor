@@ -102,6 +102,7 @@ namespace AIO_PC_Doctor {
                 AddHardening(map);
                 AddMaintenance(map);
                 AddTroubleshoot(map);
+                AddAiSoc(map);
                 _map = map;
             }
             // Combined navigation hosts (issues 8-10) show the About

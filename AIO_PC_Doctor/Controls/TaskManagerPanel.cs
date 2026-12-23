@@ -232,7 +232,12 @@ namespace AIO_PC_Doctor {
                 if (!string.IsNullOrEmpty(boot)) _bootText = boot;
                 RenderAll();
                 SetStatus(StatusSummary());
-            } catch (TimeoutException) {
+            } catch (System.TimeoutException) {
+                // Fully qualified: this file also imports
+                // System.ServiceProcess (ServiceController), which
+                // has its own TimeoutException - the bare name is
+                // ambiguous (CS0104). WithTimeout throws
+                // System.TimeoutException.
                 SetStatus(L3(
                     "Reading timed out - press Refresh to try again. Nothing was changed.",
                     "Đọc quá thời gian chờ - bấm Làm mới để thử lại. Chưa thay đổi gì.",

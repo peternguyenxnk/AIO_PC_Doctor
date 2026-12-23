@@ -45,6 +45,11 @@ namespace AIO_PC_Doctor {
         FluentButton _printerBtn;
         FluentButton _updateBtn;
         FluentButton _bsodBtn;
+        Panel _header;
+        ComboBox _groupFilter;
+        TextBox _searchBox;
+        Label _quickLbl;
+        bool _loadingCatalog;
 
         List<Playbook> _catalog = new List<Playbook>();
         Playbook _active;
@@ -69,13 +74,30 @@ namespace AIO_PC_Doctor {
         {
             Padding = new Padding(Draw.SI(14), Draw.SI(10), Draw.SI(14), Draw.SI(10));
             TableLayoutPanel root = PanelUi.Rows(74, 42, 0, 0, 118, 30);
-            root.Controls.Add(PanelUi.Header(
+            _header = PanelUi.Header(
                 L("GUIDED REMEDIATION", "KHẮC PHỤC CÓ HƯỚNG DẪN"),
                 L("Remediation Playbooks", "Playbook khắc phục"),
                 L("Read-only checks first, confirm before any change, then verify and collect evidence.",
-                  "Kiểm tra chỉ đọc trước, xác nhận trước mọi thay đổi, rồi kiểm chứng và thu thập bằng chứng.")), 0, 0);
+                  "Kiểm tra chỉ đọc trước, xác nhận trước mọi thay đổi, rồi kiểm chứng và thu thập bằng chứng."));
+            root.Controls.Add(_header, 0, 0);
 
             FlowLayoutPanel bar = PanelUi.Toolbar();
+            // Grouping + search first (2026-12-23): catalog is grouped
+            // Network/Mail/Performance/System/Security/Onboarding in
+            // the ListView itself (ListViewGroup = no extra handles);
+            // this combo + search only filter which groups show.
+            _searchBox = new TextBox
+            {
+                Width = Draw.SI(190),
+                Font = Typography.Get(10f, Typography.Weight.Regular),
+                Margin = new Padding(0, Draw.SI(4), Draw.SI(8), Draw.SI(4)),
+                AccessibleName = L3("Search playbooks", "Tìm playbook", "搜索操作手册")
+            };
+            _searchBox.TextChanged += (s2, e2) => { if (!_loadingCatalog) LoadCatalog(); };
+            _groupFilter = PanelUi.Combo(GroupFilterItems(), 0, 190);
+            _groupFilter.SelectedIndexChanged += (s2, e2) => { if (!_loadingCatalog) LoadCatalog(); };
+            _quickLbl = PanelUi.Label(L3("Quick:", "Nhanh:", "快捷："),
+                9.5f, Typography.Weight.Semibold, true);
             _startBtn = PanelUi.Button(I18n.T("Start Playbook (read-only checks first)"), 340,
                 ButtonKind.Primary, StartPlaybook);
             _openToolBtn = PanelUi.Button(I18n.T("Open Linked Tool"), 170, ButtonKind.Standard,
@@ -116,11 +138,16 @@ namespace AIO_PC_Doctor {
             Hover(_rollbackBtn,
                 "What it does: shows per-step undo + restore options.\nCaution: read limits before using System Restore.",
                 "Hiển thị cách hoàn tác từng bước và khôi phục.");
+            // One consistent toolbar style (rule 4): measured buttons,
+            // primary first, workflow left-to-right, quick
+            // troubleshooters last behind a label; wraps as a whole
+            // because PanelUi.Toolbar is AutoSize in an AutoSize row.
             bar.Controls.AddRange(new Control[]
             {
+                _searchBox, _groupFilter,
                 _startBtn, _openToolBtn, _doneBtn, _skipBtn,
-                _verifyBtn, _rollbackBtn, _evidenceBtn, _finishBtn,
-                _printerBtn, _updateBtn, _bsodBtn
+                _verifyBtn, _evidenceBtn, _rollbackBtn, _finishBtn,
+                _quickLbl, _printerBtn, _updateBtn, _bsodBtn
             });
             root.Controls.Add(bar, 0, 1);
 
@@ -155,21 +182,82 @@ namespace AIO_PC_Doctor {
             OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.VN; } }
         static string L(string en, string vn) { return I18n.Pick(en, vn); }
 
+        // EN/VI/zh for strings owned by this panel (rule 1): catalog
+        // titles/steps carry EN/VN data only, so zh falls back to EN
+        // for that data (honest, documented), never to stale VI.
+        static string L3(string en, string vn, string zh)
+        {
+            if (OptionsHelper.CurrentOptions == null) return en;
+            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.VN) return vn;
+            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN) return zh;
+            return en;
+        }
+
+        static readonly string[] GroupKeys =
+            { "network", "mail", "performance", "system", "security", "onboarding" };
+
+        static string GroupKeyFor(string id)
+        {
+            switch (id)
+            {
+                case "network-broken":
+                case "wifi-captive-portal":
+                case "vpn-remote-access":
+                case "domain-trust": return "network";
+                case "outlook-profile":
+                case "teams-cache": return "mail";
+                case "slow-startup":
+                case "disk-full":
+                case "high-cpu-memory": return "performance";
+                case "suspected-malware":
+                case "bsod-evidence": return "security";
+                case "new-employee-setup": return "onboarding";
+                default: return "system"; // update, driver, printer, future ids
+            }
+        }
+
+        static string GroupName(string key)
+        {
+            switch (key)
+            {
+                case "network": return L3("Network", "Mạng", "网络");
+                case "mail": return L3("Mail & Collaboration", "Thư & cộng tác", "邮件与协作");
+                case "performance": return L3("Performance", "Hiệu năng", "性能");
+                case "security": return L3("Security", "Bảo mật", "安全");
+                case "onboarding": return L3("Onboarding", "Nhân viên mới", "入职");
+                default: return L3("System", "Hệ thống", "系统");
+            }
+        }
+
+        string[] GroupFilterItems()
+        {
+            var items = new List<string>();
+            items.Add(L3("All groups", "Tất cả nhóm", "全部组"));
+            foreach (string key in GroupKeys) items.Add(GroupName(key));
+            return items.ToArray();
+        }
+
         void Hover(Control control, string english, string vietnamese)
+        {
+            Hover(control, english, vietnamese, english);
+        }
+
+        void Hover(Control control, string english, string vietnamese, string chinese)
         {
             // Resolve language at display time, never frozen at
             // construction: switching EN/VI/zh after the panel is
             // built must retranslate tooltips too (2026-12-22).
-            control.Tag = new[] { english, vietnamese };
-            _toolTip.SetToolTip(control, L(english, vietnamese));
+            control.Tag = new[] { english, vietnamese, chinese };
+            _toolTip.SetToolTip(control, L3(english, vietnamese, chinese));
         }
 
         void OnToolTipPopup(object sender, PopupEventArgs e)
         {
             string[] pair = e.AssociatedControl != null
                 ? e.AssociatedControl.Tag as string[] : null;
-            if (pair != null && pair.Length == 2)
-                _toolTip.SetToolTip(e.AssociatedControl, L(pair[0], pair[1]));
+            if (pair != null && pair.Length >= 2)
+                _toolTip.SetToolTip(e.AssociatedControl,
+                    L3(pair[0], pair[1], pair.Length > 2 ? pair[2] : pair[0]));
         }
 
         void SetStatus(string text)
@@ -179,23 +267,94 @@ namespace AIO_PC_Doctor {
 
         void LoadCatalog()
         {
-            _catalog = PlaybookHelper.Catalog();
-            _playbookList.BeginUpdate();
-            _playbookList.Items.Clear();
-            foreach (Playbook p in _catalog)
+            if (_loadingCatalog) return;
+            _loadingCatalog = true;
+            try
             {
-                ListViewItem item = new ListViewItem(new[]
+                if (_catalog.Count == 0) _catalog = PlaybookHelper.Catalog();
+                Playbook keep = _active ?? SelectedPlaybook();
+                string keepId = keep != null ? keep.Id : null;
+                string group = _groupFilter != null && _groupFilter.SelectedIndex > 0
+                    ? GroupKeys[_groupFilter.SelectedIndex - 1] : null;
+                string q = _searchBox == null ? string.Empty
+                    : (_searchBox.Text ?? string.Empty).Trim();
+                _playbookList.ShowGroups = true;
+                _playbookList.BeginUpdate();
+                _playbookList.Items.Clear();
+                _playbookList.Groups.Clear();
+                var groups = new Dictionary<string, ListViewGroup>();
+                var counts = new Dictionary<string, int>();
+                foreach (string key in GroupKeys) counts[key] = 0;
+                foreach (Playbook p in _catalog)
                 {
-                    L(p.TitleEn, p.TitleVn),
-                    L(p.SymptomEn, p.SymptomVn),
-                    p.Steps.Count.ToString()
-                });
-                item.Tag = p;
-                _playbookList.Items.Add(item);
+                    string key = GroupKeyFor(p.Id);
+                    if (group != null && key != group) continue;
+                    if (q.Length > 0 &&
+                        p.TitleEn.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 &&
+                        p.TitleVn.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 &&
+                        p.SymptomEn.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 &&
+                        p.SymptomVn.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0)
+                        continue;
+                    ListViewGroup grp;
+                    if (!groups.TryGetValue(key, out grp))
+                    {
+                        grp = new ListViewGroup(key, GroupName(key));
+                        groups[key] = grp;
+                        _playbookList.Groups.Add(grp);
+                    }
+                    counts[key]++;
+                    ListViewItem item = new ListViewItem(new[]
+                    {
+                        L(p.TitleEn, p.TitleVn),
+                        L(p.SymptomEn, p.SymptomVn),
+                        p.Steps.Count.ToString()
+                    });
+                    item.Tag = p;
+                    item.Group = grp;
+                    _playbookList.Items.Add(item);
+                }
+                // Group headers carry the count once (rule 6).
+                foreach (KeyValuePair<string, ListViewGroup> kv in groups)
+                    kv.Value.Header = GroupName(kv.Key) + " (" + counts[kv.Key] + ")";
+                _playbookList.EndUpdate();
+                ListViewItem select = null;
+                foreach (ListViewItem row in _playbookList.Items)
+                {
+                    Playbook book = row.Tag as Playbook;
+                    if (book != null && book.Id == keepId) { select = row; break; }
+                }
+                if (select == null && _playbookList.Items.Count > 0)
+                    select = _playbookList.Items[0];
+                if (select != null)
+                {
+                    select.Selected = true;
+                    select.EnsureVisible();
+                }
+                else
+                {
+                    _stepList.Items.Clear();
+                    _detail.Text = L3("No playbook matches this group/search.",
+                        "Không có playbook nào khớp nhóm/tìm kiếm này.",
+                        "没有操作手册符合此组/搜索。");
+                }
             }
-            _playbookList.EndUpdate();
-            if (_playbookList.Items.Count > 0)
-                _playbookList.Items[0].Selected = true;
+            finally { _loadingCatalog = false; }
+            UpdateToolbarState();
+        }
+
+        void UpdateToolbarState()
+        {
+            bool hasSelection = SelectedPlaybook() != null;
+            bool running = _active != null;
+            if (_startBtn == null) return;
+            _startBtn.Enabled = hasSelection && !running && !_busy;
+            _openToolBtn.Enabled = running && !_busy;
+            _doneBtn.Enabled = running && !_busy;
+            _skipBtn.Enabled = running && !_busy;
+            _verifyBtn.Enabled = running && !_busy;
+            _finishBtn.Enabled = running && !_busy;
+            _rollbackBtn.Enabled = (running || hasSelection) && !_busy;
+            _evidenceBtn.Enabled = (running || hasSelection) && !_busy;
         }
 
         internal void OpenUpdatePlaybook()
@@ -232,6 +391,7 @@ namespace AIO_PC_Doctor {
                 return;
             }
             RenderSteps(p);
+            UpdateToolbarState();
             _detail.Text = L(p.TitleEn, p.TitleVn) + "\r\n" +
                 L(p.SymptomEn, p.SymptomVn) + "\r\n\r\n" +
                 L("Press Start Playbook: read-only checks come first. Before the first " +
@@ -249,9 +409,11 @@ namespace AIO_PC_Doctor {
                 for (int i = 0; i < p.Steps.Count; i++)
                 {
                     PlaybookStep step = p.Steps[i];
-                    string state = _active == null ? "not started"
-                        : _doneSteps.Contains(i) ? "DONE"
-                        : _skippedSteps.Contains(i) ? "SKIPPED" : "pending";
+                    string state = _active == null
+                        ? L3("not started", "chưa bắt đầu", "未开始")
+                        : _doneSteps.Contains(i) ? L3("DONE", "XONG", "完成")
+                        : _skippedSteps.Contains(i) ? L3("SKIPPED", "ĐÃ BỎ QUA", "已跳过")
+                        : L3("pending", "đang chờ", "待处理");
                     ListViewItem item = new ListViewItem(new[]
                     {
                         (i + 1).ToString(),
@@ -261,7 +423,8 @@ namespace AIO_PC_Doctor {
                             : step.Kind == PlaybookStepKind.Evidence
                                 ? L("EVIDENCE", "BẰNG CHỨNG")
                                 : L("READ-ONLY", "CHỈ ĐỌC"),
-                        step.NavigateLabel.Length > 0 ? step.NavigateLabel : "(manual)",
+                        step.NavigateLabel.Length > 0 ? step.NavigateLabel
+                            : L3("(manual)", "(thủ công)", "（手动）"),
                         state
                     });
                     item.Tag = i;
@@ -323,8 +486,12 @@ namespace AIO_PC_Doctor {
             RenderSteps(p);
             if (_stepList.Items.Count > 0) _stepList.Items[0].Selected = true;
             UpdateStepDetail();
-            SetStatus("Playbook started: " + p.TitleEn +
-                " (read-only checks first; confirm before any change).");
+            UpdateToolbarState();
+            SetStatus(L3("Playbook started: ", "Đã bắt đầu playbook: ", "已开始操作手册：") +
+                L(p.TitleEn, p.TitleVn) +
+                L3(" (read-only checks first; confirm before any change).",
+                   " (kiểm tra chỉ đọc trước; xác nhận trước mọi thay đổi).",
+                   "（先只读检查；任何更改前先确认）。"));
         }
 
         // Gate before the first Change step: explicit confirmation,
@@ -581,6 +748,7 @@ namespace AIO_PC_Doctor {
             _skippedSteps.Clear();
             Playbook selected = SelectedPlaybook();
             if (selected != null) RenderSteps(selected);
+            UpdateToolbarState();
         }
 
         protected override void OnResize(EventArgs e)
@@ -593,6 +761,81 @@ namespace AIO_PC_Doctor {
         {
             PanelUi.ApplyTheme(this, palette);
         }
-        internal void RefreshLanguage() { Invalidate(); }
+        internal void RefreshLanguage()
+        {
+            // Was Invalidate-only: every caption stayed in the old
+            // language. Re-text toolbar/header/columns, reload the
+            // grouped catalog in the new language (selection and any
+            // active run are preserved by LoadCatalog), re-render steps.
+            try
+            {
+                if (_header != null)
+                    foreach (Control c in _header.Controls)
+                    {
+                        Label sub = c as Label;
+                        if (sub != null)
+                            sub.Text = L3(
+                                "Read-only checks first, confirm before any change, then verify and collect evidence.",
+                                "Kiểm tra chỉ đọc trước, xác nhận trước mọi thay đổi, rồi kiểm chứng và thu thập bằng chứng.",
+                                "先只读检查，任何更改前先确认，然后验证并收集证据。");
+                    }
+                Retext(_startBtn, I18n.T("Start Playbook (read-only checks first)"), 340);
+                Retext(_openToolBtn, I18n.T("Open Linked Tool"), 170);
+                Retext(_doneBtn, I18n.T("Mark Step Done"), 150);
+                Retext(_skipBtn, I18n.T("Skip Step"), 110);
+                Retext(_verifyBtn, I18n.T("Verify Result"), 140);
+                Retext(_rollbackBtn, I18n.T("Rollback Guidance"), 180);
+                Retext(_finishBtn, I18n.T("Finish Playbook"), 160);
+                Retext(_evidenceBtn, I18n.T("Evidence / Report"), 170);
+                Retext(_printerBtn, I18n.T("Printer Troubleshooter"), 220);
+                Retext(_updateBtn, I18n.T("Windows Update Troubleshooter"), 280);
+                Retext(_bsodBtn, I18n.T("Crash Dumps (BSOD)"), 200);
+                if (_quickLbl != null) _quickLbl.Text = L3("Quick:", "Nhanh:", "快捷：");
+                if (_searchBox != null)
+                    _searchBox.AccessibleName = L3("Search playbooks", "Tìm playbook", "搜索操作手册");
+                if (_groupFilter != null)
+                {
+                    int idx = _groupFilter.SelectedIndex;
+                    _loadingCatalog = true;
+                    _groupFilter.Items.Clear();
+                    _groupFilter.Items.AddRange(GroupFilterItems());
+                    _groupFilter.SelectedIndex = Math.Max(0, Math.Min(idx, _groupFilter.Items.Count - 1));
+                    _loadingCatalog = false;
+                }
+                if (_playbookList.Columns.Count >= 3)
+                {
+                    _playbookList.Columns[0].Text = I18n.T("Playbook");
+                    _playbookList.Columns[1].Text = I18n.T("Symptom");
+                    _playbookList.Columns[2].Text = I18n.T("Steps");
+                }
+                if (_stepList.Columns.Count >= 5)
+                {
+                    _stepList.Columns[1].Text = I18n.T("Step");
+                    _stepList.Columns[2].Text = I18n.T("Type");
+                    _stepList.Columns[3].Text = I18n.T("Linked tool");
+                    _stepList.Columns[4].Text = I18n.T("State");
+                }
+                LoadCatalog();
+                Playbook shown = _active ?? SelectedPlaybook();
+                if (shown != null) { RenderSteps(shown); UpdateStepDetail(); }
+                if (_active == null)
+                    _status.Text = L3("Ready.", "Sẵn sàng.", "就绪。");
+                UpdateToolbarState();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("PlaybooksPanel.RefreshLanguage", ex.Message, ex.StackTrace);
+            }
+            Invalidate();
+        }
+
+        static void Retext(FluentButton btn, string text, int minWidth)
+        {
+            if (btn == null) return;
+            btn.Text = text;
+            Size size = PanelUi.MeasuredButtonSize(text, btn.Font, minWidth, 34);
+            btn.Width = size.Width;
+            btn.Height = size.Height;
+        }
     }
 }

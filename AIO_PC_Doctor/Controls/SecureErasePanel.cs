@@ -338,6 +338,27 @@ namespace AIO_PC_Doctor {
             return page;
         }
 
+        /// <summary>Explorer context-menu prefill (--erase): fill
+        /// the File/Folder Clear target and show that tab. Clears
+        /// any stale preview/typed confirmation and never previews
+        /// or erases - preview + acknowledgement + typed
+        /// confirmation gates stay exactly as they are.</summary>
+        internal void PrefillTarget(string path)
+        {
+            if (_tabs != null && _tabs.TabPages.Count > 1)
+                _tabs.SelectedIndex = 1;
+            if (_targetPathBox != null)
+                _targetPathBox.Text = (path ?? string.Empty).Trim().Trim('"');
+            _preview = null;
+            if (_typedBox != null) _typedBox.Text = string.Empty;
+            if (_ackCheck != null) _ackCheck.Checked = false;
+            UpdateEraseEnabled();
+            SetStatus(L(
+                "Target filled from Explorer. Nothing was previewed or erased - press Preview (read-only) when ready.",
+                "Đã điền mục tiêu từ Explorer. Chưa preview hay xóa gì - hãy nhấn Preview (chỉ đọc) khi sẵn sàng."));
+            if (_targetPathBox != null) _targetPathBox.Focus();
+        }
+
         void BrowseFile()
         {
             using (OpenFileDialog dialog = new OpenFileDialog { Title = "Select ONE file to Clear-erase" })

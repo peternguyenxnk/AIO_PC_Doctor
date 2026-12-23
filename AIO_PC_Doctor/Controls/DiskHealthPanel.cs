@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -26,6 +26,10 @@ namespace AIO_PC_Doctor {
         readonly Label _detailSummary;
         readonly ComboBox _filter;
         readonly FluentButton _refreshBtn;
+        FluentButton _exportHtmlBtn, _exportJsonBtn, _exportCsvBtn;
+        TextBox _aboutBox;
+        Panel _header;
+        TabPage _aboutPage;
         MoonTabs _tabs;
         TabPage _healthPage, _performancePage, _partitionsPage;
         List<DiskHealthInfo> _disks = new List<DiskHealthInfo>();
@@ -40,27 +44,31 @@ namespace AIO_PC_Doctor {
             Padding = new Padding(Draw.SI(14), Draw.SI(10), Draw.SI(14), Draw.SI(10));
 
             _healthPage = new TabPage(L("Disk Health", "Sức khỏe ổ cứng", "磁盘健康"));
-            var aboutPage = new TabPage(L("About", "Giới thiệu", "关于"));
+            var aboutPage = _aboutPage = new TabPage(L("About", "Giới thiệu", "关于"));
             aboutPage.Controls.Add(BuildAbout());
 
             TableLayoutPanel root = PanelUi.Rows(74, 46, 0);
-            root.Controls.Add(PanelUi.Header(
+            _header = PanelUi.Header(
                 L("HARDWARE", "PHẦN CỨNG", "硬件"),
                 L("Disk Health", "Sức khỏe ổ cứng", "磁盘健康"),
                 L("Read-only wear and health for internal and external drives: NVMe health log, ATA SMART, temperature, power-on hours and host writes. N/A means the drive or USB bridge does not expose it.",
                   "Đọc độ hao mòn và sức khỏe ổ trong/ngoài, chỉ đọc: NVMe health log, ATA SMART, nhiệt độ, giờ bật nguồn, dữ liệu đã ghi. N/A nghĩa là ổ hoặc hộp USB không công khai.",
                   "只读查看内置与外置驱动器的磨损与健康：NVMe 健康日志、ATA SMART、温度、通电小时与主机写入。N/A 表示驱动器或 USB 桥接未公开。"),
-                ModuleKind.Monitoring), 0, 0);
+                ModuleKind.Monitoring);
+            root.Controls.Add(_header, 0, 0);
 
             FlowLayoutPanel toolbar = PanelUi.Toolbar();
             _refreshBtn = PanelUi.Button(L("Refresh", "Làm mới", "刷新"), 110, ButtonKind.Primary, RefreshDisks);
             toolbar.Controls.Add(_refreshBtn);
-            toolbar.Controls.Add(PanelUi.Button(L("Export HTML", "Xuất HTML", "导出 HTML"), 120, ButtonKind.Standard,
-                () => Export("html")));
-            toolbar.Controls.Add(PanelUi.Button(L("Export JSON", "Xuất JSON", "导出 JSON"), 120, ButtonKind.Standard,
-                () => Export("json")));
-            toolbar.Controls.Add(PanelUi.Button(L("Export CSV", "Xuất CSV", "导出 CSV"), 120, ButtonKind.Standard,
-                () => Export("csv")));
+            _exportHtmlBtn = PanelUi.Button(L("Export HTML", "Xuất HTML", "导出 HTML"), 120, ButtonKind.Standard,
+                () => Export("html"));
+            _exportJsonBtn = PanelUi.Button(L("Export JSON", "Xuất JSON", "导出 JSON"), 120, ButtonKind.Standard,
+                () => Export("json"));
+            _exportCsvBtn = PanelUi.Button(L("Export CSV", "Xuất CSV", "导出 CSV"), 120, ButtonKind.Standard,
+                () => Export("csv"));
+            toolbar.Controls.Add(_exportHtmlBtn);
+            toolbar.Controls.Add(_exportJsonBtn);
+            toolbar.Controls.Add(_exportCsvBtn);
             _filter = PanelUi.Combo(new[] {
                 L("All drives", "Tất cả ổ", "全部驱动器"),
                 L("Internal", "Ổ trong", "内置"),
@@ -190,7 +198,15 @@ namespace AIO_PC_Doctor {
         void RenderCards()
         {
             _cards.SuspendLayout();
-            _cards.Controls.Clear();
+            // Dispose, not just Clear: each card owns labels + a
+            // DiskPiePanel handle; Clear alone leaked them on every
+            // refresh/theme switch.
+            while (_cards.Controls.Count > 0)
+            {
+                Control old = _cards.Controls[0];
+                _cards.Controls.RemoveAt(0);
+                old.Dispose();
+            }
             DiskHealthInfo first = null;
             foreach (DiskHealthInfo d in _disks) {
                 if (!PassesFilter(d)) continue;
@@ -213,7 +229,7 @@ namespace AIO_PC_Doctor {
             Palette p = ThemeManager.Current;
             Color accent = StatusColor(d.Status, p);
             var card = new Panel {
-                Width = Draw.SI(320), Height = Draw.SI(168),
+                Width = Draw.SI(400), Height = Draw.SI(168),
                 Margin = new Padding(Draw.SI(6)),
                 BackColor = p.Layer1, Cursor = Cursors.Hand,
                 Tag = d
@@ -255,7 +271,28 @@ namespace AIO_PC_Doctor {
                 9f, Typography.Weight.Regular, true);
             reason.AutoEllipsis = true;
             body.Controls.Add(reason, 0, 5);
-            card.Controls.Add(body);
+            // Locked pie layout: detail text left, free-% donut
+            // right. One pie per drive card (drives are few; this
+            // is not a control-per-row catalog).
+            var layout = new TableLayoutPanel {
+                Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1,
+                Margin = new Padding(0), Padding = new Padding(0)
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Draw.SI(118)));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            var pie = new DiskPiePanel {
+                Dock = DockStyle.Fill, Margin = new Padding(0, Draw.SI(10), Draw.SI(8), Draw.SI(10)),
+                BackColor = p.Layer1
+            };
+            double? freePct = FreePercent(d);
+            pie.SetData(freePct, freePct.HasValue
+                ? Math.Round(freePct.Value) + L("% free", "% trống", "% 可用")
+                : "N/A");
+            pie.Click += (s, e) => SelectDisk(d);
+            layout.Controls.Add(body, 0, 0);
+            layout.Controls.Add(pie, 1, 0);
+            card.Controls.Add(layout);
             EventHandler click = (s, e) => SelectDisk(d);
             card.Click += click;
             foreach (Control c in body.Controls) c.Click += click;
@@ -268,6 +305,15 @@ namespace AIO_PC_Doctor {
                 9.5f, Typography.Weight.Regular, false);
             l.AutoEllipsis = true;
             return l;
+        }
+
+        static double? FreePercent(DiskHealthInfo d)
+        {
+            long size = 0, free = 0; bool any = false;
+            foreach (DiskPartitionInfo p in d.Partitions)
+                if (p.SizeBytes > 0 && p.FreeBytes >= 0) { size += p.SizeBytes; free += p.FreeBytes; any = true; }
+            if (!any || size == 0) return null;
+            return 100.0 * free / size;
         }
 
         string FreeSummary(DiskHealthInfo d)
@@ -360,7 +406,7 @@ namespace AIO_PC_Doctor {
 
         Control BuildAbout()
         {
-            var box = PanelUi.LogBox("");
+            var box = _aboutBox = PanelUi.LogBox("");
             box.Font = Typography.Get(10f, Typography.Weight.Regular);
             box.Text = AboutText();
             return box;
@@ -404,6 +450,72 @@ namespace AIO_PC_Doctor {
         {
             PanelUi.ApplyTheme(this, palette);
             RenderCardsThemeOnly();
+        }
+
+        internal void RefreshLanguage()
+        {
+            try
+            {
+                if (_aboutPage != null) _aboutPage.Text = L("About", "Giới thiệu", "关于");
+                if (_healthPage != null) _healthPage.Text = L("Disk Health", "Sức khỏe ổ cứng", "磁盘健康");
+                if (_performancePage != null) _performancePage.Text = L("Performance", "Hiệu năng", "性能");
+                if (_partitionsPage != null) _partitionsPage.Text = L("Partitions", "Phân vùng", "分区");
+                if (_header != null)
+                    foreach (Control c in _header.Controls)
+                    {
+                        Label sub = c as Label;
+                        if (sub != null)
+                            sub.Text = L("Read-only wear and health for internal and external drives: NVMe health log, ATA SMART, temperature, power-on hours and host writes. N/A means the drive or USB bridge does not expose it.",
+                                "Đọc độ hao mòn và sức khỏe ổ trong/ngoài, chỉ đọc: NVMe health log, ATA SMART, nhiệt độ, giờ bật nguồn, dữ liệu đã ghi. N/A nghĩa là ổ hoặc hộp USB không công khai.",
+                                "只读查看内置与外置驱动器的磨损与健康：NVMe 健康日志、ATA SMART、温度、通电小时与主机写入。N/A 表示驱动器或 USB 桥接未公开。");
+                    }
+                Retext(_refreshBtn, L("Refresh", "Làm mới", "刷新"), 110);
+                Retext(_exportHtmlBtn, L("Export HTML", "Xuất HTML", "导出 HTML"), 120);
+                Retext(_exportJsonBtn, L("Export JSON", "Xuất JSON", "导出 JSON"), 120);
+                Retext(_exportCsvBtn, L("Export CSV", "Xuất CSV", "导出 CSV"), 120);
+                if (_filter != null)
+                {
+                    int idx = _filter.SelectedIndex;
+                    _filter.Items.Clear();
+                    _filter.Items.AddRange(new object[] {
+                        L("All drives", "Tất cả ổ", "全部驱动器"),
+                        L("Internal", "Ổ trong", "内置"),
+                        L("External (USB)", "Ổ ngoài (USB)", "外置 (USB)"),
+                        L("Needs attention", "Cần chú ý", "需关注"),
+                        L("Insufficient data", "Không đủ dữ liệu", "数据不足") });
+                    _filter.SelectedIndex = Math.Max(0, Math.Min(idx, _filter.Items.Count - 1));
+                }
+                if (_attrs.Columns.Count >= 7)
+                {
+                    _attrs.Columns[1].Text = L("Attribute", "Thuộc tính", "属性");
+                    _attrs.Columns[2].Text = L("Value", "Giá trị", "值");
+                    _attrs.Columns[5].Text = L("Status", "Trạng thái", "状态");
+                    _attrs.Columns[6].Text = L("Explanation", "Giải thích", "说明");
+                }
+                if (_parts.Columns.Count >= 5)
+                {
+                    _parts.Columns[0].Text = L("Partition", "Phân vùng", "分区");
+                    _parts.Columns[1].Text = L("Label", "Nhãn", "标签");
+                    _parts.Columns[3].Text = L("Size", "Dung lượng", "大小");
+                    _parts.Columns[4].Text = L("Free", "Trống", "可用");
+                }
+                if (_aboutBox != null) _aboutBox.Text = AboutText();
+                if (_disks.Count > 0) RenderCards();
+                else if (_selected != null) SelectDisk(_selected);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("DiskHealthPanel.RefreshLanguage", ex.Message, ex.StackTrace);
+            }
+        }
+
+        static void Retext(FluentButton btn, string text, int minWidth)
+        {
+            if (btn == null) return;
+            btn.Text = text;
+            Size size = PanelUi.MeasuredButtonSize(text, btn.Font, minWidth, 34);
+            btn.Width = size.Width;
+            btn.Height = size.Height;
         }
 
         void RenderCardsThemeOnly()

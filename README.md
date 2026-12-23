@@ -48,7 +48,7 @@
 | 🌐 | **Network & hardware** | DNS presets/benchmark/backup-restore, ping, traceroute, ports, Wake-on-LAN, LAN scan, read-only Wi-Fi Optimizer analysis, hosts editing, URL filtering by category (online update, hosts-based), IP blacklist blocking (FireHOL/Spamhaus/Emerging Threats + custom sources, Windows Firewall), hardware inventory, SMART/disk health and interactive device tests. |
 | ↩️ | **History & recovery** | Change history, tweak undo, restore points and recovery guidance with verification instead of fake success. |
 | 📋 | **Reports & audit** | Offline HTML reporting, asset inventory, diagnostic bundle, snapshot diff, redaction and SHA-256 digest for ticket-ready evidence. |
-| 🌍 | **Languages** | English, Vietnamese and Simplified Chinese UI work, with documented fallback where a panel is not yet fully localized. |
+| 🌍 | **Languages** | English, Vietnamese and Simplified Chinese UI, incl. hero pills, Ctrl+K, menu/app tooltips and IP Blacklist; documented fallback where a panel is not yet fully localized. Windows language-matrix verification pending. |
 
 ## 🖥️ Dashboard
 
@@ -102,15 +102,15 @@ with dry-run preview, and baseline drift comparison. Full traceability:
 | Area | Feature | Description | Status / Safety |
 |---|---|---|---|
 | Overview | WebView2 health dashboard | Live score, cards and charts from real Windows data; native fallback; F8 reopens | 🟡 Pilot — Windows verification pending |
-| Playbooks | 18 guided incident workflows | Network, printer, Outlook, Teams, performance, update, Wi-Fi, domain, BSOD, malware suspicion, VPN/RDP, drivers | Available in source; guidance, not silent auto-fix |
+| Playbooks | 15 guided playbooks + 3 quick troubleshooters, grouped Network/Mail/Performance/System/Security/Onboarding with group filter + search | Network, printer, Outlook, Teams, performance, update, Wi-Fi, domain, BSOD, malware suspicion, VPN/RDP, drivers | Available in source; guidance, not silent auto-fix; Windows verification pending |
 | Tweaks | Real-state Windows toggles | Privacy, performance, Explorer/UI, security and update switches read from Windows | Available; undo recorded where the platform allows |
 | Apps | Winget & software management | Search, upgrade list, confirmed install/upgrade, installed apps, startup, Autoruns | Available; exact package IDs, never silent |
 | Recovery | Undo & restore points | Change history, tweak undo, restore-point creation with verification | Available; success only when verified |
 | CIS & Policy | CIS subset & execution control | Expected-vs-actual scoring, script/LOLBin blocking, browser/account posture, BitLocker, certificates | Partial by design; not the complete CIS Benchmark |
 | YARA | Malware triage | File/folder/Downloads/Temp/Startup/process scans, rule packs, manual quarantine | Available; “No match” is never a safety guarantee |
 | Secure Erase | NIST SP 800-88 records | Overwrite with verification options and hash-chained records; guided purge/destroy flows | Destructive paths are gated and confirmed |
-| Network | Toolbox, monitor, hosts, URL filtering | Adapters, DNS, Wi-Fi, LAN scan, traceroute, ports, Wake-on-LAN, HOSTS backup/edit | Available; resets and edits confirm first |
-| Hardware | Inventory, diagnostics, tests | Spec cards, SMART/disk health, keyboard/display/speaker/mic/webcam/mouse tests | Available; unavailable sensors stay `N/A` |
+| Network | Toolbox, monitor, hosts, URL filtering | Adapters (+ settings/copy/ping-gateway/confirmed DHCP renew), Top Talkers by socket count, Connection Map, DNS, Wi-Fi, LAN scan, traceroute, ports, Wake-on-LAN, HOSTS search + enable/disable toggle + diff vs latest backup | Available in source; resets and edits confirm first; per-process bandwidth is not exposed, so talkers/map rank by connection count only |
+| Hardware | Inventory, diagnostics, tests | Spec cards, SMART/disk health with free-% donut in each drive card (detail left, pie right, honest `N/A`), keyboard/display/speaker/mic/webcam/mouse tests | Available in source; unavailable sensors stay `N/A`; Windows verification pending |
 | Utilities | Files & documents | Cleanup, file compression, hash/duplicates, copy queue, ISO, hex, USB history | Available; originals are never overwritten silently |
 | Reports | Audit evidence | Offline HTML report, asset inventory, diagnostic bundle, snapshot diff, redaction, SHA-256 | Available; mapping aid, not ISO certification |
 | Cloud | Local readiness only | Readiness checks and payload schemas | ⚪ Not deployed — no server, fleet control or remote push |
@@ -266,7 +266,7 @@ Planned = recorded not built. Locked areas must not be redesigned.
 | Area | Feature | Status |
 |---|---|---|
 | Home | Overview dashboard | Done, LOCKED |
-| Home | Playbooks + groups + Quick Actions | Wiring |
+| Home | Playbooks grouped (Network/Mail/Performance/System/Security/Onboarding) + group filter/search + state-aware toolbar + Quick troubleshooters | Done in source, Windows verification pending |
 | System | General toggles, System Tweaks, Shell & Fonts | Done |
 | System | Apps installer + official icons all catalog, glyph hidden, 32px checkbox image | Wiring, Windows screenshot pending |
 | System | Recovery, restore points, history | Done |
@@ -274,17 +274,19 @@ Planned = recorded not built. Locked areas must not be redesigned.
 | Security | Execution Control descriptions | Done |
 | Security | YARA, Secure Erase, Suspicious Ports | Done/Wiring |
 | Network | Toolbox, DNS presets/benchmark/backup | Done |
-| Network | Monitor widgets + latency | Done |
+| Network | Monitor widgets + latency + Top Talkers (socket count) + Connection Map + adapter actions | Done in source, Windows verification pending |
 | Network | URL filtering categories + online update | Done |
 | Network | IP blacklist + custom sources | Done |
 | Network | LAN discovery, ports, Wake-on-LAN, inventory, new-device alert | Wiring |
 | Network | LAN user lookup (isolated WMI, authorized) | Done |
 | Network | Wi-Fi, DNS/DoH, IPv6, MTU, loss/jitter, proxy/VPN, firewall audit, cert, time, LAN bandwidth | Wiring |
-| Network | Hosts editor + backup/restore | Done |
+| Network | Hosts editor + search + enable/disable toggle + diff vs latest backup + backup/restore | Done in source, Windows verification pending |
 | Maintenance | Cleaner, browser cache/history, unlocker, utilities | Wiring |
 | Reports | Quick Report v3 pie, full report, developer card, history trend | Wiring |
 | Settings | Segmented theme/language EN/VI/zh | Done, LOCKED |
-| Settings | Context menu verbs (large toggle cards, EN/VI/zh), error popup copy | Done |
+| Settings | Context menu verbs (large toggle cards, EN/VI/zh) + Explorer prefill routing (scan/erase/hash/unlock fill target, restore-point/open/copypath), error popup copy | Wiring, Windows verification pending |
+| Settings | Developer footer (attribution, GitHub star, version/build; EN/VI/zh) below About & support | Wiring, Windows verification pending |
+| Startup | Gradual heavy panels: YARA / Software License / Hardware shells in ctor, built one per tick after Shown while on Settings | Wiring, Windows verification pending |
 | Advanced | Ticket summary, baseline profile, fleet, CLI JSON, YAML playbooks, plain-language, new-PC wizard | Wiring |
 | Advanced | Opt-in update check | Wiring |
 | Security | USB storage + install controls | Wiring |
@@ -369,3 +371,5 @@ Count went down (or to zero) in a recount, CI green on that commit, locked areas
 **Attribution requirement:** anyone who copies, modifies, or redistributes this software (with or without feature changes) must keep the reference to the original author visible: *Based on AIO_PC_Doctor by Peter Nguyen — https://github.com/peternguyenxnk/AIO_PC_Doctor*. See [NOTICE.md](NOTICE.md).
 
 - Apps catalog: official vendor icons load into the 32px app-card icon slot (replacing the placeholder glyph), with letter fallback offline; checkbox carries no duplicate image.
+
+- Explorer context-menu verbs are prefill-only: `--scan/--erase/--hash/--unlock "<path>"` open the owning page with the target filled in (nothing is scanned, erased, hashed or killed until you press the in-app action, with its existing confirmations); `--restorepoint` opens the restore-point tab without creating one; `--copypath` copies the path; `--open` just opens the app. CIS Defender extra batch remains approval-only and is not implemented.

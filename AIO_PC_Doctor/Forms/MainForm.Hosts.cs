@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Linq;
 using System.Net;
@@ -10,7 +10,17 @@ namespace AIO_PC_Doctor {
         CardPanel _hostsListCard, _hostsAddCard, _hostsLockCard;
         FluentLabel _hostsListCap, _hostsCount, _hostsAddCap, _hostsError, _hostsLockCap, _hostsLockState;
         TextBox _hostsSearch;
+        FluentButton _hostsToggleB, _hostsDiffB;
+        FlowLayoutPanel _hostsBackupBar;
         bool _hostsLayingOut;
+
+        static string HostsL3(string en, string vn, string zh)
+        {
+            if (OptionsHelper.CurrentOptions == null) return en;
+            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.VN) return vn;
+            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN) return zh;
+            return en;
+        }
 
         static readonly Regex HostsDomainPattern = new Regex(@"^[A-Za-z0-9_\-\*]+(\.[A-Za-z0-9_\-\*]+)*\.?$", RegexOptions.Compiled);
 
@@ -26,6 +36,16 @@ namespace AIO_PC_Doctor {
             _hostsListCard.Controls.Add(_hostsSearch);
             foreach (Control c in new Control[] { refreshHostsB, listHostEntries, removeHostB, removeAllHostsB })
                 Reparent(c, _hostsListCard);
+            // Toggle on/off + diff vs latest backup (2026-12-23).
+            // Search already existed above; these two were the gap.
+            _hostsToggleB = PanelUi.Button(
+                HostsL3("Enable / Disable", "Bật / Tắt", "启用 / 禁用"), 150,
+                ButtonKind.Standard, ToggleSelectedHosts);
+            _hostsDiffB = PanelUi.Button(
+                HostsL3("Diff vs backup", "So với bản sao lưu", "与备份对比"), 150,
+                ButtonKind.Standard, ShowHostsDiff);
+            _hostsListCard.Controls.Add(_hostsToggleB);
+            _hostsListCard.Controls.Add(_hostsDiffB);
 
             _hostsAddCard = NewCard(hostsEditorTab);
             _hostsAddCap = NewLabel(_hostsAddCard, 11f, Typography.Weight.Semibold, LabelTone.Primary);
@@ -81,6 +101,7 @@ namespace AIO_PC_Doctor {
                 else if (e.KeyCode == Keys.A && e.Control) { SelectAllHosts(); e.Handled = true; }
             };
 
+            listHostEntries.SelectedIndexChanged += (s, e) => UpdateHostsSelectionState();
             _hostsSearch.TextChanged += (s, e) => ApplyHostsFilter();
             _hostsSearch.KeyDown += (s, e) =>
             {
@@ -117,14 +138,126 @@ namespace AIO_PC_Doctor {
                 _modernTips.SetToolTip(chkBlock, T("hostsBlockTip", "Redirects the domain to 0.0.0.0 so it can't be reached"));
                 _modernTips.SetToolTip(removeHostB, T("hostsDeleteTip", "Delete the selected entries (Del)"));
             }
+            if (_hostsToggleB != null)
+                _hostsToggleB.Text = HostsL3("Enable / Disable", "Bật / Tắt", "启用 / 禁用");
+            if (_hostsDiffB != null)
+                _hostsDiffB.Text = HostsL3("Diff vs backup", "So với bản sao lưu", "与备份对比");
+            if (_modernTips != null && _hostsToggleB != null)
+            {
+                _modernTips.SetToolTip(_hostsToggleB, HostsL3(
+                    "Comment/uncomment the selected entries (backup first). Off entries stay listed and searchable.",
+                    "Chú thích/bỏ chú thích mục đã chọn (sao lưu trước). Mục tắt vẫn hiện và tìm được.",
+                    "注释/取消注释所选条目（先备份）。禁用条目仍显示且可搜索。"));
+                _modernTips.SetToolTip(_hostsDiffB, HostsL3(
+                    "Show entries added/removed since the latest hosts backup.",
+                    "Hiện mục đã thêm/xóa so với bản sao lưu hosts mới nhất.",
+                    "显示自最新 hosts 备份以来添加/删除的条目。"));
+            }
             UpdateHostsCount();
             UpdateHostsLockState();
+            UpdateHostsSelectionState();
             LayoutHostsTab();
+        }
+
+        void UpdateHostsSelectionState()
+        {
+            if (_hostsToggleB == null) return;
+            bool locked = chkReadOnly != null && chkReadOnly.Checked;
+            bool any = listHostEntries.SelectedItems.Count > 0;
+            bool anyDisabled = false;
+            foreach (object o in listHostEntries.SelectedItems)
+                if (HostsHelper.IsDisabledDisplay(o.ToString())) anyDisabled = true;
+            _hostsToggleB.Enabled = any && !locked;
+            _hostsDiffB.Enabled = true; // read-only, works while locked
+            // Legacy remove handler matches the plain entry text in
+            // the file; an [off] row would not match, so block remove
+            // for disabled selections instead of silently no-opping.
+            if (anyDisabled) removeHostB.Enabled = false;
+            else if (!locked) removeHostB.Enabled = true;
+        }
+
+        void ToggleSelectedHosts()
+        {
+            if (listHostEntries.SelectedItems.Count == 0) return;
+            var selected = new System.Collections.Generic.List<string>();
+            foreach (object o in listHostEntries.SelectedItems) selected.Add(o.ToString());
+            try
+            {
+                int changed = HostsHelper.ToggleEntries(selected);
+                GetHostsEntries();
+                UpdateHostsSelectionState();
+                if (changed == 0)
+                    FluentMessageBox.Show(this, HostsL3(
+                        "No matching entry was found in the hosts file; nothing changed.",
+                        "Không tìm thấy mục khớp trong tệp hosts; không có gì thay đổi.",
+                        "在 hosts 文件中未找到匹配条目；未做任何更改。"),
+                        Constants.APP_NAME, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("MainForm.ToggleSelectedHosts", ex.Message, ex.StackTrace);
+                FluentMessageBox.Show(this, HostsL3(
+                    "Could not toggle entries (backup or write failed; hosts was not overwritten without a backup): ",
+                    "Không bật/tắt được mục (sao lưu hoặc ghi thất bại; hosts không bị ghi đè khi chưa sao lưu): ",
+                    "无法切换条目（备份或写入失败；未备份时不会覆盖 hosts）：") + ex.Message,
+                    Constants.APP_NAME, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        void ShowHostsDiff()
+        {
+            string backup;
+            System.Collections.Generic.List<string> diff;
+            try { diff = HostsHelper.DiffAgainstLatestBackup(out backup); }
+            catch (Exception ex)
+            {
+                Logger.LogError("MainForm.ShowHostsDiff", ex.Message, ex.StackTrace);
+                FluentMessageBox.Show(this, ex.Message, Constants.APP_NAME,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            string body = backup == null
+                ? HostsL3("No hosts backup found yet. Use Backup hosts now / Restore default first; diff needs a backup to compare against.",
+                          "Chưa có bản sao lưu hosts. Hãy Sao lưu hosts ngay / Khôi phục mặc định trước; so sánh cần một bản sao lưu.",
+                          "尚未找到 hosts 备份。请先立即备份 hosts / 恢复默认；对比需要一个备份。")
+                : HostsL3("Compared with: ", "So với: ", "对比对象：") + backup + "\r\n\r\n" +
+                  (diff.Count == 0
+                    ? HostsL3("No entry differences since that backup.",
+                              "Không có khác biệt mục nào so với bản sao lưu đó.",
+                              "与该备份相比条目无差异。")
+                    : string.Join("\r\n", diff.ToArray()) + "\r\n\r\n" +
+                      HostsL3("+ added since backup   - removed since backup   [off] = disabled",
+                              "+ đã thêm so với sao lưu   - đã xóa so với sao lưu   [off] = đang tắt",
+                              "+ 自备份以来添加   - 自备份以来删除   [off] = 已禁用"));
+            // Single read-only text surface: no control per diff row.
+            using (var form = new Form
+            {
+                Text = HostsL3("Hosts diff vs latest backup", "Hosts so với bản sao lưu mới nhất", "Hosts 与最新备份对比"),
+                Width = Draw.SI(640), Height = Draw.SI(440),
+                StartPosition = FormStartPosition.CenterParent,
+                BackColor = ThemeManager.Current.WindowBg,
+                ForeColor = ThemeManager.Current.TextPrimary
+            })
+            {
+                var box = new TextBox
+                {
+                    Dock = DockStyle.Fill, Multiline = true, ReadOnly = true,
+                    ScrollBars = ScrollBars.Both, WordWrap = false,
+                    Font = Typography.GetMono(9.5f, FontStyle.Regular),
+                    BackColor = ThemeManager.Current.InputFill,
+                    ForeColor = ThemeManager.Current.TextPrimary,
+                    Text = body
+                };
+                form.Controls.Add(box);
+                form.ShowDialog(this);
+            }
         }
 
         static string HostsBadge(string entry, out bool danger)
         {
             danger = false;
+            if (HostsHelper.IsDisabledDisplay(entry))
+                return HostsL3("Off", "Tắt", "已禁用");
             int split = entry.IndexOf(" : ", StringComparison.Ordinal);
             if (split < 0) return null;
             string ip = entry.Substring(0, split).Trim();
@@ -179,6 +312,7 @@ namespace AIO_PC_Doctor {
                 ? T("hostsLocked", "Locked — changes are blocked")
                 : T("hostsUnlocked", "Unlocked — the hosts file can be modified");
             _hostsSearch.Enabled = true;
+            UpdateHostsSelectionState();
             LayoutHostsTab();
         }
 
@@ -283,10 +417,34 @@ namespace AIO_PC_Doctor {
             Place(refreshHostsB, w - pad - rb, y, rb, bh);
             y += bh + Draw.SI(10);
 
-            int footY = h - pad - bh;
-            Place(listHostEntries, pad, y, inner, Math.Max(Draw.SI(80), footY - Draw.SI(10) - y));
-
             int b1 = ButtonWidth(removeHostB, Draw.SI(96)), b2 = ButtonWidth(removeAllHostsB, Draw.SI(96));
+            int b3 = _hostsToggleB == null ? 0 : ButtonWidth(_hostsToggleB, Draw.SI(130));
+            int b4 = _hostsDiffB == null ? 0 : ButtonWidth(_hostsDiffB, Draw.SI(130));
+            bool twoRows = b1 + b2 + b3 + b4 + Draw.SI(24) > inner;
+            // Backup bar (InitHostsBackupBar, after InitHostsUi) is
+            // a reserved row under the footer, never a docked
+            // overlay on it. Height follows the wrapped button
+            // rows at this width (narrow / long language / DPI).
+            int barReserve = 0;
+            if (_hostsBackupBar != null)
+            {
+                int barW = _hostsBackupBar.Padding.Horizontal, rowH = bh;
+                foreach (Control btn in _hostsBackupBar.Controls)
+                {
+                    barW += btn.PreferredSize.Width + btn.Margin.Horizontal;
+                    rowH = Math.Max(rowH, btn.PreferredSize.Height + btn.Margin.Vertical);
+                }
+                int rows = Math.Max(1, (barW + inner - 1) / Math.Max(1, inner));
+                int barH = rows * rowH + _hostsBackupBar.Padding.Vertical;
+                Place(_hostsBackupBar, pad, h - pad - barH, inner, barH);
+                barReserve = barH + Draw.SI(8);
+            }
+            int footY = h - pad - bh - barReserve;
+            int listBottom = twoRows ? footY - bh - Draw.SI(18) : footY - Draw.SI(10);
+            Place(listHostEntries, pad, y, inner, Math.Max(Draw.SI(80), listBottom - y));
+
+            if (_hostsToggleB != null) Place(_hostsToggleB, pad, twoRows ? footY - bh - Draw.SI(8) : footY, b3, bh);
+            if (_hostsDiffB != null) Place(_hostsDiffB, pad + b3 + Draw.SI(8), twoRows ? footY - bh - Draw.SI(8) : footY, b4, bh);
             Place(removeAllHostsB, w - pad - b2, footY, b2, bh);
             Place(removeHostB, w - pad - b2 - Draw.SI(8) - b1, footY, b1, bh);
         }

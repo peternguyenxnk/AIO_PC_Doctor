@@ -18,11 +18,17 @@ All 20 selector mappings were checked against their labels. The Windows test rou
 - [x] Shell & Fonts designer tabs: I18n entries VI/zh
 - [x] Playbooks tooltips: resolve at display time (Rule 15)
 - [x] Context-menu verbs: labels re-register on switch, EN/VI/zh
-- [ ] Ctrl+K entries: verify EN/VI/zh + refresh on switch
+- [x] Ctrl+K entries: EN/VI/zh (2026-12-23 code pass; entries built
+      at open time, so switch-then-open is the refresh path)
 - [ ] Other panels' tooltips: same display-time pattern as Playbooks
+      (menu-bar, app-hover, startup-sort, Playbooks hover, IpBlock
+      done 2026-12-23; remaining panels still to sweep)
 - [ ] List/table columns built at construction (Execution Control etc.):
       repopulate or relabel on language switch
-- [ ] About sections with empty VI/zh body: translate (fallback is EN)
+- [x] About sections with empty VI/zh body: none found in
+      AboutContent.* (2026-12-23 scan); ipBlockTab had no About
+      section at all, now added EN/VI/zh. Other workspaces
+      without About content still to audit.
 - [ ] Status-bar / toast / MessageBox strings: EN/VI/zh audit
 - [ ] Overview dashboard (locked): verify language follows header toggle
 
@@ -57,3 +63,30 @@ Verification: every hub EN -> VI -> zh -> EN, no restart, screenshot.
 
 **Historical behavior in build 119.** See [P08](BUILD_119_REPAIR.md) for current fallback behavior.
 EN/VI/zh full. Other 17: legacy designer strings translated, code-built panels fallback EN clearly (I18n.Pick returns en). No mixed VI/zh leak.
+
+## 2026-12-23 fix pass A (code-confirmed, screenshot pending)
+
+- Root causes: (1) code-created tabs ipBlockTab/urlFilterTab had no
+  JSON key and no Translate(key) fallback, so tab Text was the raw
+  key, leaking into hero pills and Ctrl+K; (2) hero pill switch
+  covered only 12 pages, the rest fell back to frozen tab Text, and
+  pill rects were never recomputed on language switch; (3) Ctrl+K
+  IT-Tools/theme/language entries used VI ternaries (zh = EN);
+  (4) IpBlockPanel RefreshLanguage was Invalidate-only and its
+  strings were EN/VI-only; (5) menu-bar/app-hover/startup tooltips
+  froze at construction or lacked zh.
+- Fixed: hero cases for every hub page (35) + RefreshLanguage
+  recompute called from Translate; ip/url tab Text re-set on switch;
+  Ctrl+K entries EN/VI/zh + keywords for ipBlock/urlFilter/
+  networkMonitor/dashboard/alerts; IpBlockPanel EN/VI/zh labels,
+  status and tooltips re-set in RefreshLanguage; menu-bar zh via
+  I18n table (43 entries added incl. Playbooks hover); AppHoverInfo
+  zh descriptions + re-walk on switch; ipBlockTab About section
+  EN/VI/zh added (none existed). Locked Overview/About
+  presentation/header untouched.
+- Verification: structural only (brace/paren delta zero, I18n keys
+  1907 no duplicates, hero cases 35, no empty About bodies in
+  AboutContent.*). No compiler on the paired Mac; CI + Windows
+  EN -> VI -> zh -> EN screenshots still required. Remaining:
+  other panels' tooltips, list/table columns, status/toast/
+  MessageBox audit, Overview language check (locked, verify only).

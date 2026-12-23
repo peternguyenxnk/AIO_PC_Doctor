@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -125,6 +125,87 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        static string L3(string en, string vn, string zh)
+        {
+            if (OptionsHelper.CurrentOptions == null) return en;
+            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.VN) return vn;
+            if (OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN) return zh;
+            return en;
+        }
+
+        /// <summary>Connection map: one owner-drawn control (one
+        /// handle, no control-per-node). Center = this PC, spokes =
+        /// top remote endpoints aggregated by process+remote host,
+        /// spoke thickness/label = connection count. Honest scope:
+        /// socket counts only; per-process bytes are not exposed by
+        /// Windows to this app, so no bandwidth is invented.</summary>
+        sealed class ConnectionMapControl : Control
+        {
+            public List<KeyValuePair<string, int>> Nodes =
+                new List<KeyValuePair<string, int>>();
+            public string EmptyText = string.Empty;
+            public ConnectionMapControl()
+            {
+                DoubleBuffered = true;
+                SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                         ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            }
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                Palette p = ThemeManager.Current;
+                Graphics g = e.Graphics;
+                g.Clear(p.Layer1);
+                using (Pen border = new Pen(p.Stroke))
+                    g.DrawRectangle(border, 0, 0, Math.Max(0, Width - 1), Math.Max(0, Height - 1));
+                Font font = Typography.Get(9f, Typography.Weight.Regular);
+                Font bold = Typography.Get(9.5f, Typography.Weight.Semibold);
+                if (Nodes.Count == 0)
+                {
+                    TextRenderer.DrawText(g, EmptyText, font,
+                        new Rectangle(Draw.SI(14), Draw.SI(14),
+                            Math.Max(10, Width - Draw.SI(28)), Math.Max(10, Height - Draw.SI(28))),
+                        p.TextSecondary,
+                        TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+                    return;
+                }
+                float cx = Width / 2f, cy = Height / 2f;
+                float rx = Math.Max(Draw.SI(60), Width / 2f - Draw.SI(150));
+                float ry = Math.Max(Draw.SI(50), Height / 2f - Draw.SI(44));
+                int max = 1;
+                foreach (var n in Nodes) if (n.Value > max) max = n.Value;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                for (int i = 0; i < Nodes.Count; i++)
+                {
+                    double angle = -Math.PI / 2 + 2 * Math.PI * i / Nodes.Count;
+                    float x = cx + (float)(Math.Cos(angle) * rx);
+                    float y = cy + (float)(Math.Sin(angle) * ry);
+                    float wdt = 1f + 3f * Nodes[i].Value / max;
+                    using (Pen spoke = new Pen(p.Accent, wdt))
+                        g.DrawLine(spoke, cx, cy, x, y);
+                    using (SolidBrush dot = new SolidBrush(p.Success))
+                        g.FillEllipse(dot, x - Draw.SI(5), y - Draw.SI(5), Draw.SI(10), Draw.SI(10));
+                    string label = Nodes[i].Key + "  x" + Nodes[i].Value;
+                    int lw = Draw.SI(190);
+                    int lx = (int)Math.Max(Draw.SI(4), Math.Min(Width - lw - Draw.SI(4),
+                        x + (x >= cx ? Draw.SI(10) : -lw - Draw.SI(10))));
+                    int ly = (int)Math.Max(Draw.SI(4), Math.Min(Height - Draw.SI(24), y - Draw.SI(11)));
+                    TextRenderer.DrawText(g, label, font,
+                        new Rectangle(lx, ly, lw, Draw.SI(22)), p.TextPrimary,
+                        TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
+                        TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+                }
+                float r = Draw.SI(34);
+                using (SolidBrush center = new SolidBrush(p.Accent))
+                    g.FillEllipse(center, cx - r, cy - r, r * 2, r * 2);
+                TextRenderer.DrawText(g, L3("This PC", "Máy này", "本机"), bold,
+                    new Rectangle((int)(cx - r), (int)(cy - Draw.SI(11)), (int)(r * 2), Draw.SI(22)),
+                    p.WindowBg,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter |
+                    TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+                g.SmoothingMode = SmoothingMode.None;
+            }
+        }
+
         Panel _toolbar;
         FluentButton _refreshBtn;
         CheckBox _autoRefreshChk;
@@ -134,6 +215,13 @@ namespace AIO_PC_Doctor {
 
         MoonTabs _tabs;
         TabPage _tabAdapters, _tabConnections, _tabPorts, _tabProcesses, _tabArp, _tabDns, _tabWifi, _tabScan;
+        TabPage _tabTalkers, _tabMap;
+        ThemedListView _lvTalkers;
+        ConnectionMapControl _map;
+        Label _talkersNote, _mapNote;
+        FluentButton _adapterSettingsBtn, _adapterCopyBtn, _adapterPingBtn, _adapterRenewBtn;
+        CheckBox _pauseChk;
+        FluentButton _exportBtn;
 
         ThroughputChart _chart;
         ThemedListView _lvAdapters, _lvConnections, _lvPorts, _lvProcesses, _lvArp, _lvDns, _lvWifi, _lvScan;
@@ -192,6 +280,8 @@ namespace AIO_PC_Doctor {
                 case "dns": page = _tabDns; break;
                 case "wifi": page = _tabWifi; break;
                 case "lan": page = _tabScan; break;
+                case "talkers": page = _tabTalkers; break;
+                case "map": page = _tabMap; break;
             }
             if (page != null && _tabs.TabPages.Contains(page))
                 _tabs.SelectedTab = page;
@@ -245,7 +335,7 @@ namespace AIO_PC_Doctor {
                 WrapContents = true // wrap, never clip at narrow width/DPI
             };
 
-            _refreshBtn = MakeButton("Refresh Now", 120, () => RefreshActiveTab(false));
+            _refreshBtn = MakeButton(L3("Refresh Now", "Làm mới ngay", "立即刷新"), 120, () => RefreshActiveTab(false));
             _autoRefreshChk = new CheckBox
             {
                 Text = I18n.T("Live Auto-Refresh (2s)"),
@@ -298,10 +388,13 @@ namespace AIO_PC_Doctor {
             _tabDns = BuildDnsTab();
             _tabWifi = BuildWifiTab();
             _tabScan = BuildScanTab();
+            _tabTalkers = BuildTalkersTab();
+            _tabMap = BuildMapTab();
 
             _tabs.TabPages.AddRange(new[]
             {
-                _tabAdapters, _tabConnections, _tabPorts, _tabProcesses, _tabArp, _tabDns, _tabWifi, _tabScan
+                _tabAdapters, _tabConnections, _tabPorts, _tabProcesses,
+                _tabTalkers, _tabMap, _tabArp, _tabDns, _tabWifi, _tabScan
             });
             _tabs.SelectedIndexChanged += (s, e) => RefreshActiveTab(false);
             root.Controls.Add(BuildWidgetStrip(), 0, 1);
@@ -323,7 +416,7 @@ namespace AIO_PC_Doctor {
             _alertLbl = new Label { AutoSize = true,
                 Font = Typography.Get(9.5f, Typography.Weight.Regular),
                 Margin = new Padding(Draw.SI(16), 0, 0, 0) };
-            var pause = new CheckBox { AutoSize = true,
+            var pause = _pauseChk = new CheckBox { AutoSize = true,
                 Text = I18n.Pick("Pause", "Tạm dừng"),
                 Margin = new Padding(Draw.SI(16), 0, 0, 0) };
             pause.CheckedChanged += (s2, e2) =>
@@ -339,7 +432,7 @@ namespace AIO_PC_Doctor {
                 int[] ms = { 1000, 2000, 5000, 10000 };
                 _timer.Interval = ms[interval.SelectedIndex];
             };
-            var export = MakeButton(I18n.Pick("Export snapshot", "Xuất snapshot"), 150, ExportSnapshot);
+            var export = _exportBtn = MakeButton(I18n.Pick("Export snapshot", "Xuất snapshot"), 150, ExportSnapshot);
             strip.Controls.AddRange(new Control[] { _healthLbl, _alertLbl, pause, interval, export });
             return strip;
         }
@@ -413,7 +506,9 @@ namespace AIO_PC_Doctor {
                 Padding = new Padding(0, Draw.SI(6), 0, 0)
             };
             split.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            split.RowCount = 3;
             split.RowStyles.Add(new RowStyle(SizeType.Absolute, Draw.SI(135)));
+            split.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             split.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
             _chart = new ThroughputChart { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, Draw.SI(8)) };
@@ -421,8 +516,26 @@ namespace AIO_PC_Doctor {
                 new[] { "Adapter", "Status", "IP Address (IPv4/IPv6)", "Gateway", "Down Rate", "Up Rate", "Total RX", "Total TX", "Link Speed", "MAC" },
                 new[] { 150, 75, 125, 115, 95, 95, 90, 90, 90, 130 });
 
+            // Adapter actions on the selected row (2026-12-23):
+            // safe/read-only first; DHCP renew is the only change
+            // and asks first. No disable/enable (can strand remote
+            // sessions) - that stays in Windows adapter settings.
+            var adapterBar = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = true, AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink
+            };
+            _adapterSettingsBtn = MakeButton(L3("Adapter settings", "Cài đặt adapter", "适配器设置"), 160, OpenAdapterSettings);
+            _adapterCopyBtn = MakeButton(L3("Copy adapter info", "Sao chép thông tin adapter", "复制适配器信息"), 180, CopyAdapterInfo);
+            _adapterPingBtn = MakeButton(L3("Ping gateway", "Ping gateway", "Ping 网关"), 130, PingGateway);
+            _adapterRenewBtn = MakeButton(L3("Renew DHCP…", "Gia hạn DHCP…", "续订 DHCP…"), 140, RenewDhcp);
+            adapterBar.Controls.AddRange(new Control[]
+                { _adapterSettingsBtn, _adapterCopyBtn, _adapterPingBtn, _adapterRenewBtn });
+
             split.Controls.Add(_chart, 0, 0);
-            split.Controls.Add(_lvAdapters, 0, 1);
+            split.Controls.Add(adapterBar, 0, 1);
+            split.Controls.Add(_lvAdapters, 0, 2);
             page.Controls.Add(split);
             return page;
         }
@@ -455,6 +568,73 @@ namespace AIO_PC_Doctor {
                 new[] { 210, 80, 125, 120, 120, 115, 100 });
             page.Controls.Add(_lvProcesses);
             return page;
+        }
+
+        TabPage BuildTalkersTab()
+        {
+            var page = new TabPage(L3("Top Talkers", "Nhiều kết nối nhất", "连接最多"));
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+                Padding = new Padding(0, Draw.SI(6), 0, 0)
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            _talkersNote = new Label
+            {
+                AutoSize = true,
+                Font = Typography.Get(9f, Typography.Weight.Regular),
+                Margin = new Padding(Draw.SI(4), Draw.SI(4), Draw.SI(4), Draw.SI(6)),
+                Text = TalkersNoteText()
+            };
+            _lvTalkers = CreateListView(
+                new[] { "#", "Process Name", "PID", "Established TCP", "Listening TCP",
+                        "UDP Endpoints", "Total Sockets", "Share", "RAM (MB)" },
+                new[] { 45, 210, 80, 125, 120, 120, 115, 90, 100 });
+            layout.Controls.Add(_talkersNote, 0, 0);
+            layout.Controls.Add(_lvTalkers, 0, 1);
+            page.Controls.Add(layout);
+            return page;
+        }
+
+        static string TalkersNoteText()
+        {
+            return L3("Ranked by socket count. Per-process bytes/bandwidth are not exposed to this app, so no bandwidth ranking is invented.",
+                      "Xếp theo số socket. Byte/băng thông theo tiến trình không được công khai cho ứng dụng này, nên không bịa xếp hạng băng thông.",
+                      "按套接字数量排名。Windows 未向本应用公开每进程字节/带宽，因此不编造带宽排名。");
+        }
+
+        TabPage BuildMapTab()
+        {
+            var page = new TabPage(L3("Connection Map", "Bản đồ kết nối", "连接图"));
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+                Padding = new Padding(0, Draw.SI(6), 0, 0)
+            };
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            _mapNote = new Label
+            {
+                AutoSize = true,
+                Font = Typography.Get(9f, Typography.Weight.Regular),
+                Margin = new Padding(Draw.SI(4), Draw.SI(4), Draw.SI(4), Draw.SI(6)),
+                Text = MapNoteText()
+            };
+            _map = new ConnectionMapControl { Dock = DockStyle.Fill };
+            layout.Controls.Add(_mapNote, 0, 0);
+            layout.Controls.Add(_map, 0, 1);
+            page.Controls.Add(layout);
+            return page;
+        }
+
+        static string MapNoteText()
+        {
+            return L3("Top remote endpoints by connection count (process + remote host). Counts only - not bandwidth, not geolocation.",
+                      "Đầu xa nhiều kết nối nhất (tiến trình + máy xa). Chỉ là số lượng - không phải băng thông, không phải vị trí địa lý.",
+                      "按连接数排序的远程端点（进程 + 远程主机）。仅为数量 - 不是带宽，也不是地理位置。");
         }
 
         TabPage BuildArpTab()
@@ -679,33 +859,17 @@ namespace AIO_PC_Doctor {
 
         void RefreshActiveTab(bool fromTimer)
         {
-            switch (_tabs.SelectedIndex)
-            {
-                case 0:
-                    LoadAdaptersTab();
-                    break;
-                case 1:
-                    LoadConnectionsTab();
-                    break;
-                case 2:
-                    LoadPortsTab();
-                    break;
-                case 3:
-                    LoadProcessesTab();
-                    break;
-                case 4:
-                    if (!fromTimer) LoadArpTab();
-                    break;
-                case 5:
-                    if (!fromTimer) LoadDnsTab();
-                    break;
-                case 6:
-                    if (!fromTimer) LoadWifiTab();
-                    break;
-                case 7:
-                    // Subnet scan is user-triggered only
-                    break;
-            }
+            TabPage page = _tabs.SelectedTab;
+            if (page == _tabAdapters) LoadAdaptersTab();
+            else if (page == _tabConnections) LoadConnectionsTab();
+            else if (page == _tabPorts) LoadPortsTab();
+            else if (page == _tabProcesses) LoadProcessesTab();
+            else if (page == _tabTalkers) LoadTalkersTab();
+            else if (page == _tabMap) LoadMapTab();
+            else if (page == _tabArp) { if (!fromTimer) LoadArpTab(); }
+            else if (page == _tabDns) { if (!fromTimer) LoadDnsTab(); }
+            else if (page == _tabWifi) { if (!fromTimer) LoadWifiTab(); }
+            // Subnet scan is user-triggered only.
         }
 
         bool MatchesFilter(params string[] values)
@@ -725,6 +889,8 @@ namespace AIO_PC_Doctor {
             var adapters = NetworkMonitor.GetNetworkAdapters();
             double totalRx = 0;
             double totalTx = 0;
+            string keepAdapter = _lvAdapters.SelectedItems.Count == 1
+                ? _lvAdapters.SelectedItems[0].Text : null;
 
             _lvAdapters.BeginUpdate();
             _lvAdapters.Items.Clear();
@@ -753,7 +919,9 @@ namespace AIO_PC_Doctor {
                 item.SubItems.Add(FormatBytes(a.BytesSent));
                 item.SubItems.Add(a.Speed > 0 ? ((a.Speed / 1000000) + " Mbps") : "-");
                 item.SubItems.Add(string.IsNullOrEmpty(a.MacAddress) ? "-" : a.MacAddress);
+                item.Tag = a;
                 _lvAdapters.Items.Add(item);
+                if (keepAdapter != null && a.Name == keepAdapter) item.Selected = true;
             }
 
             _lvAdapters.EndUpdate();
@@ -839,6 +1007,190 @@ namespace AIO_PC_Doctor {
 
             _lvProcesses.EndUpdate();
             _statusLbl.Text = string.Format(CultureInfo.InvariantCulture, "Active Network Processes: {0}", _lvProcesses.Items.Count);
+        }
+
+        void LoadTalkersTab()
+        {
+            var list = NetworkMonitor.GetProcessNetworkActivity();
+            list.Sort((x, y) => y.TotalSockets.CompareTo(x.TotalSockets));
+            int total = 0;
+            foreach (var proc in list) total += proc.TotalSockets;
+            _lvTalkers.BeginUpdate();
+            _lvTalkers.Items.Clear();
+            int rank = 0;
+            foreach (var proc in list)
+            {
+                string pidStr = proc.ProcessId.ToString(CultureInfo.InvariantCulture);
+                if (!MatchesFilter(proc.ProcessName, pidStr)) continue;
+                rank++;
+                var item = new ListViewItem(rank.ToString(CultureInfo.InvariantCulture));
+                item.SubItems.Add(proc.ProcessName);
+                item.SubItems.Add(pidStr);
+                item.SubItems.Add(proc.EstablishedTcpCount.ToString(CultureInfo.InvariantCulture));
+                item.SubItems.Add(proc.ListeningTcpCount.ToString(CultureInfo.InvariantCulture));
+                item.SubItems.Add(proc.UdpEndpointCount.ToString(CultureInfo.InvariantCulture));
+                item.SubItems.Add(proc.TotalSockets.ToString(CultureInfo.InvariantCulture));
+                item.SubItems.Add(total > 0
+                    ? (100.0 * proc.TotalSockets / total).ToString("0.0", CultureInfo.InvariantCulture) + "%"
+                    : "-");
+                item.SubItems.Add(proc.WorkingSetMB.ToString(CultureInfo.InvariantCulture) + " MB");
+                _lvTalkers.Items.Add(item);
+                if (rank >= 25) break; // top talkers, not a full catalog
+            }
+            _lvTalkers.EndUpdate();
+            _statusLbl.Text = L3("Top talkers by sockets: ", "Nhiều socket nhất: ", "套接字最多：") +
+                _lvTalkers.Items.Count + "  |  " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+        }
+
+        void LoadMapTab()
+        {
+            var conns = NetworkMonitor.GetActiveTcpConnections();
+            conns.AddRange(NetworkMonitor.GetActiveUdpListeners());
+            var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (var c in conns)
+            {
+                string remote = string.IsNullOrEmpty(c.RemoteAddress) ? c.RemoteEndPoint : c.RemoteAddress;
+                if (string.IsNullOrEmpty(remote) || remote == "*" || remote == "0.0.0.0" || remote == "::")
+                    continue;
+                if (!MatchesFilter(c.ProcessName, remote)) continue;
+                string key = (string.IsNullOrEmpty(c.ProcessName) ? "?" : c.ProcessName) + " -> " + remote;
+                int n; counts.TryGetValue(key, out n); counts[key] = n + 1;
+            }
+            var nodes = new List<KeyValuePair<string, int>>(counts);
+            nodes.Sort((x, y) => y.Value.CompareTo(x.Value));
+            if (nodes.Count > 12) nodes.RemoveRange(12, nodes.Count - 12);
+            _map.Nodes = nodes;
+            _map.EmptyText = L3("No remote connections to map yet. Open Connections or wait for auto-refresh.",
+                                "Chưa có kết nối xa để vẽ. Mở Kết nối hoặc chờ tự làm mới.",
+                                "尚无远程连接可绘制。打开连接或等待自动刷新。");
+            _map.Invalidate();
+            _statusLbl.Text = L3("Connection map nodes: ", "Nút bản đồ kết nối: ", "连接图节点：") +
+                nodes.Count + "  |  " + DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+        }
+
+        NetworkMonitor.NetworkAdapterInfo SelectedAdapter()
+        {
+            if (_lvAdapters == null || _lvAdapters.SelectedItems.Count != 1) return null;
+            return _lvAdapters.SelectedItems[0].Tag as NetworkMonitor.NetworkAdapterInfo;
+        }
+
+        bool RequireAdapter(out NetworkMonitor.NetworkAdapterInfo adapter)
+        {
+            adapter = SelectedAdapter();
+            if (adapter != null) return true;
+            _statusLbl.Text = L3("Select an adapter first.", "Chọn một adapter trước.", "请先选择一个适配器。");
+            return false;
+        }
+
+        void OpenAdapterSettings()
+        {
+            try
+            {
+                using (System.Diagnostics.Process.Start("ncpa.cpl")) { }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("NetworkMonitorPanel.OpenAdapterSettings", ex.Message, ex.StackTrace);
+                _statusLbl.Text = ex.Message;
+            }
+        }
+
+        void CopyAdapterInfo()
+        {
+            NetworkMonitor.NetworkAdapterInfo a;
+            if (!RequireAdapter(out a)) return;
+            string text = a.Name + "\r\n" + a.Description + "\r\n" +
+                "Status: " + a.Status + "  Type: " + a.Type + "\r\n" +
+                "IPv4: " + string.Join(", ", a.IPv4Addresses.ToArray()) + "\r\n" +
+                "IPv6: " + string.Join(", ", a.IPv6Addresses.ToArray()) + "\r\n" +
+                "Gateway: " + string.Join(", ", a.Gateways.ToArray()) + "\r\n" +
+                "DNS: " + string.Join(", ", a.DnsServers.ToArray()) + "\r\n" +
+                "MAC: " + a.MacAddress;
+            try
+            {
+                Clipboard.SetText(text);
+                _statusLbl.Text = L3("Adapter info copied: ", "Đã sao chép thông tin adapter: ", "已复制适配器信息：") + a.Name;
+            }
+            catch (Exception ex) { _statusLbl.Text = ex.Message; }
+        }
+
+        void PingGateway()
+        {
+            NetworkMonitor.NetworkAdapterInfo a;
+            if (!RequireAdapter(out a)) return;
+            string gateway = a.Gateways.Count > 0 ? a.Gateways[0] : null;
+            if (string.IsNullOrEmpty(gateway))
+            {
+                _statusLbl.Text = L3("No gateway on this adapter.", "Adapter này không có gateway.", "此适配器没有网关。");
+                return;
+            }
+            _statusLbl.Text = L3("Pinging gateway ", "Đang ping gateway ", "正在 ping 网关 ") + gateway + "...";
+            try
+            {
+                var ping = new System.Net.NetworkInformation.Ping();
+                ping.PingCompleted += (snd, e) =>
+                {
+                    try
+                    {
+                        if (IsDisposed) return;
+                        _statusLbl.Text = e.Reply != null &&
+                            e.Reply.Status == System.Net.NetworkInformation.IPStatus.Success
+                            ? L3("Gateway ", "Gateway ", "网关 ") + gateway + ": " + e.Reply.RoundtripTime + " ms"
+                            : L3("Gateway ", "Gateway ", "网关 ") + gateway + ": " +
+                              (e.Reply != null ? e.Reply.Status.ToString() : "no reply");
+                    }
+                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                    finally { ping.Dispose(); }
+                };
+                ping.SendAsync(gateway, 2000, null);
+            }
+            catch (Exception ex) { _statusLbl.Text = ex.Message; }
+        }
+
+        void RenewDhcp()
+        {
+            NetworkMonitor.NetworkAdapterInfo a;
+            if (!RequireAdapter(out a)) return;
+            DialogResult confirm = FluentMessageBox.Show(this,
+                L3("Renew the DHCP lease for '", "Gia hạn DHCP cho '", "续订 '") + a.Name +
+                L3("'? The connection will drop briefly. This needs administrator rights and only works on DHCP adapters.",
+                   "'? Kết nối sẽ ngắt ngắn. Cần quyền quản trị và chỉ áp dụng adapter dùng DHCP.",
+                   "' 的 DHCP 租约？连接会短暂中断。需要管理员权限，且仅适用于 DHCP 适配器。"),
+                L3("Renew DHCP", "Gia hạn DHCP", "续订 DHCP"),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (confirm != DialogResult.Yes) return;
+            _adapterRenewBtn.Enabled = false;
+            _statusLbl.Text = L3("Renewing DHCP for ", "Đang gia hạn DHCP cho ", "正在续订 DHCP：") + a.Name + "...";
+            string name = a.Name;
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                string output;
+                try
+                {
+                    var psi = new System.Diagnostics.ProcessStartInfo("ipconfig", "/renew \"" + name + "\"")
+                    {
+                        UseShellExecute = false, RedirectStandardOutput = true,
+                        RedirectStandardError = true, CreateNoWindow = true
+                    };
+                    using (var proc = System.Diagnostics.Process.Start(psi))
+                    {
+                        output = proc.StandardOutput.ReadToEnd() + proc.StandardError.ReadToEnd();
+                        proc.WaitForExit(30000);
+                    }
+                }
+                catch (Exception ex) { output = ex.Message; }
+                PanelUi.Ui(this, () =>
+                {
+                    _adapterRenewBtn.Enabled = true;
+                    bool ok = output.IndexOf("successfully", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                              output.IndexOf("IPv4", StringComparison.OrdinalIgnoreCase) >= 0;
+                    _statusLbl.Text = ok
+                        ? L3("DHCP renew finished for ", "Đã gia hạn DHCP cho ", "DHCP 续订完成：") + name
+                        : L3("DHCP renew may have failed (admin/DHCP?): ", "Gia hạn DHCP có thể đã thất bại (quyền quản trị/DHCP?): ", "DHCP 续订可能失败（管理员/DHCP？）：") + name;
+                    Logger.LogError("NetworkMonitorPanel.RenewDhcp", name + ": " + output.Trim(), string.Empty);
+                    LoadAdaptersTab();
+                });
+            });
         }
 
         void LoadArpTab()
@@ -1021,13 +1373,13 @@ namespace AIO_PC_Doctor {
             _scanStatusLbl.ForeColor = palette.TextSecondary;
 
             _tabs.ApplyTheme(palette);
-            foreach (TabPage tp in new[] { _tabAdapters, _tabConnections, _tabPorts, _tabProcesses, _tabArp, _tabDns, _tabWifi, _tabScan })
+            foreach (TabPage tp in new[] { _tabAdapters, _tabConnections, _tabPorts, _tabProcesses, _tabTalkers, _tabMap, _tabArp, _tabDns, _tabWifi, _tabScan })
             {
                 tp.BackColor = palette.WindowBg;
                 tp.ForeColor = palette.TextPrimary;
             }
 
-            foreach (var lv in new[] { _lvAdapters, _lvConnections, _lvPorts, _lvProcesses, _lvArp, _lvDns, _lvWifi, _lvScan })
+            foreach (var lv in new[] { _lvAdapters, _lvConnections, _lvPorts, _lvProcesses, _lvTalkers, _lvArp, _lvDns, _lvWifi, _lvScan })
             {
                 lv.BackColor = palette.Layer1;
                 lv.ForeColor = palette.TextPrimary;
@@ -1035,14 +1387,68 @@ namespace AIO_PC_Doctor {
                 lv.Invalidate();
             }
 
-            foreach (var btn in new[] { _refreshBtn, _flushDnsBtn, _scanWifiBtn, _startScanBtn, _stopScanBtn })
+            foreach (var btn in new[] { _refreshBtn, _flushDnsBtn, _scanWifiBtn, _startScanBtn, _stopScanBtn,
+                                        _adapterSettingsBtn, _adapterCopyBtn, _adapterPingBtn, _adapterRenewBtn, _exportBtn })
             {
+                if (btn == null) continue;
                 btn.ApplyTheme(palette);
             }
 
+            if (_talkersNote != null) _talkersNote.ForeColor = palette.TextSecondary;
+            if (_mapNote != null) _mapNote.ForeColor = palette.TextSecondary;
+            if (_pauseChk != null) _pauseChk.ForeColor = palette.TextPrimary;
+            if (_map != null) _map.Invalidate();
             _chart.Invalidate();
             Invalidate();
         }
-internal void RefreshLanguage() { RefreshWidgets(); }
+        internal void RefreshLanguage()
+        {
+            // Was widgets-only: tab/button/header captions stayed in
+            // the old language. Re-text everything this panel owns;
+            // data rows reload on the next refresh tick.
+            try
+            {
+                _tabAdapters.Text = I18n.T("Adapters");
+                _tabConnections.Text = I18n.T("Connections");
+                _tabPorts.Text = I18n.T("Ports");
+                _tabProcesses.Text = I18n.T("Processes");
+                _tabTalkers.Text = L3("Top Talkers", "Nhiều kết nối nhất", "连接最多");
+                _tabMap.Text = L3("Connection Map", "Bản đồ kết nối", "连接图");
+                _tabScan.Text = I18n.T("Scan");
+                Retext(_refreshBtn, L3("Refresh Now", "Làm mới ngay", "立即刷新"), 120);
+                _autoRefreshChk.Text = I18n.T("Live Auto-Refresh (2s)");
+                _filterLbl.Text = I18n.T("Filter:");
+                if (_pauseChk != null) _pauseChk.Text = L3("Pause", "Tạm dừng", "暂停");
+                Retext(_exportBtn, L3("Export snapshot", "Xuất snapshot", "导出快照"), 150);
+                Retext(_adapterSettingsBtn, L3("Adapter settings", "Cài đặt adapter", "适配器设置"), 160);
+                Retext(_adapterCopyBtn, L3("Copy adapter info", "Sao chép thông tin adapter", "复制适配器信息"), 180);
+                Retext(_adapterPingBtn, L3("Ping gateway", "Ping gateway", "Ping 网关"), 130);
+                Retext(_adapterRenewBtn, L3("Renew DHCP…", "Gia hạn DHCP…", "续订 DHCP…"), 140);
+                Retext(_flushDnsBtn, L3("Flush DNS Cache", "Xóa bộ nhớ đệm DNS", "清除 DNS 缓存"), 150);
+                Retext(_scanWifiBtn, L3("Scan Wi-Fi Networks", "Quét mạng Wi-Fi", "扫描 Wi-Fi 网络"), 170);
+                Retext(_startScanBtn, L3("Scan Subnet (1-254)", "Quét mạng con (1-254)", "扫描子网 (1-254)"), 165);
+                Retext(_stopScanBtn, I18n.T("Cancel"), 90);
+                if (_talkersNote != null) _talkersNote.Text = TalkersNoteText();
+                if (_mapNote != null) _mapNote.Text = MapNoteText();
+                _chart.AdapterTitle = L3("All Active Adapters", "Mọi adapter đang hoạt động", "所有活动适配器");
+                _chart.Invalidate();
+                if (_map != null) _map.Invalidate();
+                RefreshWidgets();
+                RefreshActiveTab(true); // timer-mode: no Wi-Fi/DNS/ARP rescan on language switch
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("NetworkMonitorPanel.RefreshLanguage", ex.Message, ex.StackTrace);
+            }
+        }
+
+        static void Retext(FluentButton btn, string text, int minWidth)
+        {
+            if (btn == null) return;
+            btn.Text = text;
+            Size size = PanelUi.MeasuredButtonSize(text, btn.Font, minWidth, 34);
+            btn.Width = size.Width;
+            btn.Height = size.Height;
+        }
     }
 }

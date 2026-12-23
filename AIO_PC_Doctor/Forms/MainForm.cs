@@ -48,6 +48,12 @@ namespace AIO_PC_Doctor {
         DashboardPanel _dashboardPanel;
         TabPage yaraScannerTab;
         YaraScannerPanel _yaraScannerPanel;
+        Control _yaraPlaceholder;
+        Control _licensePlaceholder;
+        Control _hardwarePlaceholder;
+        System.Windows.Forms.Timer _heavyPanelTimer;
+        int _heavyPanelStep;
+        bool _contextVerbApplied;
         TabPage diagnosticsTab;
         DiagnosticsPanel _diagnosticsPanel;
 
@@ -1937,7 +1943,11 @@ namespace AIO_PC_Doctor {
             SafeInit("InitUrlFilterTab", InitUrlFilterTab);
             SafeInit("InitIpBlockTab", InitIpBlockTab);
             SafeInit("InitContextMenuToggles", InitContextMenuToggles);
-            SafeInit("HandleContextMenuVerb", HandleContextMenuVerb);
+            // Verb is applied after Shown, not here: navigation,
+            // About injection and the Settings landing selection
+            // all run later in the ctor/OnShown and would undo a
+            // selection made now (and Utilities is not built yet).
+            SafeInit("RegisterContextMenuVerb", RegisterContextMenuVerb);
             SafeInit("InitCloudTab", InitCloudTab);
             SafeInit("InitUtilitiesTab", InitUtilitiesTab);
             SafeInit("InitPortableAppsTab", InitPortableAppsTab);
@@ -2027,6 +2037,7 @@ namespace AIO_PC_Doctor {
             Shown += (sender, args) => {
                 tabCollection.SelectedIndexChanged += (control, change) => SyncDoctor(); // no I18n walk on selection: handle exhaustion
                 SyncDoctor();
+                StartGradualHeavyPanels();
             };
             // About tab in every workspace (standing rule): appended
             // beside existing sub-tabs, or content wrapped so About
@@ -3480,6 +3491,23 @@ namespace AIO_PC_Doctor {
             // ON/OFF pill + obsolete suffix follow the UI language;
             // translation above overwrote every card name.
             RefreshGeneralToggleLanguage(universalTabLayout);
+            // Code-created tabs with no JSON key: their Text (hero
+            // pill fallback + Ctrl+K title) must follow EN/VI/zh on
+            // switch, not stay at construction language / raw key.
+            if (_ipBlockTab != null) SafeSetTabText(_ipBlockTab,
+                AboutContent.Pick("IP Blacklist", "Chặn IP", "IP 黑名单"));
+            if (_urlFilterTab != null) SafeSetTabText(_urlFilterTab,
+                AboutContent.Pick("URL Filtering", "Lọc URL", "URL 过滤"));
+            // Hero pill widths + app hover tooltips are measured/set
+            // in the previous language; refresh both on switch.
+            if (_heroBanner != null && !_heroBanner.IsDisposed)
+                _heroBanner.RefreshLanguage();
+            try { InitAppHoverInfo(); }
+            catch (Exception ex) { AppLog.Error("MainForm.Translate.AppHover", ex); }
+            if (_startupTips != null && sortDirStartupB != null)
+                UpdateStartupSortGlyph();
+            if (_generalFilterBox != null && _generalFilterPlaceholder)
+                _generalFilterBox.Text = GeneralFilterHint;
             if (tabCollection != null)
             {
                 pendingLanguage.Clear();
@@ -4059,7 +4087,7 @@ namespace AIO_PC_Doctor {
                 "Opens Hardware > Diagnostics: hardware checks (disk, battery, GPU, peripherals).",
                 "Mở Phần cứng > Chẩn đoán: kiểm tra phần cứng (ổ đĩa, pin, GPU, thiết bị ngoại vi).",
                 () => ShowDiagnosticsSubTab()));
-            tools.DropDownItems.Add(MenuItem(I18n.T("Network Toolbox"), "Hộp công cụ mạng",
+            tools.DropDownItems.Add(MenuItem("Network Toolbox", "Hộp công cụ mạng",
                 "Opens Network > Toolbox > Tools: traceroute, DNS lookup, port checker, quick fix, public IP, speed test, Wake-on-LAN and scan history. DNS switcher and Pinger are the other Toolbox pages.",
                 "Mở Mạng > Hộp công cụ > Công cụ: traceroute, tra cứu DNS, kiểm tra cổng, sửa nhanh, IP công cộng, đo tốc độ, Wake-on-LAN và lịch sử quét. Đổi DNS và Ping là các trang còn lại của Hộp công cụ.",
                 () => ShowNetworkToolboxSubTab(true)));
@@ -4139,8 +4167,15 @@ namespace AIO_PC_Doctor {
                 string[] labels = item.Tag as string[];
                 if (labels != null && labels.Length == 4)
                 {
-                    item.Text = vn ? labels[1] : labels[0];
-                    item.ToolTipText = vn ? labels[3] : labels[2];
+                    bool zh = OptionsHelper.CurrentOptions != null &&
+                        OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN;
+                    // zh text/tips resolve via the I18n table keyed by
+                    // the English source (labels[0]/[2]); EN fallback
+                    // only where a table entry is still missing.
+                    item.Text = zh ? I18n.Chinese(labels[0])
+                        : vn ? labels[1] : labels[0];
+                    item.ToolTipText = zh ? I18n.Chinese(labels[2])
+                        : vn ? labels[3] : labels[2];
                 }
                 item.ForeColor = ThemeManager.Current.TextPrimary;
             }
@@ -4477,6 +4512,11 @@ namespace AIO_PC_Doctor {
                 case "optionsTab": return "options settings language theme tuy chon ngon ngu giao dien";
                 case "cleanupFilesHostTab": return "cleanup files secure erase recovery recycle bin don dep tep xoa an toan khoi phuc thung rac";
                 case "appsHostTab": return "apps software license portable official links ung dung ban quyen danh muc link";
+                case "ipBlockTab": return "ip blacklist block firewall firehol spamhaus chan ip danh sach den tuong lua IP 黑名单 防火墙";
+                case "urlFilterTab": return "url filtering hosts block website gambling adult loc url chan web 过滤 网站";
+                case "networkMonitorTab": return "network monitor traffic adapter connections listening ports giam sat mang luu luong 监视器 流量";
+                case "dashboardTab": return "system scan history timeline lich su he thong quet 历史";
+                case "alertsAuditTab": return "alerts audit chain canh bao kiem toan 警报 审计";
                 default: return string.Empty;
             }
         }
@@ -4565,21 +4605,21 @@ namespace AIO_PC_Doctor {
                 Go = () => { if (diagnosticsTab != null) SelectWorkspacePage(diagnosticsTab); if (_diagnosticsPanel != null) _diagnosticsPanel.SelectTroubleshootTab(true, null); }
             });
             entries.Add(new CommandPaletteEntry {
-                Title = IsVietnameseUi() ? "Tiện ích Nhanh IT & Xuất Gói Hỗ trợ (.zip)" : "IT Quick Tools & Support Bundle (.zip)",
-                Detail = IsVietnameseUi() ? "An toàn • IT Helpdesk" : "Safe • IT Helpdesk",
-                Keywords = "support bundle zip ticket spooler printer dns gpo domain teams cache repair golden profile dry run baseline drift ho tro may in ho so chuan lech chuan",
+                Title = AboutContent.Pick("IT Quick Tools & Support Bundle (.zip)", "Tiện ích Nhanh IT & Xuất Gói Hỗ trợ (.zip)", "IT 快速工具与支持包 (.zip)"),
+                Detail = AboutContent.Pick("Safe • IT Helpdesk", "An toàn • IT Helpdesk", "安全 • IT 服务台"),
+                Keywords = "support bundle zip ticket spooler printer dns gpo domain teams cache repair golden profile dry run baseline drift ho tro may in ho so chuan lech chuan 支持包 打印机", 
                 Go = () => OpenHelpdeskQuickTools()
             });
             entries.Add(new CommandPaletteEntry {
-                Title = IsVietnameseUi() ? "Đổi giao diện Sáng / Tối" : "Toggle Light / Dark Theme",
-                Detail = IsVietnameseUi() ? "Giao diện" : "Appearance",
-                Keywords = "theme light dark sang toi giao dien",
+                Title = AboutContent.Pick("Toggle Light / Dark Theme", "Đổi giao diện Sáng / Tối", "切换浅色 / 深色主题"),
+                Detail = AboutContent.Pick("Appearance", "Giao diện", "外观"),
+                Keywords = "theme light dark sang toi giao dien 主题 浅色 深色",
                 Go = () => { if (_topThemeBtn != null) _topThemeBtn.SelectedIndex = _topThemeBtn.SelectedIndex == 0 ? 1 : 0; }
             });
             entries.Add(new CommandPaletteEntry {
-                Title = IsVietnameseUi() ? "Đổi ngôn ngữ VN / EN" : "Switch Language VN / EN",
-                Detail = IsVietnameseUi() ? "Ngôn ngữ" : "Language",
-                Keywords = "language vn en tieng viet english ngon ngu",
+                Title = AboutContent.Pick("Switch Language EN / VI / 中文", "Đổi ngôn ngữ EN / VI / 中文", "切换语言 EN / VI / 中文"),
+                Detail = AboutContent.Pick("Language", "Ngôn ngữ", "语言"),
+                Keywords = "language vn en tieng viet english ngon ngu 语言 中文",
                 Go = () => { if (_topLangBtn != null) _topLangBtn.SelectedIndex = (_topLangBtn.SelectedIndex + 1) % 3; }
             });
             entries.Add(new CommandPaletteEntry {
@@ -5046,7 +5086,7 @@ namespace AIO_PC_Doctor {
 
         private string GeneralFilterHint
         {
-            get { return IsVietnameseUi() ? "Lọc tùy chọn..." : "Filter settings..."; }
+            get { return AboutContent.Pick("Filter settings...", "Lọc tùy chọn...", "筛选设置..."); }
         }
 
         private void InitGeneralQuickFilter()
@@ -5366,10 +5406,21 @@ namespace AIO_PC_Doctor {
         // backups beside hosts, restore latest, open folder.
         void InitHostsBackupBar()
         {
-            Control host = listHostEntries.Parent;
+            // Init order: InitHostsUi (via InitModernTabs, early in
+            // the ctor) already reparented listHostEntries into
+            // _hostsListCard and hid the designer panelList/panel4,
+            // so listHostEntries.Parent is the card, whose children
+            // LayoutHostsList places manually. A Dock=Bottom bar
+            // there overlays the toggle/diff/remove footer; instead
+            // the bar is a reserved row in that layout (see
+            // LayoutHostsList). Moving this call before InitHostsUi
+            // would hide the bar inside panelList. The docked
+            // fallback stays for when the card UI never built.
+            bool inCard = _hostsListCard != null;
+            Control host = inCard ? (Control)_hostsListCard : listHostEntries.Parent;
             if (host == null) return;
             var bar = new FlowLayoutPanel {
-                Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true, BackColor = ThemeManager.Current.Layer2, ForeColor = ThemeManager.Current.TextPrimary,
+                Dock = inCard ? DockStyle.None : DockStyle.Bottom, AutoSize = !inCard, WrapContents = true, BackColor = ThemeManager.Current.Layer2, ForeColor = ThemeManager.Current.TextPrimary,
                 Padding = new Padding(Draw.SI(10), Draw.SI(6), Draw.SI(10), Draw.SI(6))
             };
             string hostsPath = System.IO.Path.Combine(
@@ -5421,6 +5472,7 @@ namespace AIO_PC_Doctor {
             bar.Controls.AddRange(new Control[] { backup, restore, openFolder });
             host.Controls.Add(bar);
             bar.BringToFront();
+            if (inCard) { _hostsBackupBar = bar; LayoutHostsTab(); }
         }
 
         private void GetHostsEntries()
@@ -5549,7 +5601,9 @@ namespace AIO_PC_Doctor {
         private void UpdateStartupSortGlyph()
         {
             sortDirStartupB.Text = _startupSortDescending ? "\u2193" : "\u2191";
-            _startupTips.SetToolTip(sortDirStartupB, _startupSortDescending ? "Descending" : "Ascending");
+            _startupTips.SetToolTip(sortDirStartupB, _startupSortDescending
+                ? AboutContent.Pick("Descending", "Giảm dần", "降序")
+                : AboutContent.Pick("Ascending", "Tăng dần", "升序"));
         }
 
         private void PopulateStartupCards()
@@ -8438,16 +8492,15 @@ namespace AIO_PC_Doctor {
         // handlers and translations keep compiling; HardwarePanel provides its own Save/Copy.
         void InitHardwarePanel()
         {
+            // Shell only in the ctor (gradual heavy panels): hide
+            // the designer tree now, build HardwarePanel on the
+            // post-Shown queue (EnsureHardwarePanel).
             if (indiciumTab == null) return;
             foreach (Control control in indiciumTab.Controls)
                 control.Visible = false;
-            _hardwarePanel = new HardwarePanel();
-            _hardwarePanel.NavigateRequested += target =>
-            {
-                ShowDiagnosticsSubTab();
-            };
-            indiciumTab.Controls.Add(_hardwarePanel);
-            _hardwarePanel.BringToFront();
+            _hardwarePlaceholder = HeavyPlaceholder();
+            indiciumTab.Controls.Add(_hardwarePlaceholder);
+            _hardwarePlaceholder.BringToFront();
         }
 
         void InitApplicationConfigTab()
@@ -8566,8 +8619,10 @@ namespace AIO_PC_Doctor {
 
         void InitSoftwareLicenseTab()
         {
-            _softwareLicensePanel = new SoftwareLicensePanel();
-            softwareLicenseTab = AddPanelTab("softwareLicenseTab", _softwareLicensePanel);
+            // Shell only in the ctor (gradual heavy panels).
+            _licensePlaceholder = HeavyPlaceholder();
+            softwareLicenseTab = AddPanelTab("softwareLicenseTab",
+                _licensePlaceholder);
         }
 
 
@@ -8623,6 +8678,8 @@ namespace AIO_PC_Doctor {
                 if (exe != null) try { exe.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 PlaybooksPanel pb = c as PlaybooksPanel;
                 if (pb != null) try { pb.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                DiskHealthPanel dh = c as DiskHealthPanel;
+                if (dh != null) try { dh.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 if (c.HasChildren) RefreshAboutLanguages(c);
             }
         }
@@ -8704,7 +8761,9 @@ namespace AIO_PC_Doctor {
                 Palette p = ThemeManager.Current;
                 Graphics g = e.Graphics;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                g.Clear(Parent != null ? Parent.BackColor : p.WindowBg);
+                g.Clear(Parent != null
+                    ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p)
+                    : p.WindowBg);
 
                 RectangleF card = new RectangleF(1f, 1f, Width - 2f, Height - 2f);
                 Color fill = Checked
@@ -8834,25 +8893,261 @@ namespace AIO_PC_Doctor {
         }
 
 
-        void HandleContextMenuVerb()
+        void RegisterContextMenuVerb()
         {
-            string verb = Program.PendingVerb;
-            string path = Program.PendingPath;
-            if (string.IsNullOrEmpty(verb)) return;
-            if (verb == "--copypath" && !string.IsNullOrEmpty(path))
+            if (string.IsNullOrEmpty(Program.PendingVerb)) return;
+            Shown += (sender, args) =>
             {
-                Clipboard.SetText(path);
-                return;
+                // Queue behind OnShown: EnsureOverviewSelected
+                // (Settings landing) runs after the Shown event,
+                // so applying synchronously here would be undone.
+                try { BeginInvoke(new Action(ApplyContextMenuVerb)); }
+                catch (InvalidOperationException ex)
+                { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            };
+        }
+
+        // Explorer verb routing (prefill only): scan/erase/hash/
+        // unlock fill their target box and show the owning page;
+        // restorepoint shows the restore-point tab; open just
+        // opens; copypath copies. Nothing is scanned, erased,
+        // hashed, killed or restored without the user pressing
+        // the in-app action (existing confirmation gates intact).
+        void ApplyContextMenuVerb()
+        {
+            if (_contextVerbApplied || IsDisposed) return;
+            _contextVerbApplied = true;
+            string verb = Program.PendingVerb;
+            string path = (Program.PendingPath ?? string.Empty).Trim().Trim('"');
+            Program.PendingVerb = null;
+            Program.PendingPath = null;
+            if (string.IsNullOrEmpty(verb)) return;
+            try
+            {
+                AppLog.Info("contextmenu", "apply verb=" + verb +
+                    " path=" + (path.Length == 0 ? "none" : "set"));
+                if (verb == "--copypath")
+                {
+                    if (path.Length > 0) Clipboard.SetText(path);
+                    return;
+                }
+                if (verb == "--open") return;
+                if (verb == "--restorepoint")
+                {
+                    if (ShowRestoreUndoSubTab() && _restoreUndoPanel != null)
+                        _restoreUndoPanel.ShowRestorePointTab();
+                    return;
+                }
+                if (path.Length == 0) return;
+                if (verb == "--scan")
+                {
+                    EnsureYaraPanel();
+                    SelectWorkspacePage(yaraScannerTab);
+                    if (_yaraScannerPanel != null)
+                        _yaraScannerPanel.PrefillTarget(path);
+                }
+                else if (verb == "--erase")
+                {
+                    SelectWorkspacePage(secureEraseTab);
+                    if (_secureErasePanel != null)
+                        _secureErasePanel.PrefillTarget(path);
+                }
+                else if (verb == "--unlock")
+                {
+                    SelectWorkspacePage(fileHandlesTab);
+                    if (_fhPath != null)
+                    {
+                        _fhPath.Text = path;
+                        _fhPath.SelectionStart = _fhPath.Text.Length;
+                        _fhPath.Focus();
+                    }
+                }
+                else if (verb == "--hash")
+                {
+                    SelectWorkspacePage(utilitiesTab);
+                    if (_utilitiesPanel != null)
+                        _utilitiesPanel.PrefillHashFile(path);
+                }
+                sidebarNav.RefreshItems();
+                sidebarNav.Invalidate();
             }
-            TabPage page = null;
-            if (verb == "--scan") page = yaraScannerTab;
-            else if (verb == "--erase") page = secureEraseTab;
-            else if (verb == "--unlock") page = fileHandlesTab;
-            if (page != null && tabCollection.TabPages.Contains(page))
-                tabCollection.SelectedTab = page;
-            if (!string.IsNullOrEmpty(path))
-                MessageBox.Show(path, "AIO_PC_Doctor",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            catch (Exception ex)
+            {
+                AppLog.Error("MainForm.ApplyContextMenuVerb." + verb, ex);
+            }
+        }
+
+        // ---- Gradual heavy panels (owner: load one by one while
+        // the user sits on Settings; never all in the ctor, never
+        // on tab switch). YARA / Software License / Hardware are
+        // the heavy trio: their tabs exist from the ctor with a
+        // one-label placeholder (navigation, About injection and
+        // Ctrl+K see real pages), and the panels build one per
+        // timer tick after first paint. Ensure* is idempotent, so
+        // a context-menu verb or an early click path that needs
+        // YARA can force its build immediately. A failed build
+        // leaves the placeholder with an honest message and does
+        // not retry in a loop.
+        static Control HeavyPlaceholder()
+        {
+            Palette p = ThemeManager.Current;
+            return new Label
+            {
+                Name = "heavyPanelPlaceholder",
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter,
+                BackColor = p.WindowBg,
+                ForeColor = p.TextSecondary,
+                Font = Typography.Get(10f, Typography.Weight.Regular),
+                Text = AboutContent.Pick("Loading\u2026", "\u0110ang t\u1ea3i\u2026",
+                    "\u52a0\u8f7d\u4e2d\u2026")
+            };
+        }
+
+        // After About injection the functional content lives on
+        // the workspaceMainPage; before it, directly on the tab.
+        static Control HeavyPanelHost(TabPage tab)
+        {
+            if (tab == null) return null;
+            foreach (Control child in tab.Controls)
+            {
+                TabControl tabs = child as TabControl;
+                if (tabs == null) continue;
+                foreach (TabPage page in tabs.TabPages)
+                    if (page.Name == "workspaceMainPage") return page;
+            }
+            return tab;
+        }
+
+        void PlaceHeavyPanel(TabPage tab, Control placeholder, Control panel)
+        {
+            Control host = HeavyPanelHost(tab);
+            if (host == null) return;
+            host.SuspendLayout();
+            try
+            {
+                if (placeholder != null && placeholder.Parent != null)
+                {
+                    placeholder.Parent.Controls.Remove(placeholder);
+                    placeholder.Dispose();
+                }
+                panel.Dock = DockStyle.Fill;
+                host.Controls.Add(panel);
+                panel.BringToFront();
+            }
+            finally { host.ResumeLayout(true); }
+            ThemeManager.Apply(panel);
+        }
+
+        void EnsureYaraPanel()
+        {
+            if (_yaraScannerPanel != null || yaraScannerTab == null) return;
+            try
+            {
+                _yaraScannerPanel = new YaraScannerPanel();
+                PlaceHeavyPanel(yaraScannerTab, _yaraPlaceholder,
+                    _yaraScannerPanel);
+                _yaraPlaceholder = null;
+                AppLog.Info("startup", "heavy panel built: YARA" +
+                    AppLog.UiResources());
+            }
+            catch (Exception ex)
+            {
+                _yaraScannerPanel = null;
+                AppLog.Error("MainForm.EnsureYaraPanel", ex);
+                if (_yaraPlaceholder != null)
+                    _yaraPlaceholder.Text = AboutContent.Pick(
+                        "Could not load this tab. See the logs folder.",
+                        "Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c tab n\u00e0y. Xem th\u01b0 m\u1ee5c logs.",
+                        "\u65e0\u6cd5\u52a0\u8f7d\u6b64\u6807\u7b7e\u9875\uff0c\u8bf7\u67e5\u770b\u65e5\u5fd7\u6587\u4ef6\u5939\u3002");
+            }
+        }
+
+        void EnsureLicensePanel()
+        {
+            if (_softwareLicensePanel != null || softwareLicenseTab == null) return;
+            try
+            {
+                _softwareLicensePanel = new SoftwareLicensePanel();
+                PlaceHeavyPanel(softwareLicenseTab, _licensePlaceholder,
+                    _softwareLicensePanel);
+                _licensePlaceholder = null;
+                AppLog.Info("startup", "heavy panel built: SoftwareLicense" +
+                    AppLog.UiResources());
+            }
+            catch (Exception ex)
+            {
+                _softwareLicensePanel = null;
+                AppLog.Error("MainForm.EnsureLicensePanel", ex);
+                if (_licensePlaceholder != null)
+                    _licensePlaceholder.Text = AboutContent.Pick(
+                        "Could not load this tab. See the logs folder.",
+                        "Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c tab n\u00e0y. Xem th\u01b0 m\u1ee5c logs.",
+                        "\u65e0\u6cd5\u52a0\u8f7d\u6b64\u6807\u7b7e\u9875\uff0c\u8bf7\u67e5\u770b\u65e5\u5fd7\u6587\u4ef6\u5939\u3002");
+            }
+        }
+
+        void EnsureHardwarePanel()
+        {
+            if (_hardwarePanel != null || indiciumTab == null) return;
+            try
+            {
+                _hardwarePanel = new HardwarePanel();
+                _hardwarePanel.NavigateRequested += target =>
+                {
+                    ShowDiagnosticsSubTab();
+                };
+                PlaceHeavyPanel(indiciumTab, _hardwarePlaceholder,
+                    _hardwarePanel);
+                _hardwarePlaceholder = null;
+                AppLog.Info("startup", "heavy panel built: Hardware" +
+                    AppLog.UiResources());
+            }
+            catch (Exception ex)
+            {
+                _hardwarePanel = null;
+                AppLog.Error("MainForm.EnsureHardwarePanel", ex);
+                if (_hardwarePlaceholder != null)
+                    _hardwarePlaceholder.Text = AboutContent.Pick(
+                        "Could not load this tab. See the logs folder.",
+                        "Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c tab n\u00e0y. Xem th\u01b0 m\u1ee5c logs.",
+                        "\u65e0\u6cd5\u52a0\u8f7d\u6b64\u6807\u7b7e\u9875\uff0c\u8bf7\u67e5\u770b\u65e5\u5fd7\u6587\u4ef6\u5939\u3002");
+            }
+        }
+
+        void StartGradualHeavyPanels()
+        {
+            if (_heavyPanelTimer != null) return;
+            _heavyPanelStep = 0;
+            _heavyPanelTimer = new System.Windows.Forms.Timer();
+            // One panel per tick, spaced so first paint, Settings
+            // interaction and the context-menu verb win the UI
+            // thread first. Order: License, Hardware, YARA last
+            // (YARA is force-built earlier only for --scan).
+            _heavyPanelTimer.Interval = 450;
+            _heavyPanelTimer.Tick += (sender, args) =>
+            {
+                if (IsDisposed || Disposing)
+                {
+                    _heavyPanelTimer.Stop();
+                    _heavyPanelTimer.Dispose();
+                    _heavyPanelTimer = null;
+                    return;
+                }
+                _heavyPanelStep++;
+                if (_heavyPanelStep == 1) EnsureLicensePanel();
+                else if (_heavyPanelStep == 2) EnsureHardwarePanel();
+                else if (_heavyPanelStep == 3) EnsureYaraPanel();
+                else
+                {
+                    _heavyPanelTimer.Stop();
+                    _heavyPanelTimer.Dispose();
+                    _heavyPanelTimer = null;
+                    AppLog.Info("startup",
+                        "gradual heavy panels done" + AppLog.UiResources());
+                }
+            };
+            _heavyPanelTimer.Start();
         }
 
         TabPage _urlFilterTab;
@@ -8971,8 +9266,11 @@ namespace AIO_PC_Doctor {
 
         void InitYaraScannerTab()
         {
-            _yaraScannerPanel = new YaraScannerPanel();
-            yaraScannerTab = AddPanelTab("yaraScannerTab", _yaraScannerPanel);
+            // Shell only in the ctor (gradual heavy panels);
+            // --scan force-builds via EnsureYaraPanel.
+            _yaraPlaceholder = HeavyPlaceholder();
+            yaraScannerTab = AddPanelTab("yaraScannerTab",
+                _yaraPlaceholder);
         }
 
         void InitDiagnosticsTab()
@@ -9088,6 +9386,14 @@ namespace AIO_PC_Doctor {
                 return "Utilities";
             if (key == "portableAppsTab")
                 return I18n.T("Portable Apps");
+            if (key == "ipBlockTab")
+                return AboutContent.Pick("IP Blacklist", "Chặn IP", "IP 黑名单");
+            if (key == "urlFilterTab")
+                return AboutContent.Pick("URL Filtering", "Lọc URL", "URL 过滤");
+            if (key == "diskActivityTab")
+                return AboutContent.Pick("Disk Activity", "Hoạt động ổ đĩa", "磁盘活动");
+            if (key == "fileHandlesTab")
+                return AboutContent.Pick("File Unlocker", "Mở khóa tệp", "文件解锁");
             return key;
         }
     }

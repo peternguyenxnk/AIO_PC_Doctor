@@ -92,6 +92,14 @@ namespace AIO_PC_Doctor {
             else if (key == "hex" || key == "hex-viewer") _tabs.SelectedTab = _hexPage;
         }
 
+        /// <summary>Explorer context-menu prefill (--hash): show
+        /// Hash &amp; Duplicates with the file filled in.</summary>
+        public void PrefillHashFile(string path)
+        {
+            SelectUtility("hash");
+            if (_hashPanel != null) _hashPanel.PrefillFile(path);
+        }
+
         public void ApplyTheme(Palette palette)
         {
             PanelUi.ApplyTheme(this, palette);

@@ -88,6 +88,12 @@ Screenshot: attached
 - [ ] 6.1 Settings (theme light/dark, EN/VI language, DPI, tray, autostart, update check)
   - [x] 6.1.1 Done — LOCKED (owner 2026-12-22): always-visible header SegmentedToggle — Warm Paper / Forest Dark + EN (default) / VI / 简体中文, 44px, 30px separation. Windows verification pending. Segmented pill theme select — Soft Light (warm off-white #F4F1EA, low-glare) / Dark, 48px tall; segmented language select EN (default) / VI / 简体中文; 30px separation between groups, labelled groups, wraps narrow. Sample: theme-language-toggle-sample.html. Scope Settings/sidebar only, Overview locked.
 - [ ] 6.2 Cross-cutting: sidebar collapse, Ctrl+K palette, F8 dashboard, About tab in each workspace, window resize narrow/wide
+- [ ] 6.3 Language matrix EN -> VI -> zh -> EN, no restart (code pass 2026-12-23, Windows evidence pending)
+  - [ ] 6.3.1 Hero pills every hub (labels + widths, no clipping, no raw tab keys)
+  - [ ] 6.3.2 Ctrl+K entries + search (EN/VI/zh keywords, ipBlock/urlFilter findable)
+  - [ ] 6.3.3 Tooltips: menu bar, app hover, startup sort, Playbooks, IpBlock
+  - [ ] 6.3.4 About tab EN/VI/zh incl. new ipBlockTab About; no empty bodies
+  - [ ] 6.3.5 Network > IP Blacklist labels/status/tooltips in EN/VI/zh after switch
 
 ## Owner comment protocol
 

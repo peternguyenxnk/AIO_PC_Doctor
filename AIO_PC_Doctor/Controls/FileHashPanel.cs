@@ -207,6 +207,20 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        /// <summary>Explorer context-menu prefill (--hash): fill
+        /// the file box and clear stale results. Never computes -
+        /// the user presses Compute Hash.</summary>
+        internal void PrefillFile(string path)
+        {
+            if (_fileBox != null)
+                _fileBox.Text = (path ?? string.Empty).Trim().Trim('"');
+            if (_sha256Box != null) _sha256Box.Text = string.Empty;
+            if (_sha1Box != null) _sha1Box.Text = string.Empty;
+            if (_md5Box != null) _md5Box.Text = string.Empty;
+            SetStatus(I18n.T("File filled from Explorer. Press Compute Hash when ready."));
+            if (_fileBox != null) _fileBox.Focus();
+        }
+
         void PickFile()
         {
             using (OpenFileDialog dialog = new OpenFileDialog())

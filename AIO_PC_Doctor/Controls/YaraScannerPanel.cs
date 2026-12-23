@@ -1396,6 +1396,21 @@ namespace AIO_PC_Doctor {
             _targetPathBox.Text = path ?? string.Empty;
         }
 
+        /// <summary>Explorer context-menu prefill (--scan): fill the
+        /// target and show the Scan tab. Never starts a scan - the
+        /// user presses Scan Selected Target.</summary>
+        internal void PrefillTarget(string path)
+        {
+            if (_tabs != null && _tabScan != null)
+                _tabs.SelectedTab = _tabScan;
+            SetTarget((path ?? string.Empty).Trim().Trim('"'));
+            if (_targetPathBox != null)
+            {
+                _targetPathBox.SelectionStart = _targetPathBox.Text.Length;
+                _targetPathBox.Focus();
+            }
+        }
+
         void BrowseTargetFolder()
         {
             using (FolderBrowserDialog dialog = new FolderBrowserDialog

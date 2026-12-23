@@ -7,6 +7,38 @@ namespace AIO_PC_Doctor {
     internal static partial class AboutContent {
         internal static AboutSection[] SuppCSectionsFor(string workspaceName)
         {
+            if (workspaceName == "ipBlockTab") return new[] {
+                S("IP Blacklist Blocking - detailed guide",
+                  "Chặn IP danh sách đen - hướng dẫn chi tiết",
+                  "IP 黑名单阻止 - 详细指南",
+                  "What it does: downloads IP/CIDR blocklists from the sources shown in the tab (FireHOL level1, Spamhaus DROP and Emerging Threats by default, plus any source URL you add) and, when you apply, creates Windows Firewall inbound block rules named AIO_PC_Doctor IP Blacklist for the cached addresses.\n\n" +
+                  "How to use, step by step:\n" +
+                  "1. Review the source list first: those URLs are exactly what gets downloaded; lines starting with # are comments. Edit, delete or add your own http(s) source URL.\n" +
+                  "2. Press Update lists online. The lists are cached on this PC; updating alone blocks nothing.\n" +
+                  "3. Turn Enable IP blacklist ON and press Apply / Remove. Administrator rights are required for firewall rules.\n" +
+                  "4. To stop, turn the toggle OFF and press Apply / Remove again: only the AIO rules are removed.\n\n" +
+                  "How to read the status: Cached IPs is how many addresses are in the local cache, not how many connections were blocked. Blocked IPs applied is how many cached addresses were written into firewall rules.\n\n" +
+                  "Honest limits: this blocks inbound traffic from listed IPs/CIDRs; it does not inspect content, does not replace antivirus or a company firewall, and a stale list can block a reassigned address. Update lists regularly and remove the rules if a needed service breaks.\n\n" +
+                  "Safety: nothing is blocked until you toggle ON and apply. Sources stay visible so you can audit exactly what is trusted.",
+                  "Làm gì: tải danh sách chặn IP/CIDR từ các nguồn hiện trong tab (mặc định FireHOL level1, Spamhaus DROP và Emerging Threats, cộng URL nguồn bạn thêm) và khi áp dụng, tạo rule chặn chiều vào Windows Firewall tên AIO_PC_Doctor IP Blacklist cho các địa chỉ trong cache.\n\n" +
+                  "Cách dùng từng bước:\n" +
+                  "1. Xem danh sách nguồn trước: các URL đó là đúng những gì sẽ tải; dòng bắt đầu bằng # là ghi chú. Sửa, xóa hoặc thêm URL nguồn http(s) của bạn.\n" +
+                  "2. Bấm Cập nhật danh sách online. Danh sách lưu cache trên máy này; chỉ cập nhật thì chưa chặn gì.\n" +
+                  "3. Bật Bật chặn IP và bấm Áp dụng / Gỡ. Cần quyền quản trị cho rule firewall.\n" +
+                  "4. Để dừng, tắt công tắc và bấm Áp dụng / Gỡ lần nữa: chỉ rule AIO bị gỡ.\n\n" +
+                  "Cách đọc trạng thái: IP trong cache là số địa chỉ trong cache cục bộ, không phải số kết nối đã chặn. Đã áp dụng chặn IP là số địa chỉ cache đã ghi vào rule firewall.\n\n" +
+                  "Giới hạn trung thực: chặn lưu lượng chiều vào từ IP/CIDR trong danh sách; không kiểm tra nội dung, không thay antivirus hay firewall công ty, và danh sách cũ có thể chặn địa chỉ đã cấp lại. Cập nhật thường xuyên và gỡ rule nếu dịch vụ cần dùng bị hỏng.\n\n" +
+                  "An toàn: chưa chặn gì đến khi bạn bật và áp dụng. Nguồn luôn hiện rõ để bạn kiểm tra đúng những gì được tin cậy.",
+                  "功能：从标签中显示的来源下载 IP/CIDR 阻止列表（默认 FireHOL level1、Spamhaus DROP 和 Emerging Threats，加上你添加的来源 URL），应用时为缓存地址创建名为 AIO_PC_Doctor IP Blacklist 的 Windows 防火墙入站阻止规则。\n\n" +
+                  "分步使用：\n" +
+                  "1. 先查看来源列表：这些 URL 正是将要下载的内容；# 开头为注释。编辑、删除或添加自己的 http(s) 来源 URL。\n" +
+                  "2. 点击在线更新列表。列表缓存到本机；仅更新不会阻止任何内容。\n" +
+                  "3. 打开启用 IP 黑名单并点击应用 / 移除。防火墙规则需要管理员权限。\n" +
+                  "4. 停止时关闭开关并再次点击应用 / 移除：只移除 AIO 规则。\n\n" +
+                  "如何理解状态：缓存 IP 是本地缓存中的地址数，不是被阻止的连接数。已应用阻止的 IP 是写入防火墙规则的缓存地址数。\n\n" +
+                  "诚实限制：阻止来自列表 IP/CIDR 的入站流量；不检查内容，不替代杀毒软件或公司防火墙，过期列表可能阻止已重新分配的地址。定期更新列表，若需要的服务被破坏请移除规则。\n\n" +
+                  "安全：在你开启并应用之前不会阻止任何内容。来源始终可见，便于审计所信任的内容。")
+            };
             if (workspaceName == "urlFilterTab") return new[] {
                 S("URL Filtering - detailed guide",
                   "Lọc URL - hướng dẫn chi tiết",

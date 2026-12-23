@@ -71,9 +71,42 @@ namespace AIO_PC_Doctor {
         // as well as the Advanced tweaks tab
         internal static bool UNSAFE_MODE = false;
         // Explorer context-menu verb (owner 2026-12-22): set from
-        // --scan/--hash/--unlock/--erase/--copypath "<path>".
+        // --scan/--hash/--unlock/--erase/--copypath "<path>" or
+        // --open/--restorepoint ["<folder>"]. Only these exact verbs
+        // are accepted; anything else stays an unknown switch.
         internal static string PendingVerb;
         internal static string PendingPath;
+
+        internal static bool IsContextMenuVerb(string arg)
+        {
+            return arg == "--scan" || arg == "--hash" ||
+                   arg == "--unlock" || arg == "--erase" ||
+                   arg == "--copypath" || arg == "--open" ||
+                   arg == "--restorepoint";
+        }
+
+        static bool VerbNeedsPath(string verb)
+        {
+            return verb != "--open" && verb != "--restorepoint";
+        }
+
+        // CommandLineToArgvW quoting for the elevation relaunch:
+        // quote only when needed, escape embedded quotes, and
+        // double a trailing backslash run so it cannot escape
+        // the closing quote (folder paths from Explorer).
+        static string QuoteArg(string arg)
+        {
+            if (arg.Length > 0 &&
+                arg.IndexOfAny(new[] { ' ', '\t', '"' }) < 0)
+                return arg;
+            string escaped = arg.Replace("\"", "\\\"");
+            int trailing = 0;
+            for (int i = escaped.Length - 1; i >= 0 && escaped[i] == '\\'; i--)
+                trailing++;
+            if (trailing > 0)
+                escaped += new string('\\', trailing);
+            return "\"" + escaped + "\"";
+        }
 
         const string _jsonAssembly = @"AIO_PC_Doctor.Newtonsoft.Json.dll";
 
@@ -133,12 +166,22 @@ namespace AIO_PC_Doctor {
         static void Main(string[] switches)
         {
             Trace("Main entered, args=" + switches.Length);
-            for (int i = 0; i < switches.Length; i++)
+            // Context-menu launch is exactly: verb + quoted path
+            // (path optional for --open/--restorepoint). Parsing it
+            // here is not enough: MainInner must also let the pair
+            // through its one-switch gate (see below), otherwise
+            // every Explorer verb died as "multiple arguments".
+            if (switches.Length >= 1 && switches.Length <= 2)
             {
-                if (switches[i].StartsWith("--"))
+                string verb = switches[0].Trim().ToLowerInvariant();
+                if (IsContextMenuVerb(verb) &&
+                    (!VerbNeedsPath(verb) || switches.Length == 2))
                 {
-                    PendingVerb = switches[i];
-                    if (i + 1 < switches.Length) PendingPath = switches[i + 1];
+                    PendingVerb = verb;
+                    PendingPath = switches.Length == 2
+                        ? switches[1].Trim().Trim('"') : null;
+                    Trace("context-menu verb " + verb +
+                          " path=" + (string.IsNullOrEmpty(PendingPath) ? "none" : "set"));
                 }
             }
             try { MainInner(switches); }
@@ -297,7 +340,7 @@ namespace AIO_PC_Doctor {
                     p.Verb = "runas";
                     p.UseShellExecute = true;
                     p.WorkingDirectory = Path.GetDirectoryName(file);
-                    p.Arguments = string.Join(" ", switches.Select(s => s.Contains(" ") ? "\"" + s + "\"" : s));
+                    p.Arguments = string.Join(" ", switches.Select(QuoteArg));
                     Process.Start(p);
                 }
                 catch (Exception ex)
@@ -342,6 +385,17 @@ namespace AIO_PC_Doctor {
             }
 
             CoreHelper.Deploy();
+
+            // Explorer context-menu verb: verb + path is two
+            // arguments by design, so it must bypass the
+            // one-switch gate below. MainForm applies it after
+            // Shown (prefill only; no scan/erase/hash/restore is
+            // auto-run - the user confirms inside the app).
+            if (PendingVerb != null)
+            {
+                StartMainForm();
+                return;
+            }
 
             if (switches.Length > 1)
             {

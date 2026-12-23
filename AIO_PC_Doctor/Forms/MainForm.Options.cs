@@ -108,6 +108,7 @@ namespace AIO_PC_Doctor {
         FluentLabel _optContact;
         FluentLabel _optAppearanceHeader, _optLanguageHeader, _optBehaviorHeader;
         FluentLabel _optUpdatesHeader, _optTroubleHeader, _optAboutHeader;
+        FluentLabel _optDeveloperHeader, _optDeveloperText, _optDeveloperVersion;
         FluentLabel _optSetxHeader;
         FluentLabel _optAccentTitle, _optAccentHint, _optLangTitle, _optLangHint;
         FluentLabel _optAppName, _optVersion, _optUpdateHint;
@@ -187,6 +188,13 @@ namespace AIO_PC_Doctor {
                     delegate(FluentLabel h) { _optTroubleHeader = h; });
                 AddOptionsSection(_optRight, "About", delegate { return BuildOptionsAbout(); },
                     delegate(FluentLabel h) { _optAboutHeader = h; });
+                // Developer footer: last section on the Settings
+                // page, below About & support (About itself is
+                // locked and untouched). Attribution + star ask
+                // mirror README/NOTICE; no new handles beyond one
+                // card, two labels and one link chip.
+                AddOptionsSection(_optRight, "Developer", delegate { return BuildOptionsDeveloperFooter(); },
+                    delegate(FluentLabel h) { _optDeveloperHeader = h; });
 
                 optionsTab.Resize += delegate { FitOptionsLayout(); };
             }
@@ -942,6 +950,35 @@ namespace AIO_PC_Doctor {
             return card;
         }
 
+        Control BuildOptionsDeveloperFooter()
+        {
+            TableLayoutPanel inner;
+            CardPanel card = NewOptionsCard(out inner);
+            _optDeveloperText = OptionsLabel(string.Empty, Typography.DescPt,
+                Typography.Weight.Regular, LabelTone.Primary);
+            _optDeveloperVersion = OptionsLabel(string.Empty, Typography.DescPt,
+                Typography.Weight.Regular, LabelTone.Secondary);
+            AddOptionsRow(inner, _optDeveloperText);
+            AddOptionsRow(inner, _optDeveloperVersion);
+            FlowLayoutPanel flow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = true,
+                Margin = new Padding(0, Draw.SI(4), 0, 0),
+                Padding = new Padding(0)
+            };
+            AddSupportChip(flow, SidebarNav.Glyph.Heart,
+                () => AboutContent.Pick(
+                    "Star on GitHub",
+                    "T\u1eb7ng sao tr\u00ean GitHub",
+                    "\u5728 GitHub \u4e0a\u70b9 Star"),
+                Constants.GITHUB_REPO);
+            AddOptionsRow(inner, flow);
+            return card;
+        }
+
         void AddOptionsChip(FlowLayoutPanel flow, LinkLabel source, SidebarNav.Glyph glyph,
             LinkLabelLinkClickedEventHandler handler)
         {
@@ -1055,6 +1092,15 @@ namespace AIO_PC_Doctor {
                 if (_optUpdatesHeader != null) _optUpdatesHeader.Text = T("optUpdates", "Updates");
                 if (_optTroubleHeader != null) _optTroubleHeader.Text = CleanText(T("lblTroubleshoot", "Troubleshooting"));
                 if (_optAboutHeader != null) _optAboutHeader.Text = T("optAbout", "About & support");
+                if (_optDeveloperHeader != null) _optDeveloperHeader.Text =
+                    AboutContent.Pick("Developer", "Nh\u00e0 ph\u00e1t tri\u1ec3n", "\u5f00\u53d1\u8005");
+                if (_optDeveloperText != null) _optDeveloperText.Text = string.Format(
+                    AboutContent.Pick(
+                        "Developed by {0} \u00b7 {1}\nIf this tool helps you, please consider giving it a star on GitHub. Thank you!",
+                        "Ph\u00e1t tri\u1ec3n b\u1edfi {0} \u00b7 {1}\nN\u1ebfu c\u00f4ng c\u1ee5 n\u00e0y h\u1eefu \u00edch, h\u00e3y t\u1eb7ng m\u1ed9t ng\u00f4i sao tr\u00ean GitHub. C\u1ea3m \u01a1n b\u1ea1n!",
+                        "\u7531 {0} \u5f00\u53d1 \u00b7 {1}\n\u5982\u679c\u8fd9\u4e2a\u5de5\u5177\u5bf9\u4f60\u6709\u5e2e\u52a9\uff0c\u8bf7\u8003\u8651\u5728 GitHub \u4e0a\u70b9 Star\u3002\u8c22\u8c22\uff01"),
+                    Constants.AUTHOR, Constants.GITHUB_REPO);
+                if (_optDeveloperVersion != null) _optDeveloperVersion.Text = OptionsVersionText();
                 if (_optSetxHeader != null) _optSetxHeader.Text = T("setxHeader", "Settings backup");
                 if (_optAccentTitle != null) _optAccentTitle.Text = T("optAccent", "Accent color");
                 if (_optAccentHint != null) _optAccentHint.Text = T("optAccentHint", "Pick a preset or fine-tune it on the color wheel.");
@@ -1730,7 +1776,9 @@ namespace AIO_PC_Doctor {
         {
             Palette p = ThemeManager.Current;
             Graphics g = e.Graphics;
-            g.Clear(Parent != null ? Parent.BackColor : p.Layer1);
+            g.Clear(Parent != null
+                ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p)
+                : p.Layer1);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             int current = _current().ToArgb();
 
@@ -1803,7 +1851,9 @@ namespace AIO_PC_Doctor {
         {
             Palette p = ThemeManager.Current;
             Graphics g = e.Graphics;
-            Color surface = Parent != null ? Parent.BackColor : p.Layer1;
+            Color surface = Parent != null
+                ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p)
+                : p.Layer1;
             g.Clear(surface);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 

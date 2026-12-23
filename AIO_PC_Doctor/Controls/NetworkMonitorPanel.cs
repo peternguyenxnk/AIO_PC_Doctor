@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
@@ -749,7 +750,7 @@ namespace AIO_PC_Doctor {
                 Font = Typography.Get(9.5f, Typography.Weight.Regular),
                 Margin = new Padding(0, Draw.SI(4), Draw.SI(10), 0)
             };
-            _startScanBtn = MakeButton("Scan Subnet (1-254)", 165, () => StartSubnetScanAsync());
+            _startScanBtn = MakeButton("Scan Subnet (1-254)", 165, () => FireAndForget(StartSubnetScanAsync()));
             _stopScanBtn = MakeButton("Cancel", 90, () => CancelSubnetScan());
             _stopScanBtn.Enabled = false;
 
@@ -1272,7 +1273,14 @@ namespace AIO_PC_Doctor {
             _statusLbl.Text = msg;
         }
 
-        async void StartSubnetScanAsync()
+        static void FireAndForget(Task task)
+        {
+            if (task == null) return;
+            task.ContinueWith(t => AppLog.Error("NetworkMonitor.StartSubnetScanAsync",
+                t.Exception.GetBaseException()), TaskContinuationOptions.OnlyOnFaulted);
+        }
+
+        async Task StartSubnetScanAsync()
         {
             if (_isScanning) return;
             _isScanning = true;
@@ -1291,8 +1299,11 @@ namespace AIO_PC_Doctor {
                 var devices = await NetworkScanner.ScanLocalSubnetAsync(prefix, 450, _scanCts.Token);
                 if (IsDisposed) return;
 
-                _lvScan.BeginUpdate();
-                _lvScan.Items.Clear();
+                // One native AddRange insert for up to 254 rows,
+                // not a per-row Items.Add (handle/paint budget).
+                // VirtualMode is NOT used: selection/columns
+                // semantics would make that a redesign.
+                var scanItems = new List<ListViewItem>(devices.Count);
                 foreach (var d in devices)
                 {
                     var item = new ListViewItem(d.IPAddress);
@@ -1300,9 +1311,15 @@ namespace AIO_PC_Doctor {
                     item.SubItems.Add(d.MacAddress ?? "-");
                     item.SubItems.Add(d.Manufacturer ?? "Unknown");
                     item.SubItems.Add(d.Hostname ?? "-");
-                    _lvScan.Items.Add(item);
+                    scanItems.Add(item);
                 }
-                _lvScan.EndUpdate();
+                _lvScan.BeginUpdate();
+                try
+                {
+                    _lvScan.Items.Clear();
+                    _lvScan.Items.AddRange(scanItems.ToArray());
+                }
+                finally { _lvScan.EndUpdate(); }
 
                 if (_scanCts.IsCancellationRequested)
                 {

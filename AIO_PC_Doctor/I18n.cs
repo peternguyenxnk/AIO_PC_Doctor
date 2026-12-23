@@ -87,9 +87,26 @@ namespace AIO_PC_Doctor {
             return map;
         }
 
+        // Localized-result cache keyed by language + source text:
+        // the same captions repeat across hubs, and a switch
+        // re-walks every pending tab. Bounded by the table size
+        // x 3 languages; UI thread only (Apply callers).
+        static readonly Dictionary<string, string> _localizeCache =
+            new Dictionary<string, string>(StringComparer.Ordinal);
+
         static string Localize(string current)
         {
             if (string.IsNullOrEmpty(current)) return current;
+            string key = (int)Lang + "\u001f" + current;
+            string cached;
+            if (_localizeCache.TryGetValue(key, out cached)) return cached;
+            string result = LocalizeUncached(current);
+            _localizeCache[key] = result;
+            return result;
+        }
+
+        static string LocalizeUncached(string current)
+        {
             string[] row;
             if (!Reverse.TryGetValue(current, out row)) return current;
             if (Lang == LanguageCode.VN && !string.IsNullOrWhiteSpace(row[1])) return row[1];
@@ -102,7 +119,13 @@ namespace AIO_PC_Doctor {
         internal static void Apply(Control root)
         {
             if (root == null) return;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
             ApplyTo(root);
+            // Per pending tab, once per switch: which hub's walk
+            // dominates the [Switch] language uiMs total.
+            AppLog.Info("Switch", "i18nApply root=" + root.Name +
+                " lang=" + Lang + " ms=" + sw.ElapsedMilliseconds +
+                " localizeCache=" + _localizeCache.Count);
         }
 
         static void ApplyTo(Control parent)

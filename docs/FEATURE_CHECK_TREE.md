@@ -44,6 +44,7 @@ Screenshot: attached
   - [ ] 2.3.1 App Installer (catalog, install)
   - [ ] 2.3.2 Portable Apps
   - [ ] 2.3.3 UWP / Startup / Autoruns
+    - [ ] 2.3.3.1 Startup tab after MainForm partial split (2026-12-23, source-only): CI green on the split commit, then Windows check - cards load, search/filter/status/sort, select-all, enable/disable, backup strip, footer layout, both themes, EN/VI/zh, narrow + 200% DPI. Region moved verbatim to Forms/MainForm.StartupTab.cs; not Done until this passes
   - [ ] 2.3.4 Software License audit
 - [ ] 2.4 Recovery & History
   - [ ] 2.4.1 Restore points / Restore & Undo
@@ -102,6 +103,7 @@ Screenshot: attached
   - [ ] 6.3.5 Network > IP Blacklist labels/status/tooltips in EN/VI/zh after switch
   - [ ] 6.3.6 Playbooks catalog EN/VI/zh: all 15 titles/symptoms, step titles/details/undo/linked-tool labels, toolbar buttons, dialogs/status after switch, zh search (code pass 2026-12-23, Windows evidence pending)
   - [ ] 6.3.7 Network > Hosts backup bar (Backup/Restore/Open folder + tooltips/dialogs) EN/VI/zh after switch, narrow width + 200% DPI wrapped height (code pass 2026-12-23, Windows evidence pending)
+- [ ] 6.4 Orphan forms decision (owner, pending): SubForm / SplashForm / FileUnlockForm are on disk (.cs + .Designer.cs + .resx) but intentionally NOT in the csproj and not deleted - see docs/ISSUE_LOG.md 2026-12-23. Owner picks: delete in a separate commit, or revive (fix CheckForIllegalCrossThreadCalls = false, legacy theme, EN/VI/zh first). Do not add them to the csproj as-is
 
 ## Owner comment protocol
 

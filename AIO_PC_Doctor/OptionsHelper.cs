@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -23,6 +23,17 @@ namespace AIO_PC_Doctor {
         internal static Options CurrentOptions = new Options();
 
         internal static dynamic TranslationList;
+
+        // Parsed display strings per effective language. A switch
+        // used to re-parse the EN resource plus the VN/CN overlay
+        // and re-merge every key (LoadTranslation ~2.2 s in the
+        // 2026-12-22 startup profile); now the first switch to a
+        // language pays the parse and later switches clone the
+        // cached JObject. Clone, never the master: a caller that
+        // mutated TranslationList must not poison the cache.
+        static readonly Dictionary<LanguageCode, JObject> _displayStringsCache =
+            new Dictionary<LanguageCode, JObject>();
+        static readonly object _displayStringsLock = new object();
 
         internal static Color GetContrastColor(Color c)
         {
@@ -369,25 +380,49 @@ namespace AIO_PC_Doctor {
 
         internal static JObject DisplayStrings(LanguageCode language)
         {
-            JObject strings = JObject.Parse(Properties.Resources.EN);
             language = Options.EffectiveLanguage(language);
-            if (language == LanguageCode.EN) return strings;
-            JObject localized = JObject.Parse(language == LanguageCode.VN
-                ? Properties.Resources.VN : Properties.Resources.CN);
-            foreach (JProperty item in localized.Properties())
-                if (item.Value.Type == JTokenType.String && !string.IsNullOrWhiteSpace((string)item.Value))
-                    strings[item.Name] = (string)item.Value;
-            return strings;
+            lock (_displayStringsLock)
+            {
+                JObject cached;
+                if (_displayStringsCache.TryGetValue(language, out cached))
+                    return (JObject)cached.DeepClone();
+            }
+            JObject strings = JObject.Parse(Properties.Resources.EN);
+            if (language != LanguageCode.EN)
+            {
+                JObject localized = JObject.Parse(language == LanguageCode.VN
+                    ? Properties.Resources.VN : Properties.Resources.CN);
+                foreach (JProperty item in localized.Properties())
+                    if (item.Value.Type == JTokenType.String && !string.IsNullOrWhiteSpace((string)item.Value))
+                        strings[item.Name] = (string)item.Value;
+            }
+            lock (_displayStringsLock)
+                _displayStringsCache[language] = strings;
+            return (JObject)strings.DeepClone();
         }
 
         internal static void LoadTranslation()
         {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            LanguageCode language = Options.EffectiveLanguage(CurrentOptions.LanguageCode);
+            bool cacheHit;
+            lock (_displayStringsLock)
+                cacheHit = _displayStringsCache.ContainsKey(language);
             try { TranslationList = DisplayStrings(CurrentOptions.LanguageCode); }
             catch (Exception ex)
             {
                 Logger.LogError("Options.LoadTranslation", ex.Message, ex.StackTrace);
                 TranslationList = JObject.Parse(Properties.Resources.EN);
             }
+            int cachedLanguages;
+            lock (_displayStringsLock)
+                cachedLanguages = _displayStringsCache.Count;
+            // Breakdown inside the [Switch] language uiMs total:
+            // cache=miss is the one-time JSON parse+merge.
+            AppLog.Info("Switch", "translation lang=" + language +
+                " cache=" + (cacheHit ? "hit" : "miss") +
+                " ms=" + sw.ElapsedMilliseconds +
+                " cachedLanguages=" + cachedLanguages);
         }
     }
 }

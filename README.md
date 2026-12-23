@@ -288,7 +288,7 @@ Planned = recorded not built. Locked areas must not be redesigned.
 | Settings | Context menu verbs (large toggle cards, EN/VI/zh) + Explorer prefill routing (scan/erase/hash/unlock fill target, restore-point/open/copypath), error popup copy | Wiring, Windows verification pending |
 | Settings | Developer footer (attribution, GitHub star, version/build; EN/VI/zh) below About & support | Wiring, Windows verification pending |
 | Startup | Gradual heavy panels: YARA / Software License / Hardware shells in ctor, built one per tick after Shown while on Settings | Wiring, Windows verification pending |
-| Startup | Cross-thread checks ON (no `CheckForIllegalCrossThreadCalls = false`), UI updates marshalled via `PanelUi.Ui`, async-void guards logged, MoonList OwnerDrawFixed + bulk SetItems, app-icon loads throttled | Done in source, Windows verification pending |
+| Startup | Cross-thread checks ON (no `CheckForIllegalCrossThreadCalls = false`), UI updates marshalled via `PanelUi.Ui`, async-void guards logged, internal async helpers return Task with logged fire-and-forget, translation strings cached per language (`[Switch]` cache/ms in app.log), MoonList OwnerDrawFixed + bulk SetItems, app-icon loads throttled | Done in source, Windows verification pending |
 | Advanced | Ticket summary, baseline profile, fleet, CLI JSON, YAML playbooks, plain-language, new-PC wizard | Wiring |
 | Advanced | Opt-in update check | Wiring |
 | Security | USB storage + install controls | Wiring |
@@ -332,7 +332,7 @@ Report format per item: `count before -> target -> files touched -> evidence`.
 ### Wave 1 — Safety first
 
 - TLS 1.2+ enforced for all outbound calls; no silent downgrade
-- `async void` non-handlers converted to `async Task`; handlers wrapped with logged try/catch (2026-12-23: all 6 unguarded + 2 post-await-unguarded in audited UI files now guarded/logged; conversion to `async Task` still open)
+- `async void` non-handlers converted to `async Task`; handlers wrapped with logged try/catch (2026-12-23: all 6 unguarded + 2 post-await-unguarded in audited UI files guarded/logged; Task A converted MainForm update/fonts/startup helpers, NetworkMonitor subnet scan and Wi-Fi scan to `async Task` with logged fire-and-forget call sites, download/UWP handlers are guarded shells over Task cores; remaining guarded async void in other panels convert only where call sites can observe the Task)
 - Cross-thread checks re-enabled; UI updates marshalled via `Invoke`/`BeginInvoke` or synchronization context (2026-12-23: done in source - `= false` removed, `InvokeRequired`-only sites routed through `PanelUi.Ui`; Windows proof pending, see docs/ISSUE_LOG.md)
 - Empty catches replaced with logged handling (admin log file only, never passwords)
 - `Process`/network objects disposed deterministically
@@ -347,7 +347,7 @@ Report format per item: `count before -> target -> files touched -> evidence`.
 
 ### Wave 3 — Architecture (incremental, last)
 
-- Split MainForm by hub into panels/services, one hub per commit, behavior unchanged
+- Split MainForm by hub into panels/services, one hub per commit, behavior unchanged (2026-12-23 step 1, source-only: Startup tab UI region moved verbatim to `Forms/MainForm.StartupTab.cs` + csproj entry, MainForm.cs 9,436 -> 8,852 lines; CI + Windows Startup check pending, FEATURE_CHECK_TREE 2.3.3.1. Orphan SubForm/SplashForm/FileUnlockForm kept on disk, intentionally not in csproj - owner decision pending, see docs/ISSUE_LOG.md)
 - Helpers hold no UI logic; UI holds no probe/apply logic
 - New class names searched against source first (the AppInfo collision rule)
 - Every new file registered in csproj in the same commit

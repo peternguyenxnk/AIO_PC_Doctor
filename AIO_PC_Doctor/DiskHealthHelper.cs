@@ -240,7 +240,7 @@ namespace AIO_PC_Doctor {
                 long temp = PropLong(row, "Temperature", -1);
                 if (temp > 0 && temp < 150) d.TemperatureC = (int)temp;
                 long wear = PropLong(row, "Wear", -1);
-                if (wear >= 0 && wear <= 1000) d.WearUsedPercent = (int)wear;
+                if (wear >= 0 && wear <= 255) d.WearUsedPercent = (int)wear; // % used; >255 is not a percent -> honest N/A
                 long hours = PropLong(row, "PowerOnHours", -1);
                 if (hours > 0) d.PowerOnHours = hours;
                 long readErr = PropLong(row, "ReadErrorsTotal", -1);
@@ -299,6 +299,7 @@ namespace AIO_PC_Doctor {
             int eventErrors = CountStorageEventErrors(7);
             foreach (DiskHealthInfo d in disks) {
                 Assess(d);
+                EnsureKpiAttributes(d);
                 if (eventErrors > 0)
                     d.Notes.Add(L("Storage Event Log errors in the last 7 days (whole PC): ",
                         "Lỗi Event Log lưu trữ 7 ngày qua (toàn máy): ",
@@ -560,6 +561,12 @@ namespace AIO_PC_Doctor {
                     if (model.Contains("SAMSUNG") && current >= 0 && current <= 100)
                         d.WearUsedPercent = 100 - current;
                     break;
+                case 169: // Remaining life (some SSDs): current = % remaining
+                case 173: // Wear leveling (some SSDs): current = % remaining
+                    if (current >= 0 && current <= 100 && !d.WearUsedPercent.HasValue &&
+                        !model.Contains("HDD"))
+                        d.WearUsedPercent = 100 - current;
+                    break;
                 case 231: // Intel/Kingston SSD life left: current = % remaining
                 case 233: // Intel media wearout: current = % remaining
                     if ((model.Contains("INTEL") || model.Contains("KINGSTON")) &&
@@ -581,7 +588,7 @@ namespace AIO_PC_Doctor {
             switch (id) {
                 case 9: return raw + L(" hours", " giờ", " 小时");
                 case 194: return (raw & 0xFF) + " °C";
-                case 177: case 231: case 233: return current + "%";
+                case 169: case 173: case 177: case 231: case 233: return current + "%";
                 case 241: {
                     string model = (d.Model ?? "").ToUpperInvariant();
                     if (model.Contains("SAMSUNG"))
@@ -609,7 +616,7 @@ namespace AIO_PC_Doctor {
                     if (t >= 55) return DiskHealthStatus.Watch;
                     return DiskHealthStatus.Good;
                 }
-                case 177: case 231: case 233:
+                case 169: case 173: case 177: case 231: case 233:
                     return WearStatus(current >= 0 && current <= 100 ? 100 - current : (int?)null);
                 default:
                     return DiskHealthStatus.Good;
@@ -630,6 +637,8 @@ namespace AIO_PC_Doctor {
                 case 171: return L("Program fail count", "Lỗi ghi block", "编程失败");
                 case 172: return L("Erase fail count", "Lỗi xóa block", "擦除失败");
                 case 174: return L("Unexpected power loss", "Mất điện bất ngờ", "意外断电");
+                case 169: return L("Remaining life", "Tuổi thọ còn lại", "剩余寿命");
+                case 173: return L("Wear leveling", "Cân bằng mòn", "磨损均衡");
                 case 177: return L("Wear leveling / life", "Cân bằng mòn / tuổi thọ", "磨损均衡/寿命");
                 case 181: return L("Program fail (total)", "Lỗi ghi (tổng)", "编程失败（总）");
                 case 182: return L("Erase fail (total)", "Lỗi xóa (tổng)", "擦除失败（总）");
@@ -757,6 +766,61 @@ namespace AIO_PC_Doctor {
                 if (id != 0 && id != 0xFF) ids++;
             }
             return ids >= 3;
+        }
+
+
+        // Power-on hours / SSD wear / cycles / temperature are headline KPIs:
+        // always show a row, value or honest N/A + reason, never guessed.
+        static void EnsureKpiAttributes(DiskHealthInfo d)
+        {
+            bool hdd = (d.Media ?? "").IndexOf("HDD", StringComparison.OrdinalIgnoreCase) >= 0;
+            string na = L("N/A (not exposed by this bus/bridge/controller)",
+                          "N/A (bus/bridge/controller không công khai)",
+                          "N/A（此总线/桥接/控制器未公开）");
+            string hours = d.PowerOnHours.HasValue
+                ? d.PowerOnHours.Value.ToString("N0", CultureInfo.InvariantCulture) +
+                  L(" hours (~", " giờ (~", " 小时（约") +
+                  (d.PowerOnHours.Value / 8760.0).ToString("0.0", CultureInfo.InvariantCulture) +
+                  L(" years powered)", " năm bật nguồn)", " 年通电）")
+                : na;
+            InsertKpi(d, "KPI-HOURS", L("Power-on hours", "Giờ bật nguồn", "通电小时"), hours,
+                d.PowerOnHours.HasValue ? DiskHealthStatus.Good : DiskHealthStatus.InsufficientData,
+                L("Total powered hours (NVMe log / ATA SMART 9 / Windows counter). Context only, not a failure verdict.",
+                  "Tổng giờ bật nguồn (NVMe log / ATA SMART 9 / Windows counter). Chỉ để tham khảo, không kết luận hỏng.",
+                  "总通电小时（NVMe 日志 / ATA SMART 9 / Windows 计数器）。仅供参考，不是故障结论。"));
+            string wear = hdd
+                ? L("N/A (not applicable to HDD)", "N/A (không áp dụng cho HDD)", "N/A（不适用于 HDD）")
+                : d.WearUsedPercent.HasValue ? d.WearUsedPercent.Value + "%" : na;
+            InsertKpi(d, "KPI-WEAR", L("SSD wear used", "Hao mòn SSD đã dùng", "SSD 已用磨损"), wear,
+                hdd || !d.WearUsedPercent.HasValue ? DiskHealthStatus.InsufficientData
+                                                   : WearStatus(d.WearUsedPercent),
+                L("Vendor estimate of rated write life consumed (NVMe percentage used / ATA wear attributes); can exceed 100%.",
+                  "Ước lượng của hãng về tuổi thọ ghi đã dùng (NVMe percentage used / thuộc tính mòn ATA); có thể vượt 100%.",
+                  "厂商对额定写入寿命消耗的估计（NVMe 已用百分比 / ATA 磨损属性）；可超过 100%。"));
+            InsertKpi(d, "KPI-CYCLES", L("Power cycles", "Số lần cấp điện", "通电次数"),
+                d.PowerCycles.HasValue ? d.PowerCycles.Value.ToString("N0", CultureInfo.InvariantCulture) : na,
+                d.PowerCycles.HasValue ? DiskHealthStatus.Good : DiskHealthStatus.InsufficientData,
+                L("How many times the drive was powered on.", "Số lần ổ được cấp điện.", "驱动器通电次数。"));
+            InsertKpi(d, "KPI-TEMP", L("Temperature", "Nhiệt độ", "温度"),
+                d.TemperatureC.HasValue ? d.TemperatureC.Value + " °C" : na,
+                !d.TemperatureC.HasValue ? DiskHealthStatus.InsufficientData
+                    : d.TemperatureC.Value >= 70 ? DiskHealthStatus.Warning
+                    : d.TemperatureC.Value >= 60 ? DiskHealthStatus.Watch : DiskHealthStatus.Good,
+                L("Drive temperature; sustained high heat shortens life.",
+                  "Nhiệt độ ổ; nóng cao kéo dài rút ngắn tuổi thọ.",
+                  "驱动器温度；持续高温会缩短寿命。"));
+        }
+
+        static void InsertKpi(DiskHealthInfo d, string id, string name, string value,
+            DiskHealthStatus status, string explanation)
+        {
+            int at = 0;
+            foreach (DiskAttribute a in d.Attributes) {
+                if (a.Id == id) return;
+                if (a.Id.StartsWith("KPI-")) at++;
+            }
+            d.Attributes.Insert(at, new DiskAttribute {
+                Id = id, Name = name, Value = value, Status = status, Explanation = explanation });
         }
 
         // ---------- assessment ----------

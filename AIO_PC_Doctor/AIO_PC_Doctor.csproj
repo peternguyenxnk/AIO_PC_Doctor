@@ -123,6 +123,7 @@
     <Compile Include="Controls\UrlFilterPanel.cs" />
     <Compile Include="Controls\IpBlockPanel.cs" />
     <Compile Include="ProcessPerformanceHelper.cs" />
+    <Compile Include="AiSocCore.cs" />
     <Compile Include="Controls\ProcessPerformancePanel.cs" />
     <Compile Include="Controls\MoonList.cs">
       <SubType>Component</SubType>
@@ -707,10 +708,6 @@
          verified binary into tools\ (docs/YARA_BEST_PRACTICE.md). -->
     <Content Include="..\rules\windows_baseline.yar">
       <Link>rules\windows_baseline.yar</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Include="..\rules\helpdesk_template.yar">
-      <Link>rules\helpdesk_template.yar</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

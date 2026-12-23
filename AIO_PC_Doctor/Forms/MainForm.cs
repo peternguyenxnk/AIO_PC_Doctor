@@ -2072,6 +2072,8 @@ namespace AIO_PC_Doctor {
             _disableIndicium = (disableIndicium.HasValue) ? disableIndicium.Value : OptionsHelper.CurrentOptions.DisableIndicium;
             _disableIntegrator = (disableIntegrator.HasValue) ? disableIntegrator.Value : OptionsHelper.CurrentOptions.DisableIntegrator;
 
+            SafeInit("CombineNavigationWorkspaces", CombineNavigationWorkspaces);
+            SafeInit("RefreshModernTabStrings", RefreshModernTabStrings);
             // theming
             SafeInit("ApplyTheme", () => OptionsHelper.ApplyTheme(this));
             SafeInit("NormalizeListBoxItemHeights", () => NormalizeListBoxItemHeights(this));

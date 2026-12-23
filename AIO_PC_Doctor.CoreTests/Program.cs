@@ -87,6 +87,7 @@ namespace AIO_PC_Doctor.CoreTests {
                 Run("UI Variant A short tab names, no ellipsis", TestUiShortTabs);
                 Run("UI compact banner description not red", TestUiBanner);
                 Run("Startup MoonTabs resize no feedback loop", TestMoonTabsResizeStable);
+                Run("AiSOC Phase0 correlation scoring", TestAiSocCore);
             }
             finally
             {
@@ -97,6 +98,22 @@ namespace AIO_PC_Doctor.CoreTests {
             Console.WriteLine("Core tests: " + passed + " passed, " +
                               failed + " failed.");
             return failed == 0 ? 0 : 1;
+        }
+
+        static void TestAiSocCore()
+        {
+            var cis = AiSocCore.FromCis(new List<CisBenchmarkHelper.CisControl> {
+                new CisBenchmarkHelper.CisControl { CisId="1", Title="Defender", RiskLevel="High", IsCompliant=false },
+                new CisBenchmarkHelper.CisControl { CisId="2", Title="Ok", RiskLevel="Low", IsCompliant=true } });
+            True(cis.Count == 1, "cis fail only");
+            var yara = AiSocCore.FromYara(new YaraScannerHelper.ScanResult {
+                Findings = new List<YaraScannerHelper.Finding> {
+                    new YaraScannerHelper.Finding { RuleName="Encoded_PowerShell", Target="x", Sha256="abc" } } });
+            True(yara.Count == 1 && yara[0].Mitre.Contains("T1059.001"), "yara mitre");
+            var all = new List<AiSocFinding>(); all.AddRange(cis); all.AddRange(yara);
+            var inc = AiSocCore.Correlate(all);
+            True(inc.Count == 1 && inc[0].RuleId == "COR-02" && inc[0].Score == 70, "cor02 score");
+            True(AiSocCore.StableId("a") == AiSocCore.StableId("a"), "stable id");
         }
 
         static void TestMoonListPopulatedCold()

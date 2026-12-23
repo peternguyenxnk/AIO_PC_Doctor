@@ -5,6 +5,10 @@
 > Positioning: every defect found in review/CI/owner testing, its root cause, and the rule that prevents recurrence. Read before touching UI, i18n, packaging, or CI.
 > Status: pilot, Windows verification pending. Owner: Peter. Updated 2026-12-22.
 
+## Full audit 2026-12-23
+
+TaskManagerPanel static `Text(...)` hid Control.Text (CS0108, warnings-as-errors) -> renamed WmiText; unused SvcRow.CanStop removed. CombineNavigationWorkspaces ran before SecureErase/License/Utilities/Portable tabs existed, so File Recovery/hosts never built -> moved after all tab inits, before theming/SuppC. Duplicate helpdesk_template.yar Content removed. PDF Tools inventory 120/121 have no code/PDF library bundled - honest missing, do not fake. AiSOC Phase0 core (finding/adapters/COR scoring/MITRE indicative) + CoreTests, no UI/scanner/auto-fix/cloud. Rule: audit init order + member hiding before push.
+
 ## System Tweaks regression · 2026-12-22
 
 The label bar overlapped the editor in the Windows fixture when its wrapped height changed. Keep the footer and editor in one measured layout pass. Exercise actual pivot hit testing and visible children after resizing. Registry cards now follow their current parent after About injection. The original invalid handle remains a device verification item. See [CI scope](BUILD_119_REPAIR.md).

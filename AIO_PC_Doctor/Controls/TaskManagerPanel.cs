@@ -44,7 +44,6 @@ namespace AIO_PC_Doctor {
         sealed class SvcRow {
             internal string Name, Display, StatusKey, StartMode, LogOnAs, Path;
             internal int Pid;
-            internal bool CanStop;
         }
 
         readonly List<ProcRow> _procs = new List<ProcRow>();
@@ -322,17 +321,16 @@ namespace AIO_PC_Doctor {
                         Display = Safe(() => svc.DisplayName, string.Empty),
                         StatusKey = Safe(() => svc.Status.ToString(),
                             "Unknown"),
-                        CanStop = Safe(() => svc.CanStop, false),
                         StartMode = string.Empty, LogOnAs = string.Empty,
                         Path = string.Empty, Pid = 0
                     };
                     Dictionary<string, object> wmi;
                     if (extra.TryGetValue(row.Name, out wmi)) {
-                        row.StartMode = Text(wmi, "StartMode");
-                        row.LogOnAs = Text(wmi, "StartName");
-                        row.Path = Text(wmi, "PathName");
+                        row.StartMode = WmiText(wmi, "StartMode");
+                        row.LogOnAs = WmiText(wmi, "StartName");
+                        row.Path = WmiText(wmi, "PathName");
                         int pid;
-                        if (int.TryParse(Text(wmi, "ProcessId"),
+                        if (int.TryParse(WmiText(wmi, "ProcessId"),
                                 NumberStyles.Integer,
                                 CultureInfo.InvariantCulture, out pid))
                             row.Pid = pid;
@@ -350,7 +348,7 @@ namespace AIO_PC_Doctor {
             foreach (Dictionary<string, object> row in WmiSafe.Query(null,
                     "SELECT LastBootUpTime FROM Win32_OperatingSystem",
                     10)) {
-                string raw = Text(row, "LastBootUpTime");
+                string raw = WmiText(row, "LastBootUpTime");
                 DateTime boot;
                 // WMI CIM datetime: yyyyMMddHHmmss.ffffff+zzz
                 if (raw.Length >= 14 && DateTime.TryParseExact(
@@ -363,7 +361,7 @@ namespace AIO_PC_Doctor {
             return string.Empty;
         }
 
-        static string Text(Dictionary<string, object> row, string key)
+        static string WmiText(Dictionary<string, object> row, string key)
         {
             object value;
             return row != null && row.TryGetValue(key, out value) &&

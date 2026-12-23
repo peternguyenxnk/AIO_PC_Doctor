@@ -114,7 +114,7 @@ namespace AIO_PC_Doctor {
                 Typography.Weight.Regular, true));
             _searchBox = new TextBox
             {
-                Width = Draw.SI(300),
+                Width = Draw.SI(260),
                 Height = Draw.SI(30),
                 Font = Typography.Get(10f, Typography.Weight.Regular),
                 Margin = new Padding(0, Draw.SI(2), Draw.SI(8), Draw.SI(4))
@@ -141,7 +141,7 @@ namespace AIO_PC_Doctor {
                 Typography.Weight.Regular, true));
             _destBox = new TextBox
             {
-                Width = Draw.SI(430),
+                Width = Draw.SI(360),
                 Height = Draw.SI(30),
                 Font = Typography.Get(10f, Typography.Weight.Regular),
                 Margin = new Padding(0, Draw.SI(2), Draw.SI(8), Draw.SI(4)),
@@ -194,7 +194,7 @@ namespace AIO_PC_Doctor {
                 int w = scroll.ClientSize.Width - scroll.Padding.Horizontal;
                 if (w <= Draw.SI(200)) return;
                 if (_cardTable.Width != w) _cardTable.Width = w;
-                int cols = w >= Draw.SI(980) ? 2 : 1;
+                int cols = w >= Draw.SI(1180) ? 2 : 1;
                 if (cols != _columns) { _columns = cols; LayoutCards(); }
             };
             root.Controls.Add(scroll, 0, 3);
@@ -316,17 +316,16 @@ namespace AIO_PC_Doctor {
                 Padding = new Padding(0),
                 BackColor = Color.Transparent
             };
-            Label icon = new Label
+            PictureBox icon = new PictureBox
             {
-                Text = entry.Name.Length > 0 ? entry.Name.Substring(0, 1).ToUpperInvariant() : "?",
-                AutoSize = false,
-                Width = Draw.SI(38), Height = Draw.SI(38),
-                TextAlign = ContentAlignment.MiddleCenter,
-                Font = Typography.Get(14f, Typography.Weight.Semibold),
-                ForeColor = p.AccentText, BackColor = p.Selection,
-                Margin = new Padding(0, 0, Draw.SI(10), Draw.SI(4))
+                Width = Draw.SI(40), Height = Draw.SI(40),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                BackColor = p.Selection,
+                Margin = new Padding(0, 0, Draw.SI(10), Draw.SI(4)),
+                AccessibleName = entry.Name
             };
             titleRow.Controls.Add(icon);
+            LoadOfficialIcon(icon, entry);
             if (PortableAppsCatalog.IsCopyable(entry))
             {
                 CheckBox check = new CheckBox
@@ -342,6 +341,7 @@ namespace AIO_PC_Doctor {
             Label title = PanelUi.Label(entry.Name + "  " + entry.Version,
                 10.5f, Typography.Weight.Semibold, false);
             title.Margin = new Padding(0, Draw.SI(2), Draw.SI(10), Draw.SI(2));
+            title.MaximumSize = new Size(Draw.SI(520), 0);
             titleRow.Controls.Add(title);
             titleRow.Controls.Add(Badge(entry));
             text.Controls.Add(titleRow, 0, 0);
@@ -379,7 +379,7 @@ namespace AIO_PC_Doctor {
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
+                WrapContents = true,
                 Margin = new Padding(0, Draw.SI(8), 0, 0),
                 Padding = new Padding(0),
                 BackColor = Color.Transparent
@@ -430,6 +430,28 @@ namespace AIO_PC_Doctor {
             return card;
         }
 
+        static readonly SemaphoreSlim IconGate = new SemaphoreSlim(4);
+        void LoadOfficialIcon(PictureBox icon, PortableAppsCatalog.Entry entry)
+        {
+            string name = entry.Name;
+            Task.Run(async () =>
+            {
+                await IconGate.WaitAsync().ConfigureAwait(false);
+                try
+                {
+                    Image image = AppIconCache.GetFor(name);
+                    PanelUi.Ui(icon, () =>
+                    {
+                        Image old = icon.Image;
+                        icon.Image = image;
+                        if (old != null) old.Dispose();
+                    });
+                }
+                catch (Exception ex) { AppLog.Info("portable-apps", "icon " + name + " " + ex.Message); }
+                finally { IconGate.Release(); }
+            });
+        }
+
         Label Badge(PortableAppsCatalog.Entry entry)
         {
             Palette p = ThemeManager.Current;
@@ -461,10 +483,8 @@ namespace AIO_PC_Doctor {
             Label label = PanelUi.Label(text, pt,
                 Typography.Weight.Regular, secondary);
             label.AutoSize = true;
+            label.Dock = DockStyle.Fill;
             label.Margin = new Padding(0, Draw.SI(1), Draw.SI(6), Draw.SI(1));
-            // Cap the width so long EN/VI/ZH text wraps inside the card
-            // instead of running under the action buttons (DPI guard).
-            label.MaximumSize = new Size(Draw.SI(640), 0);
             return label;
         }
 

@@ -593,8 +593,8 @@ namespace AIO_PC_Doctor {
             TableLayoutPanel grid = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                ColumnCount = 4,
-                RowCount = 2,
+                ColumnCount = 2,
+                RowCount = 4,
                 Margin = new Padding(0),
                 Padding = new Padding(0)
             };
@@ -676,8 +676,9 @@ namespace AIO_PC_Doctor {
             cell.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             Label label = PanelUi.Label(labelText, Typography.LabelPt,
                 Typography.Weight.Semibold, false);
-            label.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            label.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             label.AutoSize = true;
+            label.Dock = DockStyle.Fill;
             label.Margin = new Padding(0, 0, Draw.SI(8), Draw.SI(2));
             cell.Controls.Add(label, 0, 0);
             return cell;
@@ -697,7 +698,9 @@ namespace AIO_PC_Doctor {
             };
             Hover(box, hoverEn, hoverVn);
             cell.Controls.Add(box, 0, 1);
-            grid.Controls.Add(cell, column, 0);
+            int row = column >= 10 ? column / 10 : 0;
+            int col = column >= 10 ? column % 10 : column;
+            grid.Controls.Add(cell, col, row);
             grid.SetRowSpan(cell, 2);
             return box;
         }
@@ -953,12 +956,10 @@ namespace AIO_PC_Doctor {
                 Margin = new Padding(0, Draw.SI(4), 0, Draw.SI(2)),
                 Padding = new Padding(0)
             };
-            inputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34f));
-            inputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34f));
-            inputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14f));
-            inputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 18f));
-            inputs.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            inputs.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            inputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62f));
+            inputs.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38f));
+            for (int i = 0; i < 4; i++)
+                inputs.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             _keyInput = LabeledInput(inputs, 0,
                 L("Product key (XXXXX-…)", "Khóa sản phẩm (XXXXX-…)"),
                 "What it is: 5x5 key substituted live into Install Key commands. Masked here, shown in the command box; validated first; never logged; cleared after copying. Clear the clipboard after pasting a command that contains it.",
@@ -967,12 +968,12 @@ namespace AIO_PC_Doctor {
                 L("Organization KMS host", "Máy chủ KMS của tổ chức"),
                 "What it is: your organization KMS server name/IP, substituted live into Set KMS host commands. No public KMS is suggested or bundled.",
                 "Là gì: tên/IP máy chủ KMS của tổ chức bạn, thay trực tiếp vào lệnh Đặt máy chủ KMS. Không gợi ý/kèm KMS công cộng.", false);
-            _kmsPortInput = LabeledInput(inputs, 2,
+            _kmsPortInput = LabeledInput(inputs, 20,
                 L("KMS port", "Cổng KMS"),
                 "What it is: KMS TCP port, default 1688, valid 1-65535. Substituted live into Set KMS commands.",
                 "Là gì: cổng TCP KMS, mặc định 1688, hợp lệ 1-65535. Thay trực tiếp vào lệnh Đặt KMS.", false);
             _kmsPortInput.Text = "1688";
-            _officeLast5Input = LabeledInput(inputs, 3,
+            _officeLast5Input = LabeledInput(inputs, 21,
                 L("Office last 5", "5 ký tự cuối Office"),
                 "What it is: last 5 characters of the Office key to uninstall (see Office Status first).",
                 "Là gì: 5 ký tự cuối khóa Office cần gỡ (xem Trạng thái Office trước).", false);
@@ -1292,19 +1293,16 @@ namespace AIO_PC_Doctor {
 
             TableLayoutPanel grid = new TableLayoutPanel
             {
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Dock = DockStyle.Fill,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                ColumnCount = 4,
-                RowCount = 5,
+                ColumnCount = 1,
+                RowCount = 6,
                 Margin = new Padding(0),
                 Padding = new Padding(0)
             };
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 6; i++)
                 grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             // Row 0: Title (left) + Status badge + Risk badge + [Details] (right)
@@ -1315,7 +1313,14 @@ namespace AIO_PC_Doctor {
             name.Anchor = AnchorStyles.Left;
             name.AutoSize = true;
             name.Margin = new Padding(0, Draw.SI(2), Draw.SI(8), Draw.SI(2));
-            grid.Controls.Add(name, 0, 0);
+            FlowLayoutPanel titleRow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = true, Margin = new Padding(0), Padding = new Padding(0)
+            };
+            titleRow.Controls.Add(name);
+            grid.Controls.Add(titleRow, 0, 0);
 
             CommandRowUi ui = new CommandRowUi { Def = def, Card = panel };
 
@@ -1329,7 +1334,7 @@ namespace AIO_PC_Doctor {
                 Margin = new Padding(0, Draw.SI(2), Draw.SI(6), Draw.SI(2)),
                 Tag = "status:" + def.Status
             };
-            grid.Controls.Add(statusBadge, 1, 0);
+            titleRow.Controls.Add(statusBadge);
 
             Label badge = new Label
             {
@@ -1341,7 +1346,7 @@ namespace AIO_PC_Doctor {
                 Margin = new Padding(0, Draw.SI(2), Draw.SI(8), Draw.SI(2)),
                 Tag = "risk:" + def.Risk
             };
-            grid.Controls.Add(badge, 2, 0);
+            titleRow.Controls.Add(badge);
 
             FluentButton detailsBtn = PanelUi.Button(
                 L("Details", "Chi tiết"), 88, ButtonKind.Subtle,
@@ -1350,24 +1355,27 @@ namespace AIO_PC_Doctor {
             detailsBtn.Margin = new Padding(0, 0, 0, Draw.SI(2));
             detailsBtn.AccessibleName = L("Details: ", "Chi tiết: ") + nameText;
             ui.DetailsButton = detailsBtn;
-            grid.Controls.Add(detailsBtn, 3, 0);
+            
 
             // Row 1: Clean muted one-line description
             Label desc = Explain(OneLinePurpose(def));
             ThemeManager.SetRole(desc, TextRole.Secondary);
-            desc.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            desc.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            desc.Dock = DockStyle.Fill;
             desc.AutoSize = true;
             desc.AutoEllipsis = true;
             desc.Margin = new Padding(0, Draw.SI(2), 0, Draw.SI(8));
             grid.Controls.Add(desc, 0, 1);
-            grid.SetColumnSpan(desc, 4);
+            
 
             // Row 2: Monospace Command Box + [Copy] button right beside it!
             TextBox commandBox = new TextBox
             {
                 ReadOnly = true,
-                Multiline = false,
-                WordWrap = false,
+                Multiline = true,
+                WordWrap = true,
+                Height = Draw.SI(52),
+                ScrollBars = ScrollBars.Vertical,
                 TabStop = true,
                 Anchor = AnchorStyles.Left | AnchorStyles.Right,
                 Font = Typography.GetMono(9.5f),
@@ -1376,7 +1384,7 @@ namespace AIO_PC_Doctor {
             };
             ui.CommandBox = commandBox;
             grid.Controls.Add(commandBox, 0, 2);
-            grid.SetColumnSpan(commandBox, 3);
+            
 
             FluentButton copyBtn = PanelUi.Button(
                 L("Copy", "Sao chép"), 96, ButtonKind.Primary,
@@ -1385,30 +1393,41 @@ namespace AIO_PC_Doctor {
             copyBtn.Margin = new Padding(0, 0, 0, Draw.SI(2));
             copyBtn.AccessibleName = L("Copy command: ", "Sao chép lệnh: ") + nameText;
             ui.CopyButton = copyBtn;
-            grid.Controls.Add(copyBtn, 3, 2);
+            FlowLayoutPanel actions = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill, AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                WrapContents = true, Margin = new Padding(0, Draw.SI(6), 0, 0),
+                Padding = new Padding(0)
+            };
+            actions.Controls.Add(copyBtn);
+            actions.Controls.Add(detailsBtn);
+            grid.Controls.Add(actions, 0, 3);
 
             // Row 3: Collapsible full details
             Label detail = Explain(DetailText(def));
             ThemeManager.SetRole(detail, TextRole.Secondary);
-            detail.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            detail.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            detail.Dock = DockStyle.Fill;
             detail.AutoSize = true;
             detail.Visible = false;
             detail.Margin = new Padding(0, Draw.SI(8), 0, Draw.SI(4));
             ui.Detail = detail;
-            grid.Controls.Add(detail, 0, 3);
-            grid.SetColumnSpan(detail, 4);
+            grid.Controls.Add(detail, 0, 4);
+            
 
             // Row 4: Validation note when Copy is disabled
             Label reason = PanelUi.Label(string.Empty, Typography.DescPt,
                 Typography.Weight.Regular, true);
             ThemeManager.SetRole(reason, TextRole.Secondary);
-            reason.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            reason.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            reason.Dock = DockStyle.Fill;
             reason.AutoSize = true;
             reason.Margin = new Padding(0, Draw.SI(4), 0, Draw.SI(2));
             reason.Visible = false;
             ui.Reason = reason;
-            grid.Controls.Add(reason, 0, 4);
-            grid.SetColumnSpan(reason, 4);
+            grid.Controls.Add(reason, 0, 5);
+            
 
             _riskBadges.Add(badge);
             _statusBadges.Add(statusBadge);

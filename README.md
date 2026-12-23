@@ -83,7 +83,7 @@ flowchart LR
 | 1 | 🩺 Overview | 1 | System health, score detail, quick actions |
 | 2 | 🛠️ IT Playbooks | 18 | Guided incident workflows, read-only checks first |
 | 3 | 🎛️ Windows Tweaks | 9 | General/Advanced toggles, Registry, Integrator, context menu, environment, fonts |
-| 4 | 📦 Apps & License | 10 | Winget, installed apps, startup, Autoruns, license status, Portable Apps links |
+| 4 | 📦 Apps & License | 10 | Winget, installed apps, startup, Autoruns, license status, Portable Apps official-icon wrapping cards |
 | 5 | ↩️ Recovery & History | 5 | Undo, restore points, change history |
 | 6 | 🛡️ CIS & Policy | 9 | CIS scoring, execution control, browser/account, BitLocker, certificates |
 | 7 | 🔎 YARA & Secure Erase | 5 | Malware triage, quarantine, rule packs, secure-erase records |

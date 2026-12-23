@@ -122,6 +122,8 @@
     <Compile Include="UpdateChecker.cs" />
     <Compile Include="Controls\UrlFilterPanel.cs" />
     <Compile Include="Controls\IpBlockPanel.cs" />
+    <Compile Include="ProcessPerformanceHelper.cs" />
+    <Compile Include="Controls\ProcessPerformancePanel.cs" />
     <Compile Include="Controls\MoonList.cs">
       <SubType>Component</SubType>
     </Compile>
@@ -208,6 +210,9 @@
     <Compile Include="AboutContent.SuppC.cs" />
     <Compile Include="SuppCHelpers.cs" />
     <Compile Include="Controls\SuppCPanels.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Controls\TaskManagerPanel.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Forms\MainForm.SuppC.cs" />

@@ -78,6 +78,7 @@ Screenshot: attached
   - [ ] 4.2.2 Diagnostics commands / error catalog
   - [ ] 4.2.3 Device drivers
   - [ ] 4.2.4 Disk health SMART / USB / battery / Disk I/O
+  - [ ] 4.2.5 Processes & Performance (2026-12-23, source-only): Hardware hub pill + Ctrl+K EN/VI/zh, grouped Apps/Background/Windows, CPU % on second sample, memory/I/O/threads/handles vs Task Manager spot-check, search/sort/group toggle/pause, totals strip CPU/RAM/Disk/Network/GPU/Power (GPU honest N/A if counters absent), End task decline = nothing dies + critical refused + disposable app ends, About EN/VI/zh, both themes narrow + 200% DPI, sampling stops when tab hidden
 
 ## 5 · MAINTENANCE & REPORTS
 

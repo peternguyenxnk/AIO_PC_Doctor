@@ -18,6 +18,8 @@ namespace AIO_PC_Doctor {
     /// top-level tab. Ctrl+K deep links route to host + subtab.</summary>
     public sealed partial class MainForm {
         TabPage _autorunsPage;
+        TabPage _taskManagerPage;
+        TaskManagerPanel _taskManagerPanel;
         TabPage _wifiAnalyzerPage;
         TabPage _fileSearchPage;
         AutorunsPanel _autorunsPanel;
@@ -35,6 +37,22 @@ namespace AIO_PC_Doctor {
                     "autoruns", "autoruns-lite", "startup items",
                     "tự khởi động", "tu khoi dong", "自启动");
             } else AppLog.Warn("ui", "SuppC: Apps & Startup host missing; Autoruns-lite skipped");
+
+            // Task Manager companion -> same Apps & Startup subtabs,
+            // beside Installed Apps | Startup Apps | Autoruns-lite.
+            // Details/Users/Services/App-history only; startup impact
+            // and autostart locations stay on their existing pages.
+            if (_appsStartupTabs != null) {
+                _taskManagerPanel = new TaskManagerPanel();
+                _taskManagerPage = SuppCPage("taskManagerPage", _taskManagerPanel);
+                _appsStartupTabs.TabPages.Add(_taskManagerPage);
+                RegisterSuppCLinks(_taskManagerPage,
+                    "task manager", "processes", "details pid session",
+                    "users sessions", "services", "app history",
+                    "end task", "trình quản lý tác vụ", "tiến trình",
+                    "dịch vụ", "lịch sử ứng dụng", "任务管理器",
+                    "进程", "服务", "应用历史记录");
+            } else AppLog.Warn("ui", "SuppC: Apps & Startup host missing; Task Manager skipped");
 
             // Wi-Fi analyzer -> Network host subtabs.
             if (_networkTabs != null) {
@@ -84,6 +102,13 @@ namespace AIO_PC_Doctor {
                     Detail = SuppCPanelBase.L3("Apps & Startup", "Ứng dụng & Khởi động", "应用与启动"),
                     Keywords = "autoruns autoruns-lite startup items autostart run keys services tasks tu khoi dong",
                     Go = () => SelectWorkspacePage(_autorunsPage)
+                });
+            if (_taskManagerPage != null)
+                entries.Add(new CommandPaletteEntry {
+                    Title = SuppCPanelBase.L3("Task Manager — Details, Users, Services, App History", "Task Manager — Chi tiết, Người dùng, Dịch vụ, Lịch sử ứng dụng", "任务管理器 — 详细信息、用户、服务、应用历史记录"),
+                    Detail = SuppCPanelBase.L3("Apps & Startup", "Ứng dụng & Khởi động", "应用与启动"),
+                    Keywords = "task manager processes details pid session user end task services app history tien trinh dich vu lich su ung dung 任务管理器 进程 服务",
+                    Go = () => SelectWorkspacePage(_taskManagerPage)
                 });
             if (_wifiAnalyzerPage != null)
             {
@@ -164,6 +189,11 @@ namespace AIO_PC_Doctor {
                 SafeSetTabText(_autorunsPage, SuppCPanelBase.L3(
                     "Autoruns-lite", "Tự khởi động", "自启动项"));
                 _autorunsPanel.RefreshLanguage();
+            }
+            if (_taskManagerPage != null) {
+                SafeSetTabText(_taskManagerPage, SuppCPanelBase.L3(
+                    "Task Manager", "Task Manager", "任务管理器"));
+                _taskManagerPanel.RefreshLanguage();
             }
             if (_wifiAnalyzerPage != null) {
                 SafeSetTabText(_wifiAnalyzerPage, SuppCPanelBase.L3(

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
@@ -155,7 +155,10 @@ namespace AIO_PC_Doctor
                 case "native": doctorNative = true; SyncDoctor(); return;
                 case "search": ShowCommandPalette(); return;
                 case "help": ShowShortcutsHelp(); return;
-                case "updates": CheckForUpdate(); return;
+                // CheckForUpdate returns Task (MainForm.cs); observe the
+                // fault via FireAndForget like every MainForm call site -
+                // a bare call is CS4014 (warnings-as-errors in CI).
+                case "updates": FireAndForget(CheckForUpdate(), "CheckForUpdate"); return;
                 case "github":
                     try { System.Diagnostics.Process.Start(Constants.GITHUB_REPO); }
                     catch (Exception) { MessageBox.Show(Constants.GITHUB_REPO); }

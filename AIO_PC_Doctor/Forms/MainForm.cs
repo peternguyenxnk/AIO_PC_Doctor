@@ -1994,6 +1994,7 @@ namespace AIO_PC_Doctor {
             SafeInit("InitPlaybooksTab", InitPlaybooksTab);
             SafeInit("InitUrlFilterTab", InitUrlFilterTab);
             SafeInit("InitIpBlockTab", InitIpBlockTab);
+            SafeInit("InitProcessPerformanceTab", InitProcessPerformanceTab);
             SafeInit("InitContextMenuToggles", InitContextMenuToggles);
             // Verb is applied after Shown, not here: navigation,
             // About injection and the Settings landing selection
@@ -3584,6 +3585,8 @@ namespace AIO_PC_Doctor {
                 AboutContent.Pick("IP Blacklist", "Chặn IP", "IP 黑名单"));
             if (_urlFilterTab != null) SafeSetTabText(_urlFilterTab,
                 AboutContent.Pick("URL Filtering", "Lọc URL", "URL 过滤"));
+            if (_processPerformanceTab != null) SafeSetTabText(_processPerformanceTab,
+                AboutContent.Pick("Processes & Performance", "Tiến trình & Hiệu năng", "进程与性能"));
             // Hero pill widths + app hover tooltips are measured/set
             // in the previous language; refresh both on switch.
             if (_heroBanner != null && !_heroBanner.IsDisposed)
@@ -4420,7 +4423,7 @@ namespace AIO_PC_Doctor {
                 "overviewTab", "universalTab", "advancedTab",
                 "executionControlTab", "cisBenchmarkTab", "restoreUndoTab",
                 "browserAccountTab", "yaraScannerTab", "secureEraseTab",
-                "pingerTab", "diskActivityTab", "indiciumTab",
+                "pingerTab", "diskActivityTab", "processPerformanceTab", "indiciumTab",
                 "deviceDriverTab", "appsTab", "modernAppsTab",
                 "cleanerTab", "fileHandlesTab", "registryFixerTab",
                 "integratorTab", "softwareLicenseTab", "playbooksTab",
@@ -4470,6 +4473,7 @@ namespace AIO_PC_Doctor {
                     return ModuleKind.Security;
                 case "pingerTab":
                 case "diskActivityTab":
+                case "processPerformanceTab":
                 case "indiciumTab":
                 case "deviceDriverTab":
                     return ModuleKind.Monitoring;
@@ -4508,7 +4512,7 @@ namespace AIO_PC_Doctor {
                 "universalTab", "advancedTab", "executionControlTab",
                 "cisBenchmarkTab", "restoreUndoTab", "browserAccountTab",
                 "yaraScannerTab", "secureEraseTab",
-                "pingerTab", "diskActivityTab",
+                "pingerTab", "diskActivityTab", "processPerformanceTab",
                 "indiciumTab", "deviceDriverTab",
                 "appsTab", "modernAppsTab", "cleanerTab", "fileHandlesTab",
                 "registryFixerTab", "integratorTab",
@@ -4596,6 +4600,7 @@ namespace AIO_PC_Doctor {
                 case "secureEraseTab": return "secure erase wipe delete shred xoa an toan xoa vinh vien";
                 case "pingerTab": return "network ping dns wifi hosts lan wake on lan mang kiem tra mang";
                 case "diskActivityTab": return "folder disk activity usage thu muc o dia dung luong";
+                case "processPerformanceTab": return "processes performance task manager cpu ram memory end task tien trinh hieu nang quan ly tac vu ket thuc 进程 性能 任务管理器 结束任务";
                 case "indiciumTab": return "hardware diagnostics smart cpu ram gpu disk benchmark partition memtest phan cung chan doan do toc do phan vung";
                 case "diagnosticsTab": return "diagnostics troubleshoot commands error catalog lenh xu ly su co thong bao loi khac phuc cmd powershell";
                 case "deviceDriverTab": return "device driver wifi profile backup restore export pnputil inf thiet bi trinh dieu khien sao luu khoi phuc driver";
@@ -4790,6 +4795,8 @@ namespace AIO_PC_Doctor {
             sidebarNav.SetGlyph(cleanerTab, SidebarNav.Glyph.Broom);
             sidebarNav.SetGlyph(fileHandlesTab, SidebarNav.Glyph.Lock);
             sidebarNav.SetGlyph(diskActivityTab, SidebarNav.Glyph.Activity);
+            if (_processPerformanceTab != null)
+                sidebarNav.SetGlyph(_processPerformanceTab, SidebarNav.Glyph.Activity);
             // Network host (pingerTab) also contains the Monitor
             // and Hosts subtabs; no separate sidebar glyphs.
             sidebarNav.SetGlyph(pingerTab, SidebarNav.Glyph.Network);
@@ -5004,7 +5011,7 @@ namespace AIO_PC_Doctor {
             addHub("hardware", "DIAGNOSTICS", "CHẨN ĐOÁN MẠNG & PHẦN CỨNG", "Hardware & Disk", "Phần cứng & Ổ đĩa",
                 "Hardware sensors, Troubleshoot Commands, Error Catalog, Disk/USB/Battery health, Drivers & Disk I/O.",
                 "Phần cứng, Lệnh xử lý sự cố (Useful Commands), Danh mục lỗi, Ổ đĩa/USB/Pin, Driver & I/O.",
-                SidebarNav.Glyph.Chip, false, new[] { indiciumTab, diagnosticsTab, deviceDriverTab, diskActivityTab });
+                SidebarNav.Glyph.Chip, false, new[] { indiciumTab, diagnosticsTab, deviceDriverTab, diskActivityTab, _processPerformanceTab });
 
             // 5. MAINTENANCE & REPORTS
             SidebarNav.NavHub maintHub = addHub("maint", "MAINTENANCE & REPORTS", "BẢO TRÌ, TIỆN ÍCH & BÁO CÁO", "Maintenance & Tools", "Dọn dẹp & Tiện ích",
@@ -8209,6 +8216,8 @@ namespace AIO_PC_Doctor {
                 if (url != null) try { url.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 IpBlockPanel ipb = c as IpBlockPanel;
                 if (ipb != null) try { ipb.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                ProcessPerformancePanel procPerf = c as ProcessPerformancePanel;
+                if (procPerf != null) try { procPerf.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 ExecutionControlPanel exe = c as ExecutionControlPanel;
                 if (exe != null) try { exe.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 PlaybooksPanel pb = c as PlaybooksPanel;
@@ -8697,6 +8706,16 @@ namespace AIO_PC_Doctor {
             _ipBlockTab = AddPanelTab("ipBlockTab", new IpBlockPanel());
         }
 
+        // Task-Manager-style processes/performance, grouped under
+        // DIAGNOSTICS > Hardware & Disk (same hub as Disk Activity);
+        // sampling starts only when the tab is visible.
+        TabPage _processPerformanceTab;
+        void InitProcessPerformanceTab()
+        {
+            _processPerformanceTab = AddPanelTab("processPerformanceTab",
+                new ProcessPerformancePanel());
+        }
+
         void InitPlaybooksTab()
         {
             _playbooksPanel = new PlaybooksPanel();
@@ -8927,6 +8946,8 @@ namespace AIO_PC_Doctor {
                 return AboutContent.Pick("URL Filtering", "Lọc URL", "URL 过滤");
             if (key == "diskActivityTab")
                 return AboutContent.Pick("Disk Activity", "Hoạt động ổ đĩa", "磁盘活动");
+            if (key == "processPerformanceTab")
+                return AboutContent.Pick("Processes & Performance", "Tiến trình & Hiệu năng", "进程与性能");
             if (key == "fileHandlesTab")
                 return AboutContent.Pick("File Unlocker", "Mở khóa tệp", "文件解锁");
             return key;

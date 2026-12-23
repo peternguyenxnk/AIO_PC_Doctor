@@ -24,6 +24,8 @@ namespace AIO_PC_Doctor {
         BusyBar _cleanBusyBar;
         CleanBreakdown _cleanBreakdown;
         bool _cleanLayingOut, _cleanCatSync;
+        TextBox _cleanSearch;
+        FluentButton _cleanSafe, _cleanRecommended;
 
         CheckBox[] CleanerBoxes()
         {
@@ -58,6 +60,15 @@ namespace AIO_PC_Doctor {
             _cleanStatus.AutoEllipsis = true;
             _cleanBusyBar = new BusyBar();
             _cleanSummary.Controls.Add(_cleanBusyBar);
+            _cleanSearch = new TextBox { Font = Typography.Get(10f, Typography.Weight.Regular) };
+            _cleanSearch.TextChanged += (s2, e2) => LayoutCleanCategories();
+            _cleanSummary.Controls.Add(_cleanSearch);
+            _cleanSafe = new FluentButton { Text = "Safe preset" };
+            _cleanSafe.Click += (s2, e2) => ApplyCleanPreset(false);
+            _cleanSummary.Controls.Add(_cleanSafe);
+            _cleanRecommended = new FluentButton { Text = "Recommended" };
+            _cleanRecommended.Click += (s2, e2) => ApplyCleanPreset(true);
+            _cleanSummary.Controls.Add(_cleanRecommended);
             ((FluentButton)analyzeDriveB).Kind = ButtonKind.Standard;
             ((FluentButton)cleanDriveB).Kind = ButtonKind.Primary;
 
@@ -152,11 +163,30 @@ namespace AIO_PC_Doctor {
         {
             if (_cleanCatSync) return;
             int on = cat.Boxes.Count(b => b.Checked);
-            cat.Count.Text = on + "/" + cat.Boxes.Length;
+            bool risky = cat.Boxes.Any(b => b.Name.IndexOf("Pws", StringComparison.OrdinalIgnoreCase) >= 0 || b.Name.IndexOf("Password", StringComparison.OrdinalIgnoreCase) >= 0 || b.Name.IndexOf("Session", StringComparison.OrdinalIgnoreCase) >= 0 || b.Name.IndexOf("Cookies", StringComparison.OrdinalIgnoreCase) >= 0);
+            cat.Count.Text = on + "/" + cat.Boxes.Length + (risky ? "  ⚠ passwords/session" : "  ✓ safe");
             cat.Header.CheckState = on == 0 ? CheckState.Unchecked : on == cat.Boxes.Length ? CheckState.Checked : CheckState.Indeterminate;
             cat.Header.Invalidate();
         }
 
+        void ApplyCleanPreset(bool recommended)
+        {
+            foreach (CheckBox b in CleanerBoxes())
+            {
+                string n = b.Name.ToLowerInvariant();
+                bool safe = n.Contains("temp") || n.Contains("cache") || n.Contains("bin") || n.Contains("dump") || n.Contains("errorreports");
+                bool rec = safe || n.Contains("history");
+                b.Checked = recommended ? rec : safe;
+            }
+            RefreshCleanerStrings();
+        }
+        bool CleanCatVisible(CleanCategory cat)
+        {
+            if (_cleanSearch == null || string.IsNullOrWhiteSpace(_cleanSearch.Text)) return true;
+            string q = _cleanSearch.Text.Trim();
+            return cat.Title.Text.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                cat.Boxes.Any(b => b.Text.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0);
+        }
         void RefreshCleanerStrings()
         {
             _cleanBreakTitle.Text = T("cleanerBreakdown", "Breakdown");
@@ -225,6 +255,7 @@ namespace AIO_PC_Doctor {
             LayoutCleanCategories();
         }
 
+        int availSearch(int w, int pad) { return Math.Max(Draw.SI(120), w - pad * 2 - Draw.SI(110) - Draw.SI(140) - Draw.SI(16)); }
         int LayoutCleanSummary(int w)
         {
             int pad = Draw.SI(16), gap = Draw.SI(8), btnH = Draw.SI(36);
@@ -237,7 +268,12 @@ namespace AIO_PC_Doctor {
             Place(_cleanStatus, pad, y, w - pad * 2, Draw.SI(20));
             y += Draw.SI(20) + Draw.SI(6);
             Place(_cleanBusyBar, pad, y, w - pad * 2, Draw.SI(3));
-            y += Draw.SI(3) + Draw.SI(12);
+            y += Draw.SI(3) + Draw.SI(10);
+            int searchW = Math.Max(Draw.SI(140), availSearch(w, pad));
+            Place(_cleanSearch, pad, y, searchW, Draw.SI(32));
+            Place(_cleanSafe, pad + searchW + gap, y, Draw.SI(110), Draw.SI(32));
+            Place(_cleanRecommended, pad + searchW + gap + Draw.SI(110) + gap, y, Draw.SI(140), Draw.SI(32));
+            y += Draw.SI(32) + Draw.SI(10);
 
             int wWin = ButtonWidth(btnWinClean, Draw.SI(110));
             int wAn = ButtonWidth(analyzeDriveB, Draw.SI(110));
@@ -279,7 +315,7 @@ namespace AIO_PC_Doctor {
             if (_cleanCatHost == null || _cleanCatHost.Width <= 0) return;
             int gap = Draw.SI(10);
             int total = 0;
-            foreach (CleanCategory cat in _cleanCats) total += CleanCategoryHeight(cat, _cleanCatHost.Width) + gap;
+            foreach (CleanCategory cat in _cleanCats) if (CleanCatVisible(cat)) total += CleanCategoryHeight(cat, _cleanCatHost.Width) + gap;
             int w = _cleanCatHost.Width;
             if (total - gap > _cleanCatHost.Height) w -= SystemInformation.VerticalScrollBarWidth + Draw.SI(4);
 
@@ -287,6 +323,8 @@ namespace AIO_PC_Doctor {
             int y = _cleanCatHost.AutoScrollPosition.Y;
             foreach (CleanCategory cat in _cleanCats)
             {
+                cat.Card.Visible = CleanCatVisible(cat);
+                if (!cat.Card.Visible) continue;
                 int h = LayoutCleanCategory(cat, w);
                 Place(cat.Card, 0, y, w, h);
                 y += h + gap;

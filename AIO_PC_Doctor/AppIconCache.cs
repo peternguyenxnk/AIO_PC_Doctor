@@ -82,6 +82,16 @@ namespace AIO_PC_Doctor {
     case "sharex": return "getsharex.com";
     case "winamp": return "winamp.com";
     case "k-lite codec pack": return "codecguide.com";
+    case "evkey": case "evkey for mac": return "evkeyvn.com";
+    case "microsoft pinyin": case "macos pinyin": return "microsoft.com";
+    case "rime weasel": case "rime squirrel": return "rime.im";
+    case "ultraviewer": return "ultraviewer.net";
+    case "everything (voidtools)": return "voidtools.com";
+    case "cpu-z": return "cpuid.com"; case "hwinfo": return "hwinfo.com";
+    case "eset online scanner": return "eset.com";
+    case "macrium reflect": return "macrium.com";
+    case "unikey on mac (built-in)": return "unikey.org";
+    case "7-zip for mac": return "7-zip.org";
     default: return null;
    }
   }

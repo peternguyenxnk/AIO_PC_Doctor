@@ -4635,7 +4635,7 @@ namespace AIO_PC_Doctor {
                 case "portableAppsTab": return "portable apps unikey evkey 7zip pinyin rime ultraviewer rufus sumatrapdf notepad vlc everything cpu-z hwinfo malwarebytes eset macrium bo go tieng viet tieng hoa nen remote usb mac";
                 case "optionsTab": return "options settings language theme tuy chon ngon ngu giao dien";
                 case "cleanupFilesHostTab": return "cleanup files secure erase recovery recycle bin don dep tep xoa an toan khoi phuc thung rac";
-                case "appsHostTab": return "apps software license portable official links ung dung ban quyen danh muc link";
+                case "appsHostTab": return "apps software license portable task manager details users services app history official links ung dung ban quyen danh muc link";
                 case "ipBlockTab": return "ip blacklist block firewall firehol spamhaus chan ip danh sach den tuong lua IP 黑名单 防火墙";
                 case "urlFilterTab": return "url filtering hosts block website gambling adult loc url chan web 过滤 网站";
                 case "networkMonitorTab": return "network monitor traffic adapter connections listening ports giam sat mang luu luong 监视器 流量";
@@ -5015,7 +5015,7 @@ namespace AIO_PC_Doctor {
                 "Tối ưu hiệu năng, riêng tư, tinh chỉnh nâng cao, sửa Registry & Shell/Fonts.",
                 SidebarNav.Glyph.Sliders, false, new[] { registryFixerTab, integratorTab });
             addHub("apps", "SYSTEM & APPS", "HỆ THỐNG & PHẦN MỀM", "Apps & Software", "Ứng dụng & Bản quyền",
-                "Install common apps, Portable Apps, UWP/Startup/Autoruns & audit Software Licenses.",
+                "Install common apps, Portable Apps, Task Manager (Details/Users/Services/App History), UWP/Startup/Autoruns & audit Software Licenses.",
                 "Cài ứng dụng nhanh, Portable Apps, gỡ UWP/Startup/Autoruns & kiểm kê bản quyền.",
                 SidebarNav.Glyph.Apps, false, new[] { _appsHostTab, appsTab, portableAppsTab, modernAppsTab, softwareLicenseTab });
             addHub("recovery", "SYSTEM & APPS", "HỆ THỐNG & PHẦN MỀM", "Recovery & History", "Khôi phục & Lịch sử",

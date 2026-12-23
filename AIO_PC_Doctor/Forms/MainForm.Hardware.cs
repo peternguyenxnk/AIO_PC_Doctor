@@ -56,16 +56,19 @@ namespace AIO_PC_Doctor {
         void InitHardwareHost()
         {
             if (_hardwareHostReady) return;
-            if (indiciumTab == null || _hardwarePanel == null ||
-                diagnosticsTab == null ||
+            // HardwarePanel is deferred (gradual heavy panels), so
+            // it is normally null here. Build the host around its
+            // placeholder; EnsureHardwarePanel swaps the real panel
+            // into the Inventory subtab later (log b20261223.0453:
+            // requiring the panel left tabs standalone forever).
+            if (indiciumTab == null || diagnosticsTab == null ||
                 !tabCollection.TabPages.Contains(indiciumTab) ||
                 !tabCollection.TabPages.Contains(diagnosticsTab))
             {
                 // A failed panel init must never blank the other
                 // one: leave both standalone tabs as they are.
                 AppLog.Warn("ui", "Hardware host not built (indicium=" +
-                    (indiciumTab != null) + " panel=" +
-                    (_hardwarePanel != null) + " diagnostics=" +
+                    (indiciumTab != null) + " diagnostics=" +
                     (diagnosticsTab != null) + "); tabs left standalone");
                 return;
             }
@@ -80,9 +83,14 @@ namespace AIO_PC_Doctor {
             // Text BEFORE Add: a detached page's Text setter only
             // stores the value (phantom-page / index -1 rule).
             _hardwareInventorySubTab.Text = HardwareInventorySubTabText();
-            _hardwarePanel.Dock = DockStyle.Fill;
-            // Reparents the panel out of the host page unchanged.
-            _hardwareInventorySubTab.Controls.Add(_hardwarePanel);
+            Control inventoryContent = (Control)_hardwarePanel ??
+                _hardwarePlaceholder;
+            if (inventoryContent != null)
+            {
+                inventoryContent.Dock = DockStyle.Fill;
+                // Reparents panel/placeholder out of host unchanged.
+                _hardwareInventorySubTab.Controls.Add(inventoryContent);
+            }
 
             _hardwareTabs = new MoonTabs
             {

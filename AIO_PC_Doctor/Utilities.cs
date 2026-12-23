@@ -450,18 +450,16 @@ namespace AIO_PC_Doctor {
             const string explorer = "explorer.exe";
             string explorerPath = string.Format("{0}\\{1}", Environment.GetEnvironmentVariable("WINDIR"), explorer);
 
-            foreach (Process process in Process.GetProcesses())
+            foreach (Process process in Process.GetProcessesByName("explorer"))
             {
-                try
+                using (process)
                 {
-                    if (string.Compare(process.MainModule.FileName, explorerPath, StringComparison.OrdinalIgnoreCase) == 0)
+                    try
                     {
-                        process.Kill();
+                        if (string.Compare(process.MainModule.FileName, explorerPath, StringComparison.OrdinalIgnoreCase) == 0)
+                            process.Kill();
                     }
-                }
-                catch (Exception ex)
-                {
-                    Logger.LogError("Utilities.RestartExplorer", ex.Message, ex.StackTrace);
+                    catch { /* protected process: expected */ }
                 }
             }
 

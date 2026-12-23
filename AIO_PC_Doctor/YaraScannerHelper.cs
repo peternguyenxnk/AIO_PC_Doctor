@@ -465,13 +465,16 @@ namespace AIO_PC_Doctor {
                         Path = string.Empty,
                         WorkingSetBytes = 0
                     };
-                    try { info.WorkingSetBytes = process.WorkingSet64; } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
-                    try { info.StartTimeUtcTicks = process.StartTime.ToUniversalTime().Ticks; } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                    // Protected/system processes routinely deny
+                    // MainModule/StartTime: expected, honest empty/N/A,
+                    // never per-process ERROR spam (log 0453).
+                    try { info.WorkingSetBytes = process.WorkingSet64; } catch { }
+                    try { info.StartTimeUtcTicks = process.StartTime.ToUniversalTime().Ticks; } catch { }
                     try
                     {
                         if (process.MainModule != null) info.Path = process.MainModule.FileName ?? string.Empty;
                     }
-                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                    catch { }
                     list.Add(info);
                 }
             }

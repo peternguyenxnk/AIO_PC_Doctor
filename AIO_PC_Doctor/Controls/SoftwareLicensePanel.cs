@@ -62,6 +62,8 @@ namespace AIO_PC_Doctor {
         Panel _commandScroll;
         Label _commandIntro;
         int _commandRowCount;
+        bool _commandRowsBuilt;
+        Label _inputsHeading;
         Label _osppStatus;
         readonly List<Panel> _commandRowPanels = new List<Panel>();
         readonly List<Label> _riskBadges = new List<Label>();
@@ -984,6 +986,7 @@ namespace AIO_PC_Doctor {
             inputsHeading.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             inputsHeading.AutoSize = true;
             inputsHeading.Margin = new Padding(0, Draw.SI(8), 0, Draw.SI(2));
+            _inputsHeading = inputsHeading;
             _commandHeaders.Add(inputsHeading);
             root.Controls.Add(inputsHeading, 0, 1);
             root.Controls.Add(inputs, 0, 2);
@@ -1023,16 +1026,28 @@ namespace AIO_PC_Doctor {
             scroll.Controls.Add(_commandRowsHost);
             scroll.Resize += (s, e) =>
             {
+                // Hidden/tiny first layout (86px in log 0453) must not
+                // wrap/audit/build 24 cards: geometry 122 + handles.
+                if (!scroll.Visible || scroll.ClientSize.Width < Draw.SI(280)) return;
                 int w = Math.Max(Draw.SI(280),
                     scroll.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - Draw.SI(4));
                 if (_commandRowsHost.Width != w) _commandRowsHost.Width = w;
                 UpdateWrapWidths(Math.Max(Draw.SI(240),
-                    w - _commandRowsHost.Padding.Horizontal - Draw.SI(24)));
+                    w - _commandRowsHost.Padding.Horizontal - Draw.SI(32)));
+                if (!_commandRowsBuilt) BuildCommandRows();
+                _commandRowsHost.PerformLayout();
                 LogCommandGeometry("resize");
             };
             root.Controls.Add(scroll, 0, 4);
 
-            BuildCommandRows();
+            // Rows deferred until Commands tab actually visible at
+            // sane width (see scroll.Resize); placeholder page only.
+            page.VisibleChanged += (s, e) =>
+            {
+                if (page.Visible && _commandScroll.Visible && !_commandRowsBuilt &&
+                    _commandScroll.ClientSize.Width >= Draw.SI(280))
+                    BuildCommandRows();
+            };
             page.Controls.Add(root);
             return page;
         }
@@ -1060,11 +1075,19 @@ namespace AIO_PC_Doctor {
         {
             if (_commandRowsHost == null) return;
             _commandRowsHost.SuspendLayout();
-            _commandRowsHost.Controls.Clear();
+            // Dispose old cards: Clear-only leaked handles per rebuild.
+            while (_commandRowsHost.Controls.Count > 0)
+            {
+                Control old = _commandRowsHost.Controls[0];
+                _commandRowsHost.Controls.RemoveAt(0);
+                old.Dispose();
+            }
             _commandRowsHost.RowStyles.Clear();
+            _explainLabels.RemoveAll(l => _commandBodyLabels.Contains(l));
             _commandRowPanels.Clear();
             _commandRows.Clear();
             _commandHeaders.Clear();
+            if (_inputsHeading != null) _commandHeaders.Add(_inputsHeading);
             _commandBodyLabels.Clear();
             _wrapLabels.Clear();
             _riskBadges.Clear();
@@ -1126,6 +1149,7 @@ namespace AIO_PC_Doctor {
             _commandRowsHost.ResumeLayout(true);
             _commandRowsHost.PerformLayout();
             RefreshCommandRows();
+            _commandRowsBuilt = true;
             LogCommandGeometry("build");
             if (_osppStatus != null) _osppStatus.Text = OsppStatusText();
             ApplyTheme(ThemeManager.Current);
@@ -1145,6 +1169,10 @@ namespace AIO_PC_Doctor {
 
         void LogCommandGeometry(string stage)
         {
+            if (_commandScroll == null || !_commandScroll.Visible || _commandRowsHost == null ||
+                _commandRowsHost.Width < Draw.SI(280) ||
+                _commandScroll == null ||
+                _commandScroll.ClientSize.Width < Draw.SI(280)) return;
             try
             {
                 int firstHeight = _commandRowPanels.Count > 0

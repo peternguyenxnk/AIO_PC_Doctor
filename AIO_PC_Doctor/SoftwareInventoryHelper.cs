@@ -246,7 +246,9 @@ namespace AIO_PC_Doctor {
             Image icon = null;
             try
             {
-                if (File.Exists(path))
+                if (!path.StartsWith("\\\\", StringComparison.Ordinal) &&
+                    !path.StartsWith("//", StringComparison.Ordinal) &&
+                    File.Exists(path))
                 {
                     using (Icon extracted = Icon.ExtractAssociatedIcon(path))
                     {

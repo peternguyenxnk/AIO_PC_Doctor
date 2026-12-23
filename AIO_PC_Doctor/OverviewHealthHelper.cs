@@ -743,10 +743,15 @@ namespace AIO_PC_Doctor {
         /// second (labelled a zone, not CPU core). Null when neither is
         /// exposed - the caller shows "—" with the reason.
         /// </summary>
+        static bool _diskTempUnsupported, _acpiTempUnsupported;
         internal static LiveExtras ReadTemperature()
         {
             LiveExtras extras = new LiveExtras();
-            try
+            // Unsupported providers (Parallels log 0453) fail every
+            // refresh with ManagementException Not supported: probe
+            // once per session, then honest N/A without spam/cost.
+            if (_diskTempUnsupported && _acpiTempUnsupported) return extras;
+            if (!_diskTempUnsupported) try
             {
                 using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(
                     @"root\Microsoft\Windows\Storage",
@@ -772,8 +777,10 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
+            catch (ManagementException) { _diskTempUnsupported = true; }
             catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
 
+            if (_acpiTempUnsupported) return extras;
             try
             {
                 using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(
@@ -799,6 +806,7 @@ namespace AIO_PC_Doctor {
                     }
                 }
             }
+            catch (ManagementException) { _acpiTempUnsupported = true; }
             catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return extras;
         }

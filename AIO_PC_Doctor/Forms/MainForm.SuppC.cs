@@ -192,7 +192,7 @@ namespace AIO_PC_Doctor {
             }
             if (_taskManagerPage != null) {
                 SafeSetTabText(_taskManagerPage, SuppCPanelBase.L3(
-                    "Task Manager", "Task Manager", "任务管理器"));
+                    "Task Manager: Details · Users · Services · App History", "Task Manager: Chi tiết · Người dùng · Dịch vụ · Lịch sử ứng dụng", "任务管理器：详细信息 · 用户 · 服务 · 应用历史"));
                 _taskManagerPanel.RefreshLanguage();
             }
             if (_wifiAnalyzerPage != null) {

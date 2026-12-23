@@ -247,17 +247,6 @@ namespace AIO_PC_Doctor {
                 !apps.Contains(softwareLicenseTab)) apps.Add(softwareLicenseTab);
             if (portableAppsTab != null && portableAppsTab.Parent == main &&
                 !apps.Contains(portableAppsTab)) apps.Add(portableAppsTab);
-            // Explicit Task Manager pill (Details/Users/Services/
-            // App History) - never hidden inside UWP/Startup.
-            TabPage taskManager = new TabPage(NavL3(
-                "Task Manager: Details · Users · Services · App History",
-                "Task Manager: Chi tiết · Người dùng · Dịch vụ · Lịch sử ứng dụng",
-                "任务管理器：详细信息 · 用户 · 服务 · 应用历史"))
-                { Name = "taskManagerTab" };
-            TaskManagerPanel taskPanel = new TaskManagerPanel();
-            taskPanel.Dock = DockStyle.Fill;
-            taskManager.Controls.Add(taskPanel);
-            apps.Add(taskManager);
             _appsHostTab = CombineGroup(main, "appsHostTab",
                 NavL3("Apps", "Ứng dụng", "应用"), apps, null);
         }

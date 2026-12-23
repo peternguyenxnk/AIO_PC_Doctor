@@ -43,15 +43,17 @@ namespace AIO_PC_Doctor {
         // Log a distinct WMI problem once per process. The key decides
         // distinctness (usually scope+query or class+property); repeat
         // refreshes hitting the same absent property stay silent.
-        internal static void LogOnce(string key, string context, string message)
+        internal static void LogOnce(string key, string context, string message, bool warn = false)
         {
             try {
                 lock (Sync) {
                     if (Logged.Count >= MaxLoggedKeys) return;
                     if (!Logged.Add(key ?? string.Empty)) return;
                 }
-                Logger.LogError(context ?? "WmiSafe", message ?? string.Empty,
-                    "(logged once per process; repeats suppressed)");
+                string detail = (message ?? string.Empty) +
+                    " (logged once per process; repeats suppressed)";
+                if (warn) Logger.LogWarn(context ?? "WmiSafe", detail);
+                else Logger.LogError(context ?? "WmiSafe", detail, string.Empty);
             } catch (Exception ex) {
                 // Logging must never break a hardware read.
                 try { Logger.LogError("WmiSafe.LogOnce", ex.Message, ex.GetType().Name); }
@@ -72,12 +74,12 @@ namespace AIO_PC_Doctor {
             } catch (Exception ex) {
                 LogOnce("prop-error:" + ClassName(obj) + "." + name, "WmiSafe.Prop",
                     "Reading " + ClassName(obj) + "." + name + " failed (" +
-                    ex.GetType().Name + "); treating as not exposed.");
+                    ex.GetType().Name + "); treating as not exposed.", true);
                 return null;
             }
             LogOnce("prop-missing:" + ClassName(obj) + "." + name, "WmiSafe.Prop",
                 ClassName(obj) + "." + name +
-                " is not exposed by this provider; treating as N/A.");
+                " is not exposed by this provider; treating as N/A.", true);
             return null;
         }
 
@@ -130,7 +132,7 @@ namespace AIO_PC_Doctor {
                         "WmiSafe.Query",
                         "WMI query failed as written (" + first.GetType().Name +
                         ": " + first.Message + "); SELECT * fallback returned " +
-                        rows.Count + " row(s): " + query);
+                        rows.Count + " row(s): " + query, true);
                     return rows;
                 } catch (Exception second) {
                     LogOnce("query:" + (scope ?? "root\\CIMV2") + ":" + query, "WmiSafe.Query",
@@ -167,7 +169,7 @@ namespace AIO_PC_Doctor {
                                     LogOnce("prop-missing:" + ClassOf(query) + "." + name,
                                         "WmiSafe.Query",
                                         ClassOf(query) + "." + name +
-                                        " is not exposed by this provider; treating as N/A.");
+                                        " is not exposed by this provider; treating as N/A.", true);
                                 }
                             }
                             rows.Add(values);

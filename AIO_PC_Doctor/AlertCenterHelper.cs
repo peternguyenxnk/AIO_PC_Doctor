@@ -427,6 +427,12 @@ namespace AIO_PC_Doctor {
             }
         }
 
+        // MSStorageDriver_FailurePredictStatus is Not supported on many
+        // VM/NVMe/USB buses (log 2026-12-23 14:46). Probe once per
+        // process; after that SMART prediction is honest N/A, no repeat
+        // query and no ERROR spam on every alert check.
+        static bool _smartPredictUnsupported;
+
         static void CheckSmart(List<AlertEntry> candidates, List<string> notes)
         {
             bool anySignal = false;
@@ -467,7 +473,7 @@ namespace AIO_PC_Doctor {
             {
                 notes.Add("Physical-disk health not exposed here (" + ex.GetType().Name + ").");
             }
-            try
+            if (!_smartPredictUnsupported) try
             {
                 using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(
                     @"root\WMI",
@@ -498,6 +504,13 @@ namespace AIO_PC_Doctor {
                         }
                     }
                 }
+            }
+            catch (ManagementException ex)
+            {
+                _smartPredictUnsupported = true;
+                WmiSafe.LogOnce("smart-predict-unsupported", "AlertCenter.CheckSmart",
+                    "SMART failure prediction not supported by this disk/bus (" +
+                    ex.Message.Trim() + "); treating as N/A.", true);
             }
             catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             if (!anySignal)

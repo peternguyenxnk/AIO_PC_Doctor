@@ -52,6 +52,29 @@ namespace AIO_PC_Doctor {
             catch { }
         }
 
+        // Expected provider variance (missing WMI property, unsupported
+        // SMART class) is WARN, not ERROR: it is honest N/A, not a failure.
+        internal static void LogWarn(string functionName, string message)
+        {
+            AppLog.Warn(functionName, message ?? string.Empty);
+            if (Program.SILENT_MODE) return;
+            try
+            {
+                lock (_logSync)
+                {
+                    EnsureLogHeader();
+                    StringBuilder entry = new StringBuilder();
+                    entry.AppendLine(string.Format("[WARN] [{0}] in function [{1}]", DateTime.Now.ToString(), functionName));
+                    entry.AppendLine();
+                    entry.AppendLine(message);
+                    entry.AppendLine();
+                    entry.AppendLine();
+                    File.AppendAllText(ErrorLogFile, entry.ToString());
+                }
+            }
+            catch { }
+        }
+
         internal static void LogError(string functionName, string errorMessage, string errorStackTrace)
         {
             // Mirror every legacy error into app.log (exe-folder logs) so

@@ -241,3 +241,7 @@ The [workspace audit](WORKSPACE_THEME_AUDIT.md) tracks stale parent surfaces, We
 
 ## 2026-12-23 Portable Apps + License Commands overflow
 Root: letter avatar instead of official icon; fixed wrap caps/non-wrapping actions; License 4-column inputs and 4-column card grid pushed Copy/Details offscreen at 200% DPI. Fix: official favicon PictureBox async throttled, wrapping actions, Dock=Fill wrap labels, 2-column License inputs, single-column command cards with wrapped title/badges, multiline command box, Copy+Details action row below. Check narrow + 200% DPI, EN/VI/zh, both themes; no control beyond card right edge.
+
+## 2026-12-23 log tail b20261223.0716 WARN/latch
+- WmiSafe missing-property (Win32_IDEController.RevisionNumber) logged ERROR once per process; expected provider variance is honest N/A, now WARN via Logger.LogWarn (prop-missing/prop-error/SELECT* fallback success). Total query failure stays ERROR.
+- AlertCenter CheckSmart MSStorageDriver_FailurePredictStatus Not supported logged ERROR with stack on every check; now latched once per process, WARN once, SMART prediction N/A note, no repeat query/spam. Rule: unsupported WMI class/property = WARN once + latch, never ERROR loop.

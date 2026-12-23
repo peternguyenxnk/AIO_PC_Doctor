@@ -8837,8 +8837,12 @@ namespace AIO_PC_Doctor {
             else if (target == "cloud") page = cloudTab;
             else if (target == "options") page = optionsTab;
             if (page == null || !tabCollection.TabPages.Contains(page)) return false;
-            tabCollection.SelectedTab = page;
-            return tabCollection.SelectedTab == page;
+            // Same guarded path as every other workspace jump:
+            // direct SelectedTab assignment bypassed TrySelectTab
+            // (window-handle failure = crash instead of a logged
+            // skipped navigation).
+            return SelectWorkspacePage(page) &&
+                tabCollection.SelectedTab == page;
         }
 
         void InitDeviceDriverTab()

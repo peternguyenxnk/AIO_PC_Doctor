@@ -1947,7 +1947,17 @@ namespace AIO_PC_Doctor {
         {
             AppLog.Trace("MainForm ctor: InitializeComponent start");
             InitializeComponent();
-            try { Icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+            // ExtractAssociatedIcon rejects UNC paths (Parallels
+            // \\Mac\Home\... log b20261223.0453); designer icon is
+            // already set, so only extract from a local drive path.
+            try
+            {
+                string exePath = System.Reflection.Assembly.GetExecutingAssembly().Location;
+                if (!string.IsNullOrEmpty(exePath) &&
+                    !exePath.StartsWith("\\\\", StringComparison.Ordinal))
+                    Icon = System.Drawing.Icon.ExtractAssociatedIcon(exePath);
+            }
+            catch (Exception ex) { AppLog.Warn("ui", "window icon extract skipped: " + ex.GetType().Name); }
             AppLog.Trace("MainForm ctor: InitializeComponent ok");
             _updateToolTip = new ToolTip(components)
             {
@@ -3998,7 +4008,9 @@ namespace AIO_PC_Doctor {
                 {
                     revealFailsafe.Stop();
                     revealFailsafe.Dispose();
-                    if (IsDisposed) return;
+                    // Long ctor blocks UI thread past interval; queued
+                    // tick after normal OnShown reveal is not a failsafe.
+                    if (IsDisposed || !_revealPending) return;
                     _revealPending = false;
                     try { WindowChrome.Cloak(this, false); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                     Opacity = 1;
@@ -8668,8 +8680,12 @@ namespace AIO_PC_Doctor {
                 {
                     ShowDiagnosticsSubTab();
                 };
-                PlaceHeavyPanel(indiciumTab, _hardwarePlaceholder,
-                    _hardwarePanel);
+                if (_hardwareHostReady && _hardwareInventorySubTab != null)
+                    PlaceHeavyPanel(_hardwareInventorySubTab,
+                        _hardwarePlaceholder, _hardwarePanel);
+                else
+                    PlaceHeavyPanel(indiciumTab, _hardwarePlaceholder,
+                        _hardwarePanel);
                 _hardwarePlaceholder = null;
                 AppLog.Info("startup", "heavy panel built: Hardware" +
                     AppLog.UiResources());

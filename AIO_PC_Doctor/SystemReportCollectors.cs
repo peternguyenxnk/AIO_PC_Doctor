@@ -561,16 +561,16 @@ namespace AIO_PC_Doctor {
                         Observation = string.Empty
                     };
                     try { item.WorkingSetBytes = process.WorkingSet64; }
-                    catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
-                    catch (System.ComponentModel.Win32Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (InvalidOperationException) { /* protected process: expected */ }
+                    catch (System.ComponentModel.Win32Exception) { /* protected process: expected */ }
                     try
                     {
                         if (process.MainModule != null)
                             item.Path = process.MainModule.FileName ?? string.Empty;
                     }
-                    catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
-                    catch (System.ComponentModel.Win32Exception ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
-                    catch (NotSupportedException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+                    catch (InvalidOperationException) { /* protected process: expected */ }
+                    catch (System.ComponentModel.Win32Exception) { /* protected process: expected */ }
+                    catch (NotSupportedException) { /* protected process: expected */ }
                     if (!string.IsNullOrEmpty(item.Path))
                     {
                         try

@@ -192,10 +192,17 @@ namespace AIO_PC_Doctor {
             ApplyTheme(ThemeManager.Current);
             RefreshEngine();
             RefreshRules();
-            RefreshProcesses();
-            // Async results that finish before the handle exists are dropped by PanelUi.Ui,
-            // so refresh once the panel is actually shown.
-            HandleCreated += (s, e) => { RefreshEngine(); RefreshProcesses(); RefreshQuarantine(); RefreshPackStatus(); RefreshScheduleVerdict(); };
+            // Process enumeration deferred to first visible: building
+            // heavy panel in background spammed Access-denied and
+            // enumerated twice (ctor + HandleCreated, log 0453).
+            bool processesLoaded = false;
+            VisibleChanged += (s, e) =>
+            {
+                if (!Visible || processesLoaded) return;
+                processesLoaded = true;
+                RefreshEngine(); RefreshProcesses(); RefreshQuarantine();
+                RefreshPackStatus(); RefreshScheduleVerdict();
+            };
             // Status bars carry long verdict sentences: wrap them to
             // the panel width instead of clipping off the right edge.
             Resize += (s, e) => WrapStatusLabels();

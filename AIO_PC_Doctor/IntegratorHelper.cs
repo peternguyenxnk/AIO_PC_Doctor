@@ -164,8 +164,12 @@ namespace AIO_PC_Doctor {
 
         internal static string ExtractIconFromExecutable(string itemName, string fileName)
         {
-            if (!File.Exists(fileName)) return string.Empty;
-
+            if (string.IsNullOrEmpty(fileName) ||
+                fileName.StartsWith("\\\\", StringComparison.Ordinal) ||
+                fileName.StartsWith("//", StringComparison.Ordinal) ||
+                !File.Exists(fileName)) return string.Empty;
+            try
+            {
             using (Icon icon = Icon.ExtractAssociatedIcon(fileName))
             {
                 if (icon == null) return string.Empty;
@@ -178,6 +182,8 @@ namespace AIO_PC_Doctor {
 
                 return iconPath;
             }
+            }
+            catch { return string.Empty; }
         }
 
         internal static string DownloadFavicon(string link, string name)

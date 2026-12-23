@@ -837,7 +837,10 @@ namespace AIO_PC_Doctor {
         {
             Result result = new Result { Path = path };
             if (string.IsNullOrEmpty(path)) return result;
-
+            // UNC before Exists: ExtractAssociatedIcon rejects it and
+            // Exists can stall on network timeout; unknown != missing.
+            if (path.StartsWith("\\\\", StringComparison.Ordinal) ||
+                path.StartsWith("//", StringComparison.Ordinal)) return result;
             try
             {
                 if (!File.Exists(path))

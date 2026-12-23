@@ -8,7 +8,7 @@ using System.Windows.Forms;
 namespace AIO_PC_Doctor {
     /// <summary>
     /// Detailed CIS checklist (v1.0.3 Batch 2): extends the existing
-    /// 31-control probe/apply/restore engine in CisBenchmarkHelper (no
+    /// 36-control probe/apply/restore engine in CisBenchmarkHelper (no
     /// duplicate engine). Adds per-item category/level/expected-vs-actual,
     /// PASS/FAIL/N/A badges, transparent equal-weight score with stated
     /// methodology, plain-language meaning + blind-tick risk in the app language only,
@@ -16,15 +16,23 @@ namespace AIO_PC_Doctor {
     /// with confirmation (risky items individually, never bulk), bulk
     /// apply limited to the safe Level 1 / Low-risk subset, restore-point
     /// prompt and audit entries via TweakUndoHelper (Batch 1).
-    /// This is a 31-control subset, not the full CIS Benchmark for any
+    /// This is a 36-control subset, not the full CIS Benchmark for any
     /// Windows version. The scoring profile (Windows 11 by default,
     /// Windows 10 selectable and persisted) decides which subset
-    /// controls are counted: Windows 11 counts all 31, Windows 10
-    /// counts 30 and shows the Windows Copilot control as not counted
-    /// (N/A, excluded from the score). Two controls (Guest account,
-    /// Credential Guard) are read-only WMI status checks: scored like
+    /// controls are counted: Windows 11 counts all 36, Windows 10
+    /// counts 35 and shows the Windows Copilot control as not counted
+    /// (N/A, excluded from the score). Three controls (Guest account,
+    /// Credential Guard, Defender tamper protection) are read-only
+    /// WMI status checks: scored like
     /// the rest, never applied or restored by this tab; their
     /// remediation guidance is shown instead of an apply confirmation.
+    /// Defender extra batch (2026-12-23): cloud protection, tamper
+    /// protection (read-only), ASR Office child processes, SmartScreen
+    /// and removable-drive BitLocker deny-write carry descriptive app
+    /// IDs (DEF-*/BL-*) with no recorded CIS number or Level, are
+    /// Medium risk, and are therefore never bulk-applied; composite
+    /// apply/restore captures before-values and rolls back on a failed
+    /// verify (see CisBenchmarkHelper.ApplyComposite).
     /// Scored/not-scored status is not
     /// recorded in the app data and is labelled as such instead of
     /// being invented. All descriptions, hovers, profile/risk/impact
@@ -844,7 +852,8 @@ namespace AIO_PC_Doctor {
                 L("CIS Item Restore", "Khôi phục mục CIS"), MessageBoxButtons.OK, ok ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
         }
 
-        // Read-only status checks (Guest account, Credential Guard):
+        // Read-only status checks (Guest account, Credential Guard,
+        // Defender tamper protection):
         // Apply/Restore show the manual remediation path and change
         // nothing, instead of a confirmation that cannot be honored.
         void ShowReadOnlyGuidance(CisBenchmarkHelper.CisControl c)

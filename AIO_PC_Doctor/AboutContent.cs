@@ -73,9 +73,28 @@ namespace AIO_PC_Doctor {
         // whole session, the I18n incident pattern).
         static Dictionary<string, AboutSection[]> _map;
 
+        // Merged result per workspace (constituents + SuppC extra).
+        // Sections are immutable and language is resolved at render
+        // time, so the same array is safe to reuse; rebuilding it
+        // (and re-scanning it in AboutReferences) for every
+        // workspace was part of the ~4 s InitAboutTabs startup cost
+        // (2026-12-23 log). Null results are cached too.
+        static readonly Dictionary<string, AboutSection[]> _forCache =
+            new Dictionary<string, AboutSection[]>();
+
         internal static AboutSection[] For(string workspaceName)
         {
             if (string.IsNullOrEmpty(workspaceName)) return null;
+            AboutSection[] cached;
+            if (_forCache.TryGetValue(workspaceName, out cached))
+                return cached;
+            AboutSection[] result = ForUncached(workspaceName);
+            _forCache[workspaceName] = result;
+            return result;
+        }
+
+        static AboutSection[] ForUncached(string workspaceName)
+        {
             if (_map == null)
             {
                 var map = new Dictionary<string, AboutSection[]>();

@@ -8,6 +8,7 @@ using System.Windows.Forms;
 namespace AIO_PC_Doctor {
     public sealed partial class MainForm {
         ScrollHost _appsHost;
+        ScrollableControl AppsPage { get { return _appsHost.Parent as ScrollableControl; } }
         CardPanel _appsBar;
         CardPanel[] _appsCats;
         Panel[] _appsGroups;
@@ -142,7 +143,8 @@ namespace AIO_PC_Doctor {
             appsTab.Controls.Add(_wingetPanel);
 
             appsTab.ResumeLayout(false);
-            appsTab.Layout += (s, e) => LayoutAppsTab();
+            TrackWorkspaceLayout(_appsHost, LayoutAppsTab);
+            LayoutAppsTab();
             _appsHost.Resize += (s, e) => LayoutAppsCards();
         }
 
@@ -193,7 +195,7 @@ namespace AIO_PC_Doctor {
             // A mode switch starts at the top of the new view, not
             // at the old view's scroll offset (which could leave
             // the mode row/banner scrolled out of sight).
-            appsTab.AutoScrollPosition = Point.Empty;
+            if (AppsPage != null) AppsPage.AutoScrollPosition = Point.Empty;
             LayoutAppsTab();
             if (winget && _wingetPanel != null) _wingetPanel.EnsureChecked();
         }
@@ -304,11 +306,11 @@ namespace AIO_PC_Doctor {
 
         void LayoutAppsTab()
         {
-            if (_appsLayingOut || _appsBar == null) return;
-            Size area = appsTab.ClientSize;
+            if (_appsLayingOut || _appsBar == null || AppsPage == null) return;
+            Size area = AppsPage.ClientSize;
             if (area.Width <= 0 || area.Height <= 0) return;
             _appsLayingOut = true;
-            appsTab.SuspendLayout();
+            AppsPage.SuspendLayout();
             try
             {
                 int margin = Draw.SI(16), gap = Draw.SI(12), bh = Draw.SI(32);
@@ -416,7 +418,7 @@ namespace AIO_PC_Doctor {
                         : innerW < Draw.SI(780) ? Draw.SI(620) : 0);
                     int panelH = Math.Max(panelMinH, area.Height - margin - y);
                     Place(_wingetPanel, margin, y, innerW, panelH);
-                    appsTab.AutoScrollMinSize = new Size(0, y + panelH + margin);
+                    AppsPage.AutoScrollMinSize = new Size(0, y + panelH + margin);
                     return;
                 }
                 if (_wingetPanel != null) _wingetPanel.Visible = false;
@@ -473,11 +475,11 @@ namespace AIO_PC_Doctor {
                 int barY = Math.Max(y + minHost + gap, area.Height - margin - barH);
                 Place(_appsBar, margin, barY, innerW, barH);
                 Place(_appsHost, margin, y, innerW, barY - gap - y);
-                appsTab.AutoScrollMinSize = new Size(0, y + minHost + gap + barH + margin);
+                AppsPage.AutoScrollMinSize = new Size(0, y + minHost + gap + barH + margin);
             }
             finally
             {
-                appsTab.ResumeLayout(false);
+                AppsPage.ResumeLayout(false);
                 _appsLayingOut = false;
             }
             if (!_appsWingetMode) LayoutAppsCards();

@@ -75,7 +75,7 @@ namespace AIO_PC_Doctor {
 
             Palette p = ThemeManager.Current;
             Graphics g = e.Graphics;
-            g.Clear(Parent != null ? Parent.BackColor : p.WindowBg);
+            g.Clear(Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p) : p.WindowBg);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             float h = Math.Max(1f, Math.Min(Height - 1, Draw.S(6)));

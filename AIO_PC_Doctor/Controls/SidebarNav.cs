@@ -496,16 +496,16 @@ namespace AIO_PC_Doctor {
             else if (index == PinnedIndex && _pinnedHub != null && _tabs != null)
             {
                 TabPage p = FirstLivePage(_pinnedHub);
-                if (p != null) _tabs.SelectedTab = p;
+                if (p != null) PanelUi.TrySelectTab(_tabs, p, "sidebar-pinned");
             }
             else if (HubMode && index >= 0 && index < _hubs.Count && _tabs != null)
             {
                 TabPage p = FirstLivePage(_hubs[index]);
-                if (p != null) _tabs.SelectedTab = p;
+                if (p != null) PanelUi.TrySelectTab(_tabs, p, "sidebar-hub");
             }
             else if (!HubMode && index >= 0 && _tabs != null && index < _items.Count)
             {
-                _tabs.SelectedTab = _items[index];
+                PanelUi.TrySelectTab(_tabs, _items[index], "sidebar-item");
             }
         }
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace AIO_PC_Doctor {
@@ -430,7 +431,16 @@ namespace AIO_PC_Doctor {
             RefreshTexts();
         }
 
-        async void Scan()
+        // Event/timer entry stays void; the work is async Task
+        // with the fault observed + logged (never async void).
+        void Scan()
+        {
+            Task task = ScanAsync();
+            task.ContinueWith(t => AppLog.Error("WifiAnalyzer.Scan",
+                t.Exception.GetBaseException()), TaskContinuationOptions.OnlyOnFaulted);
+        }
+
+        async Task ScanAsync()
         {
             if (_busy) return;
             _busy = true;
@@ -450,6 +460,7 @@ namespace AIO_PC_Doctor {
                 SetStatus(ex.Message);
             }
             _busy = false;
+            if (IsDisposed) return;
             _scanBtn.Enabled = true;
 
             if (snap != null)

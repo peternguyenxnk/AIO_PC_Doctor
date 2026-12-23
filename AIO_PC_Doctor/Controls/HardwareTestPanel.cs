@@ -204,11 +204,14 @@ namespace AIO_PC_Doctor {
 
         static string WmiFirst(string query, string property)
         {
-            using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(query))
-            foreach (ManagementBaseObject mo in searcher.Get())
+            // WmiSafe: SELECT * fallback + absent property = null +
+            // log once; a missing value shows "Not exposed", it does
+            // not fault the spec card.
+            foreach (Dictionary<string, object> row in WmiSafe.Query(null, query, 15))
             {
-                object value = mo[property];
-                if (value != null && value.ToString().Trim().Length > 0)
+                object value;
+                if (row.TryGetValue(property, out value) && value != null &&
+                    value.ToString().Trim().Length > 0)
                     return value.ToString().Trim();
             }
             return null;
@@ -925,6 +928,12 @@ namespace AIO_PC_Doctor {
         void StartCam()
         {
             if (_camWindow != IntPtr.Zero) return;
+            if (_camHost == null || _camHost.IsDisposed || !_camHost.IsHandleCreated)
+            {
+                AppLog.Warn("panel", "webcam start skipped: host handle not created" + AppLog.UiResources());
+                _camStatus.Text = I18n.T("No camera available (common in a VM without camera passthrough).");
+                return;
+            }
             const int WS_CHILD = 0x40000000;
             const int WS_VISIBLE = 0x10000000;
             _camWindow = capCreateCaptureWindow("AIO Webcam Test", WS_CHILD | WS_VISIBLE,

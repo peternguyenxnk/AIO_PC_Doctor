@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -828,6 +828,9 @@ namespace AIO_PC_Doctor {
 
         async void RegisterSelected()
         {
+          // async void guard: log + status, never crash the shell.
+          try
+          {
             ApplyEditor();
             ApplyScheduleEditor();
             CopyJob job = SelectedJob();
@@ -852,10 +855,18 @@ namespace AIO_PC_Doctor {
             SetScheduleStatus(result.Message);
             Log(result.Message);
             RefreshScheduleList();
+          }
+          catch (Exception ex)
+          {
+            Logger.LogError("CopyQueuePanel.RegisterSelected", ex.Message, ex.StackTrace);
+            if (!IsDisposed) { SetScheduleStatus(ex.Message); Log("ERROR " + ex.Message); }
+          }
         }
 
         async void DeleteSelectedScheduled()
         {
+          try
+          {
             List<string> paths = SelectedTaskPaths();
             if (paths.Count == 0)
             {
@@ -887,10 +898,18 @@ namespace AIO_PC_Doctor {
             foreach (string message in messages) Log(message);
             SetScheduleStatus(string.Join(" ", messages.ToArray()));
             RefreshScheduleList();
+          }
+          catch (Exception ex)
+          {
+            Logger.LogError("CopyQueuePanel.DeleteSelectedScheduled", ex.Message, ex.StackTrace);
+            if (!IsDisposed) { SetScheduleStatus(ex.Message); Log("ERROR " + ex.Message); }
+          }
         }
 
         async void SetSelectedEnabled(bool enabled)
         {
+          try
+          {
             List<string> paths = SelectedTaskPaths();
             if (paths.Count == 0) return;
             foreach (string path in paths)
@@ -900,10 +919,18 @@ namespace AIO_PC_Doctor {
                 Log(result.Message);
             }
             RefreshScheduleList();
+          }
+          catch (Exception ex)
+          {
+            Logger.LogError("CopyQueuePanel.SetSelectedEnabled", ex.Message, ex.StackTrace);
+            if (!IsDisposed) { SetScheduleStatus(ex.Message); Log("ERROR " + ex.Message); }
+          }
         }
 
         async void RunSelectedNow()
         {
+          try
+          {
             List<string> paths = SelectedTaskPaths();
             if (paths.Count == 0) return;
             foreach (string path in paths)
@@ -913,6 +940,12 @@ namespace AIO_PC_Doctor {
                 Log(result.Message);
                 SetScheduleStatus(result.Message);
             }
+          }
+          catch (Exception ex)
+          {
+            Logger.LogError("CopyQueuePanel.RunSelectedNow", ex.Message, ex.StackTrace);
+            if (!IsDisposed) { SetScheduleStatus(ex.Message); Log("ERROR " + ex.Message); }
+          }
         }
 
         void OpenTaskScheduler()

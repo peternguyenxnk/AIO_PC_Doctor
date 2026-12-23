@@ -78,7 +78,7 @@ namespace AIO_PC_Doctor {
 
         public void ApplyTheme(Palette palette)
         {
-            BackColor = Parent != null ? Parent.BackColor : palette.Layer1;
+            BackColor = Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, palette) : palette.Layer1;
             ThemeManager.ThemeScrollbars(this);
             Invalidate();
         }

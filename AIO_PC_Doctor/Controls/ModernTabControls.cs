@@ -411,7 +411,7 @@ namespace AIO_PC_Doctor {
         {
             Palette p = ThemeManager.Current;
             Graphics g = e.Graphics;
-            Color back = Parent != null ? Parent.BackColor : p.WindowBg;
+            Color back = Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p) : p.WindowBg;
             g.Clear(back);
             if (_tabs == null) return;
             if (_items.Count != _tabs.TabCount) Measure(Width);
@@ -481,7 +481,7 @@ namespace AIO_PC_Doctor {
         {
             Palette p = ThemeManager.Current;
             Graphics g = e.Graphics;
-            Color back = Parent != null ? Parent.BackColor : p.Layer1;
+            Color back = Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p) : p.Layer1;
             g.Clear(back);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
@@ -587,7 +587,7 @@ namespace AIO_PC_Doctor {
         {
             Palette p = ThemeManager.Current;
             Graphics g = e.Graphics;
-            Color back = Parent != null ? Parent.BackColor : p.Layer1;
+            Color back = Parent != null ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p) : p.Layer1;
             g.Clear(back);
 
             const TextFormatFlags left = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;

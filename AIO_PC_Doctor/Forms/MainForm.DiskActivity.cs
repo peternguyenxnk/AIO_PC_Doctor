@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
@@ -199,10 +200,10 @@ namespace AIO_PC_Doctor {
             _daDeleted.Checked = o.ObserverDeleted ?? true;
             _daRenamed.Checked = o.ObserverRenamed ?? true;
             _daExclEnabled.Checked = o.ObserverExclusionsEnabled ?? true;
-            _daExclList.Items.Clear();
-            if (o.ObserverExclusions != null)
-                foreach (string x in o.ObserverExclusions)
-                    if (!string.IsNullOrWhiteSpace(x)) _daExclList.Items.Add(x);
+            // One batched replace (BeginUpdate/AddRange inside),
+            // filtering blanks exactly as before.
+            _daExclList.SetItems(o.ObserverExclusions == null ? null
+                : o.ObserverExclusions.Where(x => !string.IsNullOrWhiteSpace(x)).ToArray());
             _daLoading = false;
             ApplyDiskActivityFilters();
         }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -133,8 +133,9 @@ namespace AIO_PC_Doctor {
         protected void SetStatus(string text)
         {
             if (StatusLabel == null) return;
-            if (InvokeRequired) { BeginInvoke(new Action(() => SetStatus(text))); return; }
-            StatusLabel.Text = text;
+            // PanelUi.Ui covers no-handle-yet (InvokeRequired false)
+            // as well as the background-thread case.
+            PanelUi.Ui(this, () => { if (StatusLabel != null && !StatusLabel.IsDisposed) StatusLabel.Text = text; });
         }
 
         protected FluentButton Btn(FlowLayoutPanel bar, string en, string vi, string zh,
@@ -504,31 +505,57 @@ namespace AIO_PC_Doctor {
             _cts = new CancellationTokenSource();
             CancellationToken token = _cts.Token;
             SetStatus(L3("Searching…", "Đang tìm…", "正在搜索…"));
-            SuppCHelpers.SearchResult result = await Task.Run(() =>
-                SuppCHelpers.Search(options, token, scanned =>
-                    SetStatus(L3("Searching… ", "Đang tìm… ", "正在搜索… ") +
-                        scanned.ToString("N0", CultureInfo.CurrentCulture) +
-                        L3(" files checked", " file đã kiểm tra", " 个文件已检查"))));
-            _busy = false;
-            _searchBtn.Enabled = true;
-            _cancelBtn.Enabled = false;
-            _hits.Clear();
-            _hits.AddRange(result.Hits.OrderByDescending(h => h.Modified));
-            Render();
-            SetStatus(
-                result.Hits.Count + L3(" result(s)", " kết quả", " 个结果") +
-                " · " + result.Scanned.ToString("N0", CultureInfo.CurrentCulture) +
-                L3(" files checked", " file đã kiểm tra", " 个文件已检查") +
-                (result.SkippedFolders > 0
-                    ? " · " + result.SkippedFolders +
-                      L3(" folder(s) skipped (no permission)", " thư mục bỏ qua (không có quyền)",
-                         " 个文件夹已跳过（无权限）") : string.Empty) +
-                (result.LimitReached
-                    ? L3(" · stopped at the 500-result limit; narrow the filters",
-                         " · đã dừng ở trần 500 kết quả; hãy lọc hẹp hơn",
-                         " · 已达到 500 条上限；请缩小过滤条件") : string.Empty) +
-                (result.Cancelled
-                    ? L3(" · cancelled", " · đã hủy", " · 已取消") : string.Empty));
+            var progress = new Progress<int>(scanned =>
+            {
+                if (!_busy || _cts == null || _cts.Token != token || IsDisposed || Disposing) return;
+                SetStatus(L3("Searching… ", "Đang tìm… ", "正在搜索… ") +
+                    scanned.ToString("N0", CultureInfo.CurrentCulture) +
+                    L3(" files checked", " file đã kiểm tra", " 个文件已检查"));
+            });
+            try
+            {
+                SuppCHelpers.SearchResult result = await Task.Run(() =>
+                    SuppCHelpers.Search(options, token, ((IProgress<int>)progress).Report));
+                if (IsDisposed || Disposing) return;
+                _hits.Clear();
+                _hits.AddRange(result.Hits.OrderByDescending(h => h.Modified));
+                Render();
+                SetStatus(
+                    result.Hits.Count + L3(" result(s)", " kết quả", " 个结果") +
+                    " · " + result.Scanned.ToString("N0", CultureInfo.CurrentCulture) +
+                    L3(" files checked", " file đã kiểm tra", " 个文件已检查") +
+                    (result.SkippedFolders > 0
+                        ? " · " + result.SkippedFolders +
+                          L3(" folder(s) skipped (no permission)", " thư mục bỏ qua (không có quyền)",
+                             " 个文件夹已跳过（无权限）") : string.Empty) +
+                    (result.LimitReached
+                        ? L3(" · stopped at the 500-result limit; narrow the filters",
+                             " · đã dừng ở trần 500 kết quả; hãy lọc hẹp hơn",
+                             " · 已达到 500 条上限；请缩小过滤条件") : string.Empty) +
+                    (result.Cancelled
+                        ? L3(" · cancelled", " · đã hủy", " · 已取消") : string.Empty));
+            }
+            catch (Exception ex)
+            {
+                if (!IsDisposed && !Disposing) SetStatus(ex.Message);
+            }
+            finally
+            {
+                _cts.Dispose();
+                _cts = null;
+                _busy = false;
+                if (!IsDisposed && !Disposing)
+                {
+                    _searchBtn.Enabled = true;
+                    _cancelBtn.Enabled = false;
+                }
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) CancelSearch();
+            base.Dispose(disposing);
         }
 
         void CancelSearch()
@@ -574,7 +601,11 @@ namespace AIO_PC_Doctor {
         void CopyPath()
         {
             SuppCHelpers.FileHit hit = Selected();
-            if (hit == null) return;
+            if (hit == null) {
+                SetStatus(L3("Select a result first.", "Hãy chọn một kết quả trước.",
+                    "请先选择一个结果。"));
+                return;
+            }
             try {
                 Clipboard.SetText(hit.Path);
                 SetStatus(L3("Path copied: ", "Đã sao chép đường dẫn: ", "已复制路径：") +

@@ -85,6 +85,16 @@ namespace AIO_PC_Doctor {
             Invalidate();
         }
 
+        // Language switch: pill labels change length, so the rects
+        // measured for the previous language must be recomputed
+        // (Invalidate alone kept stale widths and clipped VI/zh).
+        public void RefreshLanguage()
+        {
+            ComputePillRects();
+            LayoutAccessory();
+            Invalidate();
+        }
+
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
@@ -154,6 +164,29 @@ namespace AIO_PC_Doctor {
                 case "diagnosticsTab": en="Diagnostics & Useful Commands"; vi="Chẩn đoán & Lệnh sự cố"; zh="诊断与实用命令"; break;
                 case "registryFixerTab": en="Registry Fixes"; vi="Sửa Registry"; zh="注册表修复"; break;
                 case "urlFilterTab": en="URL Filtering"; vi="Lọc URL"; zh="URL 过滤"; break;
+                case "ipBlockTab": en="IP Blacklist"; vi="Chặn IP"; zh="IP 黑名单"; break;
+                case "softwareLicenseTab": en="Software & License"; vi="Phần mềm & Giấy phép"; zh="软件与许可证"; break;
+                case "restoreUndoTab": en="History & Recovery"; vi="Khôi phục & Lịch sử"; zh="恢复与历史"; break;
+                case "dashboardTab": en="System & Scan History"; vi="Lịch sử hệ thống & quét"; zh="系统与扫描历史"; break;
+                case "cisBenchmarkTab": en="CIS Benchmark"; vi="CIS Benchmark"; zh="CIS 基准"; break;
+                case "executionControlTab": en="Execution Control"; vi="Kiểm soát thực thi"; zh="执行控制"; break;
+                case "browserAccountTab": en="Browser & Account Security"; vi="Bảo mật trình duyệt & tài khoản"; zh="浏览器与账户安全"; break;
+                case "yaraScannerTab": en="YARA Scanner"; vi="Quét YARA"; zh="YARA 扫描"; break;
+                case "secureEraseTab": en="Secure Erase"; vi="Xóa an toàn"; zh="安全擦除"; break;
+                case "pingerTab": en="Network Toolbox"; vi="Hộp công cụ mạng"; zh="网络工具箱"; break;
+                case "networkMonitorTab": en="Network Monitor"; vi="Giám sát mạng"; zh="网络监视器"; break;
+                case "indiciumTab": en="Hardware"; vi="Phần cứng"; zh="硬件"; break;
+                case "deviceDriverTab": en="Devices & Drivers"; vi="Thiết bị & Driver"; zh="设备与驱动程序"; break;
+                case "diskActivityTab": en="Disk Activity"; vi="Hoạt động ổ đĩa"; zh="磁盘活动"; break;
+                case "cleanerTab": en="Cleaner"; vi="Dọn dẹp"; zh="垃圾清理"; break;
+                case "utilitiesTab": en="Utilities"; vi="Tiện ích"; zh="实用工具"; break;
+                case "fastFileSearchPage": en="File Search"; vi="Tìm file"; zh="文件搜索"; break;
+                case "applicationConfigTab": en="Reports & Dispatch"; vi="Báo cáo & Gửi đi"; zh="报告与分发"; break;
+                case "alertsAuditTab": en="Alerts & Audit"; vi="Cảnh báo & Kiểm toán"; zh="警报与审计"; break;
+                case "cloudTab": en="Cloud Readiness"; vi="Sẵn sàng Cloud"; zh="云就绪"; break;
+                case "optionsTab": en="Settings"; vi="Cài đặt"; zh="设置"; break;
+                case "overviewTab": en="Overview"; vi="Tổng quan"; zh="总览"; break;
+                case "playbooksTab": en="Playbooks"; vi="Kịch bản IT"; zh="剧本"; break;
                 default: return p.Text ?? p.Name;
             }
             LanguageCode lang = OptionsHelper.CurrentOptions != null
@@ -202,7 +235,7 @@ namespace AIO_PC_Doctor {
             {
                 TabPage target = _livePages[hit];
                 if (_tabs != null && _tabs.TabPages.Contains(target))
-                    _tabs.SelectedTab = target;
+                    PanelUi.TrySelectTab(_tabs, target, "hero-pill");
                 SubTabSelected?.Invoke(target);
             }
         }

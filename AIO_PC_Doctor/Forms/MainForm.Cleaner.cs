@@ -88,7 +88,7 @@ namespace AIO_PC_Doctor {
             panel13.Visible = false;
 
             cleanerTab.ResumeLayout(false);
-            cleanerTab.Layout += (s, e) => LayoutCleanerTab();
+            TrackWorkspaceLayout(_cleanCatHost, LayoutCleanerTab);
             _cleanCatHost.Resize += (s, e) => LayoutCleanCategories();
         }
 
@@ -182,7 +182,8 @@ namespace AIO_PC_Doctor {
         void LayoutCleanerTab()
         {
             if (_cleanLayingOut || _cleanSummary == null) return;
-            Size area = cleanerTab.ClientSize;
+            if (_cleanCatHost.Parent == null) return;
+            Size area = _cleanCatHost.Parent.ClientSize;
             if (area.Width <= 0 || area.Height <= 0) return;
             _cleanLayingOut = true;
             try

@@ -10,20 +10,43 @@ namespace AIO_PC_Doctor {
     /// reproduced; users read the exact wording at the official
     /// source, under the terms that apply to them.</summary>
     internal static class AboutReferences {
+        // Result per sections array (reference key; AboutContent.For
+        // now returns a cached array per workspace). The scan below
+        // used to concatenate every TitleEn+BodyEn of every
+        // workspace at startup - hundreds of KB of throwaway
+        // strings inside the ~4 s InitAboutTabs phase
+        // (2026-12-23 log). Fields are now scanned in place and
+        // the outcome cached; sections are immutable.
+        static readonly Dictionary<AboutSection[], AboutSection[]> Cache =
+            new Dictionary<AboutSection[], AboutSection[]>();
+
         internal static AboutSection[] WithCisReferences(AboutSection[] sections)
         {
             if (sections == null || sections.Length == 0) return sections;
+            AboutSection[] cached;
+            lock (Cache)
+                if (Cache.TryGetValue(sections, out cached)) return cached;
+            AboutSection[] result = WithCisReferencesUncached(sections);
+            lock (Cache) Cache[sections] = result;
+            return result;
+        }
+
+        static AboutSection[] WithCisReferencesUncached(AboutSection[] sections)
+        {
             bool mentionsCis = false;
             foreach (AboutSection section in sections)
             {
-                string text = (section.TitleEn ?? string.Empty) + "\n" +
-                    (section.BodyEn ?? string.Empty);
-                if (text.IndexOf("cisecurity.org", StringComparison.OrdinalIgnoreCase) >= 0)
+                if (Contains(section.TitleEn, "cisecurity.org") ||
+                    Contains(section.BodyEn, "cisecurity.org"))
                     return sections; // references already present
-                if (text.IndexOf("CIS Benchmark", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    text.IndexOf("CIS Controls", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    text.IndexOf("Center for Internet Security", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    HasWord(text, "CIS"))
+                if (Contains(section.TitleEn, "CIS Benchmark") ||
+                    Contains(section.BodyEn, "CIS Benchmark") ||
+                    Contains(section.TitleEn, "CIS Controls") ||
+                    Contains(section.BodyEn, "CIS Controls") ||
+                    Contains(section.TitleEn, "Center for Internet Security") ||
+                    Contains(section.BodyEn, "Center for Internet Security") ||
+                    HasWord(section.TitleEn ?? string.Empty, "CIS") ||
+                    HasWord(section.BodyEn ?? string.Empty, "CIS"))
                     mentionsCis = true;
             }
             if (!mentionsCis) return sections;
@@ -31,6 +54,12 @@ namespace AIO_PC_Doctor {
             var list = new List<AboutSection>(sections);
             list.Add(CisSection());
             return list.ToArray();
+        }
+
+        static bool Contains(string text, string needle)
+        {
+            return !string.IsNullOrEmpty(text) &&
+                text.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         static bool HasWord(string text, string word)

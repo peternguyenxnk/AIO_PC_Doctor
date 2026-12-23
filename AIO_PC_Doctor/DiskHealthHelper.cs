@@ -119,16 +119,20 @@ namespace AIO_PC_Doctor {
         static string Num(long? v) { return v.HasValue ? v.Value.ToString("N0", CultureInfo.InvariantCulture) : "N/A"; }
         static string Num(int? v) { return v.HasValue ? v.Value.ToString(CultureInfo.InvariantCulture) : "N/A"; }
 
-        static object Prop(ManagementBaseObject o, string name)
+        // Rows are WmiSafe dictionaries: requested-but-absent
+        // properties are present as null, so this never throws the
+        // ManagementException ("Not found") a raw o[name] could.
+        static object Prop(Dictionary<string, object> o, string name)
         {
-            try { return o[name]; } catch { return null; }
+            object v;
+            return o != null && o.TryGetValue(name, out v) ? v : null;
         }
-        static string PropStr(ManagementBaseObject o, string name)
+        static string PropStr(Dictionary<string, object> o, string name)
         {
             object v = Prop(o, name);
             return v == null ? "" : Convert.ToString(v, CultureInfo.InvariantCulture).Trim();
         }
-        static long PropLong(ManagementBaseObject o, string name, long fallback)
+        static long PropLong(Dictionary<string, object> o, string name, long fallback)
         {
             object v = Prop(o, name);
             if (v == null) return fallback;
@@ -136,15 +140,14 @@ namespace AIO_PC_Doctor {
             catch { return fallback; }
         }
 
-        static List<ManagementBaseObject> Query(string scope, string wql)
+        // WmiSafe: explicit SELECTs (MSFT_Partition/MSFT_Volume/
+        // MSFT_PhysicalDisk included) fall back to SELECT * when a
+        // named property is not exposed, failures log once per
+        // process, and rows are materialized dictionaries - no live
+        // ManagementObject outlives its searcher/collection.
+        static List<Dictionary<string, object>> Query(string scope, string wql)
         {
-            var list = new List<ManagementBaseObject>();
-            try {
-                using (var searcher = new ManagementObjectSearcher(scope, wql))
-                using (ManagementObjectCollection rows = searcher.Get())
-                    foreach (ManagementBaseObject row in rows) list.Add(row);
-            } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
-            return list;
+            return WmiSafe.Query(scope, wql, 15);
         }
 
         // ---------- main collection ----------
@@ -154,7 +157,7 @@ namespace AIO_PC_Doctor {
             var byIndex = new Dictionary<int, DiskHealthInfo>();
 
             // 1) MSFT_PhysicalDisk: inventory + Windows health.
-            foreach (ManagementBaseObject row in Query(
+            foreach (Dictionary<string, object> row in Query(
                 @"root\Microsoft\Windows\Storage",
                 "SELECT DeviceId, FriendlyName, SerialNumber, FirmwareVersion, BusType, MediaType, Size, HealthStatus, OperationalStatus, SpindleSpeed FROM MSFT_PhysicalDisk"))
             {
@@ -179,7 +182,7 @@ namespace AIO_PC_Doctor {
             }
 
             // 2) Win32_DiskDrive fills gaps (firmware/interface/model).
-            foreach (ManagementBaseObject row in Query(@"root\CIMV2",
+            foreach (Dictionary<string, object> row in Query(@"root\CIMV2",
                 "SELECT Index, Model, FirmwareRevision, SerialNumber, InterfaceType, Size FROM Win32_DiskDrive"))
             {
                 int idx = (int)PropLong(row, "Index", -1);
@@ -199,14 +202,14 @@ namespace AIO_PC_Doctor {
             }
 
             // 3) Partitions + volumes.
-            var volumes = new Dictionary<string, ManagementBaseObject>(StringComparer.OrdinalIgnoreCase);
-            foreach (ManagementBaseObject v in Query(@"root\Microsoft\Windows\Storage",
+            var volumes = new Dictionary<string, Dictionary<string, object>>(StringComparer.OrdinalIgnoreCase);
+            foreach (Dictionary<string, object> v in Query(@"root\Microsoft\Windows\Storage",
                 "SELECT DriveLetter, FileSystemLabel, FileSystem, Size, SizeRemaining FROM MSFT_Volume"))
             {
                 string letter = PropStr(v, "DriveLetter");
                 if (letter.Length > 0) volumes[letter.TrimEnd(':')] = v;
             }
-            foreach (ManagementBaseObject p in Query(@"root\Microsoft\Windows\Storage",
+            foreach (Dictionary<string, object> p in Query(@"root\Microsoft\Windows\Storage",
                 "SELECT DiskNumber, DriveLetter, Size FROM MSFT_Partition"))
             {
                 int idx = (int)PropLong(p, "DiskNumber", -1);
@@ -217,7 +220,7 @@ namespace AIO_PC_Doctor {
                     Letter = letter.Length > 0 ? letter + ":" : "",
                     SizeBytes = PropLong(p, "Size", 0)
                 };
-                ManagementBaseObject vol;
+                Dictionary<string, object> vol;
                 if (letter.Length > 0 && volumes.TryGetValue(letter, out vol)) {
                     part.Label = PropStr(vol, "FileSystemLabel");
                     part.FileSystem = PropStr(vol, "FileSystem");
@@ -228,7 +231,7 @@ namespace AIO_PC_Doctor {
             }
 
             // 4) Reliability counters (temperature/wear/hours/errors when exposed).
-            foreach (ManagementBaseObject row in Query(@"root\Microsoft\Windows\Storage",
+            foreach (Dictionary<string, object> row in Query(@"root\Microsoft\Windows\Storage",
                 "SELECT DeviceId, Temperature, Wear, PowerOnHours, ReadErrorsTotal, WriteErrorsTotal FROM MSFT_StorageReliabilityCounter"))
             {
                 int idx = (int)PropLong(row, "DeviceId", -1);
@@ -255,7 +258,7 @@ namespace AIO_PC_Doctor {
             // 5) SMART failure prediction (classic ATA channel).
             var predictions = Query(@"root\WMI",
                 "SELECT InstanceName, PredictFailure FROM MSStorageDriver_FailurePredictStatus");
-            foreach (ManagementBaseObject row in predictions) {
+            foreach (Dictionary<string, object> row in predictions) {
                 object v = Prop(row, "PredictFailure");
                 bool predict = v is bool && (bool)v;
                 string instance = PropStr(row, "InstanceName");

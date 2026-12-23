@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -779,6 +779,9 @@ namespace AIO_PC_Doctor {
 
         async void BackupWifiProfilesAsync()
         {
+          // async void guard: log + message, never crash the shell.
+          try
+          {
             if (FluentMessageBox.Show(this,
                     "Legacy plaintext export writes Wi-Fi passwords in clear text (netsh key=clear). " +
                     "Anyone who can read those XML files can join your networks.\n\n" +
@@ -798,10 +801,18 @@ namespace AIO_PC_Doctor {
                     FluentMessageBox.Show(this, "Wi-Fi profiles exported to:\n" + outDir + "\n\nStore securely (contains plain-text Wi-Fi keys).\n\n" + result, "Wi-Fi Backup", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
+          }
+          catch (Exception ex)
+          {
+            Logger.LogError("DeviceDriverPanel.BackupWifiProfilesAsync", ex.Message, ex.StackTrace);
+            if (!IsDisposed) FluentMessageBox.Show(this, ex.Message, "Wi-Fi Backup", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+          }
         }
 
         async void RestoreWifiProfileAsync()
         {
+          try
+          {
             using (var ofd = new OpenFileDialog { Filter = "Wi-Fi Profile XML (*.xml)|*.xml", Title = "Select Wi-Fi Profile XML to Restore" })
             {
                 if (ofd.ShowDialog(this) != DialogResult.OK) return;
@@ -812,6 +823,12 @@ namespace AIO_PC_Doctor {
                     FluentMessageBox.Show(this, result, "Restore Wi-Fi Profile", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
+          }
+          catch (Exception ex)
+          {
+            Logger.LogError("DeviceDriverPanel.RestoreWifiProfileAsync", ex.Message, ex.StackTrace);
+            if (!IsDisposed) FluentMessageBox.Show(this, ex.Message, "Restore Wi-Fi Profile", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+          }
         }
 
         void ExportEncryptedWifi()

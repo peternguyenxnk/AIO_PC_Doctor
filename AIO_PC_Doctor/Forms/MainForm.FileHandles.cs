@@ -89,7 +89,7 @@ namespace AIO_PC_Doctor {
             tabCollection.TabPages.Add(fileHandlesTab);
 
             fileHandlesTab.ResumeLayout(false);
-            fileHandlesTab.Layout += (s, e) => LayoutFileHandlesTab();
+            TrackWorkspaceLayout(_fhPickCard, LayoutFileHandlesTab);
         }
 
         void RefreshFileHandlesStrings()
@@ -347,10 +347,12 @@ namespace AIO_PC_Doctor {
         void LayoutFileHandlesTab()
         {
             if (_fhLayingOut || _fhListCard == null) return;
-            Size area = fileHandlesTab.ClientSize;
+            var page = _fhPickCard.Parent as ScrollableControl;
+            if (page == null) return;
+            Size area = page.ClientSize;
             if (area.Width <= 0 || area.Height <= 0) return;
             _fhLayingOut = true;
-            fileHandlesTab.SuspendLayout();
+            page.SuspendLayout();
             try
             {
                 int margin = Draw.SI(16), gap = Draw.SI(12), minList = Draw.SI(240);
@@ -358,24 +360,19 @@ namespace AIO_PC_Doctor {
                 int y = margin;
 
                 int pickH = LayoutFileHandlesPick(innerW);
-                Place(_fhPickCard, margin, y + AutoScrollOffsetY(), innerW, pickH);
+                Place(_fhPickCard, margin, y + page.AutoScrollPosition.Y, innerW, pickH);
                 y += pickH + gap;
 
                 int listH = Math.Max(minList, area.Height - y - margin);
-                Place(_fhListCard, margin, y + AutoScrollOffsetY(), innerW, listH);
+                Place(_fhListCard, margin, y + page.AutoScrollPosition.Y, innerW, listH);
                 LayoutFileHandlesList(innerW, listH);
-                fileHandlesTab.AutoScrollMinSize = new Size(0, y + minList + margin);
+                page.AutoScrollMinSize = new Size(0, y + minList + margin);
             }
             finally
             {
-                fileHandlesTab.ResumeLayout(false);
+                page.ResumeLayout(false);
                 _fhLayingOut = false;
             }
-        }
-
-        int AutoScrollOffsetY()
-        {
-            return fileHandlesTab.AutoScrollPosition.Y;
         }
 
         int LayoutFileHandlesPick(int w)

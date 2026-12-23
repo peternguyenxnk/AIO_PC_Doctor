@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -19,6 +19,19 @@ using System.Windows.Forms;
 namespace AIO_PC_Doctor {
     public sealed partial class MainForm : Form {
         Dictionary<string, string> translationList;
+
+        // Converted display strings per effective language.
+        // Translate() used to ToObject<Dictionary> the whole
+        // ~1,900-key JObject on every call (startup LoadTranslation
+        // ~1.4 s, 2026-12-23 log); OptionsHelper already caches the
+        // parsed JObject per language, this caches the conversion.
+        // The txtBitness {BITS} substitution is idempotent within a
+        // process, so reusing the dictionary is safe.
+        readonly Dictionary<LanguageCode, Dictionary<string, string>>
+            _translationDictCache =
+                new Dictionary<LanguageCode, Dictionary<string, string>>();
+        int _translateChanged;
+        int _translateUnchangedSkipped;
 
         // Execution Control tab
         TabPage executionControlTab;
@@ -48,6 +61,12 @@ namespace AIO_PC_Doctor {
         DashboardPanel _dashboardPanel;
         TabPage yaraScannerTab;
         YaraScannerPanel _yaraScannerPanel;
+        Control _yaraPlaceholder;
+        Control _licensePlaceholder;
+        Control _hardwarePlaceholder;
+        System.Windows.Forms.Timer _heavyPanelTimer;
+        int _heavyPanelStep;
+        bool _contextVerbApplied;
         TabPage diagnosticsTab;
         DiagnosticsPanel _diagnosticsPanel;
 
@@ -515,7 +534,20 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        private async void CheckForUpdate(bool silentCheck = false)
+        // Fire-and-forget with the fault observed + logged: the
+        // async Task helpers below must never become unobserved
+        // tasks (the async-void crash class, ISSUE_LOG 2026-12-23).
+        static void FireAndForget(Task task, string name)
+        {
+            if (task == null) return;
+            task.ContinueWith(t =>
+            {
+                Exception ex = t.Exception.GetBaseException();
+                Logger.LogError("MainForm." + name, ex.Message, ex.StackTrace);
+            }, TaskContinuationOptions.OnlyOnFaulted);
+        }
+
+        private async Task CheckForUpdate(bool silentCheck = false)
         {
             if (!Constants.ReleaseSourceVerified) { if (!silentCheck) MessageBox.Show("Release source pending verification.", Constants.APP_NAME); return; }
             string latestVersion;
@@ -548,7 +580,11 @@ namespace AIO_PC_Doctor {
             }
 
             if (string.IsNullOrWhiteSpace(latestVersion)) return;
+            if (IsDisposed || Disposing) return;
 
+            // Nothing after the await may throw unlogged.
+            try
+            {
             Version latestVersionValue;
             if (!TryParseReleaseVersion(latestVersion, out latestVersionValue))
             {
@@ -604,6 +640,11 @@ namespace AIO_PC_Doctor {
                     _updateForm = new UpdateForm(_betaVersionMessage, false, string.Empty, latestVersion);
                     _updateForm.ShowDialog();
                 }
+            }
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("MainForm.CheckForUpdate", ex.Message, ex.StackTrace);
             }
         }
 
@@ -1861,6 +1902,10 @@ namespace AIO_PC_Doctor {
         }
 
         readonly List<string> _initFailures = new List<string>();
+        readonly System.Diagnostics.Stopwatch _ctorStopwatch =
+            System.Diagnostics.Stopwatch.StartNew();
+        long _ctorSlowestMs;
+        string _ctorSlowestPhase = "none";
 
         // One panel/phase must never kill startup (owner incident
         // 2026-12-19: ArgumentOutOfRangeException index -1 inside the
@@ -1871,16 +1916,29 @@ namespace AIO_PC_Doctor {
         void SafeInit(string name, Action init)
         {
             AppLog.Trace("MainForm ctor: " + name + " start");
+            var sw = System.Diagnostics.Stopwatch.StartNew();
             try
             {
                 init();
-                AppLog.Trace("MainForm ctor: " + name + " ok");
+                // ms per phase: a bare start/ok pair forced log
+                // readers to diff timestamps to find the ~4 s
+                // InitAboutTabs / ~1.4 s LoadTranslation phases
+                // (2026-12-23 log, pid 5544).
+                AppLog.Trace("MainForm ctor: " + name + " ok ms=" +
+                    sw.ElapsedMilliseconds);
             }
             catch (Exception ex)
             {
                 _initFailures.Add(name);
                 AppLog.Error("MainForm.SafeInit." + name, ex);
-                AppLog.Trace("MainForm ctor: " + name + " FAILED (continuing): " + ex.GetType().Name + ": " + ex.Message);
+                AppLog.Trace("MainForm ctor: " + name + " FAILED ms=" +
+                    sw.ElapsedMilliseconds + " (continuing): " +
+                    ex.GetType().Name + ": " + ex.Message);
+            }
+            if (sw.ElapsedMilliseconds > _ctorSlowestMs)
+            {
+                _ctorSlowestMs = sw.ElapsedMilliseconds;
+                _ctorSlowestPhase = name;
             }
         }
 
@@ -1937,7 +1995,11 @@ namespace AIO_PC_Doctor {
             SafeInit("InitUrlFilterTab", InitUrlFilterTab);
             SafeInit("InitIpBlockTab", InitIpBlockTab);
             SafeInit("InitContextMenuToggles", InitContextMenuToggles);
-            SafeInit("HandleContextMenuVerb", HandleContextMenuVerb);
+            // Verb is applied after Shown, not here: navigation,
+            // About injection and the Settings landing selection
+            // all run later in the ctor/OnShown and would undo a
+            // selection made now (and Utilities is not built yet).
+            SafeInit("RegisterContextMenuVerb", RegisterContextMenuVerb);
             SafeInit("InitCloudTab", InitCloudTab);
             SafeInit("InitUtilitiesTab", InitUtilitiesTab);
             SafeInit("InitPortableAppsTab", InitPortableAppsTab);
@@ -1968,7 +2030,10 @@ namespace AIO_PC_Doctor {
             CultureInfo.DefaultThreadCurrentCulture = new CultureInfo("en-US");
             CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("en-US");
 
-            CheckForIllegalCrossThreadCalls = false;
+            // Cross-thread checks stay ON (default true): background
+            // work must marshal UI updates via PanelUi.Ui / UI() /
+            // OnUi() / await-resume, never touch controls directly.
+            // The old '= false' hid real races instead of fixing them.
 
             // 20 languages total (owner 2026-12-22), priority
             // English / Vietnamese / Simplified Chinese first.
@@ -2027,6 +2092,7 @@ namespace AIO_PC_Doctor {
             Shown += (sender, args) => {
                 tabCollection.SelectedIndexChanged += (control, change) => SyncDoctor(); // no I18n walk on selection: handle exhaustion
                 SyncDoctor();
+                StartGradualHeavyPanels();
             };
             // About tab in every workspace (standing rule): appended
             // beside existing sub-tabs, or content wrapped so About
@@ -2284,19 +2350,22 @@ namespace AIO_PC_Doctor {
 
             if (_initFailures.Count > 0)
                 AppLog.Warn("startup", _initFailures.Count + " init phase(s) failed and were skipped: " + string.Join(", ", _initFailures.ToArray()) + ". See app.log for stack traces.");
-            AppLog.Trace("MainForm ctor: complete, initFailures=" + _initFailures.Count);
+            AppLog.Trace("MainForm ctor: complete, initFailures=" +
+                _initFailures.Count + " totalMs=" +
+                _ctorStopwatch.ElapsedMilliseconds + " slowestPhase=" +
+                _ctorSlowestPhase + " slowestMs=" + _ctorSlowestMs +
+                AppLog.UiResources());
             WindowState = FormWindowState.Maximized;
         }
 
         private void LoadSystemVariables()
         {
-            listSystemVariables.Items.Clear();
             _systemVariables = IntegratorHelper.GetPathSystemVariables().ToList();
-            listSystemVariables.Items.AddRange(_systemVariables.ToArray());
+            listSystemVariables.SetItems(_systemVariables);
             UpdateIntegratorCounts();
         }
 
-        private async void LoadAvailableFontsAsync()
+        private async Task LoadAvailableFontsAsync()
         {
             int load = ++_availableFontsLoad;
             string[] fonts;
@@ -2312,12 +2381,19 @@ namespace AIO_PC_Doctor {
 
             if (load != _availableFontsLoad || IsDisposed || Disposing) return;
 
-            _availableFonts = fonts;
-
-            string currentFont = FontHelper.GetCurrentGlobalFont();
-            lblCurrentFont.Text = !string.IsNullOrEmpty(currentFont) ? currentFont : "-";
-            lblFontsNumber.Text = _availableFonts.Length.ToString();
-            PopulateAvailableFonts();
+            // Post-await UI work is guarded + logged too.
+            try
+            {
+                _availableFonts = fonts;
+                string currentFont = FontHelper.GetCurrentGlobalFont();
+                lblCurrentFont.Text = !string.IsNullOrEmpty(currentFont) ? currentFont : "-";
+                lblFontsNumber.Text = _availableFonts.Length.ToString();
+                PopulateAvailableFonts();
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError("MainForm.LoadAvailableFontsAsync", ex.Message, ex.StackTrace);
+            }
         }
 
         private void PopulateAvailableFonts()
@@ -2327,16 +2403,7 @@ namespace AIO_PC_Doctor {
                 ? _availableFonts
                 : _availableFonts.Where(x => x.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0).ToArray();
 
-            listFonts.BeginUpdate();
-            try
-            {
-                listFonts.Items.Clear();
-                listFonts.Items.AddRange(visibleFonts);
-            }
-            finally
-            {
-                listFonts.EndUpdate();
-            }
+            listFonts.SetItems(visibleFonts);
 
             UpdateIntegratorCounts();
         }
@@ -2684,7 +2751,12 @@ namespace AIO_PC_Doctor {
         private void LoadTranslation()
         {
             SyncLanguageControls();
-            Translate();
+            // Startup path had no layout suspension (the language
+            // switch path gets it from MeasureAppearance), so every
+            // Text set could cascade layout through hidden tabs.
+            SuspendLayout();
+            try { Translate(); }
+            finally { ResumeLayout(false); }
         }
 
         void SelectLanguage(LanguageCode preference)
@@ -3332,7 +3404,19 @@ namespace AIO_PC_Doctor {
 
         private void Translate(bool skipFull = false)
         {
-            translationList = OptionsHelper.TranslationList.ToObject<Dictionary<string, string>>();
+            var translateSw = System.Diagnostics.Stopwatch.StartNew();
+            LanguageCode effective = Options.EffectiveLanguage(
+                OptionsHelper.CurrentOptions.LanguageCode);
+            bool dictCacheHit = _translationDictCache.TryGetValue(
+                effective, out translationList);
+            if (!dictCacheHit)
+            {
+                translationList = OptionsHelper.TranslationList
+                    .ToObject<Dictionary<string, string>>();
+                _translationDictCache[effective] = translationList;
+            }
+            _translateChanged = 0;
+            _translateUnchangedSkipped = 0;
 
             if (Environment.Is64BitOperatingSystem)
             {
@@ -3439,7 +3523,12 @@ namespace AIO_PC_Doctor {
 
                     if (element is ToggleCard tc)
                     {
-                        tc.LabelText = x.Value;
+                        // Skip unchanged: a Text set invalidates
+                        // layout/paint; obsolete suffix refreshes
+                        // separately below.
+                        if (tc.LabelText == x.Value)
+                            _translateUnchangedSkipped++;
+                        else { tc.LabelText = x.Value; _translateChanged++; }
                         continue;
                     }
 
@@ -3449,10 +3538,18 @@ namespace AIO_PC_Doctor {
                     TabPage tabPage = element as TabPage;
                     if (tabPage != null)
                     {
-                        SafeSetTabText(tabPage, x.Value);
+                        if (tabPage.Text == x.Value)
+                            _translateUnchangedSkipped++;
+                        else { SafeSetTabText(tabPage, x.Value); _translateChanged++; }
                         continue;
                     }
 
+                    if (element.Text == x.Value)
+                    {
+                        _translateUnchangedSkipped++;
+                        continue;
+                    }
+                    _translateChanged++;
                     try { element.Text = x.Value; }
                     catch (Exception ex)
                     {
@@ -3480,12 +3577,36 @@ namespace AIO_PC_Doctor {
             // ON/OFF pill + obsolete suffix follow the UI language;
             // translation above overwrote every card name.
             RefreshGeneralToggleLanguage(universalTabLayout);
+            // Code-created tabs with no JSON key: their Text (hero
+            // pill fallback + Ctrl+K title) must follow EN/VI/zh on
+            // switch, not stay at construction language / raw key.
+            if (_ipBlockTab != null) SafeSetTabText(_ipBlockTab,
+                AboutContent.Pick("IP Blacklist", "Chặn IP", "IP 黑名单"));
+            if (_urlFilterTab != null) SafeSetTabText(_urlFilterTab,
+                AboutContent.Pick("URL Filtering", "Lọc URL", "URL 过滤"));
+            // Hero pill widths + app hover tooltips are measured/set
+            // in the previous language; refresh both on switch.
+            if (_heroBanner != null && !_heroBanner.IsDisposed)
+                _heroBanner.RefreshLanguage();
+            try { InitAppHoverInfo(); }
+            catch (Exception ex) { AppLog.Error("MainForm.Translate.AppHover", ex); }
+            if (_startupTips != null && sortDirStartupB != null)
+                UpdateStartupSortGlyph();
+            if (_generalFilterBox != null && _generalFilterPlaceholder)
+                _generalFilterBox.Text = GeneralFilterHint;
             if (tabCollection != null)
             {
                 pendingLanguage.Clear();
                 foreach (TabPage page in tabCollection.TabPages) pendingLanguage.Add(page);
                 ApplyPendingAppearance(tabCollection.SelectedTab);
             }
+            AppLog.Info("Switch", "translation apply lang=" + effective +
+                " dictCache=" + (dictCacheHit ? "hit" : "miss") +
+                " keys=" + translationList.Count +
+                " changed=" + _translateChanged +
+                " unchangedSkipped=" + _translateUnchangedSkipped +
+                " ms=" + translateSw.ElapsedMilliseconds +
+                AppLog.UiResources());
         }
 
         private void GetFootprint()
@@ -3610,18 +3731,25 @@ namespace AIO_PC_Doctor {
                         string appName = x.Title;
                         System.Threading.Tasks.Task.Run(() =>
                         {
+                            _appIconGate.Wait();
                             try
                             {
                                 var img = AppIconCache.GetFor(appName);
-                                if (!cardRef.IsDisposed)
-                                    cardRef.BeginInvoke(new Action(() =>
-                                    {
-                                        GlyphTint.Release(cardRef.appImage, cardRef.OwnsImage);
-                                        cardRef.appImage.Image = img;
-                                        cardRef.OwnsImage = true;
-                                    }));
+                                // PanelUi.Ui queues on HandleCreated when the
+                                // card has no handle yet (raw BeginInvoke threw
+                                // and the icon was silently lost) and no-ops
+                                // when disposed; dispose the bitmap then.
+                                if (cardRef.IsDisposed) { if (img != null) img.Dispose(); return; }
+                                PanelUi.Ui(cardRef, () =>
+                                {
+                                    if (cardRef.IsDisposed) { if (img != null) img.Dispose(); return; }
+                                    GlyphTint.Release(cardRef.appImage, cardRef.OwnsImage);
+                                    cardRef.appImage.Image = img;
+                                    cardRef.OwnsImage = true;
+                                });
                             }
                             catch (Exception exCaught) { Logger.LogError("AppIcon", exCaught.Message, exCaught.StackTrace); }
+                            finally { _appIconGate.Release(); }
                         });
                     }
                     else
@@ -3836,8 +3964,8 @@ namespace AIO_PC_Doctor {
                 this.Hide();
             }
 
-            if (!_disableStartupTool) LoadStartupItemsAsync();
-            if (!_disableIntegrator) LoadAvailableFontsAsync();
+            if (!_disableStartupTool) FireAndForget(LoadStartupItemsAsync(), "LoadStartupItemsAsync");
+            if (!_disableIntegrator) FireAndForget(LoadAvailableFontsAsync(), "LoadAvailableFontsAsync");
 
             //DebugHelper.FindDifferenceInTwoJsons();
         }
@@ -4059,7 +4187,7 @@ namespace AIO_PC_Doctor {
                 "Opens Hardware > Diagnostics: hardware checks (disk, battery, GPU, peripherals).",
                 "Mở Phần cứng > Chẩn đoán: kiểm tra phần cứng (ổ đĩa, pin, GPU, thiết bị ngoại vi).",
                 () => ShowDiagnosticsSubTab()));
-            tools.DropDownItems.Add(MenuItem(I18n.T("Network Toolbox"), "Hộp công cụ mạng",
+            tools.DropDownItems.Add(MenuItem("Network Toolbox", "Hộp công cụ mạng",
                 "Opens Network > Toolbox > Tools: traceroute, DNS lookup, port checker, quick fix, public IP, speed test, Wake-on-LAN and scan history. DNS switcher and Pinger are the other Toolbox pages.",
                 "Mở Mạng > Hộp công cụ > Công cụ: traceroute, tra cứu DNS, kiểm tra cổng, sửa nhanh, IP công cộng, đo tốc độ, Wake-on-LAN và lịch sử quét. Đổi DNS và Ping là các trang còn lại của Hộp công cụ.",
                 () => ShowNetworkToolboxSubTab(true)));
@@ -4095,7 +4223,7 @@ namespace AIO_PC_Doctor {
             help.DropDownItems.Add(MenuItem("Check for update", "Kiểm tra cập nhật",
                 "What it does: Asks online whether a newer version exists.\nWhat happens: The result is shown; downloading/installing is a separate confirmed step.\nIf you don't: You keep using this version.",
                 "Là gì: Hỏi trực tuyến xem có phiên bản mới hơn không.\nKhi bấm: Kết quả được hiển thị; tải/cài là bước riêng có xác nhận.\nNếu không bấm: Bạn tiếp tục dùng phiên bản này.",
-                () => CheckForUpdate()));
+                () => FireAndForget(CheckForUpdate(), "CheckForUpdate"))); 
             help.DropDownItems.Add(MenuItem("About / version", "Giới thiệu / phiên bản",
                 "Shows the app name, version and build time. Nothing is changed.",
                 "Hiện tên ứng dụng, phiên bản và thời gian build. Không có gì bị thay đổi.",
@@ -4139,8 +4267,15 @@ namespace AIO_PC_Doctor {
                 string[] labels = item.Tag as string[];
                 if (labels != null && labels.Length == 4)
                 {
-                    item.Text = vn ? labels[1] : labels[0];
-                    item.ToolTipText = vn ? labels[3] : labels[2];
+                    bool zh = OptionsHelper.CurrentOptions != null &&
+                        OptionsHelper.CurrentOptions.LanguageCode == LanguageCode.CN;
+                    // zh text/tips resolve via the I18n table keyed by
+                    // the English source (labels[0]/[2]); EN fallback
+                    // only where a table entry is still missing.
+                    item.Text = zh ? I18n.Chinese(labels[0])
+                        : vn ? labels[1] : labels[0];
+                    item.ToolTipText = zh ? I18n.Chinese(labels[2])
+                        : vn ? labels[3] : labels[2];
                 }
                 item.ForeColor = ThemeManager.Current.TextPrimary;
             }
@@ -4151,8 +4286,10 @@ namespace AIO_PC_Doctor {
 
         void SelectTab(TabPage page)
         {
-            if (page != null && tabCollection.TabPages.Contains(page))
-                tabCollection.SelectedTab = page;
+            // Guarded + logged (PanelUi.TrySelectTab): selecting a
+            // page creates its controls' window handles, so a raw
+            // assignment throws under handle exhaustion.
+            PanelUi.TrySelectTab(tabCollection, page, "SelectTab");
         }
 
         // TabPage.Text/Image setters call TabPage.UpdateParent(), which
@@ -4477,6 +4614,11 @@ namespace AIO_PC_Doctor {
                 case "optionsTab": return "options settings language theme tuy chon ngon ngu giao dien";
                 case "cleanupFilesHostTab": return "cleanup files secure erase recovery recycle bin don dep tep xoa an toan khoi phuc thung rac";
                 case "appsHostTab": return "apps software license portable official links ung dung ban quyen danh muc link";
+                case "ipBlockTab": return "ip blacklist block firewall firehol spamhaus chan ip danh sach den tuong lua IP 黑名单 防火墙";
+                case "urlFilterTab": return "url filtering hosts block website gambling adult loc url chan web 过滤 网站";
+                case "networkMonitorTab": return "network monitor traffic adapter connections listening ports giam sat mang luu luong 监视器 流量";
+                case "dashboardTab": return "system scan history timeline lich su he thong quet 历史";
+                case "alertsAuditTab": return "alerts audit chain canh bao kiem toan 警报 审计";
                 default: return string.Empty;
             }
         }
@@ -4565,21 +4707,21 @@ namespace AIO_PC_Doctor {
                 Go = () => { if (diagnosticsTab != null) SelectWorkspacePage(diagnosticsTab); if (_diagnosticsPanel != null) _diagnosticsPanel.SelectTroubleshootTab(true, null); }
             });
             entries.Add(new CommandPaletteEntry {
-                Title = IsVietnameseUi() ? "Tiện ích Nhanh IT & Xuất Gói Hỗ trợ (.zip)" : "IT Quick Tools & Support Bundle (.zip)",
-                Detail = IsVietnameseUi() ? "An toàn • IT Helpdesk" : "Safe • IT Helpdesk",
-                Keywords = "support bundle zip ticket spooler printer dns gpo domain teams cache repair golden profile dry run baseline drift ho tro may in ho so chuan lech chuan",
+                Title = AboutContent.Pick("IT Quick Tools & Support Bundle (.zip)", "Tiện ích Nhanh IT & Xuất Gói Hỗ trợ (.zip)", "IT 快速工具与支持包 (.zip)"),
+                Detail = AboutContent.Pick("Safe • IT Helpdesk", "An toàn • IT Helpdesk", "安全 • IT 服务台"),
+                Keywords = "support bundle zip ticket spooler printer dns gpo domain teams cache repair golden profile dry run baseline drift ho tro may in ho so chuan lech chuan 支持包 打印机", 
                 Go = () => OpenHelpdeskQuickTools()
             });
             entries.Add(new CommandPaletteEntry {
-                Title = IsVietnameseUi() ? "Đổi giao diện Sáng / Tối" : "Toggle Light / Dark Theme",
-                Detail = IsVietnameseUi() ? "Giao diện" : "Appearance",
-                Keywords = "theme light dark sang toi giao dien",
+                Title = AboutContent.Pick("Toggle Light / Dark Theme", "Đổi giao diện Sáng / Tối", "切换浅色 / 深色主题"),
+                Detail = AboutContent.Pick("Appearance", "Giao diện", "外观"),
+                Keywords = "theme light dark sang toi giao dien 主题 浅色 深色",
                 Go = () => { if (_topThemeBtn != null) _topThemeBtn.SelectedIndex = _topThemeBtn.SelectedIndex == 0 ? 1 : 0; }
             });
             entries.Add(new CommandPaletteEntry {
-                Title = IsVietnameseUi() ? "Đổi ngôn ngữ VN / EN" : "Switch Language VN / EN",
-                Detail = IsVietnameseUi() ? "Ngôn ngữ" : "Language",
-                Keywords = "language vn en tieng viet english ngon ngu",
+                Title = AboutContent.Pick("Switch Language EN / VI / 中文", "Đổi ngôn ngữ EN / VI / 中文", "切换语言 EN / VI / 中文"),
+                Detail = AboutContent.Pick("Language", "Ngôn ngữ", "语言"),
+                Keywords = "language vn en tieng viet english ngon ngu 语言 中文",
                 Go = () => { if (_topLangBtn != null) _topLangBtn.SelectedIndex = (_topLangBtn.SelectedIndex + 1) % 3; }
             });
             entries.Add(new CommandPaletteEntry {
@@ -4868,7 +5010,7 @@ namespace AIO_PC_Doctor {
             SidebarNav.NavHub maintHub = addHub("maint", "MAINTENANCE & REPORTS", "BẢO TRÌ, TIỆN ÍCH & BÁO CÁO", "Maintenance & Tools", "Dọn dẹp & Tiện ích",
                 "Cleanup & Files (Cleaner, File Unlocker, File Recovery, Fast Search) & Utilities (PDF, Capture, Compress, ISO, Hex).",
                 "Dọn dẹp & Tệp (Dọn rác, Mở khóa tệp, Khôi phục file, Tìm nhanh) & Tiện ích (PDF, Chụp ảnh, Nén, ISO, Hex).",
-                SidebarNav.Glyph.Toolbox, false, new[] { _cleanupFilesHostTab, cleanerTab, fileHandlesTab, utilitiesTab });
+                SidebarNav.Glyph.Toolbox, false, new[] { _cleanupFilesHostTab, cleanerTab, fileHandlesTab, utilitiesTab, _fileSearchPage });
             addHub("reports", "MAINTENANCE & REPORTS", "BẢO TRÌ, TIỆN ÍCH & BÁO CÁO", "Reports & Audit", "Báo cáo & Kiểm toán",
                 "Alerts & Audit chain, Health Reports, CMDB Export & Cloud Readiness configuration.",
                 "Trung tâm cảnh báo, chuỗi kiểm toán ISO, xuất CMDB & cấu hình sẵn sàng Cloud.",
@@ -5046,7 +5188,7 @@ namespace AIO_PC_Doctor {
 
         private string GeneralFilterHint
         {
-            get { return IsVietnameseUi() ? "Lọc tùy chọn..." : "Filter settings..."; }
+            get { return AboutContent.Pick("Filter settings...", "Lọc tùy chọn...", "筛选设置..."); }
         }
 
         private void InitGeneralQuickFilter()
@@ -5292,7 +5434,7 @@ namespace AIO_PC_Doctor {
         // suspend redraw+layout so the switch is one paint, not a
         // visible cascade (owner report 2026-12-22: switching felt
         // jerky). Display-only; no behavior change.
-        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessage")]
+        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessage", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] // alias: EntryPoint must name the real export (2026-12-22 EntryPointNotFound)
         static extern IntPtr SendMessageRedraw(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
         void MeasureAppearance(string kind, Action action)
@@ -5345,17 +5487,7 @@ namespace AIO_PC_Doctor {
         private void GetDesktopItems()
         {
             _desktopItems = IntegratorHelper.GetDesktopItems();
-            listDesktopItems.BeginUpdate();
-            listDesktopItems.Items.Clear();
-
-            for (int i = 0; i < _desktopItems.Count; i++)
-            {
-                if (!string.IsNullOrEmpty(_desktopItems[i]))
-                {
-                    listDesktopItems.Items.Add(_desktopItems[i]);
-                }
-            }
-            listDesktopItems.EndUpdate();
+            listDesktopItems.SetItems(_desktopItems.Where(x => !string.IsNullOrEmpty(x)));
 
             if (listDesktopItems.Items.Count > 0) listDesktopItems.SelectedIndex = 0;
             UpdateIntegratorCounts();
@@ -5366,32 +5498,46 @@ namespace AIO_PC_Doctor {
         // backups beside hosts, restore latest, open folder.
         void InitHostsBackupBar()
         {
-            Control host = listHostEntries.Parent;
+            // Init order: InitHostsUi (via InitModernTabs, early in
+            // the ctor) already reparented listHostEntries into
+            // _hostsListCard and hid the designer panelList/panel4,
+            // so listHostEntries.Parent is the card, whose children
+            // LayoutHostsList places manually. A Dock=Bottom bar
+            // there overlays the toggle/diff/remove footer; instead
+            // the bar is a reserved row in that layout (see
+            // LayoutHostsList). Moving this call before InitHostsUi
+            // would hide the bar inside panelList. The docked
+            // fallback stays for when the card UI never built.
+            bool inCard = _hostsListCard != null;
+            Control host = inCard ? (Control)_hostsListCard : listHostEntries.Parent;
             if (host == null) return;
             var bar = new FlowLayoutPanel {
-                Dock = DockStyle.Bottom, AutoSize = true, WrapContents = true, BackColor = ThemeManager.Current.Layer2, ForeColor = ThemeManager.Current.TextPrimary,
+                Dock = inCard ? DockStyle.None : DockStyle.Bottom, AutoSize = !inCard, WrapContents = true, BackColor = ThemeManager.Current.Layer2, ForeColor = ThemeManager.Current.TextPrimary,
                 Padding = new Padding(Draw.SI(10), Draw.SI(6), Draw.SI(10), Draw.SI(6))
             };
             string hostsPath = System.IO.Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.System),
                 "drivers\\etc\\hosts");
-            var backup = new Button { AutoSize = true,
-                Text = I18n.Pick("Backup hosts now", "Sao lưu hosts ngay") };
-            backup.Click += (s2, e2) =>
+            // Fields (MainForm.Hosts.cs) so RefreshHostsStrings
+            // re-texts EN/VI/zh on switch; I18n.Pick had no zh entry
+            // for these labels and locals could never be refreshed.
+            _hostsBackupB = new Button { AutoSize = true,
+                Text = HostsL3("Backup hosts now", "Sao lưu hosts ngay", "立即备份 hosts") };
+            _hostsBackupB.Click += (s2, e2) =>
             {
                 try
                 {
                     string dest = hostsPath + ".aio-backup-" +
                         DateTime.Now.ToString("yyyyMMdd-HHmmss");
                     System.IO.File.Copy(hostsPath, dest, true);
-                    MessageBox.Show(I18n.Pick("Hosts backed up to:\n", "Đã sao lưu hosts tới:\n") + dest,
+                    MessageBox.Show(HostsL3("Hosts backed up to:\n", "Đã sao lưu hosts tới:\n", "hosts 已备份到：\n") + dest,
                         Constants.APP_NAME, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex) { MessageBox.Show(ex.Message, Constants.APP_NAME); }
             };
-            var restore = new Button { AutoSize = true,
-                Text = I18n.Pick("Restore latest backup", "Khôi phục bản sao lưu mới nhất") };
-            restore.Click += (s2, e2) =>
+            _hostsRestoreB = new Button { AutoSize = true,
+                Text = HostsL3("Restore latest backup", "Khôi phục bản sao lưu mới nhất", "恢复最新备份") };
+            _hostsRestoreB.Click += (s2, e2) =>
             {
                 try
                 {
@@ -5399,28 +5545,36 @@ namespace AIO_PC_Doctor {
                     string[] files = System.IO.Directory.GetFiles(dir, "hosts.aio-backup-*");
                     if (files.Length == 0)
                     {
-                        MessageBox.Show(I18n.Pick("No hosts backup found.", "Không thấy bản sao lưu hosts."),
+                        MessageBox.Show(HostsL3("No hosts backup found.", "Không thấy bản sao lưu hosts.", "未找到 hosts 备份。"),
                             Constants.APP_NAME);
                         return;
                     }
                     Array.Sort(files);
                     string latest = files[files.Length - 1];
-                    if (MessageBox.Show(I18n.Pick("Restore hosts from:\n", "Khôi phục hosts từ:\n") + latest + "?",
+                    if (MessageBox.Show(HostsL3("Restore hosts from:\n", "Khôi phục hosts từ:\n", "从以下备份恢复 hosts：\n") + latest + "?",
                         Constants.APP_NAME, MessageBoxButtons.YesNo) != DialogResult.Yes) return;
                     System.IO.File.Copy(latest, hostsPath, true);
                     GetHostsEntries();
-                    MessageBox.Show(I18n.Pick("Hosts restored.", "Đã khôi phục hosts."), Constants.APP_NAME);
+                    MessageBox.Show(HostsL3("Hosts restored.", "Đã khôi phục hosts.", "hosts 已恢复。"), Constants.APP_NAME);
                 }
                 catch (Exception ex) { MessageBox.Show(ex.Message, Constants.APP_NAME); }
             };
-            var openFolder = new Button { AutoSize = true,
-                Text = I18n.Pick("Open hosts folder", "Mở thư mục hosts") };
-            openFolder.Click += (s2, e2) =>
+            _hostsOpenFolderB = new Button { AutoSize = true,
+                Text = HostsL3("Open hosts folder", "Mở thư mục hosts", "打开 hosts 文件夹") };
+            _hostsOpenFolderB.Click += (s2, e2) =>
                 System.Diagnostics.Process.Start("explorer.exe",
                     "/select,\"" + hostsPath + "\"");
-            bar.Controls.AddRange(new Control[] { backup, restore, openFolder });
+            bar.Controls.AddRange(new Control[] { _hostsBackupB, _hostsRestoreB, _hostsOpenFolderB });
             host.Controls.Add(bar);
             bar.BringToFront();
+            if (inCard)
+            {
+                _hostsBackupBar = bar;
+                // Backup bar is built after RefreshModernTabStrings,
+                // so run the Hosts refresh once now for its tooltips;
+                // language switches re-run it via RefreshHostsStrings.
+                RefreshHostsStrings();
+            }
         }
 
         private void GetHostsEntries()
@@ -5454,7 +5608,7 @@ namespace AIO_PC_Doctor {
             PopulateStartupCards();
         }
 
-        private async void LoadStartupItemsAsync()
+        private async Task LoadStartupItemsAsync()
         {
             int load = ++_startupItemsLoad;
             try
@@ -5476,601 +5630,12 @@ namespace AIO_PC_Doctor {
             }
         }
 
-        #region Startup tab UI
-
-        static class StartupNative {
-            internal const int EM_SETCUEBANNER = 0x1501;
-
-            [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
-            internal static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
-        }
-
-        readonly List<StartupCard> _startupCards = new List<StartupCard>();
-        readonly HashSet<string> _startupMissing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        ToolTip _startupTips;
-        string[] _startupSortNames = { "Name", "Location", "Type" };
-        bool _startupSortDescending;
-        bool _startupSyncingSelectAll;
-        bool _startupBackupOpen;
-        int _startupIconLoad;
-
-        private void InitStartupUi()
-        {
-            _startupTips = new ToolTip { InitialDelay = 400, ReshowDelay = 100, AutoPopDelay = 10000 };
-
-            cmbStartupFilter.Items.AddRange(new object[]
-            {
-                "All sources",
-                "Current user (HKCU)",
-                "Local machine (HKLM)",
-                "Local machine 32-bit",
-                "Startup folder (user)",
-                "Startup folder (all users)"
-            });
-            cmbStartupFilter.SelectedIndex = 0;
-
-            cmbStartupStatus.Items.AddRange(new object[] { "Any status", "Enabled", "Disabled" });
-            cmbStartupStatus.SelectedIndex = 0;
-
-            // Windows 7 has no per-item enable/disable state (StartupApproved), so the controls are hidden there
-            bool toggles = StartupApproval.IsSupported;
-            cmbStartupStatus.Visible = toggles;
-            enableStartupB.Visible = toggles;
-            disableStartupB.Visible = toggles;
-
-            cmbStartupSort.Items.AddRange(_startupSortNames);
-            cmbStartupSort.SelectedIndex = 0;
-            UpdateStartupSortGlyph();
-
-            txtStartupSearch.HandleCreated += (s, e) => SetStartupSearchCue();
-            if (txtStartupSearch.IsHandleCreated) SetStartupSearchCue();
-
-            panelStartup.EmptyText = I18n.Pick("No startup items found", "Không tìm thấy mục khởi động");
-            UpdateStartupFooter();
-        }
-
-        private void SetStartupSearchCue()
-        {
-            StartupNative.SendMessage(txtStartupSearch.Handle, StartupNative.EM_SETCUEBANNER, (IntPtr)1, "Search startup items");
-        }
-
-        private void ApplyStartupSortNames()
-        {
-            if (cmbStartupSort.Items.Count != _startupSortNames.Length) return;
-
-            int selected = cmbStartupSort.SelectedIndex;
-            for (int i = 0; i < _startupSortNames.Length; i++)
-            {
-                cmbStartupSort.Items[i] = _startupSortNames[i];
-            }
-            cmbStartupSort.SelectedIndex = selected;
-        }
-
-        private void UpdateStartupSortGlyph()
-        {
-            sortDirStartupB.Text = _startupSortDescending ? "\u2193" : "\u2191";
-            _startupTips.SetToolTip(sortDirStartupB, _startupSortDescending ? "Descending" : "Ascending");
-        }
-
-        private void PopulateStartupCards()
-        {
-            panelStartup.SuspendLayout();
-            try
-            {
-                foreach (StartupCard old in _startupCards)
-                {
-                    old.CheckedChanged -= StartupCard_CheckedChanged;
-                    old.ActionInvoked -= StartupCard_ActionInvoked;
-                    _startupTips.SetToolTip(old, null);
-                    old.Dispose();
-                }
-                _startupCards.Clear();
-                panelStartup.Controls.Clear();
-
-                StartupCard[] cards = new StartupCard[_startUpItems.Count];
-                for (int i = 0; i < _startUpItems.Count; i++)
-                {
-                    StartupCard card = new StartupCard(_startUpItems[i]) { Tips = _startupTips };
-                    card.CheckedChanged += StartupCard_CheckedChanged;
-                    card.ActionInvoked += StartupCard_ActionInvoked;
-                    cards[i] = card;
-                }
-                _startupCards.AddRange(cards);
-                panelStartup.Controls.AddRange(cards);
-
-                if (ThemeManager.Current != null)
-                {
-                    foreach (StartupCard card in cards) card.ApplyTheme(ThemeManager.Current);
-                }
-            }
-            finally
-            {
-                panelStartup.ResumeLayout(false);
-            }
-
-            panelStartup.AutoScrollPosition = Point.Empty;
-            ApplyStartupView();
-            LoadStartupIcons();
-        }
-
-        private sealed class StartupIconBatch
-        {
-            internal readonly Dictionary<StartupCard, string> Paths = new Dictionary<StartupCard, string>();
-            internal readonly List<StartupIcons.Result> Results = new List<StartupIcons.Result>();
-        }
-
-        private void LoadStartupIcons()
-        {
-            int load = ++_startupIconLoad;
-            if (_startupCards.Count == 0) return;
-
-            if (SynchronizationContext.Current == null)
-            {
-                if (!IsHandleCreated)
-                {
-                    EventHandler onHandle = null;
-                    onHandle = (s, e) => { HandleCreated -= onHandle; if (load == _startupIconLoad) LoadStartupIcons(); };
-                    HandleCreated += onHandle;
-                    return;
-                }
-                BeginInvoke(new Action(() => { if (load == _startupIconLoad) LoadStartupIcons(); }));
-                return;
-            }
-
-            StartupCard[] cards = _startupCards.ToArray();
-            Task.Run(() =>
-            {
-                StartupIconBatch batch = new StartupIconBatch();
-                HashSet<string> requested = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                Dictionary<string, string> resolvedPaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-                // Resolving command lines can involve PATH probing and file-system access; keep it off the UI thread.
-                foreach (StartupCard card in cards)
-                {
-                    string source = card.Item.FileLocation;
-                    FolderStartupItem folder = card.Item as FolderStartupItem;
-                    if (string.IsNullOrWhiteSpace(source) && folder != null) source = folder.Shortcut;
-
-                    string path = null;
-                    if (!string.IsNullOrWhiteSpace(source) && !resolvedPaths.TryGetValue(source, out path))
-                    {
-                        path = StartupIcons.ResolvePath(card.Item);
-                        resolvedPaths.Add(source, path);
-                    }
-
-                    batch.Paths.Add(card, path);
-                    if (path == null || !requested.Add(path)) continue;
-
-                    Image cached;
-                    if (!StartupIcons.TryGetCached(path, out cached))
-                    {
-                        StartupIcons.Result result = StartupIcons.Load(path);
-                        StartupIcons.Store(result.Path, result.Icon);
-                        result.Icon = null; // ownership was transferred to the shared cache
-                        batch.Results.Add(result);
-                    }
-                }
-
-                return batch;
-            }).ContinueWith(t =>
-            {
-                if (t.Status != TaskStatus.RanToCompletion)
-                {
-                    if (t.Exception != null) Logger.LogError("MainForm.LoadStartupIcons", t.Exception.GetBaseException().Message, t.Exception.GetBaseException().StackTrace);
-                    return;
-                }
-
-                StartupIconBatch batch = t.Result;
-                if (IsDisposed || Disposing) return;
-
-                foreach (StartupIcons.Result result in batch.Results)
-                {
-                    if (result.Missing) _startupMissing.Add(result.Path);
-                    else _startupMissing.Remove(result.Path);
-                }
-
-                if (load != _startupIconLoad) return;
-                foreach (KeyValuePair<StartupCard, string> entry in batch.Paths)
-                {
-                    if (entry.Value == null || entry.Key.IsDisposed) continue;
-
-                    Image icon = null;
-                    try { icon = StartupIcons.LoadCopy(entry.Value); }
-                    catch (Exception ex) { Logger.LogError("MainForm.LoadStartupIcons", ex.Message, ex.StackTrace); }
-                    entry.Key.SetIcon(icon, _startupMissing.Contains(entry.Value));
-                }
-            }, TaskScheduler.FromCurrentSynchronizationContext());
-        }
-
-        private bool StartupMatchesFilter(StartupItem item)
-        {
-            if (StartupApproval.IsSupported)
-            {
-                bool enabled = !item.CanToggle || item.Enabled;
-                if (cmbStartupStatus.SelectedIndex == 1 && !enabled) return false;
-                if (cmbStartupStatus.SelectedIndex == 2 && enabled) return false;
-            }
-
-            switch (cmbStartupFilter.SelectedIndex)
-            {
-                case 1: return item.RegistryLocation == StartupItemLocation.HKCU;
-                case 2: return item.RegistryLocation == StartupItemLocation.HKLM;
-                case 3: return item.RegistryLocation == StartupItemLocation.HKLMWoW;
-                case 4: return item.RegistryLocation == StartupItemLocation.CUStartupFolder;
-                case 5: return item.RegistryLocation == StartupItemLocation.LMStartupFolder;
-                default: return true;
-            }
-        }
-
-        private static bool ContainsText(string haystack, string needle)
-        {
-            return !string.IsNullOrEmpty(haystack) && haystack.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0;
-        }
-
-        private void ApplyStartupView()
-        {
-            string query = txtStartupSearch.Text.Trim();
-            bool searching = query.Length > 0;
-            int sort = cmbStartupSort.SelectedIndex;
-
-            Func<StartupCard, string> key;
-            if (sort == 1) key = c => c.Item.FileLocation ?? string.Empty;
-            else if (sort == 2) key = c => c.Badge;
-            else key = c => c.Item.Name ?? string.Empty;
-
-            IEnumerable<StartupCard> ordered = _startupSortDescending
-                ? _startupCards.OrderByDescending(key, StringComparer.CurrentCultureIgnoreCase)
-                : _startupCards.OrderBy(key, StringComparer.CurrentCultureIgnoreCase);
-            if (sort != 0)
-            {
-                ordered = ((IOrderedEnumerable<StartupCard>)ordered).ThenBy(c => c.Item.Name ?? string.Empty, StringComparer.CurrentCultureIgnoreCase);
-            }
-            List<StartupCard> order = ordered.ToList();
-
-            panelStartup.SuspendLayout();
-            foreach (StartupCard card in order)
-            {
-                StartupItem item = card.Item;
-                bool visible = StartupMatchesFilter(item)
-                    && (!searching || ContainsText(item.Name, query) || ContainsText(item.FileLocation, query) || ContainsText(card.Badge, query)
-                        || (!card.IsItemEnabled && ContainsText(StartupCard.DisabledText, query)));
-                card.Visible = visible;
-            }
-            panelStartup.ResumeLayout(false);
-
-            panelStartup.EmptyText = (searching || cmbStartupFilter.SelectedIndex > 0 || cmbStartupStatus.SelectedIndex > 0) && _startupCards.Count > 0
-                ? "No items match your search"
-                : "No startup items found";
-            panelStartup.SetOrder(order.Cast<Control>());
-            UpdateStartupFooter();
-        }
-
-        private void UpdateStartupFooter()
-        {
-            int visible = 0, checkedVisible = 0, checkedTotal = 0, disabledVisible = 0, checkedOn = 0, checkedOff = 0;
-            foreach (StartupCard card in _startupCards)
-            {
-                bool shown = LayoutUtil.IsShown(card);
-                if (shown)
-                {
-                    visible++;
-                    if (!card.IsItemEnabled) disabledVisible++;
-                }
-                if (card.Checked)
-                {
-                    checkedTotal++;
-                    if (shown) checkedVisible++;
-                    if (card.CanToggle)
-                    {
-                        if (card.Item.Enabled) checkedOn++;
-                        else checkedOff++;
-                    }
-                }
-            }
-
-            string text = checkedTotal > 0
-                ? string.Format(checkedTotal > checkedVisible ? "{0} selected ({1} hidden by filter)" : "{0} selected", checkedTotal, checkedTotal - checkedVisible)
-                : string.Format(visible == 1 ? "{0} item" : "{0} items", visible);
-            if (checkedTotal == 0 && disabledVisible > 0) text += string.Format("  \u00b7  {0} disabled", disabledVisible);
-            lblStartupSelected.Text = text;
-            removeStartupItemB.Enabled = checkedTotal > 0;
-            clearStartupSelB.Visible = checkedTotal > 0;
-
-            if (StartupApproval.IsSupported)
-            {
-                bool anyToggleable = checkedOn + checkedOff > 0;
-                enableStartupB.Visible = anyToggleable;
-                disableStartupB.Visible = anyToggleable;
-                enableStartupB.Enabled = checkedOff > 0;
-                disableStartupB.Enabled = checkedOn > 0;
-            }
-            chkStartupSelectAll.Enabled = visible > 0;
-
-            _startupSyncingSelectAll = true;
-            chkStartupSelectAll.Checked = visible > 0 && checkedVisible == visible;
-            _startupSyncingSelectAll = false;
-
-            LayoutStartupFooter();
-        }
-
-        private List<StartupCard> CheckedStartupCards()
-        {
-            return _startupCards.Where(c => c.Checked).ToList();
-        }
-
-        private void StartupCard_CheckedChanged(object sender, EventArgs e)
-        {
-            if (!_startupSyncingSelectAll) UpdateStartupFooter();
-        }
-
-        private void StartupCard_ActionInvoked(object sender, StartupCardActionEventArgs e)
-        {
-            StartupCard card = sender as StartupCard;
-            if (card == null) return;
-
-            switch (e.Action)
-            {
-                case StartupCardAction.LocateFile:
-                    card.Item.LocateFile();
-                    break;
-                case StartupCardAction.LocateKey:
-                    card.Item.LocateKey();
-                    break;
-                case StartupCardAction.Toggle:
-                    SetStartupEnabled(new[] { card }, !card.Item.Enabled);
-                    break;
-                case StartupCardAction.Delete:
-                    if (FluentMessageBox.Show(_removeStartupItemsMessage + Environment.NewLine + Environment.NewLine + card.Item.Name + Environment.NewLine, Constants.APP_NAME, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                    {
-                        card.Item.Remove();
-                        GetStartupItems();
-                    }
-                    break;
-            }
-        }
-
-        /// <summary>
-        /// Writes the Task Manager enabled/disabled state for the given cards, then re-reads it so the UI
-        /// always reflects what Windows actually stored.
-        /// </summary>
-        private void SetStartupEnabled(IEnumerable<StartupCard> cards, bool enabled)
-        {
-            int failed = 0;
-            foreach (StartupCard card in cards)
-            {
-                if (!card.CanToggle || card.Item.Enabled == enabled) continue;
-                if (!StartupApproval.SetEnabled(card.Item, enabled)) failed++;
-                StartupApproval.Refresh(card.Item);
-                card.RefreshState();
-            }
-
-            if (cmbStartupStatus.SelectedIndex > 0 || txtStartupSearch.TextLength > 0) ApplyStartupView();
-            else UpdateStartupFooter();
-
-            if (failed > 0)
-            {
-                FluentMessageBox.Show(string.Format("Could not change the state of {0} item(s). See the error log for details.", failed),
-                    Constants.APP_NAME, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-        }
-
-        private void enableStartupB_Click(object sender, EventArgs e)
-        {
-            SetStartupEnabled(CheckedStartupCards(), true);
-        }
-
-        private void disableStartupB_Click(object sender, EventArgs e)
-        {
-            SetStartupEnabled(CheckedStartupCards(), false);
-        }
-
-        private void cmbStartupStatus_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            ApplyStartupView();
-        }
-
-        private void chkStartupSelectAll_Click(object sender, EventArgs e)
-        {
-            if (_startupSyncingSelectAll) return;
-
-            bool check = chkStartupSelectAll.Checked;
-            _startupSyncingSelectAll = true;
-            foreach (StartupCard card in _startupCards)
-            {
-                if (LayoutUtil.IsShown(card)) card.Checked = check;
-            }
-            _startupSyncingSelectAll = false;
-            UpdateStartupFooter();
-        }
-
-        private void clearStartupSelB_Click(object sender, EventArgs e)
-        {
-            _startupSyncingSelectAll = true;
-            foreach (StartupCard card in _startupCards) card.Checked = false;
-            _startupSyncingSelectAll = false;
-            UpdateStartupFooter();
-        }
-
-        private void txtStartupSearch_TextChanged(object sender, EventArgs e)
-        {
-            ApplyStartupView();
-        }
-
-        private void txtStartupSearch_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode == Keys.Escape && txtStartupSearch.TextLength > 0)
-            {
-                txtStartupSearch.Clear();
-                e.Handled = e.SuppressKeyPress = true;
-            }
-        }
-
-        private void cmbStartupFilter_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            ApplyStartupView();
-        }
-
-        private void cmbStartupSort_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            ApplyStartupView();
-        }
-
-        private void sortDirStartupB_Click(object sender, EventArgs e)
-        {
-            _startupSortDescending = !_startupSortDescending;
-            UpdateStartupSortGlyph();
-            ApplyStartupView();
-        }
-
-        private void txtBackupTitle_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode == Keys.Enter)
-            {
-                button13_Click(doBackup, EventArgs.Empty);
-                e.Handled = e.SuppressKeyPress = true;
-            }
-            else if (e.KeyCode == Keys.Escape)
-            {
-                HideBackupConfirm();
-                e.Handled = e.SuppressKeyPress = true;
-            }
-        }
-
-        private void startupTab_Layout(object sender, LayoutEventArgs e)
-        {
-            LayoutStartupTab();
-        }
-
-        private static int ButtonWidth(Control b, int min)
-        {
-            return Math.Max(min, TextRenderer.MeasureText(b.Text, b.Font).Width + Draw.SI(36));
-        }
-
-        private void LayoutStartupTab()
-        {
-            Size area = startupTab.ClientSize;
-            if (area.Width <= 0 || area.Height <= 0) return;
-
-            int margin = Draw.SI(16), gap = Draw.SI(8), rowH = Draw.SI(36);
-            int left = margin, right = area.Width - margin;
-            int top = startupTitle.Bottom + Draw.SI(14);
-
-            int x = right;
-            foreach (Control b in new Control[] { backupStartupB, restoreStartupB, refreshStartupB })
-            {
-                int w = ButtonWidth(b, Draw.SI(96));
-                x -= w;
-                b.SetBounds(x, top, w, rowH);
-                x -= gap;
-            }
-
-            int toolsRight = x - Draw.SI(16);
-            bool status = StartupApproval.IsSupported;
-            int filterW = Draw.SI(210), statusW = status ? Draw.SI(140) : 0, sortW = Draw.SI(150), dirW = rowH;
-            int gaps = gap * (status ? 4 : 3);
-            int searchW = toolsRight - left - filterW - statusW - sortW - dirW - gaps;
-            if (searchW < Draw.SI(140))
-            {
-                int deficit = Draw.SI(140) - searchW;
-                filterW = Math.Max(Draw.SI(140), filterW - deficit);
-                searchW = Math.Max(Draw.SI(100), toolsRight - left - filterW - statusW - sortW - dirW - gaps);
-            }
-
-            txtStartupSearch.SetBounds(left, top + (rowH - txtStartupSearch.Height) / 2, searchW, txtStartupSearch.Height);
-            x = left + searchW + gap;
-            cmbStartupFilter.SetBounds(x, top + (rowH - cmbStartupFilter.Height) / 2, filterW, cmbStartupFilter.Height);
-            x += filterW + gap;
-            if (status)
-            {
-                cmbStartupStatus.SetBounds(x, top + (rowH - cmbStartupStatus.Height) / 2, statusW, cmbStartupStatus.Height);
-                x += statusW + gap;
-            }
-            cmbStartupSort.SetBounds(x, top + (rowH - cmbStartupSort.Height) / 2, sortW, cmbStartupSort.Height);
-            x += sortW + gap;
-            sortDirStartupB.SetBounds(x, top, dirW, rowH);
-
-            int y = top + rowH + Draw.SI(14);
-
-            if (_startupBackupOpen)
-            {
-                int stripH = Draw.SI(56);
-                startupBackupStrip.SetBounds(left, y, right - left, stripH);
-                LayoutStartupBackupStrip();
-                y += stripH + gap;
-            }
-
-            int footerH = Draw.SI(56);
-            int footerTop = area.Height - margin - footerH;
-            startupFooter.SetBounds(left, footerTop, right - left, footerH);
-            LayoutStartupFooter();
-
-            panelStartup.SetBounds(left, y, right - left, Math.Max(Draw.SI(60), footerTop - gap - y));
-        }
-
-        private void LayoutStartupBackupStrip()
-        {
-            Size s = startupBackupStrip.ClientSize;
-            int pad = Draw.SI(16), gap = Draw.SI(10), btnH = Draw.SI(36);
-            int mid = s.Height / 2;
-
-            lblBackupTitle.Location = new Point(pad, mid - lblBackupTitle.Height / 2);
-            int x = lblBackupTitle.Right + Draw.SI(12);
-
-            int cancelW = ButtonWidth(cancelBackup, Draw.SI(96));
-            int okW = ButtonWidth(doBackup, Draw.SI(96));
-            int txtW = Math.Max(Draw.SI(140), Math.Min(Draw.SI(380), s.Width - x - okW - cancelW - gap * 2 - pad));
-
-            txtBackupTitle.SetBounds(x, mid - txtBackupTitle.Height / 2, txtW, txtBackupTitle.Height);
-            x += txtW + gap;
-            doBackup.SetBounds(x, mid - btnH / 2, okW, btnH);
-            x += okW + gap;
-            cancelBackup.SetBounds(x, mid - btnH / 2, cancelW, btnH);
-        }
-
-        private void LayoutStartupFooter()
-        {
-            Size s = startupFooter.ClientSize;
-            if (s.Width <= 0) return;
-
-            int pad = Draw.SI(16), gap = Draw.SI(8), btnH = Draw.SI(36);
-            int mid = s.Height / 2;
-
-            chkStartupSelectAll.Location = new Point(pad, mid - chkStartupSelectAll.Height / 2);
-            lblStartupSelected.Location = new Point(chkStartupSelectAll.Right + Draw.SI(20), mid - lblStartupSelected.Height / 2);
-
-            int x = s.Width - pad;
-            int delW = ButtonWidth(removeStartupItemB, Draw.SI(110));
-            x -= delW;
-            removeStartupItemB.SetBounds(x, mid - btnH / 2, delW, btnH);
-
-            int clearW = ButtonWidth(clearStartupSelB, Draw.SI(88));
-            x -= gap + clearW;
-            clearStartupSelB.SetBounds(x, mid - btnH / 2, clearW, btnH);
-
-            // Enable/Disable sit apart from the destructive actions
-            x -= Draw.SI(20);
-            foreach (Control b in new Control[] { disableStartupB, enableStartupB })
-            {
-                int w = ButtonWidth(b, Draw.SI(96));
-                x -= w;
-                b.SetBounds(x, mid - btnH / 2, w, btnH);
-                x -= gap;
-            }
-        }
-
-        #endregion
+        // Startup tab UI: see Forms/MainForm.StartupTab.cs (partial class, region moved verbatim 2026-12-23).
 
         private void GetCustomCommands()
         {
             _customCommands = IntegratorHelper.GetCustomCommands();
-            listCustomCommands.BeginUpdate();
-            listCustomCommands.Items.Clear();
-
-            foreach (string s in _customCommands)
-            {
-                listCustomCommands.Items.Add(s);
-            }
-            listCustomCommands.EndUpdate();
+            listCustomCommands.SetItems(_customCommands);
 
             if (listCustomCommands.Items.Count > 0) listCustomCommands.SelectedIndex = 0;
             UpdateIntegratorCounts();
@@ -7136,7 +6701,7 @@ namespace AIO_PC_Doctor {
 
         private void btnUpdate_Click(object sender, EventArgs e)
         {
-            CheckForUpdate();
+            FireAndForget(CheckForUpdate(), "CheckForUpdate");
         }
 
         private void chkReadOnly_CheckedChanged(object sender, EventArgs e)
@@ -7155,6 +6720,10 @@ namespace AIO_PC_Doctor {
 
         bool _appsDownloading;
         string downloadLog = string.Empty;
+        // Bound concurrent favicon fetches: one unbounded Task.Run per
+        // catalog card (~150) stampeded the thread pool + network and
+        // queued a BeginInvoke per card. 4 at a time is plenty.
+        static readonly SemaphoreSlim _appIconGate = new SemaphoreSlim(4); 
 
         private void RenderAppDownloaderBusy()
         {
@@ -7188,6 +6757,15 @@ namespace AIO_PC_Doctor {
         }
 
         private async void btnDownloadApps_Click(object sender, EventArgs e)
+        {
+            try { await DownloadAppsAsync(); }
+            catch (Exception ex)
+            {
+                Logger.LogError("MainForm.btnDownloadApps_Click", ex.Message, ex.StackTrace);
+            }
+        }
+
+        private async Task DownloadAppsAsync()
         {
             if (_appsLoading || _appsDownloading) return;
 
@@ -7441,14 +7019,10 @@ namespace AIO_PC_Doctor {
                 txtDownloadStatus.Text = string.Format("({0}/{1}) - {2} - {3} / {4}", appNumber, appCount, appName, ByteSize.FromBytes(e.BytesReceived).ToString("MB"), ByteSize.FromBytes(e.TotalBytesToReceive).ToString("MB"));
             };
 
-            if (InvokeRequired)
-            {
-                try { BeginInvoke(update); }
-                catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
-                return;
-            }
-
-            update();
+            // InvokeRequired is false when no handle exists yet, which
+            // used to run update() on the download thread. PanelUi.Ui
+            // queues on HandleCreated / marshals / runs inline safely.
+            PanelUi.Ui(this, () => update());
         }
 
         private void button5_Click(object sender, EventArgs e)
@@ -7759,12 +7333,12 @@ namespace AIO_PC_Doctor {
 
         private void picUpdate_Click(object sender, EventArgs e)
         {
-            CheckForUpdate();
+            FireAndForget(CheckForUpdate(), "CheckForUpdate");
         }
 
         private void lblUpdateAvailable_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            CheckForUpdate();
+            FireAndForget(CheckForUpdate(), "CheckForUpdate");
         }
 
         private void hwDetailed_ToggleClicked(object sender, EventArgs e)
@@ -8238,6 +7812,16 @@ namespace AIO_PC_Doctor {
 
         private async void btnRestoreUwp_Click(object sender, EventArgs e)
         {
+            try { await RestoreUwpAsync(); }
+            catch (Exception ex)
+            {
+                Logger.LogError("MainForm.btnRestoreUwp_Click", ex.Message, ex.StackTrace);
+                FluentMessageBox.Show(ex.Message, Constants.APP_NAME, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private async Task RestoreUwpAsync()
+        {
             if (FluentMessageBox.Show(_uwpRestoreMessage, Constants.APP_NAME, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
             btnRestoreUwp.Enabled = false;
@@ -8297,7 +7881,7 @@ namespace AIO_PC_Doctor {
 
         private void btnRefreshFonts_Click(object sender, EventArgs e)
         {
-            LoadAvailableFontsAsync();
+            FireAndForget(LoadAvailableFontsAsync(), "LoadAvailableFontsAsync");
         }
 
         private void btnRestoreFont_Click(object sender, EventArgs e)
@@ -8438,16 +8022,15 @@ namespace AIO_PC_Doctor {
         // handlers and translations keep compiling; HardwarePanel provides its own Save/Copy.
         void InitHardwarePanel()
         {
+            // Shell only in the ctor (gradual heavy panels): hide
+            // the designer tree now, build HardwarePanel on the
+            // post-Shown queue (EnsureHardwarePanel).
             if (indiciumTab == null) return;
             foreach (Control control in indiciumTab.Controls)
                 control.Visible = false;
-            _hardwarePanel = new HardwarePanel();
-            _hardwarePanel.NavigateRequested += target =>
-            {
-                ShowDiagnosticsSubTab();
-            };
-            indiciumTab.Controls.Add(_hardwarePanel);
-            _hardwarePanel.BringToFront();
+            _hardwarePlaceholder = HeavyPlaceholder();
+            indiciumTab.Controls.Add(_hardwarePlaceholder);
+            _hardwarePlaceholder.BringToFront();
         }
 
         void InitApplicationConfigTab()
@@ -8566,8 +8149,10 @@ namespace AIO_PC_Doctor {
 
         void InitSoftwareLicenseTab()
         {
-            _softwareLicensePanel = new SoftwareLicensePanel();
-            softwareLicenseTab = AddPanelTab("softwareLicenseTab", _softwareLicensePanel);
+            // Shell only in the ctor (gradual heavy panels).
+            _licensePlaceholder = HeavyPlaceholder();
+            softwareLicenseTab = AddPanelTab("softwareLicenseTab",
+                _licensePlaceholder);
         }
 
 
@@ -8609,6 +8194,11 @@ namespace AIO_PC_Doctor {
         {
             foreach (Control c in root.Controls)
             {
+                // Deferred About page (panel not built yet): its tab
+                // title must still follow the language switch.
+                TabPage aboutPage = c as TabPage;
+                if (aboutPage != null && aboutPage.Name == "aboutTabPage")
+                    try { aboutPage.Text = AboutContent.Pick("About", "Giới thiệu", "关于"); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); } // static walk: SafeSetTabText is instance
                 AboutPanel ap = c as AboutPanel;
                 if (ap != null) try { ap.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 CisBenchmarkPanel cis = c as CisBenchmarkPanel;
@@ -8623,6 +8213,8 @@ namespace AIO_PC_Doctor {
                 if (exe != null) try { exe.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 PlaybooksPanel pb = c as PlaybooksPanel;
                 if (pb != null) try { pb.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                DiskHealthPanel dh = c as DiskHealthPanel;
+                if (dh != null) try { dh.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 if (c.HasChildren) RefreshAboutLanguages(c);
             }
         }
@@ -8704,7 +8296,9 @@ namespace AIO_PC_Doctor {
                 Palette p = ThemeManager.Current;
                 Graphics g = e.Graphics;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                g.Clear(Parent != null ? Parent.BackColor : p.WindowBg);
+                g.Clear(Parent != null
+                    ? ThemeManager.SurfaceOrWindow(Parent.BackColor, p)
+                    : p.WindowBg);
 
                 RectangleF card = new RectangleF(1f, 1f, Width - 2f, Height - 2f);
                 Color fill = Checked
@@ -8834,25 +8428,261 @@ namespace AIO_PC_Doctor {
         }
 
 
-        void HandleContextMenuVerb()
+        void RegisterContextMenuVerb()
         {
-            string verb = Program.PendingVerb;
-            string path = Program.PendingPath;
-            if (string.IsNullOrEmpty(verb)) return;
-            if (verb == "--copypath" && !string.IsNullOrEmpty(path))
+            if (string.IsNullOrEmpty(Program.PendingVerb)) return;
+            Shown += (sender, args) =>
             {
-                Clipboard.SetText(path);
-                return;
+                // Queue behind OnShown: EnsureOverviewSelected
+                // (Settings landing) runs after the Shown event,
+                // so applying synchronously here would be undone.
+                try { BeginInvoke(new Action(ApplyContextMenuVerb)); }
+                catch (InvalidOperationException ex)
+                { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+            };
+        }
+
+        // Explorer verb routing (prefill only): scan/erase/hash/
+        // unlock fill their target box and show the owning page;
+        // restorepoint shows the restore-point tab; open just
+        // opens; copypath copies. Nothing is scanned, erased,
+        // hashed, killed or restored without the user pressing
+        // the in-app action (existing confirmation gates intact).
+        void ApplyContextMenuVerb()
+        {
+            if (_contextVerbApplied || IsDisposed) return;
+            _contextVerbApplied = true;
+            string verb = Program.PendingVerb;
+            string path = (Program.PendingPath ?? string.Empty).Trim().Trim('"');
+            Program.PendingVerb = null;
+            Program.PendingPath = null;
+            if (string.IsNullOrEmpty(verb)) return;
+            try
+            {
+                AppLog.Info("contextmenu", "apply verb=" + verb +
+                    " path=" + (path.Length == 0 ? "none" : "set"));
+                if (verb == "--copypath")
+                {
+                    if (path.Length > 0) Clipboard.SetText(path);
+                    return;
+                }
+                if (verb == "--open") return;
+                if (verb == "--restorepoint")
+                {
+                    if (ShowRestoreUndoSubTab() && _restoreUndoPanel != null)
+                        _restoreUndoPanel.ShowRestorePointTab();
+                    return;
+                }
+                if (path.Length == 0) return;
+                if (verb == "--scan")
+                {
+                    EnsureYaraPanel();
+                    SelectWorkspacePage(yaraScannerTab);
+                    if (_yaraScannerPanel != null)
+                        _yaraScannerPanel.PrefillTarget(path);
+                }
+                else if (verb == "--erase")
+                {
+                    SelectWorkspacePage(secureEraseTab);
+                    if (_secureErasePanel != null)
+                        _secureErasePanel.PrefillTarget(path);
+                }
+                else if (verb == "--unlock")
+                {
+                    SelectWorkspacePage(fileHandlesTab);
+                    if (_fhPath != null)
+                    {
+                        _fhPath.Text = path;
+                        _fhPath.SelectionStart = _fhPath.Text.Length;
+                        _fhPath.Focus();
+                    }
+                }
+                else if (verb == "--hash")
+                {
+                    SelectWorkspacePage(utilitiesTab);
+                    if (_utilitiesPanel != null)
+                        _utilitiesPanel.PrefillHashFile(path);
+                }
+                sidebarNav.RefreshItems();
+                sidebarNav.Invalidate();
             }
-            TabPage page = null;
-            if (verb == "--scan") page = yaraScannerTab;
-            else if (verb == "--erase") page = secureEraseTab;
-            else if (verb == "--unlock") page = fileHandlesTab;
-            if (page != null && tabCollection.TabPages.Contains(page))
-                tabCollection.SelectedTab = page;
-            if (!string.IsNullOrEmpty(path))
-                MessageBox.Show(path, "AIO_PC_Doctor",
-                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            catch (Exception ex)
+            {
+                AppLog.Error("MainForm.ApplyContextMenuVerb." + verb, ex);
+            }
+        }
+
+        // ---- Gradual heavy panels (owner: load one by one while
+        // the user sits on Settings; never all in the ctor, never
+        // on tab switch). YARA / Software License / Hardware are
+        // the heavy trio: their tabs exist from the ctor with a
+        // one-label placeholder (navigation, About injection and
+        // Ctrl+K see real pages), and the panels build one per
+        // timer tick after first paint. Ensure* is idempotent, so
+        // a context-menu verb or an early click path that needs
+        // YARA can force its build immediately. A failed build
+        // leaves the placeholder with an honest message and does
+        // not retry in a loop.
+        static Control HeavyPlaceholder()
+        {
+            Palette p = ThemeManager.Current;
+            return new Label
+            {
+                Name = "heavyPanelPlaceholder",
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter,
+                BackColor = p.WindowBg,
+                ForeColor = p.TextSecondary,
+                Font = Typography.Get(10f, Typography.Weight.Regular),
+                Text = AboutContent.Pick("Loading\u2026", "\u0110ang t\u1ea3i\u2026",
+                    "\u52a0\u8f7d\u4e2d\u2026")
+            };
+        }
+
+        // After About injection the functional content lives on
+        // the workspaceMainPage; before it, directly on the tab.
+        static Control HeavyPanelHost(TabPage tab)
+        {
+            if (tab == null) return null;
+            foreach (Control child in tab.Controls)
+            {
+                TabControl tabs = child as TabControl;
+                if (tabs == null) continue;
+                foreach (TabPage page in tabs.TabPages)
+                    if (page.Name == "workspaceMainPage") return page;
+            }
+            return tab;
+        }
+
+        void PlaceHeavyPanel(TabPage tab, Control placeholder, Control panel)
+        {
+            Control host = HeavyPanelHost(tab);
+            if (host == null) return;
+            host.SuspendLayout();
+            try
+            {
+                if (placeholder != null && placeholder.Parent != null)
+                {
+                    placeholder.Parent.Controls.Remove(placeholder);
+                    placeholder.Dispose();
+                }
+                panel.Dock = DockStyle.Fill;
+                host.Controls.Add(panel);
+                panel.BringToFront();
+            }
+            finally { host.ResumeLayout(true); }
+            ThemeManager.Apply(panel);
+        }
+
+        void EnsureYaraPanel()
+        {
+            if (_yaraScannerPanel != null || yaraScannerTab == null) return;
+            try
+            {
+                _yaraScannerPanel = new YaraScannerPanel();
+                PlaceHeavyPanel(yaraScannerTab, _yaraPlaceholder,
+                    _yaraScannerPanel);
+                _yaraPlaceholder = null;
+                AppLog.Info("startup", "heavy panel built: YARA" +
+                    AppLog.UiResources());
+            }
+            catch (Exception ex)
+            {
+                _yaraScannerPanel = null;
+                AppLog.Error("MainForm.EnsureYaraPanel", ex);
+                if (_yaraPlaceholder != null)
+                    _yaraPlaceholder.Text = AboutContent.Pick(
+                        "Could not load this tab. See the logs folder.",
+                        "Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c tab n\u00e0y. Xem th\u01b0 m\u1ee5c logs.",
+                        "\u65e0\u6cd5\u52a0\u8f7d\u6b64\u6807\u7b7e\u9875\uff0c\u8bf7\u67e5\u770b\u65e5\u5fd7\u6587\u4ef6\u5939\u3002");
+            }
+        }
+
+        void EnsureLicensePanel()
+        {
+            if (_softwareLicensePanel != null || softwareLicenseTab == null) return;
+            try
+            {
+                _softwareLicensePanel = new SoftwareLicensePanel();
+                PlaceHeavyPanel(softwareLicenseTab, _licensePlaceholder,
+                    _softwareLicensePanel);
+                _licensePlaceholder = null;
+                AppLog.Info("startup", "heavy panel built: SoftwareLicense" +
+                    AppLog.UiResources());
+            }
+            catch (Exception ex)
+            {
+                _softwareLicensePanel = null;
+                AppLog.Error("MainForm.EnsureLicensePanel", ex);
+                if (_licensePlaceholder != null)
+                    _licensePlaceholder.Text = AboutContent.Pick(
+                        "Could not load this tab. See the logs folder.",
+                        "Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c tab n\u00e0y. Xem th\u01b0 m\u1ee5c logs.",
+                        "\u65e0\u6cd5\u52a0\u8f7d\u6b64\u6807\u7b7e\u9875\uff0c\u8bf7\u67e5\u770b\u65e5\u5fd7\u6587\u4ef6\u5939\u3002");
+            }
+        }
+
+        void EnsureHardwarePanel()
+        {
+            if (_hardwarePanel != null || indiciumTab == null) return;
+            try
+            {
+                _hardwarePanel = new HardwarePanel();
+                _hardwarePanel.NavigateRequested += target =>
+                {
+                    ShowDiagnosticsSubTab();
+                };
+                PlaceHeavyPanel(indiciumTab, _hardwarePlaceholder,
+                    _hardwarePanel);
+                _hardwarePlaceholder = null;
+                AppLog.Info("startup", "heavy panel built: Hardware" +
+                    AppLog.UiResources());
+            }
+            catch (Exception ex)
+            {
+                _hardwarePanel = null;
+                AppLog.Error("MainForm.EnsureHardwarePanel", ex);
+                if (_hardwarePlaceholder != null)
+                    _hardwarePlaceholder.Text = AboutContent.Pick(
+                        "Could not load this tab. See the logs folder.",
+                        "Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c tab n\u00e0y. Xem th\u01b0 m\u1ee5c logs.",
+                        "\u65e0\u6cd5\u52a0\u8f7d\u6b64\u6807\u7b7e\u9875\uff0c\u8bf7\u67e5\u770b\u65e5\u5fd7\u6587\u4ef6\u5939\u3002");
+            }
+        }
+
+        void StartGradualHeavyPanels()
+        {
+            if (_heavyPanelTimer != null) return;
+            _heavyPanelStep = 0;
+            _heavyPanelTimer = new System.Windows.Forms.Timer();
+            // One panel per tick, spaced so first paint, Settings
+            // interaction and the context-menu verb win the UI
+            // thread first. Order: License, Hardware, YARA last
+            // (YARA is force-built earlier only for --scan).
+            _heavyPanelTimer.Interval = 450;
+            _heavyPanelTimer.Tick += (sender, args) =>
+            {
+                if (IsDisposed || Disposing)
+                {
+                    _heavyPanelTimer.Stop();
+                    _heavyPanelTimer.Dispose();
+                    _heavyPanelTimer = null;
+                    return;
+                }
+                _heavyPanelStep++;
+                if (_heavyPanelStep == 1) EnsureLicensePanel();
+                else if (_heavyPanelStep == 2) EnsureHardwarePanel();
+                else if (_heavyPanelStep == 3) EnsureYaraPanel();
+                else
+                {
+                    _heavyPanelTimer.Stop();
+                    _heavyPanelTimer.Dispose();
+                    _heavyPanelTimer = null;
+                    AppLog.Info("startup",
+                        "gradual heavy panels done" + AppLog.UiResources());
+                }
+            };
+            _heavyPanelTimer.Start();
         }
 
         TabPage _urlFilterTab;
@@ -8971,8 +8801,11 @@ namespace AIO_PC_Doctor {
 
         void InitYaraScannerTab()
         {
-            _yaraScannerPanel = new YaraScannerPanel();
-            yaraScannerTab = AddPanelTab("yaraScannerTab", _yaraScannerPanel);
+            // Shell only in the ctor (gradual heavy panels);
+            // --scan force-builds via EnsureYaraPanel.
+            _yaraPlaceholder = HeavyPlaceholder();
+            yaraScannerTab = AddPanelTab("yaraScannerTab",
+                _yaraPlaceholder);
         }
 
         void InitDiagnosticsTab()
@@ -9088,6 +8921,14 @@ namespace AIO_PC_Doctor {
                 return "Utilities";
             if (key == "portableAppsTab")
                 return I18n.T("Portable Apps");
+            if (key == "ipBlockTab")
+                return AboutContent.Pick("IP Blacklist", "Chặn IP", "IP 黑名单");
+            if (key == "urlFilterTab")
+                return AboutContent.Pick("URL Filtering", "Lọc URL", "URL 过滤");
+            if (key == "diskActivityTab")
+                return AboutContent.Pick("Disk Activity", "Hoạt động ổ đĩa", "磁盘活动");
+            if (key == "fileHandlesTab")
+                return AboutContent.Pick("File Unlocker", "Mở khóa tệp", "文件解锁");
             return key;
         }
     }

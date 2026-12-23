@@ -6,7 +6,7 @@ function harness(names){
  const elements={},events={},sent=[]
  const querySelector=k=>elements[k]??={innerHTML:'',value:'',showModal(){},focus(){},addEventListener(){},querySelector}
  const listen=(k,f)=>events[k]=f
- const ctx=vm.createContext({document:{querySelector,querySelectorAll:()=>[],addEventListener:listen,createElement:()=>({querySelector})},
+ const ctx=vm.createContext({document:{body:{classList:{toggle(key,value){elements[key]=value}}},querySelector,querySelectorAll:()=>[],addEventListener:listen,createElement:()=>({querySelector})},
   setInterval(){},addEventListener:listen,chrome:{webview:{postMessage:x=>sent.push(x),addEventListener:listen}}})
  ctx.window=ctx
  for(const name of names)vm.runInContext(read(name),ctx,{filename:name})
@@ -99,3 +99,12 @@ push()
 assert.ok(live.main().includes('继续'))
 assert.equal(live.eval('model.health.Score'),85)
 console.log('PASS dashboard language switch, English fallback, search and paused data')
+
+for(const dark of [true,false,true]){
+ data.dark=dark
+ push()
+ assert.equal(live.elements.dark,dark)
+}
+click('theme')
+assert.equal(live.sent.at(-1),'theme')
+console.log('PASS native palette synchronization and theme action')

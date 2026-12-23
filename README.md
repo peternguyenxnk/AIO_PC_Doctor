@@ -48,7 +48,7 @@
 | 🌐 | **Network & hardware** | DNS presets/benchmark/backup-restore, ping, traceroute, ports, Wake-on-LAN, LAN scan, read-only Wi-Fi Optimizer analysis, hosts editing, URL filtering by category (online update, hosts-based), IP blacklist blocking (FireHOL/Spamhaus/Emerging Threats + custom sources, Windows Firewall), hardware inventory, SMART/disk health and interactive device tests. |
 | ↩️ | **History & recovery** | Change history, tweak undo, restore points and recovery guidance with verification instead of fake success. |
 | 📋 | **Reports & audit** | Offline HTML reporting, asset inventory, diagnostic bundle, snapshot diff, redaction and SHA-256 digest for ticket-ready evidence. |
-| 🌍 | **Languages** | English, Vietnamese and Simplified Chinese UI work, with documented fallback where a panel is not yet fully localized. |
+| 🌍 | **Languages** | English, Vietnamese and Simplified Chinese UI, incl. hero pills, Ctrl+K, menu/app tooltips, IP Blacklist, the full Playbook catalog (titles/steps/undo/buttons) and Hosts backup bar; documented fallback where a panel is not yet fully localized. Windows language-matrix verification pending. |
 
 ## 🖥️ Dashboard
 
@@ -102,15 +102,15 @@ with dry-run preview, and baseline drift comparison. Full traceability:
 | Area | Feature | Description | Status / Safety |
 |---|---|---|---|
 | Overview | WebView2 health dashboard | Live score, cards and charts from real Windows data; native fallback; F8 reopens | 🟡 Pilot — Windows verification pending |
-| Playbooks | 18 guided incident workflows | Network, printer, Outlook, Teams, performance, update, Wi-Fi, domain, BSOD, malware suspicion, VPN/RDP, drivers | Available in source; guidance, not silent auto-fix |
+| Playbooks | 15 guided playbooks + 3 quick troubleshooters, grouped Network/Mail/Performance/System/Security/Onboarding with group filter + search + Clear search; MANUAL checklist with NO auto-fix - numbered flow `1) Start checklist` -> `2) Open tool / Show manual instructions` -> `3) Mark selected step done` (record only) -> `4) Check: is it fixed?` -> `5) Finish & record result`, plus `About: how Playbooks work`, view-only undo help, always-visible next-action/disabled-reason guidance, catalog locked while running; catalog titles/symptoms/steps/undo/linked-tool labels, buttons, tooltips and About EN/VI/zh | Network, printer, Outlook, Teams, performance, update, Wi-Fi, domain, BSOD, malware suspicion, VPN/RDP, drivers | Available in source; manual guidance, not auto-fix; Windows verification pending |
 | Tweaks | Real-state Windows toggles | Privacy, performance, Explorer/UI, security and update switches read from Windows | Available; undo recorded where the platform allows |
 | Apps | Winget & software management | Search, upgrade list, confirmed install/upgrade, installed apps, startup, Autoruns | Available; exact package IDs, never silent |
 | Recovery | Undo & restore points | Change history, tweak undo, restore-point creation with verification | Available; success only when verified |
 | CIS & Policy | CIS subset & execution control | Expected-vs-actual scoring, script/LOLBin blocking, browser/account posture, BitLocker, certificates | Partial by design; not the complete CIS Benchmark |
 | YARA | Malware triage | File/folder/Downloads/Temp/Startup/process scans, rule packs, manual quarantine | Available; “No match” is never a safety guarantee |
 | Secure Erase | NIST SP 800-88 records | Overwrite with verification options and hash-chained records; guided purge/destroy flows | Destructive paths are gated and confirmed |
-| Network | Toolbox, monitor, hosts, URL filtering | Adapters, DNS, Wi-Fi, LAN scan, traceroute, ports, Wake-on-LAN, HOSTS backup/edit | Available; resets and edits confirm first |
-| Hardware | Inventory, diagnostics, tests | Spec cards, SMART/disk health, keyboard/display/speaker/mic/webcam/mouse tests | Available; unavailable sensors stay `N/A` |
+| Network | Toolbox, monitor, hosts, URL filtering | Adapters (+ settings/copy/ping-gateway/confirmed DHCP renew), Top Talkers by socket count, Connection Map, DNS, Wi-Fi, LAN scan, traceroute, ports, Wake-on-LAN, HOSTS search + enable/disable toggle + diff vs latest backup | Available in source; resets and edits confirm first; per-process bandwidth is not exposed, so talkers/map rank by connection count only |
+| Hardware | Inventory, diagnostics, tests | Spec cards, SMART/disk health with free-% donut in each drive card (detail left, pie right, honest `N/A`), keyboard/display/speaker/mic/webcam/mouse tests | Available in source; unavailable sensors stay `N/A`; Windows verification pending |
 | Utilities | Files & documents | Cleanup, file compression, hash/duplicates, copy queue, ISO, hex, USB history | Available; originals are never overwritten silently |
 | Reports | Audit evidence | Offline HTML report, asset inventory, diagnostic bundle, snapshot diff, redaction, SHA-256 | Available; mapping aid, not ISO certification |
 | Cloud | Local readiness only | Readiness checks and payload schemas | ⚪ Not deployed — no server, fleet control or remote push |
@@ -186,9 +186,14 @@ cover the WebView2 contract and UI layout rules.
 | Cloud | Readiness and design only; no server, fleet management, RBAC, remote control or script push |
 | Remote feeds | Update checks, remote changelog and catalog retrieval are gated until ownership and release integrity are confirmed |
 | Sensors | Honest `N/A` where Windows exposes no documented interface |
+| WMI inventory | Reads go through `WmiSafe` (property-existence check, `SELECT *` fallback when a named property is not exposed, each distinct failure logged once per process); a property a provider does not expose shows honest `N/A` instead of failing the whole section. Windows verification pending |
 | Code signing | Pilot builds are unsigned; verify SHA-256 before running any test package |
 
 ## 📚 Documentation
+
+[Workspace theme and feature audit](docs/WORKSPACE_THEME_AUDIT.md) tracks all 13 sidebar workspaces, the build #144 follow-up, and pending Windows button checks.
+
+[Workspace background regression](docs/ISSUE_LOG.md#late-workspace-pages) covers Registry Fixes, Settings and App Installer on first open and after switching themes.
 
 **Active handoff** · [Build 119 repair plan and agent checkpoints](docs/BUILD_119_REPAIR.md) — System Tweaks and language fallback.
 
@@ -262,25 +267,29 @@ Planned = recorded not built. Locked areas must not be redesigned.
 | Area | Feature | Status |
 |---|---|---|
 | Home | Overview dashboard | Done, LOCKED |
-| Home | Playbooks + groups + Quick Actions | Wiring |
+| Home | Playbooks grouped (Network/Mail/Performance/System/Security/Onboarding) + group filter/search + state-aware toolbar + Quick troubleshooters; catalog EN/VI/zh full (15 playbooks/80 steps) | Done in source, Windows verification pending |
 | System | General toggles, System Tweaks, Shell & Fonts | Done |
 | System | Apps installer + official icons all catalog, glyph hidden, 32px checkbox image | Wiring, Windows screenshot pending |
 | System | Recovery, restore points, history | Done |
 | Security | CIS benchmark sort/groups/docs | Done |
+| Security | CIS Defender extra batch (cloud, tamper read-only, ASR Office child, SmartScreen, removable BitLocker deny-write; 36-control subset) | Done in source, Windows verification pending |
 | Security | Execution Control descriptions | Done |
 | Security | YARA, Secure Erase, Suspicious Ports | Done/Wiring |
 | Network | Toolbox, DNS presets/benchmark/backup | Done |
-| Network | Monitor widgets + latency | Done |
+| Network | Monitor widgets + latency + Top Talkers (socket count) + Connection Map + adapter actions | Done in source, Windows verification pending |
 | Network | URL filtering categories + online update | Done |
 | Network | IP blacklist + custom sources | Done |
 | Network | LAN discovery, ports, Wake-on-LAN, inventory, new-device alert | Wiring |
 | Network | LAN user lookup (isolated WMI, authorized) | Done |
 | Network | Wi-Fi, DNS/DoH, IPv6, MTU, loss/jitter, proxy/VPN, firewall audit, cert, time, LAN bandwidth | Wiring |
-| Network | Hosts editor + backup/restore | Done |
+| Network | Hosts editor + search + enable/disable toggle + diff vs latest backup + backup/restore (backup-bar buttons/tooltips/dialogs EN/VI/zh, refreshed on language switch) | Done in source, Windows verification pending |
 | Maintenance | Cleaner, browser cache/history, unlocker, utilities | Wiring |
 | Reports | Quick Report v3 pie, full report, developer card, history trend | Wiring |
 | Settings | Segmented theme/language EN/VI/zh | Done, LOCKED |
-| Settings | Context menu verbs (large toggle cards, EN/VI/zh), error popup copy | Done |
+| Settings | Context menu verbs (large toggle cards, EN/VI/zh) + Explorer prefill routing (scan/erase/hash/unlock fill target, restore-point/open/copypath), error popup copy | Wiring, Windows verification pending |
+| Settings | Developer footer (attribution, GitHub star, version/build; EN/VI/zh) below About & support | Wiring, Windows verification pending |
+| Startup | Gradual heavy panels: YARA / Software License / Hardware shells in ctor, built one per tick after Shown while on Settings; About tab structure eager but AboutPanel deferred to first show of its page (one at a time), About content/CIS-reference and converted translation dictionaries cached per workspace/language, unchanged translation texts skipped, geometry audits defer while a tab is hidden (`state=hidden-deferred`, never counted as clipped), per-phase `ms=` + slowest phase + handles= in app.log | Wiring, Windows verification pending |
+| Startup | Cross-thread checks ON (no `CheckForIllegalCrossThreadCalls = false`), UI updates marshalled via `PanelUi.Ui`, async-void guards logged, internal async helpers return Task with logged fire-and-forget, translation strings cached per language (`[Switch]` cache/ms in app.log), MoonList OwnerDrawFixed + bulk SetItems, app-icon loads throttled, main-strip tab selection guarded/logged (`PanelUi.TrySelectTab`, handles= in app.log), shortcut targets late-bound via WScript.Shell (no Shell32 COM reference), P/Invoke aliases carry explicit EntryPoint | Done in source, Windows verification pending |
 | Advanced | Ticket summary, baseline profile, fleet, CLI JSON, YAML playbooks, plain-language, new-PC wizard | Wiring |
 | Advanced | Opt-in update check | Wiring |
 | Security | USB storage + install controls | Wiring |
@@ -324,8 +333,8 @@ Report format per item: `count before -> target -> files touched -> evidence`.
 ### Wave 1 — Safety first
 
 - TLS 1.2+ enforced for all outbound calls; no silent downgrade
-- `async void` non-handlers converted to `async Task`; handlers wrapped with logged try/catch
-- Cross-thread checks re-enabled; UI updates marshalled via `Invoke`/`BeginInvoke` or synchronization context
+- `async void` non-handlers converted to `async Task`; handlers wrapped with logged try/catch (2026-12-23: all 6 unguarded + 2 post-await-unguarded in audited UI files guarded/logged; Task A converted MainForm update/fonts/startup helpers, NetworkMonitor subnet scan and Wi-Fi scan to `async Task` with logged fire-and-forget call sites, download/UWP handlers are guarded shells over Task cores; remaining guarded async void in other panels convert only where call sites can observe the Task)
+- Cross-thread checks re-enabled; UI updates marshalled via `Invoke`/`BeginInvoke` or synchronization context (2026-12-23: done in source - `= false` removed, `InvokeRequired`-only sites routed through `PanelUi.Ui`; Windows proof pending, see docs/ISSUE_LOG.md)
 - Empty catches replaced with logged handling (admin log file only, never passwords)
 - `Process`/network objects disposed deterministically
 
@@ -339,7 +348,7 @@ Report format per item: `count before -> target -> files touched -> evidence`.
 
 ### Wave 3 — Architecture (incremental, last)
 
-- Split MainForm by hub into panels/services, one hub per commit, behavior unchanged
+- Split MainForm by hub into panels/services, one hub per commit, behavior unchanged (2026-12-23 step 1, source-only: Startup tab UI region moved verbatim to `Forms/MainForm.StartupTab.cs` + csproj entry, MainForm.cs 9,436 -> 8,852 lines; CI + Windows Startup check pending, FEATURE_CHECK_TREE 2.3.3.1. Orphan SubForm/SplashForm/FileUnlockForm kept on disk, intentionally not in csproj - owner decision pending, see docs/ISSUE_LOG.md)
 - Helpers hold no UI logic; UI holds no probe/apply logic
 - New class names searched against source first (the AppInfo collision rule)
 - Every new file registered in csproj in the same commit
@@ -365,3 +374,5 @@ Count went down (or to zero) in a recount, CI green on that commit, locked areas
 **Attribution requirement:** anyone who copies, modifies, or redistributes this software (with or without feature changes) must keep the reference to the original author visible: *Based on AIO_PC_Doctor by Peter Nguyen — https://github.com/peternguyenxnk/AIO_PC_Doctor*. See [NOTICE.md](NOTICE.md).
 
 - Apps catalog: official vendor icons load into the 32px app-card icon slot (replacing the placeholder glyph), with letter fallback offline; checkbox carries no duplicate image.
+
+- Explorer context-menu verbs are prefill-only: `--scan/--erase/--hash/--unlock "<path>"` open the owning page with the target filled in (nothing is scanned, erased, hashed or killed until you press the in-app action, with its existing confirmations); `--restorepoint` opens the restore-point tab without creating one; `--copypath` copies the path; `--open` just opens the app. CIS Defender extra batch (cloud protection, tamper protection read-only status, ASR Office child processes, SmartScreen warn-and-prevent-bypass, removable-drive BitLocker deny-write) is implemented in source as five Medium-risk, individual-confirmation controls in the 36-control CIS subset (descriptive DEF-*/BL-* app IDs, no invented CIS numbering; composite apply captures before-values and rolls back on failed verify; tamper protection is never written). Windows verification pending — see docs/CIS_AUDIT.md.

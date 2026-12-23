@@ -102,7 +102,13 @@ namespace AIO_PC_Doctor {
                     catch (COMException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
                 }
 
-                IntPtr ownerHandle = owner == null ? IntPtr.Zero : owner.Handle;
+                // Never force handle creation for the dialog owner:
+                // a pre-handle Control owner gets an unowned dialog
+                // instead of a new window handle (exhaustion class).
+                Control ownerControl = owner as Control;
+                IntPtr ownerHandle = owner == null ||
+                    (ownerControl != null && (ownerControl.IsDisposed || !ownerControl.IsHandleCreated))
+                    ? IntPtr.Zero : owner.Handle;
                 int result = dialog.Show(ownerHandle);
                 if (result == ErrorCancelled) return null;
                 Marshal.ThrowExceptionForHR(result);

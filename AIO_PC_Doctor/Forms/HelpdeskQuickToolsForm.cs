@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -397,13 +397,14 @@ namespace AIO_PC_Doctor {
 
         void AppendLog(string text)
         {
-            if (IsDisposed || Disposing) return;
-            if (InvokeRequired)
+            // Called from Task.Run progress callbacks. PanelUi.Ui
+            // marshals and queues on HandleCreated; InvokeRequired
+            // alone is false before the handle exists.
+            PanelUi.Ui(this, () =>
             {
-                BeginInvoke(new Action<string>(AppendLog), text);
-                return;
-            }
-            _console.AppendText(text + Environment.NewLine);
+                if (IsDisposed || Disposing || _console == null || _console.IsDisposed) return;
+                _console.AppendText(text + Environment.NewLine);
+            });
         }
 
         void RefreshBaselineMeta()

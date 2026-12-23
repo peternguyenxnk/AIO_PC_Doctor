@@ -103,9 +103,17 @@ namespace AIO_PC_Doctor {
 
             foreach (string line in lines)
             {
-                if (!line.StartsWith("#") && (!string.IsNullOrEmpty(line)))
+                string disabled = DisabledEntryText(line);
+                if (disabled != null)
                 {
-                    entries.Add(line.Replace(" ", " : "));
+                    // Toggled-off entries stay visible/searchable with
+                    // an [off] prefix; the file line itself is a
+                    // comment, so Windows ignores it (2026-12-23).
+                    entries.Add("[off] " + disabled.Replace(" ", " : "));
+                }
+                else if (!line.TrimStart().StartsWith("#") && !string.IsNullOrWhiteSpace(line))
+                {
+                    entries.Add(line.Trim().Replace(" ", " : "));
                 }
             }
 
@@ -175,6 +183,119 @@ namespace AIO_PC_Doctor {
                 Logger.LogError("HostsHelper.RemoveAllEntries", ex.Message, ex.StackTrace);
                 FluentMessageBox.Show(OptionsHelper.TranslationList("dnsCacheM").ToString(), "DNS Cache is running", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+        }
+
+        internal const string DisabledMarker = "# AIO-DISABLED: ";
+
+        /// <summary>Entry text of a toggled-off line, or null.</summary>
+        internal static string DisabledEntryText(string line)
+        {
+            if (line == null) return null;
+            string t = line.TrimStart();
+            if (!t.StartsWith(DisabledMarker.TrimEnd(), StringComparison.OrdinalIgnoreCase))
+                return null;
+            string rest = t.Substring(DisabledMarker.TrimEnd().Length).TrimStart();
+            if (rest.StartsWith(":", StringComparison.Ordinal)) rest = rest.Substring(1).Trim();
+            return rest.Length == 0 ? null : SanitizeEntry(rest);
+        }
+
+        internal static bool IsDisabledDisplay(string display)
+        {
+            return display != null && display.StartsWith("[off] ", StringComparison.Ordinal);
+        }
+
+        static string DisplayToEntry(string display)
+        {
+            string d = (display ?? string.Empty).Trim();
+            if (IsDisabledDisplay(d)) d = d.Substring(6).Trim();
+            return SanitizeEntry(d.Replace(" : ", " "));
+        }
+
+        /// <summary>Toggle selected display entries on/off in place:
+        /// enabled -> "# AIO-DISABLED: ip domain" comment, disabled ->
+        /// plain entry again. Timestamped backup first; atomic write;
+        /// every other line/comment/order preserved. Returns how many
+        /// lines changed. Throws on backup/write failure so the caller
+        /// reports honestly and hosts is never half-written.</summary>
+        internal static int ToggleEntries(IEnumerable<string> displayEntries)
+        {
+            var wanted = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (string d in displayEntries ?? new string[0])
+            {
+                string entry = DisplayToEntry(d);
+                if (entry.Length == 0) continue;
+                int n; wanted.TryGetValue(entry, out n); wanted[entry] = n + 1;
+            }
+            if (wanted.Count == 0) return 0;
+            string[] lines = File.Exists(HostsFile)
+                ? File.ReadAllLines(HostsFile) : new string[0];
+            int changed = 0;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string disabled = DisabledEntryText(lines[i]);
+                string entry = disabled ?? (string.IsNullOrWhiteSpace(lines[i]) ||
+                    lines[i].TrimStart().StartsWith("#", StringComparison.Ordinal)
+                    ? null : SanitizeEntry(lines[i].Trim()));
+                if (entry == null) continue;
+                int n;
+                if (!wanted.TryGetValue(entry, out n) || n == 0) continue;
+                wanted[entry] = n - 1;
+                lines[i] = disabled != null ? entry : DisabledMarker + entry;
+                changed++;
+            }
+            if (changed == 0) return 0;
+            BackupHosts();
+            WriteHostsLinesAtomically(lines);
+            return changed;
+        }
+
+        /// <summary>Latest timestamped hosts backup beside the file
+        /// (both naming schemes), or null.</summary>
+        internal static string LatestBackup()
+        {
+            string dir = Path.GetDirectoryName(HostsFile);
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return null;
+            string best = null; DateTime bestTime = DateTime.MinValue;
+            foreach (string pattern in new[] { "hosts.aio-backup-*", "hosts.backup-*" })
+                foreach (string f in Directory.GetFiles(dir, pattern))
+                {
+                    DateTime t = File.GetLastWriteTimeUtc(f);
+                    if (t > bestTime) { bestTime = t; best = f; }
+                }
+            return best;
+        }
+
+        static HashSet<string> EntrySet(string path)
+        {
+            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (path == null || !File.Exists(path)) return set;
+            foreach (string line in File.ReadAllLines(path))
+            {
+                string disabled = DisabledEntryText(line);
+                if (disabled != null) { set.Add("[off] " + disabled); continue; }
+                if (string.IsNullOrWhiteSpace(line) ||
+                    line.TrimStart().StartsWith("#", StringComparison.Ordinal)) continue;
+                set.Add(SanitizeEntry(line.Trim()));
+            }
+            return set;
+        }
+
+        /// <summary>Diff current entries vs latest backup. Lines are
+        /// "+ entry" (added since backup) / "- entry" (removed since
+        /// backup); empty list = identical entry sets. backupPath is
+        /// null when no backup exists yet.</summary>
+        internal static List<string> DiffAgainstLatestBackup(out string backupPath)
+        {
+            backupPath = LatestBackup();
+            var result = new List<string>();
+            if (backupPath == null) return result;
+            HashSet<string> now = EntrySet(HostsFile);
+            HashSet<string> then = EntrySet(backupPath);
+            foreach (string e in now.OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+                if (!then.Contains(e)) result.Add("+ " + e);
+            foreach (string e in then.OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+                if (!now.Contains(e)) result.Add("- " + e);
+            return result;
         }
 
         static string NormalizeHostName(string hostName)

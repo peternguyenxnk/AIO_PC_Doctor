@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -43,6 +43,7 @@ namespace AIO_PC_Doctor {
             new List<TableLayoutPanel>();
         readonly List<Label> _scanWrapLabels = new List<Label>();
         Size _scanGeometrySize = Size.Empty;
+        bool _scanGeometryDeferredLogged;
         // Measured-layout state (2026-12-19 card-controls fix):
         // flow bars whose wrapped height is computed explicitly,
         // the path-row siblings used to size the textbox, and a
@@ -522,7 +523,14 @@ namespace AIO_PC_Doctor {
 
             root.VisibleChanged += (s, e) =>
             {
-                if (!root.Visible || root.IsDisposed) return;
+                if (root.IsDisposed) return;
+                if (!root.Visible)
+                {
+                    // Re-audit on next show even at the same size:
+                    // a hidden pass must never satisfy the guard.
+                    _scanGeometrySize = Size.Empty;
+                    return;
+                }
                 WrapScanLabels();
                 MeasureScanLayout();
                 root.PerformLayout();
@@ -532,6 +540,10 @@ namespace AIO_PC_Doctor {
             {
                 WrapScanLabels();
                 MeasureScanLayout();
+                // Resize fires while the tab is still hidden (heavy
+                // panel built gradually on Settings); audit only
+                // after a real layout of a visible root.
+                if (root.Visible) root.PerformLayout();
                 AuditScanGeometry();
             };
             page.Controls.Add(root);
@@ -852,6 +864,28 @@ namespace AIO_PC_Doctor {
                 _scanRoot.ClientSize.Height <= 0 ||
                 _scanRoot.ClientSize == _scanGeometrySize)
                 return;
+            // Hidden is not clipped (2026-12-23 log, pid 5544:
+            // issues=0 visible=0, all 15 card controls CLIPPED).
+            // Control.Visible is false for every descendant of an
+            // unselected tab, so the old summary counted a panel
+            // built gradually in the background as fully clipped,
+            // and caching its size suppressed the visible audit.
+            // Defer without consuming the once-per-size guard.
+            if (!_scanRoot.Visible || !_scanRoot.IsHandleCreated)
+            {
+                if (!_scanGeometryDeferredLogged)
+                {
+                    _scanGeometryDeferredLogged = true;
+                    AppLog.Info("yara", "scan-targets geometry " +
+                        "state=hidden-deferred size=" +
+                        _scanRoot.ClientSize.Width + "x" +
+                        _scanRoot.ClientSize.Height +
+                        " (tab not shown yet; not clipped, " +
+                        "audit runs when shown)");
+                }
+                return;
+            }
+            _scanGeometryDeferredLogged = false;
             _scanGeometrySize = _scanRoot.ClientSize;
             int issues = PanelUi.AuditGeometry(_scanRoot, "Yara.ScanTargets",
                 line => AppLog.Warn("geometry", line));
@@ -870,21 +904,32 @@ namespace AIO_PC_Doctor {
                 "YaraCancelScan", "YaraScanStatus", "YaraScanLog",
                 "YaraProcessList"
             };
-            int visible = 0, clipped = 0;
+            int visible = 0, clipped = 0, hidden = 0, missing = 0;
             StringBuilder detail = new StringBuilder();
             foreach (string name in names)
             {
                 Control[] found = _scanRoot.Controls.Find(name, true);
                 if (found.Length == 0)
                 {
-                    clipped++;
+                    missing++;
                     detail.Append(name).Append("=missing ");
                     continue;
                 }
                 Control control = found[0];
-                bool shown = control.Visible && control.Height > 0 &&
-                    control.Width > 0;
+                // Own Visible flag only: an intentionally hidden
+                // control is hidden, never clipped. Ancestor-hidden
+                // cannot reach here (deferred above).
+                if (!LayoutUtil.IsShown(control))
+                {
+                    hidden++;
+                    detail.Append(name).Append("=hidden ");
+                    continue;
+                }
+                bool shown = control.Height > 0 && control.Width > 0;
+                ScrollableControl scrollParent =
+                    control.Parent as ScrollableControl;
                 bool inside = control.Parent == null ||
+                    (scrollParent != null && scrollParent.AutoScroll) ||
                     control.Bottom <= control.Parent.ClientSize.Height +
                         Math.Max(2, Draw.SI(2));
                 if (shown && inside) visible++; else clipped++;
@@ -892,11 +937,12 @@ namespace AIO_PC_Doctor {
                     .Append(control.Bounds.ToString())
                     .Append(shown && inside ? " " : " CLIPPED ");
             }
-            AppLog.Info("yara", "scan-targets geometry size=" +
+            AppLog.Info("yara", "scan-targets geometry state=visible size=" +
                 _scanRoot.ClientSize.Width + "x" + _scanRoot.ClientSize.Height +
                 " sections=" + _scanSections.Count + " issues=" + issues +
                 " cardControls=" + names.Length +
                 " visible=" + visible + " clipped=" + clipped +
+                " hidden=" + hidden + " missing=" + missing +
                 " " + detail.ToString().TrimEnd());
         }
 

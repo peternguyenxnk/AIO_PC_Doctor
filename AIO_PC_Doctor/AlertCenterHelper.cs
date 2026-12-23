@@ -877,23 +877,15 @@ namespace AIO_PC_Doctor {
 
         static long QueryRootWmiLong(string query, string property)
         {
-            try
+            // WmiSafe: SELECT * fallback + absent property = null +
+            // log once (battery classes are absent on desktops/VMs,
+            // which used to log on every refresh).
+            foreach (Dictionary<string, object> row in WmiSafe.Query(@"root\WMI", query, 15))
             {
-                using (ManagementObjectSearcher searcher =
-                    new ManagementObjectSearcher(@"root\WMI", query))
-                using (ManagementObjectCollection rows = searcher.Get())
-                {
-                    foreach (ManagementBaseObject row in rows)
-                    {
-                        using (row)
-                        {
-                            long value = SafeLong(row[property]);
-                            if (value > 0) return value;
-                        }
-                    }
-                }
+                object raw;
+                long value = SafeLong(row.TryGetValue(property, out raw) ? raw : null);
+                if (value > 0) return value;
             }
-            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return 0;
         }
     }

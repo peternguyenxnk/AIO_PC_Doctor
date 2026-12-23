@@ -27,19 +27,19 @@ namespace AIO_PC_Doctor {
                 {
                     cpu = new CPU();
 
-                    cpu.Name = Convert.ToString(mo.Properties["Name"].Value);
-                    cpu.L2CacheSize = ByteSize.FromKiloBytes(Convert.ToDouble(mo.Properties["L2CacheSize"].Value));
-                    cpu.L3CacheSize = ByteSize.FromKiloBytes(Convert.ToDouble(mo.Properties["L3CacheSize"].Value));
-                    cpu.Cores = Convert.ToUInt32(mo.Properties["NumberOfCores"].Value);
+                    cpu.Name = Convert.ToString(WmiSafe.Prop(mo, "Name"));
+                    cpu.L2CacheSize = ByteSize.FromKiloBytes(Convert.ToDouble(WmiSafe.Prop(mo, "L2CacheSize")));
+                    cpu.L3CacheSize = ByteSize.FromKiloBytes(Convert.ToDouble(WmiSafe.Prop(mo, "L3CacheSize")));
+                    cpu.Cores = Convert.ToUInt32(WmiSafe.Prop(mo, "NumberOfCores"));
 
                     // ThreadCount is for Windows 10+
-                    //cpu.Threads = Convert.ToUInt32(mo.Properties["ThreadCount"].Value);
+                    //cpu.Threads = Convert.ToUInt32(WmiSafe.Prop(mo, "ThreadCount"));
 
-                    cpu.LogicalCpus = Convert.ToUInt32(mo.Properties["NumberOfLogicalProcessors"].Value);
+                    cpu.LogicalCpus = Convert.ToUInt32(WmiSafe.Prop(mo, "NumberOfLogicalProcessors"));
 
                     if (Utilities.CurrentWindowsVersion != WindowsVersion.Windows7)
                     {
-                        bool temp = Convert.ToBoolean(mo.Properties["VirtualizationFirmwareEnabled"].Value);
+                        bool temp = Convert.ToBoolean(WmiSafe.Prop(mo, "VirtualizationFirmwareEnabled"));
                         cpu.Virtualization = (temp) ? "Yes" : "No";
                     }
                     else
@@ -47,20 +47,22 @@ namespace AIO_PC_Doctor {
                         cpu.Virtualization = "-";
                     }
 
-                    cpu.Stepping = Convert.ToString(mo.Properties["Description"].Value);
-                    cpu.Revision = Convert.ToString(mo.Properties["Revision"].Value);
+                    cpu.Stepping = Convert.ToString(WmiSafe.Prop(mo, "Description"));
+                    cpu.Revision = Convert.ToString(WmiSafe.Prop(mo, "Revision"));
 
                     try
                     {
                         ManagementObjectSearcher searcher2 = new ManagementObjectSearcher("SELECT * FROM Win32_OperatingSystem");
                         foreach (ManagementObject mo2 in searcher2.Get())
                         {
-                            bool temp2 = Convert.ToBoolean(mo2.Properties["DataExecutionPrevention_Available"].Value);
+                            bool temp2 = Convert.ToBoolean(WmiSafe.Prop(mo2, "DataExecutionPrevention_Available"));
                             cpu.DataExecutionPrevention = (temp2) ? "Yes" : "No";
                         }
                     }
-                    catch
+                    catch (Exception ex)
                     {
+                        WmiSafe.LogOnce("IndiciumHelper.GetCPUs.DEP", "IndiciumHelper.GetCPUs",
+                            "DEP check unavailable (" + ex.GetType().Name + "); showing -.");
                         cpu.DataExecutionPrevention = "-";
                     }
 
@@ -71,7 +73,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                Logger.LogError("IndiciumHelper.GetCPUs", ex.Message, ex.StackTrace);
+                WmiSafe.LogOnce("IndiciumHelper.GetCPUs", "IndiciumHelper.GetCPUs", ex.GetType().Name + ": " + ex.Message);
             }
 
             return CPUs;
@@ -81,7 +83,8 @@ namespace AIO_PC_Doctor {
         {
             using (RegistryKey key = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0", false))
             {
-                return key.GetValue("ProcessorNameString").ToString();
+                object value = key == null ? null : key.GetValue("ProcessorNameString");
+                return value == null ? string.Empty : value.ToString();
             }
         }
 
@@ -94,14 +97,14 @@ namespace AIO_PC_Doctor {
                 ManagementObjectSearcher searcher = new ManagementObjectSearcher("SELECT * FROM Win32_OperatingSystem");
                 foreach (ManagementObject mo in searcher.Get())
                 {
-                    vm.TotalVirtualMemory = ByteSize.FromKiloBytes(Convert.ToUInt64(mo.Properties["TotalVirtualMemorySize"].Value));
-                    vm.AvailableVirtualMemory = ByteSize.FromKiloBytes(Convert.ToUInt64(mo.Properties["FreeVirtualMemory"].Value));
+                    vm.TotalVirtualMemory = ByteSize.FromKiloBytes(Convert.ToUInt64(WmiSafe.Prop(mo, "TotalVirtualMemorySize")));
+                    vm.AvailableVirtualMemory = ByteSize.FromKiloBytes(Convert.ToUInt64(WmiSafe.Prop(mo, "FreeVirtualMemory")));
                     vm.UsedVirtualMemory = vm.TotalVirtualMemory.Subtract(vm.AvailableVirtualMemory);
                 }
             }
             catch (Exception ex)
             {
-                Logger.LogError("IndiciumHelper.GetVM", ex.Message, ex.StackTrace);
+                WmiSafe.LogOnce("IndiciumHelper.GetVM", "IndiciumHelper.GetVM", ex.GetType().Name + ": " + ex.Message);
             }
 
             return vm;
@@ -119,14 +122,14 @@ namespace AIO_PC_Doctor {
                 {
                     module = new RAM();
 
-                    module.BankLabel = Convert.ToString(mo.Properties["BankLabel"].Value);
-                    module.DeviceLocator = Convert.ToString(mo.Properties["DeviceLocator"].Value);
-                    module.PartNumber = Convert.ToString(mo.Properties["PartNumber"].Value);
-                    module.Capacity = ByteSize.FromBytes(Convert.ToDouble(mo.Properties["Capacity"].Value));
-                    module.Manufacturer = Convert.ToString(mo.Properties["Manufacturer"].Value);
-                    module.Speed = Convert.ToUInt32(mo.Properties["Speed"].Value);
-                    UInt16 memorytype = Convert.ToUInt16(mo.Properties["MemoryType"].Value);
-                    UInt16 formfactor = Convert.ToUInt16(mo.Properties["FormFactor"].Value);
+                    module.BankLabel = Convert.ToString(WmiSafe.Prop(mo, "BankLabel"));
+                    module.DeviceLocator = Convert.ToString(WmiSafe.Prop(mo, "DeviceLocator"));
+                    module.PartNumber = Convert.ToString(WmiSafe.Prop(mo, "PartNumber"));
+                    module.Capacity = ByteSize.FromBytes(Convert.ToDouble(WmiSafe.Prop(mo, "Capacity")));
+                    module.Manufacturer = Convert.ToString(WmiSafe.Prop(mo, "Manufacturer"));
+                    module.Speed = Convert.ToUInt32(WmiSafe.Prop(mo, "Speed"));
+                    UInt16 memorytype = Convert.ToUInt16(WmiSafe.Prop(mo, "MemoryType"));
+                    UInt16 formfactor = Convert.ToUInt16(WmiSafe.Prop(mo, "FormFactor"));
                     module.MemoryType = SanitizeMemoryType(memorytype);
                     module.FormFactor = SanitizeFormFactor(formfactor);
 
@@ -135,7 +138,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                Logger.LogError("IndiciumHelper.GetRAM", ex.Message, ex.StackTrace);
+                WmiSafe.LogOnce("IndiciumHelper.GetRAM", "IndiciumHelper.GetRAM", ex.GetType().Name + ": " + ex.Message);
             }
 
             return modules;
@@ -152,49 +155,49 @@ namespace AIO_PC_Doctor {
                 {
                     Motherboard mobo = new Motherboard();
 
-                    mobo.Model = Convert.ToString(mo.Properties["Model"].Value);
-                    mobo.Manufacturer = Convert.ToString(mo.Properties["Manufacturer"].Value);
-                    mobo.Product = Convert.ToString(mo.Properties["Product"].Value);
-                    mobo.Version = Convert.ToString(mo.Properties["Version"].Value);
+                    mobo.Model = Convert.ToString(WmiSafe.Prop(mo, "Model"));
+                    mobo.Manufacturer = Convert.ToString(WmiSafe.Prop(mo, "Manufacturer"));
+                    mobo.Product = Convert.ToString(WmiSafe.Prop(mo, "Product"));
+                    mobo.Version = Convert.ToString(WmiSafe.Prop(mo, "Version"));
 
                     try
                     {
                         ManagementObjectSearcher searcher2 = new ManagementObjectSearcher("SELECT * FROM Win32_IDEController");
                         foreach (ManagementObject mo2 in searcher2.Get())
                         {
-                            mobo.Chipset = Convert.ToString(mo2.Properties["Description"].Value);
+                            mobo.Chipset = Convert.ToString(WmiSafe.Prop(mo2, "Description"));
                         }
                     }
-                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                    catch (Exception exCaught) { WmiSafe.LogOnce("IndiciumHelper.GetMotherboards.Chipset", "IndiciumHelper.GetMotherboards.Chipset", exCaught.GetType().Name + ": " + exCaught.Message); }
 
                     try
                     {
                         ManagementObjectSearcher searcher3 = new ManagementObjectSearcher("SELECT * FROM Win32_IDEController");
                         foreach (ManagementObject mo3 in searcher3.Get())
                         {
-                            mobo.Revision = Convert.ToString(mo3.Properties["RevisionNumber"].Value);
+                            mobo.Revision = Convert.ToString(WmiSafe.Prop(mo3, "RevisionNumber"));
                         }
                     }
-                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                    catch (Exception exCaught) { WmiSafe.LogOnce("IndiciumHelper.GetMotherboards.Revision", "IndiciumHelper.GetMotherboards.Revision", exCaught.GetType().Name + ": " + exCaught.Message); }
 
                     try
                     {
                         ManagementObjectSearcher searcher4 = new ManagementObjectSearcher("SELECT * FROM Win32_ComputerSystem");
                         foreach (ManagementObject mo4 in searcher4.Get())
                         {
-                            mobo.SystemModel = Convert.ToString(mo4.Properties["Model"].Value);
+                            mobo.SystemModel = Convert.ToString(WmiSafe.Prop(mo4, "Model"));
                         }
                     }
-                    catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                    catch (Exception exCaught) { WmiSafe.LogOnce("IndiciumHelper.GetMotherboards.SystemModel", "IndiciumHelper.GetMotherboards.SystemModel", exCaught.GetType().Name + ": " + exCaught.Message); }
 
                     ManagementObjectSearcher searcher5 = new ManagementObjectSearcher("SELECT * FROM Win32_BIOS");
                     foreach (ManagementObject mo5 in searcher5.Get())
                     {
-                        mobo.BIOSName = Convert.ToString(mo5.Properties["Name"].Value);
-                        mobo.BIOSManufacturer = Convert.ToString(mo5.Properties["Manufacturer"].Value);
-                        mobo.BIOSVersion = Convert.ToString(mo5.Properties["Version"].Value);
-                        mobo.BIOSBuildNumber = Convert.ToString(mo5.Properties["BuildNumber"].Value);
-                        //ReleaseDate = DateTime.Parse(mo.Properties["ReleaseDate"].Value.ToString());
+                        mobo.BIOSName = Convert.ToString(WmiSafe.Prop(mo5, "Name"));
+                        mobo.BIOSManufacturer = Convert.ToString(WmiSafe.Prop(mo5, "Manufacturer"));
+                        mobo.BIOSVersion = Convert.ToString(WmiSafe.Prop(mo5, "Version"));
+                        mobo.BIOSBuildNumber = Convert.ToString(WmiSafe.Prop(mo5, "BuildNumber"));
+                        //ReleaseDate = DateTime.Parse(WmiSafe.Prop(mo, "ReleaseDate").ToString());
                     }
 
                     mobos.Add(mobo);
@@ -202,7 +205,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                Logger.LogError("IndiciumHelper.GetMotherboards", ex.Message, ex.StackTrace);
+                WmiSafe.LogOnce("IndiciumHelper.GetMotherboards", "IndiciumHelper.GetMotherboards", ex.GetType().Name + ": " + ex.Message);
             }
 
             return mobos;
@@ -219,20 +222,20 @@ namespace AIO_PC_Doctor {
                 {
                     Disk disk = new Disk();
 
-                    disk.Model = Convert.ToString(mo2.Properties["Model"].Value);
-                    disk.BytesPerSector = Convert.ToUInt32(mo2.Properties["BytesPerSector"].Value);
-                    disk.FirmwareRevision = Convert.ToString(mo2.Properties["FirmwareRevision"].Value);
-                    disk.MediaType = Convert.ToString(mo2.Properties["MediaType"].Value);
-                    disk.SerialNumber = Convert.ToString(mo2.Properties["SerialNumber"].Value);
-                    disk.InterfaceType = Convert.ToString(mo2.Properties["InterfaceType"].Value);
-                    disk.Capacity = ByteSize.FromBytes(Convert.ToDouble(mo2.Properties["Size"].Value));
+                    disk.Model = Convert.ToString(WmiSafe.Prop(mo2, "Model"));
+                    disk.BytesPerSector = Convert.ToUInt32(WmiSafe.Prop(mo2, "BytesPerSector"));
+                    disk.FirmwareRevision = Convert.ToString(WmiSafe.Prop(mo2, "FirmwareRevision"));
+                    disk.MediaType = Convert.ToString(WmiSafe.Prop(mo2, "MediaType"));
+                    disk.SerialNumber = Convert.ToString(WmiSafe.Prop(mo2, "SerialNumber"));
+                    disk.InterfaceType = Convert.ToString(WmiSafe.Prop(mo2, "InterfaceType"));
+                    disk.Capacity = ByteSize.FromBytes(Convert.ToDouble(WmiSafe.Prop(mo2, "Size")));
 
                     disks.Add(disk);
                 }
             }
             catch (Exception ex)
             {
-                Logger.LogError("IndiciumHelper.GetDisks", ex.Message, ex.StackTrace);
+                WmiSafe.LogOnce("IndiciumHelper.GetDisks", "IndiciumHelper.GetDisks", ex.GetType().Name + ": " + ex.Message);
             }
 
             return disks;
@@ -252,20 +255,20 @@ namespace AIO_PC_Doctor {
                 {
                     Volume volume = new Volume();
 
-                    volume.BlockSize = Convert.ToUInt64(mo.Properties["BlockSize"].Value);
-                    volume.Capacity = ByteSize.FromBytes(Convert.ToDouble(mo.Properties["Capacity"].Value));
-                    bool temp = Convert.ToBoolean(mo.Properties["Compressed"].Value);
+                    volume.BlockSize = Convert.ToUInt64(WmiSafe.Prop(mo, "BlockSize"));
+                    volume.Capacity = ByteSize.FromBytes(Convert.ToDouble(WmiSafe.Prop(mo, "Capacity")));
+                    bool temp = Convert.ToBoolean(WmiSafe.Prop(mo, "Compressed"));
                     volume.Compressed = (temp) ? "Yes" : "No";
-                    volume.DriveLetter = Convert.ToString(mo.Properties["DriveLetter"].Value);
-                    UInt32 i = Convert.ToUInt32(mo.Properties["DriveType"].Value);
+                    volume.DriveLetter = Convert.ToString(WmiSafe.Prop(mo, "DriveLetter"));
+                    UInt32 i = Convert.ToUInt32(WmiSafe.Prop(mo, "DriveType"));
                     volume.DriveType = SanitizeDriveType(i);
-                    volume.FileSystem = Convert.ToString(mo.Properties["FileSystem"].Value);
-                    volume.FreeSpace = ByteSize.FromBytes(Convert.ToDouble(mo.Properties["FreeSpace"].Value));
+                    volume.FileSystem = Convert.ToString(WmiSafe.Prop(mo, "FileSystem"));
+                    volume.FreeSpace = ByteSize.FromBytes(Convert.ToDouble(WmiSafe.Prop(mo, "FreeSpace")));
                     volume.UsedSpace = volume.Capacity.Subtract(volume.FreeSpace);
-                    bool temp2 = Convert.ToBoolean(mo.Properties["IndexingEnabled"].Value);
+                    bool temp2 = Convert.ToBoolean(WmiSafe.Prop(mo, "IndexingEnabled"));
                     volume.Indexing = (temp2) ? "Yes" : "No";
-                    volume.Label = Convert.ToString(mo.Properties["Label"].Value);
-                    volume.DeviceId = Convert.ToString(mo.Properties["DeviceID"].Value);
+                    volume.Label = Convert.ToString(WmiSafe.Prop(mo, "Label"));
+                    volume.DeviceId = Convert.ToString(WmiSafe.Prop(mo, "DeviceID"));
 
                     if (i == 2)
                     {
@@ -283,7 +286,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                Logger.LogError("IndiciumHelper.GetVolumes", ex.Message, ex.StackTrace);
+                WmiSafe.LogOnce("IndiciumHelper.GetVolumes", "IndiciumHelper.GetVolumes", ex.GetType().Name + ": " + ex.Message);
             }
         }
 
@@ -298,11 +301,11 @@ namespace AIO_PC_Doctor {
                 {
                     Keyboard keyboard = new Keyboard();
 
-                    keyboard.Name = Convert.ToString(mo.Properties["Description"].Value);
-                    keyboard.Layout = Convert.ToString(mo.Properties["Layout"].Value);
-                    keyboard.Status = Convert.ToString(mo.Properties["Status"].Value);
-                    keyboard.FunctionKeys = Convert.ToUInt16(mo.Properties["NumberOfFunctionKeys"].Value);
-                    bool temp = Convert.ToBoolean(mo.Properties["IsLocked"].Value);
+                    keyboard.Name = Convert.ToString(WmiSafe.Prop(mo, "Description"));
+                    keyboard.Layout = Convert.ToString(WmiSafe.Prop(mo, "Layout"));
+                    keyboard.Status = Convert.ToString(WmiSafe.Prop(mo, "Status"));
+                    keyboard.FunctionKeys = Convert.ToUInt16(WmiSafe.Prop(mo, "NumberOfFunctionKeys"));
+                    bool temp = Convert.ToBoolean(WmiSafe.Prop(mo, "IsLocked"));
                     keyboard.Locked = (temp) ? "Yes" : "No";
 
                     Keyboards.Add(keyboard);
@@ -310,7 +313,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                Logger.LogError("IndiciumHelper.GetKeyboards", ex.Message, ex.StackTrace);
+                WmiSafe.LogOnce("IndiciumHelper.GetKeyboards", "IndiciumHelper.GetKeyboards", ex.GetType().Name + ": " + ex.Message);
             }
 
             try
@@ -320,16 +323,16 @@ namespace AIO_PC_Doctor {
                 {
                     PointingDevice pointingDevice = new PointingDevice();
 
-                    pointingDevice.Name = Convert.ToString(mo2.Properties["Description"].Value);
-                    pointingDevice.Manufacturer = Convert.ToString(mo2.Properties["Manufacturer"].Value);
-                    pointingDevice.Status = Convert.ToString(mo2.Properties["Status"].Value);
-                    pointingDevice.Buttons = Convert.ToUInt16(mo2.Properties["NumberOfButtons"].Value);
-                    bool temp = Convert.ToBoolean(mo2.Properties["IsLocked"].Value);
+                    pointingDevice.Name = Convert.ToString(WmiSafe.Prop(mo2, "Description"));
+                    pointingDevice.Manufacturer = Convert.ToString(WmiSafe.Prop(mo2, "Manufacturer"));
+                    pointingDevice.Status = Convert.ToString(WmiSafe.Prop(mo2, "Status"));
+                    pointingDevice.Buttons = Convert.ToUInt16(WmiSafe.Prop(mo2, "NumberOfButtons"));
+                    bool temp = Convert.ToBoolean(WmiSafe.Prop(mo2, "IsLocked"));
                     pointingDevice.Locked = (temp) ? "Yes" : "No";
-                    pointingDevice.HardwareType = Convert.ToString(mo2.Properties["HardwareType"].Value);
-                    UInt16 i = Convert.ToUInt16(mo2.Properties["PointingType"].Value);
+                    pointingDevice.HardwareType = Convert.ToString(WmiSafe.Prop(mo2, "HardwareType"));
+                    UInt16 i = Convert.ToUInt16(WmiSafe.Prop(mo2, "PointingType"));
                     pointingDevice.PointingType = SanitizePointingType(i);
-                    UInt16 i2 = Convert.ToUInt16(mo2.Properties["DeviceInterface"].Value);
+                    UInt16 i2 = Convert.ToUInt16(WmiSafe.Prop(mo2, "DeviceInterface"));
                     pointingDevice.DeviceInterface = SanitizeDeviceInterface(i2);
 
                     PointingDevices.Add(pointingDevice);
@@ -337,7 +340,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                Logger.LogError("IndiciumHelper.GetPointingDevices", ex.Message, ex.StackTrace);
+                WmiSafe.LogOnce("IndiciumHelper.GetPointingDevices", "IndiciumHelper.GetPointingDevices", ex.GetType().Name + ": " + ex.Message);
             }
         }
 
@@ -352,15 +355,15 @@ namespace AIO_PC_Doctor {
                 {
                     GPU gpu = new GPU();
 
-                    gpu.Name = Convert.ToString(mo.Properties["Name"].Value);
-                    gpu.Memory = ByteSize.FromBytes(Convert.ToDouble(mo.Properties["AdapterRAM"].Value));
-                    gpu.ResolutionX = Convert.ToUInt32(mo.Properties["CurrentHorizontalResolution"].Value);
-                    gpu.ResolutionY = Convert.ToUInt32(mo.Properties["CurrentVerticalResolution"].Value);
-                    gpu.RefreshRate = Convert.ToUInt32(mo.Properties["CurrentRefreshRate"].Value);
-                    gpu.DACType = Convert.ToString(mo.Properties["AdapterDACType"].Value);
-                    gpu.DriverVersion = Convert.ToString(mo.Properties["DriverVersion"].Value);
-                    gpu.DriverDate = Convert.ToString(mo.Properties["DriverDate"].Value);
-                    UInt16 vtype = Convert.ToUInt16(mo.Properties["VideoMemoryType"].Value);
+                    gpu.Name = Convert.ToString(WmiSafe.Prop(mo, "Name"));
+                    gpu.Memory = ByteSize.FromBytes(Convert.ToDouble(WmiSafe.Prop(mo, "AdapterRAM")));
+                    gpu.ResolutionX = Convert.ToUInt32(WmiSafe.Prop(mo, "CurrentHorizontalResolution"));
+                    gpu.ResolutionY = Convert.ToUInt32(WmiSafe.Prop(mo, "CurrentVerticalResolution"));
+                    gpu.RefreshRate = Convert.ToUInt32(WmiSafe.Prop(mo, "CurrentRefreshRate"));
+                    gpu.DACType = Convert.ToString(WmiSafe.Prop(mo, "AdapterDACType"));
+                    gpu.DriverVersion = Convert.ToString(WmiSafe.Prop(mo, "DriverVersion"));
+                    gpu.DriverDate = Convert.ToString(WmiSafe.Prop(mo, "DriverDate"));
+                    UInt16 vtype = Convert.ToUInt16(WmiSafe.Prop(mo, "VideoMemoryType"));
                     gpu.VideoMemoryType = SanitizeVideoMemoryType(vtype);
 
                     GPUs.Add(gpu);
@@ -368,7 +371,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                Logger.LogError("IndiciumHelper.GetGPUs", ex.Message, ex.StackTrace);
+                WmiSafe.LogOnce("IndiciumHelper.GetGPUs", "IndiciumHelper.GetGPUs", ex.GetType().Name + ": " + ex.Message);
             }
 
             return GPUs;
@@ -385,13 +388,13 @@ namespace AIO_PC_Doctor {
                 {
                     NetworkDevice adapter = new NetworkDevice();
 
-                    adapter.AdapterType = Convert.ToString(mo.Properties["AdapterType"].Value);
-                    adapter.Manufacturer = Convert.ToString(mo.Properties["Manufacturer"].Value);
-                    adapter.ProductName = Convert.ToString(mo.Properties["ProductName"].Value);
-                    bool temp = Convert.ToBoolean(mo.Properties["PhysicalAdapter"].Value);
+                    adapter.AdapterType = Convert.ToString(WmiSafe.Prop(mo, "AdapterType"));
+                    adapter.Manufacturer = Convert.ToString(WmiSafe.Prop(mo, "Manufacturer"));
+                    adapter.ProductName = Convert.ToString(WmiSafe.Prop(mo, "ProductName"));
+                    bool temp = Convert.ToBoolean(WmiSafe.Prop(mo, "PhysicalAdapter"));
                     adapter.PhysicalAdapter = (temp) ? "Yes" : "No";
-                    adapter.MacAddress = Convert.ToString(mo.Properties["MacAddress"].Value);
-                    adapter.ServiceName = Convert.ToString(mo.Properties["ServiceName"].Value);
+                    adapter.MacAddress = Convert.ToString(WmiSafe.Prop(mo, "MacAddress"));
+                    adapter.ServiceName = Convert.ToString(WmiSafe.Prop(mo, "ServiceName"));
 
                     if (temp)
                     {
@@ -405,7 +408,7 @@ namespace AIO_PC_Doctor {
             }
             catch (Exception ex)
             {
-                Logger.LogError("IndiciumHelper.GetNetworkAdapters", ex.Message, ex.StackTrace);
+                WmiSafe.LogOnce("IndiciumHelper.GetNetworkAdapters", "IndiciumHelper.GetNetworkAdapters", ex.GetType().Name + ": " + ex.Message);
             }
         }
 
@@ -420,16 +423,16 @@ namespace AIO_PC_Doctor {
                 {
                     AudioDevice device = new AudioDevice();
 
-                    device.ProductName = Convert.ToString(mo.Properties["ProductName"].Value);
-                    device.Manufacturer = Convert.ToString(mo.Properties["Manufacturer"].Value);
-                    device.Status = Convert.ToString(mo.Properties["Status"].Value);
+                    device.ProductName = Convert.ToString(WmiSafe.Prop(mo, "ProductName"));
+                    device.Manufacturer = Convert.ToString(WmiSafe.Prop(mo, "Manufacturer"));
+                    device.Status = Convert.ToString(WmiSafe.Prop(mo, "Status"));
 
                     audioDevices.Add(device);
                 }
             }
             catch (Exception ex)
             {
-                Logger.LogError("IndiciumHelper.GetAudioDevices", ex.Message, ex.StackTrace);
+                WmiSafe.LogOnce("IndiciumHelper.GetAudioDevices", "IndiciumHelper.GetAudioDevices", ex.GetType().Name + ": " + ex.Message);
             }
 
             return audioDevices;

@@ -69,6 +69,10 @@ namespace AIO_PC_Doctor {
 
         private void SetStartupSearchCue()
         {
+            // Guard at the point of .Handle use, not only at callers:
+            // reading .Handle on a hidden/pre-handle control forces
+            // window-handle creation (handle-exhaustion class).
+            if (txtStartupSearch.IsDisposed || !txtStartupSearch.IsHandleCreated) return;
             StartupNative.SendMessage(txtStartupSearch.Handle, StartupNative.EM_SETCUEBANNER, (IntPtr)1, "Search startup items");
         }
 

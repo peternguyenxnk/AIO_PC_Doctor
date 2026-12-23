@@ -306,20 +306,18 @@ namespace AIO_PC_Doctor {
             error = null;
             var list = new List<ShadowCopyInfo>();
             try {
+                // WmiSafe rows: SELECT * fallback, absent property =
+                // null, failure logged once (see WmiSafe).
                 var letters = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                try {
-                    using (var searcher = new ManagementObjectSearcher(
-                        "SELECT DeviceID, DriveLetter FROM Win32_Volume"))
-                    foreach (ManagementObject mo in searcher.Get()) {
-                        string id = Convert.ToString(mo["DeviceID"]);
-                        string letter = Convert.ToString(mo["DriveLetter"]);
-                        if (!string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(letter))
-                            letters[id] = letter;
-                    }
-                } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
-                using (var searcher = new ManagementObjectSearcher(
-                    "SELECT ID, VolumeName, DeviceObject, InstallDate FROM Win32_ShadowCopy"))
-                foreach (ManagementObject mo in searcher.Get()) {
+                foreach (Dictionary<string, object> mo in WmiSafe.Query(null,
+                    "SELECT DeviceID, DriveLetter FROM Win32_Volume", 15)) {
+                    string id = Convert.ToString(mo["DeviceID"]);
+                    string letter = Convert.ToString(mo["DriveLetter"]);
+                    if (!string.IsNullOrEmpty(id) && !string.IsNullOrEmpty(letter))
+                        letters[id] = letter;
+                }
+                foreach (Dictionary<string, object> mo in WmiSafe.Query(null,
+                    "SELECT ID, VolumeName, DeviceObject, InstallDate FROM Win32_ShadowCopy", 15)) {
                     var info = new ShadowCopyInfo {
                         Id = Convert.ToString(mo["ID"]) ?? "",
                         VolumeName = Convert.ToString(mo["VolumeName"]) ?? "",
@@ -334,7 +332,11 @@ namespace AIO_PC_Doctor {
                             info.InstallLocal = ManagementDateTimeConverter.ToDateTime(raw);
                             info.HasInstallTime = true;
                         }
-                    } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                    } catch (Exception ex) {
+                        WmiSafe.LogOnce("RecoveryDisk.ShadowCopyInstallDate",
+                            "RecoveryDiskHelper.ListShadowCopies",
+                            "Shadow copy InstallDate unreadable (" + ex.GetType().Name + ").");
+                    }
                     if (info.DeviceObject.Length > 0) list.Add(info);
                 }
             } catch (Exception ex) {
@@ -677,11 +679,16 @@ namespace AIO_PC_Doctor {
             error = null;
             var rows = new List<PartitionRow>();
             try {
+                // WmiSafe rows (SELECT * fallback, absent = null, log
+                // once). The old MSFT_Partition select also named
+                // "Type", which that class does not expose (it is a
+                // Win32_DiskPartition property), so the whole query
+                // failed with "Not found" and no partitions listed;
+                // MbrType/GptType carry the type instead.
                 var disks = new Dictionary<int, string[]>();
-                var scope = new ManagementScope(@"\\.\root\Microsoft\Windows\Storage");
-                using (var searcher = new ManagementObjectSearcher(scope,
-                    new ObjectQuery("SELECT Number, FriendlyName, PartitionStyle FROM MSFT_Disk")))
-                foreach (ManagementObject mo in searcher.Get()) {
+                foreach (Dictionary<string, object> mo in WmiSafe.Query(
+                    @"root\Microsoft\Windows\Storage",
+                    "SELECT Number, FriendlyName, PartitionStyle FROM MSFT_Disk", 15)) {
                     int number = Convert.ToInt32(mo["Number"]);
                     int style = Convert.ToInt32(mo["PartitionStyle"]);
                     disks[number] = new[] {
@@ -690,36 +697,36 @@ namespace AIO_PC_Doctor {
                     };
                 }
                 var volumes = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
-                try {
-                    using (var searcher = new ManagementObjectSearcher(scope,
-                        new ObjectQuery("SELECT DriveLetter, FileSystem, FileSystemLabel, SizeRemaining FROM MSFT_Volume")))
-                    foreach (ManagementObject mo in searcher.Get()) {
-                        string letter = Convert.ToString(mo["DriveLetter"]);
-                        if (string.IsNullOrEmpty(letter)) continue;
-                        volumes[letter] = new[] {
-                            Convert.ToString(mo["FileSystem"]) ?? "",
-                            Convert.ToString(mo["FileSystemLabel"]) ?? "",
-                            Convert.ToString(mo["SizeRemaining"]) ?? "-1"
-                        };
-                    }
-                } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+                foreach (Dictionary<string, object> mo in WmiSafe.Query(
+                    @"root\Microsoft\Windows\Storage",
+                    "SELECT DriveLetter, FileSystem, FileSystemLabel, SizeRemaining FROM MSFT_Volume", 15)) {
+                    string letter = Convert.ToString(mo["DriveLetter"]);
+                    if (string.IsNullOrEmpty(letter)) continue;
+                    volumes[letter] = new[] {
+                        Convert.ToString(mo["FileSystem"]) ?? "",
+                        Convert.ToString(mo["FileSystemLabel"]) ?? "",
+                        Convert.ToString(mo["SizeRemaining"]) ?? "-1"
+                    };
+                }
                 var bitlocker = BitLockerByLetter();
-                using (var searcher = new ManagementObjectSearcher(scope,
-                    new ObjectQuery("SELECT DiskNumber, PartitionNumber, DriveLetter, Type, GptType, Size, IsBoot, IsSystem, IsHidden, IsReadOnly, IsOffline FROM MSFT_Partition")))
-                foreach (ManagementObject mo in searcher.Get()) {
+                foreach (Dictionary<string, object> mo in WmiSafe.Query(
+                    @"root\Microsoft\Windows\Storage",
+                    "SELECT DiskNumber, PartitionNumber, DriveLetter, MbrType, GptType, Size, IsBoot, IsSystem, IsHidden, IsReadOnly, IsOffline FROM MSFT_Partition", 15)) {
                     int diskNumber = Convert.ToInt32(mo["DiskNumber"]);
                     string[] diskInfo;
                     disks.TryGetValue(diskNumber, out diskInfo);
                     string letter = Convert.ToString(mo["DriveLetter"]) ?? "";
                     if (letter == "\0") letter = "";
+                    int mbrType = mo["MbrType"] == null ? 0 : Convert.ToInt32(mo["MbrType"]);
                     var row = new PartitionRow {
                         Disk = diskNumber.ToString(CultureInfo.InvariantCulture) +
                             (diskInfo != null && diskInfo[0].Length > 0
-                                ? " · " + diskInfo[0] : ""),
+                                ? " \u00b7 " + diskInfo[0] : ""),
                         Style = diskInfo != null ? diskInfo[1] : "N/A",
                         PartitionNumber = Convert.ToInt32(mo["PartitionNumber"]),
-                        DriveLetter = letter.Length > 0 ? letter + ":" : "—",
-                        Type = PartitionTypeText(Convert.ToString(mo["Type"]),
+                        DriveLetter = letter.Length > 0 ? letter + ":" : "\u2014",
+                        Type = PartitionTypeText(
+                            mbrType > 0 ? "MBR " + mbrType : string.Empty,
                             Convert.ToString(mo["GptType"])),
                         SizeBytes = Convert.ToInt64(mo["Size"])
                     };
@@ -767,19 +774,15 @@ namespace AIO_PC_Doctor {
         static Dictionary<string, string> BitLockerByLetter()
         {
             var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            try {
-                var scope = new ManagementScope(
-                    @"\\.\root\CIMV2\Security\MicrosoftVolumeEncryption");
-                using (var searcher = new ManagementObjectSearcher(scope,
-                    new ObjectQuery("SELECT DriveLetter, ProtectionStatus FROM Win32_EncryptableVolume")))
-                foreach (ManagementObject mo in searcher.Get()) {
-                    string letter = Convert.ToString(mo["DriveLetter"]);
-                    if (string.IsNullOrEmpty(letter)) continue;
-                    int status = Convert.ToInt32(mo["ProtectionStatus"]);
-                    map[letter] = status == 1 ? "BitLocker on"
-                        : status == 0 ? "BitLocker off" : "BitLocker ?";
-                }
-            } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
+            foreach (Dictionary<string, object> mo in WmiSafe.Query(
+                @"root\CIMV2\Security\MicrosoftVolumeEncryption",
+                "SELECT DriveLetter, ProtectionStatus FROM Win32_EncryptableVolume", 15)) {
+                string letter = Convert.ToString(mo["DriveLetter"]);
+                if (string.IsNullOrEmpty(letter)) continue;
+                int status = Convert.ToInt32(mo["ProtectionStatus"]);
+                map[letter] = status == 1 ? "BitLocker on"
+                    : status == 0 ? "BitLocker off" : "BitLocker ?";
+            }
             return map;
         }
     }

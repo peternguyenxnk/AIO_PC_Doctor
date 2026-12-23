@@ -36,11 +36,37 @@ namespace AIO_PC_Doctor {
     public sealed partial class MainForm {
         void InitAboutTabs()
         {
+            // ~4 s at startup (2026-12-23 log, pid 5544): building an
+            // AboutPanel (RichTextBox + search row) for every
+            // workspace up front, plus Clear/Add reparenting of every
+            // sub-tab strip. The page/tab structure is still built
+            // eagerly here (navigation, hero pills, Ctrl+K and the
+            // About-first rule are unchanged), but the panel itself
+            // is deferred to first show of its About page - one at a
+            // time, like the gradual heavy panels, never all on a
+            // tab switch (the old lazy-About handle exhaustion).
+            // Per-workspace timing over 50 ms names any remaining
+            // culprit instead of one opaque phase total.
+            int built = 0, existing = 0, none = 0;
             foreach (TabPage page in tabCollection.TabPages)
             {
-                try { AddAboutTab(page); }
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                try
+                {
+                    string mode = AddAboutTab(page);
+                    if (mode == "existing") existing++;
+                    else if (mode == "none") none++;
+                    else built++;
+                    if (sw.ElapsedMilliseconds >= 50)
+                        AppLog.Info("startup", "about workspace=" +
+                            page.Name + " mode=" + mode + " ms=" +
+                            sw.ElapsedMilliseconds);
+                }
                 catch (Exception ex) { AppLog.Error("MainForm.AddAboutTab " + page.Name, ex); }
             }
+            AppLog.Info("startup", "about tabs ready built=" + built +
+                " existing=" + existing + " none=" + none +
+                " panels=deferred-to-first-show" + AppLog.UiResources());
         }
 
         // About injection moves functional controls to an inner Main page.
@@ -62,15 +88,17 @@ namespace AIO_PC_Doctor {
             };
         }
 
-        internal void AddAboutTab(TabPage workspace)
+        // Returns the mode for the startup log: host / wrap /
+        // existing / none. Callers that ignore it are unaffected.
+        internal string AddAboutTab(TabPage workspace)
         {
             AboutSection[] sections = AboutContent.For(workspace.Name);
-            if (sections == null || sections.Length == 0) return;
+            if (sections == null || sections.Length == 0) return "none";
 
             TabControl host = FindSubTabHost(workspace);
             if (host != null)
             {
-                if (HasExistingAbout(host)) return;
+                if (HasExistingAbout(host)) return "existing";
 
                 // Preserve the pre-injection selection (the default
                 // functional tab); About must never become the
@@ -78,7 +106,7 @@ namespace AIO_PC_Doctor {
                 TabPage was = host.SelectedTab;
                 var existing = new List<TabPage>();
                 foreach (TabPage page in host.TabPages) existing.Add(page);
-                TabPage about = NewAboutPage(sections);
+                TabPage about = NewAboutPage(workspace.Name, sections);
 
                 // Clear + Add (about first, then the existing pages
                 // in their original order), never Insert: inserting
@@ -96,11 +124,16 @@ namespace AIO_PC_Doctor {
                 }
                 finally { host.ResumeLayout(false); }
 
-                host.SelectedTab = was != null && !IsAboutTab(was) &&
+                // Only assign when it actually changes: selecting a
+                // page creates its controls' window handles, which
+                // is exactly the startup cost being deferred.
+                TabPage target = was != null && !IsAboutTab(was) &&
                         host.TabPages.Contains(was)
                     ? was
                     : FirstNonAboutPage(host);
-                return;
+                if (target != null && host.SelectedTab != target)
+                    host.SelectedTab = target;
+                return "host";
             }
 
             // No sub-tabs yet: wrap current content beside About,
@@ -113,7 +146,7 @@ namespace AIO_PC_Doctor {
             };
             var main = NewWorkspacePage("workspaceMainPage", AboutContent.Pick("Main", "Chính", "主要"));
             main.AutoScroll = true;
-            TabPage aboutPage = NewAboutPage(sections);
+            TabPage aboutPage = NewAboutPage(workspace.Name, sections);
             var moved = new List<Control>();
             foreach (Control child in workspace.Controls) moved.Add(child);
             workspace.SuspendLayout();
@@ -131,6 +164,7 @@ namespace AIO_PC_Doctor {
                 tabs.SelectedTab = main;
             }
             finally { workspace.ResumeLayout(false); }
+            return "wrap";
         }
 
         // Only a DIRECT page of the host strip counts as the
@@ -194,12 +228,37 @@ namespace AIO_PC_Doctor {
             };
         }
 
-        TabPage NewAboutPage(AboutSection[] sections)
+        TabPage NewAboutPage(string workspaceName, AboutSection[] sections)
         {
             var page = NewWorkspacePage("aboutTabPage", AboutContent.Pick("About", "Giới thiệu", "关于"));
             page.Margin = new Padding(0);
             page.Padding = new Padding(0);
-            page.Controls.Add(new AboutPanel(sections));
+            // Deferred panel (see InitAboutTabs): the AboutPanel
+            // (RichTextBox + search row, ~6 handles) is built on
+            // first show of THIS page only, in the then-current
+            // language/theme, so startup neither builds ~30 panels
+            // nor pays their handles (733 at ctor complete,
+            // 2026-12-23 log). Presentation is the locked
+            // AboutPanel unchanged; a build failure is logged and
+            // retried on the next show, never a blank dead tab.
+            page.VisibleChanged += (sender, args) =>
+            {
+                if (!page.Visible || page.IsDisposed) return;
+                foreach (Control child in page.Controls)
+                    if (child is AboutPanel) return;
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                try
+                {
+                    page.Controls.Add(new AboutPanel(sections));
+                    AppLog.Info("startup", "about panel built workspace=" +
+                        workspaceName + " ms=" + sw.ElapsedMilliseconds +
+                        AppLog.UiResources());
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Error("MainForm.NewAboutPage " + workspaceName, ex);
+                }
+            };
             return page;
         }
 

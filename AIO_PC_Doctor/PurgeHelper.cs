@@ -587,47 +587,17 @@ namespace AIO_PC_Doctor {
                 id.Equals("af9b60a0-1431-4f62-bc68-3311714a69ad", StringComparison.OrdinalIgnoreCase);
         }
 
+        // All WMI reads go through WmiSafe: an explicit SELECT naming
+        // a property this provider does not expose (the MSFT_Partition
+        // IsSystem/IsBoot "Not found" failure) retries once as
+        // SELECT *, requested-but-absent properties come back null
+        // (row["X"] below can never throw), and each distinct failure
+        // is logged once per process instead of on every refresh.
+        // Honest N/A is preserved: a failed source yields no rows,
+        // and the block engine refuses what it cannot classify.
         static List<Dictionary<string, object>> Query(string scope, string query)
         {
-            List<Dictionary<string, object>> rows = new List<Dictionary<string, object>>();
-            // Property names from the SELECT list, materialized eagerly so
-            // no live ManagementObject outlives its searcher/collection.
-            List<string> properties = new List<string>();
-            int fromAt = query.IndexOf(" FROM ", StringComparison.OrdinalIgnoreCase);
-            string selectList = fromAt > 7 ? query.Substring(7, fromAt - 7) : string.Empty;
-            foreach (string part in selectList.Split(','))
-            {
-                string name = part.Trim();
-                if (name.Length > 0) properties.Add(name);
-            }
-            try {
-                using (ManagementObjectSearcher searcher = scope == null
-                    ? new ManagementObjectSearcher(query)
-                    : new ManagementObjectSearcher(scope, query)) {
-                    searcher.Options.Timeout = TimeSpan.FromSeconds(15);
-                    searcher.Options.ReturnImmediately = false;
-                    using (ManagementObjectCollection found = searcher.Get()) {
-                        foreach (ManagementBaseObject row in found) {
-                            {
-                                Dictionary<string, object> values =
-                                    new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
-                                foreach (string name in properties) {
-                                    try { values[name] = row[name]; }
-                                    catch { values[name] = null; }
-                                }
-                                rows.Add(values);
-                            }
-                        }
-                    }
-                }
-            } catch (Exception ex) {
-                // Honest N/A: a failed source yields no rows, and the
-                // block engine refuses what it cannot classify.
-                Logger.LogError("PurgeHelper.Query",
-                    "WMI query failed (" + (scope ?? "root\\CIMV2") + "): " + query,
-                    ex.GetType().Name);
-            }
-            return rows;
+            return WmiSafe.Query(scope, query, 15);
         }
 
         static string Str(object value)

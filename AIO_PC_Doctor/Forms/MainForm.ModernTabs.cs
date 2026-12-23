@@ -306,12 +306,12 @@ namespace AIO_PC_Doctor {
             main.TabPages.Insert(Math.Min(insertAt, main.TabPages.Count), host);
             if (wasSelected != null && pages.Contains(wasSelected))
             {
-                inner.SelectedTab = wasSelected;
-                main.SelectedTab = host;
+                PanelUi.TrySelectTab(inner, wasSelected, "combined-restore-inner");
+                PanelUi.TrySelectTab(main, host, "combined-restore-main");
             }
             else if (wasSelected != null && main.TabPages.Contains(wasSelected))
             {
-                main.SelectedTab = wasSelected;
+                PanelUi.TrySelectTab(main, wasSelected, "combined-restore-main");
             }
 
             // Ctrl+K deep links: old entries may still name an inner
@@ -321,8 +321,8 @@ namespace AIO_PC_Doctor {
                 TabPage captured = page;
                 Action go = () =>
                 {
-                    inner.SelectedTab = captured;
-                    main.SelectedTab = host;
+                    PanelUi.TrySelectTab(inner, captured, "deep-link-inner");
+                    PanelUi.TrySelectTab(main, host, "deep-link-main");
                 };
                 CommandPaletteForm.RegisterDeepLink(captured.Name, go);
                 CommandPaletteForm.RegisterDeepLink(captured.Text, go);
@@ -354,8 +354,7 @@ namespace AIO_PC_Doctor {
                 while (ancestor != null && !(ancestor is TabPage)) ancestor = ancestor.Parent;
                 if (ancestor == null || !SelectWorkspacePage((TabPage)ancestor)) return false;
             }
-            parent.SelectedTab = page;
-            return parent.SelectedTab == page;
+            return PanelUi.TrySelectTab(parent, page, "workspace-page");
         }
 
         void RemoveWorkspacePage(TabPage page)

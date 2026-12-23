@@ -20,6 +20,19 @@ namespace AIO_PC_Doctor {
     public sealed partial class MainForm : Form {
         Dictionary<string, string> translationList;
 
+        // Converted display strings per effective language.
+        // Translate() used to ToObject<Dictionary> the whole
+        // ~1,900-key JObject on every call (startup LoadTranslation
+        // ~1.4 s, 2026-12-23 log); OptionsHelper already caches the
+        // parsed JObject per language, this caches the conversion.
+        // The txtBitness {BITS} substitution is idempotent within a
+        // process, so reusing the dictionary is safe.
+        readonly Dictionary<LanguageCode, Dictionary<string, string>>
+            _translationDictCache =
+                new Dictionary<LanguageCode, Dictionary<string, string>>();
+        int _translateChanged;
+        int _translateUnchangedSkipped;
+
         // Execution Control tab
         TabPage executionControlTab;
         ExecutionControlPanel _executionControlPanel;
@@ -1889,6 +1902,10 @@ namespace AIO_PC_Doctor {
         }
 
         readonly List<string> _initFailures = new List<string>();
+        readonly System.Diagnostics.Stopwatch _ctorStopwatch =
+            System.Diagnostics.Stopwatch.StartNew();
+        long _ctorSlowestMs;
+        string _ctorSlowestPhase = "none";
 
         // One panel/phase must never kill startup (owner incident
         // 2026-12-19: ArgumentOutOfRangeException index -1 inside the
@@ -1899,16 +1916,29 @@ namespace AIO_PC_Doctor {
         void SafeInit(string name, Action init)
         {
             AppLog.Trace("MainForm ctor: " + name + " start");
+            var sw = System.Diagnostics.Stopwatch.StartNew();
             try
             {
                 init();
-                AppLog.Trace("MainForm ctor: " + name + " ok");
+                // ms per phase: a bare start/ok pair forced log
+                // readers to diff timestamps to find the ~4 s
+                // InitAboutTabs / ~1.4 s LoadTranslation phases
+                // (2026-12-23 log, pid 5544).
+                AppLog.Trace("MainForm ctor: " + name + " ok ms=" +
+                    sw.ElapsedMilliseconds);
             }
             catch (Exception ex)
             {
                 _initFailures.Add(name);
                 AppLog.Error("MainForm.SafeInit." + name, ex);
-                AppLog.Trace("MainForm ctor: " + name + " FAILED (continuing): " + ex.GetType().Name + ": " + ex.Message);
+                AppLog.Trace("MainForm ctor: " + name + " FAILED ms=" +
+                    sw.ElapsedMilliseconds + " (continuing): " +
+                    ex.GetType().Name + ": " + ex.Message);
+            }
+            if (sw.ElapsedMilliseconds > _ctorSlowestMs)
+            {
+                _ctorSlowestMs = sw.ElapsedMilliseconds;
+                _ctorSlowestPhase = name;
             }
         }
 
@@ -2320,7 +2350,11 @@ namespace AIO_PC_Doctor {
 
             if (_initFailures.Count > 0)
                 AppLog.Warn("startup", _initFailures.Count + " init phase(s) failed and were skipped: " + string.Join(", ", _initFailures.ToArray()) + ". See app.log for stack traces.");
-            AppLog.Trace("MainForm ctor: complete, initFailures=" + _initFailures.Count);
+            AppLog.Trace("MainForm ctor: complete, initFailures=" +
+                _initFailures.Count + " totalMs=" +
+                _ctorStopwatch.ElapsedMilliseconds + " slowestPhase=" +
+                _ctorSlowestPhase + " slowestMs=" + _ctorSlowestMs +
+                AppLog.UiResources());
             WindowState = FormWindowState.Maximized;
         }
 
@@ -2717,7 +2751,12 @@ namespace AIO_PC_Doctor {
         private void LoadTranslation()
         {
             SyncLanguageControls();
-            Translate();
+            // Startup path had no layout suspension (the language
+            // switch path gets it from MeasureAppearance), so every
+            // Text set could cascade layout through hidden tabs.
+            SuspendLayout();
+            try { Translate(); }
+            finally { ResumeLayout(false); }
         }
 
         void SelectLanguage(LanguageCode preference)
@@ -3365,7 +3404,19 @@ namespace AIO_PC_Doctor {
 
         private void Translate(bool skipFull = false)
         {
-            translationList = OptionsHelper.TranslationList.ToObject<Dictionary<string, string>>();
+            var translateSw = System.Diagnostics.Stopwatch.StartNew();
+            LanguageCode effective = Options.EffectiveLanguage(
+                OptionsHelper.CurrentOptions.LanguageCode);
+            bool dictCacheHit = _translationDictCache.TryGetValue(
+                effective, out translationList);
+            if (!dictCacheHit)
+            {
+                translationList = OptionsHelper.TranslationList
+                    .ToObject<Dictionary<string, string>>();
+                _translationDictCache[effective] = translationList;
+            }
+            _translateChanged = 0;
+            _translateUnchangedSkipped = 0;
 
             if (Environment.Is64BitOperatingSystem)
             {
@@ -3472,7 +3523,12 @@ namespace AIO_PC_Doctor {
 
                     if (element is ToggleCard tc)
                     {
-                        tc.LabelText = x.Value;
+                        // Skip unchanged: a Text set invalidates
+                        // layout/paint; obsolete suffix refreshes
+                        // separately below.
+                        if (tc.LabelText == x.Value)
+                            _translateUnchangedSkipped++;
+                        else { tc.LabelText = x.Value; _translateChanged++; }
                         continue;
                     }
 
@@ -3482,10 +3538,18 @@ namespace AIO_PC_Doctor {
                     TabPage tabPage = element as TabPage;
                     if (tabPage != null)
                     {
-                        SafeSetTabText(tabPage, x.Value);
+                        if (tabPage.Text == x.Value)
+                            _translateUnchangedSkipped++;
+                        else { SafeSetTabText(tabPage, x.Value); _translateChanged++; }
                         continue;
                     }
 
+                    if (element.Text == x.Value)
+                    {
+                        _translateUnchangedSkipped++;
+                        continue;
+                    }
+                    _translateChanged++;
                     try { element.Text = x.Value; }
                     catch (Exception ex)
                     {
@@ -3536,6 +3600,13 @@ namespace AIO_PC_Doctor {
                 foreach (TabPage page in tabCollection.TabPages) pendingLanguage.Add(page);
                 ApplyPendingAppearance(tabCollection.SelectedTab);
             }
+            AppLog.Info("Switch", "translation apply lang=" + effective +
+                " dictCache=" + (dictCacheHit ? "hit" : "miss") +
+                " keys=" + translationList.Count +
+                " changed=" + _translateChanged +
+                " unchangedSkipped=" + _translateUnchangedSkipped +
+                " ms=" + translateSw.ElapsedMilliseconds +
+                AppLog.UiResources());
         }
 
         private void GetFootprint()
@@ -4215,8 +4286,10 @@ namespace AIO_PC_Doctor {
 
         void SelectTab(TabPage page)
         {
-            if (page != null && tabCollection.TabPages.Contains(page))
-                tabCollection.SelectedTab = page;
+            // Guarded + logged (PanelUi.TrySelectTab): selecting a
+            // page creates its controls' window handles, so a raw
+            // assignment throws under handle exhaustion.
+            PanelUi.TrySelectTab(tabCollection, page, "SelectTab");
         }
 
         // TabPage.Text/Image setters call TabPage.UpdateParent(), which
@@ -5361,7 +5434,7 @@ namespace AIO_PC_Doctor {
         // suspend redraw+layout so the switch is one paint, not a
         // visible cascade (owner report 2026-12-22: switching felt
         // jerky). Display-only; no behavior change.
-        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessage")]
+        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessage", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] // alias: EntryPoint must name the real export (2026-12-22 EntryPointNotFound)
         static extern IntPtr SendMessageRedraw(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
         void MeasureAppearance(string kind, Action action)
@@ -8121,6 +8194,11 @@ namespace AIO_PC_Doctor {
         {
             foreach (Control c in root.Controls)
             {
+                // Deferred About page (panel not built yet): its tab
+                // title must still follow the language switch.
+                TabPage aboutPage = c as TabPage;
+                if (aboutPage != null && aboutPage.Name == "aboutTabPage")
+                    try { aboutPage.Text = AboutContent.Pick("About", "Giới thiệu", "关于"); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); } // static walk: SafeSetTabText is instance
                 AboutPanel ap = c as AboutPanel;
                 if (ap != null) try { ap.RefreshLanguage(); } catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 CisBenchmarkPanel cis = c as CisBenchmarkPanel;

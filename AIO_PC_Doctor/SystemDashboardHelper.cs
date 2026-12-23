@@ -316,25 +316,23 @@ namespace AIO_PC_Doctor {
 
             static long QueryWmiLong(string query, string property)
             {
-                try
+                // WmiSafe: SELECT * fallback + absent property = null
+                // + log once, instead of a caught throw per sample.
+                foreach (Dictionary<string, object> row in WmiSafe.Query(null, query, 15))
                 {
-                    using (ManagementObjectSearcher searcher =
-                        new ManagementObjectSearcher(query))
-                    using (ManagementObjectCollection rows = searcher.Get())
+                    object value;
+                    if (row.TryGetValue(property, out value) && value != null)
                     {
-                        foreach (ManagementBaseObject row in rows)
-                        {
-                            using (row)
-                            {
-                                object value = row[property];
-                                if (value != null)
-                                    return Convert.ToInt64(value,
-                                        CultureInfo.InvariantCulture);
-                            }
+                        try {
+                            return Convert.ToInt64(value, CultureInfo.InvariantCulture);
+                        } catch (Exception ex) {
+                            WmiSafe.LogOnce("SystemDashboard.QueryWmiLong." + property,
+                                "SystemDashboardHelper.QueryWmiLong",
+                                property + " unreadable (" + ex.GetType().Name + ").");
+                            return 0;
                         }
                     }
                 }
-                catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
                 return 0;
             }
 

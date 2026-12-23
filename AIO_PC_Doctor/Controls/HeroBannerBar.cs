@@ -235,7 +235,7 @@ namespace AIO_PC_Doctor {
             {
                 TabPage target = _livePages[hit];
                 if (_tabs != null && _tabs.TabPages.Contains(target))
-                    _tabs.SelectedTab = target;
+                    PanelUi.TrySelectTab(_tabs, target, "hero-pill");
                 SubTabSelected?.Invoke(target);
             }
         }

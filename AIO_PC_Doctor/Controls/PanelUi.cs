@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -115,6 +115,18 @@ namespace AIO_PC_Doctor {
             Action<string> log, params Control[] allowOverlap)
         {
             if (root == null) return 0;
+            // Hidden / not-yet-laid-out is not clipped (2026-12-23
+            // YARA log: issues=0 yet visible=0, every card control
+            // counted CLIPPED while its tab was unselected).
+            // Control.Visible is false whenever any ancestor tab is
+            // hidden, and bounds are meaningless before first layout,
+            // so auditing then only manufactures false positives and
+            // (worse) can consume a caller's once-per-size guard so
+            // the real, visible audit never runs. Callers must not
+            // cache this 0 as "audited"; re-audit when shown.
+            if (!root.Visible || root.ClientSize.Width <= 0 ||
+                root.ClientSize.Height <= 0)
+                return 0;
             int issues = 0;
             try
             {
@@ -138,6 +150,12 @@ namespace AIO_PC_Doctor {
         static void AuditChildren(Control parent, string context,
             Action<string> log, Control[] allowOverlap, ref int issues)
         {
+            // A zero-size parent has not been laid out yet (hidden
+            // tab, pre-Show construction): its children report
+            // zero/stale bounds that are not clipping evidence.
+            if (parent.ClientSize.Width <= 0 ||
+                parent.ClientSize.Height <= 0)
+                return;
             int tol = Math.Max(2, Draw.SI(2));
             List<Control> visible = new List<Control>();
             foreach (Control child in parent.Controls)
@@ -715,6 +733,47 @@ namespace AIO_PC_Doctor {
             // specific clause must come first (CS0160 otherwise).
             catch (ObjectDisposedException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
             catch (InvalidOperationException ex) { Logger.LogError("catch", ex.Message, ex.StackTrace); }
+        }
+
+        /// <summary>
+        /// Guarded tab selection for the main navigation strips.
+        /// Selecting a page forces window-handle creation for its
+        /// controls, so under handle exhaustion (owner Win32Exception
+        /// "Error creating window handle" on tab switch, 2026-12-22)
+        /// a raw SelectedTab assignment throws out of the click/deep-
+        /// link handler and can take the shell down. This never
+        /// throws: a null/disposed strip, a page that is not hosted
+        /// in the strip, or a failed selection is logged with the
+        /// handle counts (AppLog.UiResources) and reported as false,
+        /// leaving the current page selected. Panel-internal subtab
+        /// strips keep their direct assignments; route every main-
+        /// strip navigation (sidebar, hero pills, Ctrl+K, deep links)
+        /// through here so the next handle failure is a log line,
+        /// not a crash. Call on the UI thread.
+        /// </summary>
+        internal static bool TrySelectTab(TabControl tabs, TabPage page, string source)
+        {
+            string pageName = page == null ? "null" : page.Name;
+            if (tabs == null || tabs.IsDisposed || page == null || page.IsDisposed ||
+                !tabs.TabPages.Contains(page))
+            {
+                AppLog.Warn("panel", "tab-select skipped source=" + source +
+                    " page=" + pageName + AppLog.UiResources());
+                return false;
+            }
+            if (tabs.SelectedTab == page) return true;
+            try
+            {
+                tabs.SelectedTab = page;
+                return tabs.SelectedTab == page;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("panel", "tab-select failed source=" + source +
+                    " page=" + pageName + " handleCreated=" + tabs.IsHandleCreated +
+                    AppLog.UiResources() + " " + ex.GetType().Name + ": " + ex.Message);
+                return false;
+            }
         }
 
         internal static void AppendLog(TextBox box, string line)

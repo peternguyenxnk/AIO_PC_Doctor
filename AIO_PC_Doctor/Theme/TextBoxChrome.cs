@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -57,6 +57,7 @@ namespace AIO_PC_Doctor {
 
         void Hook()
         {
+            if (_box.IsDisposed || !_box.IsHandleCreated) return;
             if (Handle != IntPtr.Zero) ReleaseHandle();
             AssignHandle(_box.Handle);
 

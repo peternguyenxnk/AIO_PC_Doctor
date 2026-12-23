@@ -193,19 +193,15 @@ namespace AIO_PC_Doctor {
 
         static List<long> ReadRootWmiLongs(string query, string property)
         {
+            // WmiSafe: SELECT * fallback + absent property = null +
+            // log once (no battery on desktop/VM is normal, not spam).
             List<long> values = new List<long>();
-            try
+            foreach (Dictionary<string, object> row in WmiSafe.Query(@"root\WMI", query, 15))
             {
-                using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\WMI", query))
-                using (ManagementObjectCollection rows = searcher.Get())
-                {
-                    foreach (ManagementBaseObject row in rows)
-                    {
-                        using (row) values.Add(SafeLong(Get(row, property), -1));
-                    }
-                }
+                object value;
+                values.Add(SafeLong(
+                    row.TryGetValue(property, out value) ? value : null, -1));
             }
-            catch (Exception exCaught) { Logger.LogError("catch", exCaught.Message, exCaught.StackTrace); }
             return values;
         }
 

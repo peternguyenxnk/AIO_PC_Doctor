@@ -560,8 +560,8 @@ namespace AIO_PC_Doctor {
                     {
                         using (mo)
                         {
-                            inv.Manufacturer = Clean(Convert.ToString(mo.Properties["Manufacturer"].Value));
-                            inv.Model = Clean(Convert.ToString(mo.Properties["Model"].Value));
+                            inv.Manufacturer = Clean(Convert.ToString(WmiSafe.Prop(mo, "Manufacturer")));
+                            inv.Model = Clean(Convert.ToString(WmiSafe.Prop(mo, "Model")));
                         }
                         break;
                     }
@@ -572,27 +572,14 @@ namespace AIO_PC_Doctor {
 
         static string QueryWmiString(string query, string property)
         {
-            try
-            {
-                using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(query))
-                using (ManagementObjectCollection results = searcher.Get())
-                {
-                    foreach (ManagementObject mo in results)
-                    {
-                        using (mo)
-                        {
-                            object value = mo.Properties[property].Value;
-                            return value != null ? Convert.ToString(value) : string.Empty;
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError("AssetInventoryHelper.QueryWmiString",
-                    "WMI identity query failed; treating value as not exposed.", ex.GetType().Name);
-            }
-            return string.Empty;
+            // WmiSafe: SELECT * fallback if the named property is not
+            // exposed, absent property = null, failure logged once.
+            List<Dictionary<string, object>> rows = WmiSafe.Query(null, query, 15);
+            if (rows.Count == 0) return string.Empty;
+            object value;
+            if (!rows[0].TryGetValue(property, out value) || value == null)
+                return string.Empty;
+            return Convert.ToString(value);
         }
 
         // ---- Snapshot + diff (item 9) ----

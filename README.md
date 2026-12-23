@@ -102,7 +102,7 @@ with dry-run preview, and baseline drift comparison. Full traceability:
 | Area | Feature | Description | Status / Safety |
 |---|---|---|---|
 | Overview | WebView2 health dashboard | Live score, cards and charts from real Windows data; native fallback; F8 reopens | 🟡 Pilot — Windows verification pending |
-| Playbooks | 15 guided playbooks + 3 quick troubleshooters, grouped Network/Mail/Performance/System/Security/Onboarding with group filter + search; catalog titles/symptoms/steps/undo/linked-tool labels and buttons EN/VI/zh | Network, printer, Outlook, Teams, performance, update, Wi-Fi, domain, BSOD, malware suspicion, VPN/RDP, drivers | Available in source; guidance, not silent auto-fix; Windows verification pending |
+| Playbooks | 15 guided playbooks + 3 quick troubleshooters, grouped Network/Mail/Performance/System/Security/Onboarding with group filter + search + Clear search; MANUAL checklist with NO auto-fix - numbered flow `1) Start checklist` -> `2) Open tool / Show manual instructions` -> `3) Mark selected step done` (record only) -> `4) Check: is it fixed?` -> `5) Finish & record result`, plus `About: how Playbooks work`, view-only undo help, always-visible next-action/disabled-reason guidance, catalog locked while running; catalog titles/symptoms/steps/undo/linked-tool labels, buttons, tooltips and About EN/VI/zh | Network, printer, Outlook, Teams, performance, update, Wi-Fi, domain, BSOD, malware suspicion, VPN/RDP, drivers | Available in source; manual guidance, not auto-fix; Windows verification pending |
 | Tweaks | Real-state Windows toggles | Privacy, performance, Explorer/UI, security and update switches read from Windows | Available; undo recorded where the platform allows |
 | Apps | Winget & software management | Search, upgrade list, confirmed install/upgrade, installed apps, startup, Autoruns | Available; exact package IDs, never silent |
 | Recovery | Undo & restore points | Change history, tweak undo, restore-point creation with verification | Available; success only when verified |
@@ -186,6 +186,7 @@ cover the WebView2 contract and UI layout rules.
 | Cloud | Readiness and design only; no server, fleet management, RBAC, remote control or script push |
 | Remote feeds | Update checks, remote changelog and catalog retrieval are gated until ownership and release integrity are confirmed |
 | Sensors | Honest `N/A` where Windows exposes no documented interface |
+| WMI inventory | Reads go through `WmiSafe` (property-existence check, `SELECT *` fallback when a named property is not exposed, each distinct failure logged once per process); a property a provider does not expose shows honest `N/A` instead of failing the whole section. Windows verification pending |
 | Code signing | Pilot builds are unsigned; verify SHA-256 before running any test package |
 
 ## 📚 Documentation
@@ -287,8 +288,8 @@ Planned = recorded not built. Locked areas must not be redesigned.
 | Settings | Segmented theme/language EN/VI/zh | Done, LOCKED |
 | Settings | Context menu verbs (large toggle cards, EN/VI/zh) + Explorer prefill routing (scan/erase/hash/unlock fill target, restore-point/open/copypath), error popup copy | Wiring, Windows verification pending |
 | Settings | Developer footer (attribution, GitHub star, version/build; EN/VI/zh) below About & support | Wiring, Windows verification pending |
-| Startup | Gradual heavy panels: YARA / Software License / Hardware shells in ctor, built one per tick after Shown while on Settings | Wiring, Windows verification pending |
-| Startup | Cross-thread checks ON (no `CheckForIllegalCrossThreadCalls = false`), UI updates marshalled via `PanelUi.Ui`, async-void guards logged, internal async helpers return Task with logged fire-and-forget, translation strings cached per language (`[Switch]` cache/ms in app.log), MoonList OwnerDrawFixed + bulk SetItems, app-icon loads throttled | Done in source, Windows verification pending |
+| Startup | Gradual heavy panels: YARA / Software License / Hardware shells in ctor, built one per tick after Shown while on Settings; About tab structure eager but AboutPanel deferred to first show of its page (one at a time), About content/CIS-reference and converted translation dictionaries cached per workspace/language, unchanged translation texts skipped, geometry audits defer while a tab is hidden (`state=hidden-deferred`, never counted as clipped), per-phase `ms=` + slowest phase + handles= in app.log | Wiring, Windows verification pending |
+| Startup | Cross-thread checks ON (no `CheckForIllegalCrossThreadCalls = false`), UI updates marshalled via `PanelUi.Ui`, async-void guards logged, internal async helpers return Task with logged fire-and-forget, translation strings cached per language (`[Switch]` cache/ms in app.log), MoonList OwnerDrawFixed + bulk SetItems, app-icon loads throttled, main-strip tab selection guarded/logged (`PanelUi.TrySelectTab`, handles= in app.log), shortcut targets late-bound via WScript.Shell (no Shell32 COM reference), P/Invoke aliases carry explicit EntryPoint | Done in source, Windows verification pending |
 | Advanced | Ticket summary, baseline profile, fleet, CLI JSON, YAML playbooks, plain-language, new-PC wizard | Wiring |
 | Advanced | Opt-in update check | Wiring |
 | Security | USB storage + install controls | Wiring |

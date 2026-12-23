@@ -1,4 +1,4 @@
-"""AIO Agent Phase 1 prototype protocol. Allowlist only; no arbitrary shell."""
+"""AIO Agent protocol (Phase 2). Allowlist only; no arbitrary shell."""
 import hashlib, hmac, secrets, time
 
 ALLOWED_COMMANDS = {"inventory_now","list_apps","license_status","disk_health",
@@ -29,11 +29,11 @@ def validate_command(cmd, now=None):
         if err: return err
     if name == "uninstall_app":
         if not APP_ID_RE.match(str(params.get("app_id",""))): return "valid catalog app_id required"
-        if params.get("dry_run") is not True: return "Phase 1: uninstall_app is dry-run only"
+        if params.get("dry_run") is not True: return "Phase 2: uninstall_app is dry-run only (real uninstall = Phase 3)"
     if name in DESTRUCTIVE and not str(cmd.get("reason","")).strip():
         return "destructive command requires admin reason"
-    if name == "update_agent" and not str(params.get("sha256","")).strip():
-        return "update_agent requires signed package sha256"
+    if name == "update_agent" and not __import__("re").fullmatch(r"[0-9a-fA-F]{64}", str(params.get("sha256",""))):
+        return "update_agent requires signed package sha256 (64 hex)"
     return None
 
 def validate_policy(policy):

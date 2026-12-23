@@ -1,14 +1,23 @@
-# AIO Agent Phase 1 installer (prototype). Consent-gated; no silent install.
+# AIO Agent Phase 2 installer (prototype, branch only). Consent-gated; no silent install.
+# Requires: local admin, AioAgent.exe, https server (LAN/VPN), one-time enrollment code.
 param([Parameter(Mandatory=$true)][string]$ServerUrl,
       [Parameter(Mandatory=$true)][string]$EnrollmentCode,
       [switch]$IConsent)
 $ErrorActionPreference = 'Stop'
-if (-not $IConsent) { throw 'Refusing: re-run with -IConsent after reading what the agent collects/controls (docs/AGENT_REMOTE_PLAN.md).' }
+if (-not $IConsent) {
+  Write-Host 'Collects: hostname, user, OS, RAM, apps, license status, disk health (power-on hours / SSD wear).'
+  Write-Host 'Admin sends allowlisted commands only (no shell). Pause/uninstall locally anytime.'
+  throw 'Refusing: re-run with -IConsent after reading docs/AGENT_REMOTE_PLAN.md.'
+}
 if ($ServerUrl -notmatch '^https://') { throw 'ServerUrl must be https:// (LAN/VPN only).' }
-# Phase 2 will: exchange one-time EnrollmentCode for per-device token, store via DPAPI,
-# install signed service polling outbound only. Phase 1 records consent only.
-$dir = Join-Path $env:ProgramData 'AIO_PC_Doctor\Agent'
-New-Item -ItemType Directory -Force -Path $dir | Out-Null
-@{ server=$ServerUrl; consentUtc=(Get-Date).ToUniversalTime().ToString('o'); phase=1 } |
-  ConvertTo-Json | Set-Content (Join-Path $dir 'consent.json') -Encoding UTF8
-Write-Host "Consent recorded in $dir. Phase 1 prototype: no service installed yet."
+$exe = Join-Path $PSScriptRoot 'AioAgent\AioAgent.exe'
+if (-not (Test-Path $exe)) { $exe = Join-Path $PSScriptRoot 'AioAgent.exe' }
+if (-not (Test-Path $exe)) { throw 'AioAgent.exe not found (build agent/AioAgent/AioAgent.csproj).' }
+& $exe --enroll $ServerUrl $EnrollmentCode --consent
+if ($LASTEXITCODE -ne 0) { throw "Enrollment failed (exit $LASTEXITCODE)." }
+$svc = 'AIO_PC_Doctor_Agent'
+if (Get-Service $svc -ErrorAction SilentlyContinue) { Stop-Service $svc -Force; sc.exe delete $svc | Out-Null; Start-Sleep 1 }
+New-Service -Name $svc -BinaryPathName "`"$exe`"" -DisplayName 'AIO PC Doctor Agent' `
+  -Description 'Outbound-only allowlisted remote management agent (consent-based).' -StartupType Automatic | Out-Null
+Start-Service $svc
+Write-Host 'AIO Agent installed + running. Local uninstall: agent/uninstall-agent.ps1'
